@@ -24,6 +24,8 @@ export type Receiver = {
   received: Received[];
   /** The next answers: a status, and headers (a redirect's `location`). Repeats the last. */
   reply: (status: number, headers?: Record<string, string>) => void;
+  /** While on, a request is recorded and then never answered (a receiver that hangs). */
+  hang: (on: boolean) => void;
   /** The certificate a client must trust (HTTPS only). */
   ca: Buffer | null;
   close: () => Promise<void>;
@@ -31,7 +33,7 @@ export type Receiver = {
 
 function recorder(
   received: Received[],
-  state: { status: number; headers: Record<string, string> },
+  state: { status: number; headers: Record<string, string>; hang: boolean },
 ) {
   return (req: http.IncomingMessage, res: http.ServerResponse) => {
     const chunks: Buffer[] = [];
@@ -43,6 +45,7 @@ function recorder(
         headers: req.headers,
         body: Buffer.concat(chunks),
       });
+      if (state.hang) return;
       res.writeHead(state.status, { 'content-type': 'text/plain', ...state.headers });
       res.end(state.status < 300 ? '' : `status ${state.status}`);
     });
@@ -51,7 +54,7 @@ function recorder(
 
 export async function startReceiver(opts: { tls: boolean }): Promise<Receiver> {
   const received: Received[] = [];
-  const state = { status: 201, headers: {} as Record<string, string> };
+  const state = { status: 201, headers: {} as Record<string, string>, hang: false };
   let dir: string | null = null;
   let ca: Buffer | null = null;
   let server: http.Server | https.Server;
@@ -97,8 +100,13 @@ export async function startReceiver(opts: { tls: boolean }): Promise<Receiver> {
       state.status = status;
       state.headers = headers;
     },
+    hang: (on) => {
+      state.hang = on;
+    },
     ca,
     close: async () => {
+      // A hung request would keep close() waiting for ever.
+      server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
       if (dir) rmSync(dir, { recursive: true, force: true });
     },

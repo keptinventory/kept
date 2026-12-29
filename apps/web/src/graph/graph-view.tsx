@@ -4,7 +4,7 @@
  * precached: like the map it needs a connection (the server's read, GET …/graph), and says so.
  *
  * One state for both pictures: the focused node (the path above goes back up to it), the picked
- * node (its card), the depth (Rooms · Boxes · All) and the Tags switch. Pick a node to see its
+ * node (its card), the depth (Rooms, Boxes, All) and the Tags switch. Pick a node to see its
  * card, pick it again or Go in to focus it; Escape closes the card, then goes up. 2D (the focus
  * rings, ./focus-2d.tsx) or 3D (the floors, ./floors-3d.tsx), remembered per person.
  */
@@ -36,6 +36,8 @@ export type GraphProps = {
   locationId: string;
   /** The location's name, the graph's root. */
   name: string;
+  /** The location's own icon (#393), the root's glyph; null: the house. */
+  icon?: string | null | undefined;
   /** The location's address, for its links. */
   address: string;
   /** A place's page: the graph opens focused on that place. */
@@ -50,8 +52,11 @@ export default function LocationGraph(props: GraphProps) {
     queryFn: ({ signal }) => api.get<GraphData>(graphPaths.graph(props.locationId), signal),
   });
   const tree = useMemo(
-    () => (q.data ? buildTree(q.data, { id: props.locationId, name: props.name }) : null),
-    [q.data, props.locationId, props.name],
+    () =>
+      q.data
+        ? buildTree(q.data, { id: props.locationId, name: props.name, icon: props.icon })
+        : null,
+    [q.data, props.locationId, props.name, props.icon],
   );
   if (!tree) {
     // Like the map, the graph reads the server: offline it says so instead of a spinner.

@@ -1,7 +1,7 @@
 /**
  * Thing detail, create and edit, for
  * everyone from owner to viewer. The screen is components/things/thing-screen.tsx. The URL carries the open tab
- * (`?tab=`), an open sheet (`?sheet=move`), and a container's contents list state (the list
+ * (`?tab=`), a sheet to open (`?sheet=move`), and a container's contents list state (the list
  * standard's `q`, `f.*`, `group`, `sort`, plus `view=photos`, D195), so every state can be linked.
  *
  * `$id` is the short ID (`/t/2HX9RB`, typed any way: `/t/2hx-9rb`) or the UUID (D208; lib/address.ts).
@@ -50,8 +50,8 @@ export const Route = createFileRoute('/_app/t/$id')({
       'links',
       'schedules',
       'history',
-      // A vehicle's tabs: Overview · Readings · Services · Fuel · Schedules
-      // · Documents · Costs, then its Details and the thing's other sections.
+      // A vehicle's tabs: Overview, Readings, Services, Fuel, Schedules,
+      // Documents, Costs, then its Details and the thing's other sections.
       'readings',
       'services',
       'fuel',
@@ -59,6 +59,8 @@ export const Route = createFileRoute('/_app/t/$id')({
       'costs',
       'details',
     ]),
+    /** #550: arrive with the edit form open (the last thing's "Save and next"). */
+    edit: z.optional(z.catch(z.optional(z.boolean()), undefined)),
     sheet: oneOf([
       'move',
       'split',
@@ -95,11 +97,11 @@ function ThingPage() {
 }
 
 function Thing({ id, param }: { id: string; param: string }) {
-  const search = Route.useSearch() as { tab?: ThingTab; sheet?: SheetName };
+  const search = Route.useSearch() as { tab?: ThingTab; sheet?: SheetName; edit?: boolean };
   const thing = useThing(id);
   useCanonicalAddress('thing', param, thing.data);
   // Offline, or the server out of reach: the phone's copy, "as of last sync".
   const offline = useOfflinePage(thing);
   if (offline) return <OfflineThingPage id={id} />;
-  return <ThingScreen id={id} tab={search.tab} sheet={search.sheet} />;
+  return <ThingScreen id={id} tab={search.tab} sheet={search.sheet} edit={!!search.edit} />;
 }

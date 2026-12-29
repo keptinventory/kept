@@ -126,7 +126,7 @@ export function renderReport(run: EvalRun): string {
       const matched = m.reduce((a, x) => a + x.matched, 0);
       const exp = m.reduce((a, x) => a + x.expected, 0);
       L.push(
-        `| multi (V2 probe) | \`${g.prompt}\` | ${frac(ok.length, g.runs.length)} | boxes ${frac(matched, exp)} | – | – | – | – | – | – | ${length} | ${tin} / ${tout} (${treas}) | ${cost} |`,
+        `| multi (several things) | \`${g.prompt}\` | ${frac(ok.length, g.runs.length)} | boxes ${frac(matched, exp)} | – | – | – | – | – | – | ${length} | ${tin} / ${tout} (${treas}) | ${cost} |`,
       );
       continue;
     }
@@ -234,7 +234,7 @@ export function renderReport(run: EvalRun): string {
   // Multi-item boxes.
   const multi = run.results.filter((r) => r.multi);
   if (multi.length) {
-    L.push('## Multi-item boxes (V2, measured only)');
+    L.push('## Several things: boxes (V2)');
     L.push('');
     L.push(
       '| Case | Run | Objects expected | Returned | Matched (IoU ≥ 0.5) | Named right | Mean IoU | Matched, longer side | Mean IoU, longer side |',

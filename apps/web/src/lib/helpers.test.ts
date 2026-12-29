@@ -17,6 +17,15 @@ describe('tokenFromHash', () => {
     ['#', null],
     ['#token=', null],
     ['#<script>', null],
+    ['#%', null],
+    ['#K7q2Rm9TxVd4%E0%A4%A', null],
+    // The `token=` form gets the same shape check: a link cut short reads as incomplete, not as
+    // a token the server then calls invalid.
+    ['#token=%', null],
+    ['#token=%E0%A4%A', null],
+    ['#token=K7q2Rm9TxVd4%E0%A4%A', null],
+    ['#token=<script>', null],
+    ['#token=mL4gic-T0ken_x', 'mL4gic-T0ken_x'],
   ])('%s → %s', (hash, token) => expect(tokenFromHash(hash)).toBe(token));
 });
 

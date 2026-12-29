@@ -8,12 +8,14 @@
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { isApiError } from '@/api/client';
 import { inventoryApi } from '@/api/inventory/queries';
 import type { ConflictDetails, PlaceView, ResolvedField } from '@/api/inventory/types';
 import { PencilIcon } from '@/components/icons';
 import { Notice, Section, useErrorText } from '@/components/page';
+import { ChoicesInput } from '@/components/things/choices-input';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Switch } from '@/components/ui/switch';
@@ -25,7 +27,14 @@ import { useInvalidateBrowse } from './api';
 
 type Values = Record<string, unknown>;
 
+/** Nothing chosen: always the same array, as `ChoicesInput` asks. */
+const NONE: readonly string[] = [];
+
 const EDITABLE = new Set(['text', 'number', 'date', 'url', 'boolean', 'select']);
+
+/** Several choices need options to choose from; without them the form leaves the field out. */
+const isEditable = (f: ResolvedField) =>
+  EDITABLE.has(f.kind) || (f.kind === 'multi_select' && !!f.options?.length);
 
 export function fieldLabel(f: ResolvedField): string {
   return f.label ?? f.labelKey ?? f.key;
@@ -39,7 +48,7 @@ export function PlaceFields({ place, canEdit }: { place: PlaceView; canEdit: boo
     <Section
       title={<Trans>Details</Trans>}
       action={
-        canEdit && !editing && fields.some((f) => EDITABLE.has(f.kind)) ? (
+        canEdit && !editing && fields.some(isEditable) ? (
           <Button size="small" variant="ghost" onPress={() => setEditing(true)}>
             <PencilIcon className="size-4" />
             <Trans>Edit</Trans>
@@ -65,7 +74,7 @@ function useShow() {
     if (field.kind === 'number' && typeof value === 'number')
       return field.unit ? `${f.num(value)} ${field.unit}` : f.num(value);
     if (field.kind === 'date' && typeof value === 'string') return f.day(value);
-    if (Array.isArray(value)) return value.join(', ');
+    if (Array.isArray(value)) return value.length ? value.join(f.sep) : null;
     return String(value);
   };
 }
@@ -103,15 +112,26 @@ function FieldsView({ place, fields }: { place: PlaceView; fields: ResolvedField
   );
 }
 
-/** The edit form's value for a field ('' for empty; numbers stay text while typing). */
-const draftOf = (v: unknown) => (v === undefined || v === null ? '' : v);
+/** A stored value to compare with: an empty list is the same as no value. */
+const storedOf = (v: unknown) => (Array.isArray(v) && v.length === 0 ? null : (v ?? null));
 
-/** What a draft means to the server: '' is "remove" (null), a number field parses. */
+/** The edit form's value for a field ('' for empty; numbers stay text while typing, shown the
+ * way the reader types them, #677: "2,5" in German). A repeatable field's list is kept as it is,
+ * so a save that didn't touch it leaves it out. */
+const draftOf = (field: ResolvedField, v: unknown) =>
+  v === undefined || v === null
+    ? ''
+    : field.kind === 'number' && !Array.isArray(v)
+      ? numberText(v)
+      : v;
+
+/** What a draft means to the server: '' or an empty list is "remove" (null), a number field is
+ * read in the reader's format (`parseNumber`). */
 function wireOf(field: ResolvedField, v: unknown): unknown {
-  if (v === '' || v === undefined) return null;
+  if (v === '' || storedOf(v) === null) return null;
   if (field.kind === 'number' && typeof v === 'string') {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : v;
+    const n = parseNumber(v);
+    return n !== null && Number.isFinite(n) ? n : v;
   }
   return v;
 }
@@ -126,18 +146,19 @@ function FieldsForm({
   onDone: () => void;
 }) {
   const { t } = useLingui();
+  const id = useId();
   const errorText = useErrorText();
   const invalidate = useInvalidateBrowse();
-  const editable = fields.filter((f) => EDITABLE.has(f.kind));
+  const editable = fields.filter(isEditable);
   const [base, setBase] = useState<{ values: Values; rowVersion: number }>({
-    values: Object.fromEntries(editable.map((f) => [f.key, place.custom[f.key] ?? null])),
+    values: Object.fromEntries(editable.map((f) => [f.key, storedOf(place.custom[f.key])])),
     rowVersion: place.rowVersion,
   });
   const [draft, setDraft] = useState<Values>(() =>
-    Object.fromEntries(editable.map((f) => [f.key, draftOf(place.custom[f.key])])),
+    Object.fromEntries(editable.map((f) => [f.key, draftOf(f, place.custom[f.key])])),
   );
   const [conflicts, setConflicts] = useState<(Conflict & { by: string | null })[]>([]);
-  const [numberErrors, setNumberErrors] = useState<Record<string, string>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const changes = (against: Values) => {
     const out: Values = {};
@@ -163,7 +184,7 @@ function FieldsForm({
         const keys = editable.map((f) => `custom.${f.key}`);
         const mine = Object.fromEntries(editable.map((f) => [f.key, wireOf(f, draft[f.key])]));
         const theirs = Object.fromEntries(
-          editable.map((f) => [f.key, fresh.custom[f.key] ?? null]),
+          editable.map((f) => [f.key, storedOf(fresh.custom[f.key])]),
         );
         const result = merge({ custom: base.values }, { custom: mine }, { custom: theirs }, keys);
         const found = result.conflicts.map((c) => ({
@@ -174,7 +195,7 @@ function FieldsForm({
         // What only one of us changed is settled; the form now shows the merged values.
         const merged = result.merged.custom as Values;
         setBase({ values: theirs, rowVersion: fresh.rowVersion });
-        setDraft(Object.fromEntries(editable.map((f) => [f.key, draftOf(merged[f.key])])));
+        setDraft(Object.fromEntries(editable.map((f) => [f.key, draftOf(f, merged[f.key])])));
         if (found.length) {
           setConflicts(found);
           return 'conflict' as const;
@@ -198,10 +219,26 @@ function FieldsForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
-    for (const f of editable)
-      if (f.kind === 'number' && draft[f.key] !== '' && !Number.isFinite(Number(draft[f.key])))
+    for (const f of editable) {
+      // Only typed text is read; a repeatable field's list is checked by the server, as it was.
+      const v = draft[f.key];
+      if (f.kind === 'number' && typeof v === 'string' && Number.isNaN(parseNumber(v) ?? 0))
         errors[f.key] = t`Enter a number.`;
-    setNumberErrors(errors);
+      // The server refuses a list that holds an option the kind no longer offers.
+      if (
+        f.kind === 'multi_select' &&
+        Array.isArray(v) &&
+        !same(wireOf(f, v), base.values[f.key])
+      ) {
+        const value: string | undefined = v.find((x) => !f.options?.includes(x));
+        if (value !== undefined)
+          errors[f.key] = t`“${value}” is no longer a choice. Remove it to save.`;
+      }
+      // Only one this edit empties (D172), as in a thing's form.
+      if (f.required && wireOf(f, v) === null && !same(null, base.values[f.key]))
+        errors[f.key] = t`This needs a value.`;
+    }
+    setFieldErrors(errors);
     if (Object.keys(errors).length) return;
     setConflicts([]);
     save.mutate();
@@ -233,6 +270,22 @@ function FieldsForm({
               items={(f.options ?? []).map((o) => ({ id: o, label: o }))}
               selectedKey={typeof v === 'string' && v ? v : null}
               onSelectionChange={(k) => set(f.key, k === null ? '' : String(k))}
+              {...(fieldErrors[f.key]
+                ? { errorMessage: fieldErrors[f.key] as string, isInvalid: true }
+                : {})}
+            />
+          );
+        if (f.kind === 'multi_select')
+          return (
+            <ChoicesInput
+              key={f.key}
+              label={label}
+              options={f.options ?? []}
+              value={Array.isArray(v) ? v : NONE}
+              onChange={(x) => set(f.key, x)}
+              id={`${id}-${f.key}`}
+              autoFocus={false}
+              {...(fieldErrors[f.key] ? { errorMessage: fieldErrors[f.key] } : {})}
             />
           );
         return (
@@ -241,8 +294,8 @@ function FieldsForm({
             label={label}
             value={String(v ?? '')}
             onChange={(x) => set(f.key, x)}
-            isInvalid={!!numberErrors[f.key]}
-            errorMessage={numberErrors[f.key]}
+            isInvalid={!!fieldErrors[f.key]}
+            errorMessage={fieldErrors[f.key]}
             {...(f.kind === 'date' ? { placeholder: 'YYYY-MM-DD' } : {})}
             inputProps={{
               dir: f.kind === 'url' || f.kind === 'date' ? 'ltr' : 'auto',
@@ -281,7 +334,7 @@ function FieldsForm({
                       size="small"
                       variant="secondary"
                       onPress={() => {
-                        set(c.field, draftOf(c.theirs));
+                        set(c.field, draftOf(f, c.theirs));
                         setConflicts((cs) => cs.filter((x) => x.field !== c.field));
                       }}
                     >

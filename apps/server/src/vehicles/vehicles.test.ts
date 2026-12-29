@@ -407,6 +407,38 @@ describe('starter schedules', () => {
     );
   });
 
+  it('names one undoable event in its header, and the toast’s Undo of it removes them all (#620)', async () => {
+    const car = await vehicle(garage, 'Fiat Tipo', 'car');
+    const made = await call(t, `/api/v1/things/${car.id}/starter-schedules`, {
+      as: bruce,
+      body: {},
+    });
+    const res = ok(made, 201) as unknown as {
+      schedules: { id: string }[];
+      undo: { eventId: string };
+    };
+    // Each schedule's own schedule.create is in the history, but only the starter's event undoes
+    // the batch: the header the app's Undo toast reads names it alone.
+    expect(made.headers['x-kept-audit-event']).toBe(res.undo.eventId);
+    const creates = await own<{ undoable_until: Date | null }>(
+      db,
+      `SELECT undoable_until FROM public.audit_events
+        WHERE action = 'schedule.create' AND entity_id = ANY ($1::uuid[])`,
+      [res.schedules.map((s) => s.id)],
+    );
+    expect(creates).toHaveLength(4);
+    expect(creates.every((e) => e.undoable_until === null)).toBe(true);
+    // What the toast sends: the header's events, together.
+    const undone = await call(t, '/api/v1/audit/undo', {
+      as: bruce,
+      body: { eventIds: String(made.headers['x-kept-audit-event']).split(', ') },
+    });
+    expect(undone.statusCode, undone.body).toBe(200);
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE thing_id = $1', [car.id])).toEqual(
+      [],
+    );
+  });
+
   it('takes some keys, skips a name the car has, and gives a generator months only', async () => {
     const gen = await vehicle(garage, 'Standby generator', 'generator');
     const res = ok(

@@ -1,6 +1,6 @@
 /**
- * How a loan reads (D57): "With Murdock since 3 Oct · due 17 Oct" for a thing lent out, "From
- * Murdock since 10 Sep · due back 20 Oct" for one borrowed in, and copying T22's "polite
+ * How a loan reads (D57): "With Murdock since 3 Oct, due 17 Oct" for a thing lent out, "From
+ * Murdock since 10 Sep, due back 20 Oct" for one borrowed in, and copying T22's "polite
  * reminder", which Kept never sends (D57: Kept never messages people outside the household).
  */
 import type { LoanDirection } from '@kept/shared';
@@ -40,7 +40,7 @@ export function useLoanText() {
       if (l.direction === 'out' && box)
         return due ? (
           <Trans>
-            With {who} (in {box}) since {since} · due {due}
+            With {who} (in {box}) since {since}, due {due}
           </Trans>
         ) : (
           <Trans>
@@ -50,7 +50,7 @@ export function useLoanText() {
       if (l.direction === 'out')
         return due ? (
           <Trans>
-            With {who} since {since} · due {due}
+            With {who} since {since}, due {due}
           </Trans>
         ) : (
           <Trans>
@@ -59,7 +59,7 @@ export function useLoanText() {
         );
       return due ? (
         <Trans>
-          From {who} since {since} · due back {due}
+          From {who} since {since}, due back {due}
         </Trans>
       ) : (
         <Trans>

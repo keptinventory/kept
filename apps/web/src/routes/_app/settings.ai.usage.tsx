@@ -1,6 +1,6 @@
 /**
- * AI usage (D206): the scope switch (Me · each location you
- * administer · Account), the period, totals and caps, charts with tables, outcome counts, and the
+ * AI usage (D206): the scope switch (Me, each location you
+ * administer, Account), the period, totals and caps, charts with tables, outcome counts, and the
  * call list on the filter strip with Export CSV (components/ai/usage-page.tsx). All in the URL:
  * `scope`, `location`, `period`, `from`, `to`, and the list's `q`, `f.*`, `not` and `dir`.
  */

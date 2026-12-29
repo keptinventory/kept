@@ -17,7 +17,7 @@ import type { HandoverLine, HandoverReturnLine } from '@/api/household/types';
 import { useOfferUndo } from '@/components/history/undo';
 import { ErrorState, LoadingRows, useErrorText } from '@/components/page';
 import { useInvalidateHousehold } from '@/components/schedules/access';
-import { westernNumber } from '@/components/things/form-model';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
@@ -103,7 +103,13 @@ function Checklist({
     Object.fromEntries(
       lines.map((l) => [
         l.id,
-        { outcome: 'back', condition: null, notes: '', updateCondition: false, back: l.quantity },
+        {
+          outcome: 'back',
+          condition: null,
+          notes: '',
+          updateCondition: false,
+          back: numberText(l.quantity),
+        },
       ]),
     ),
   );
@@ -127,8 +133,9 @@ function Checklist({
       // Damaged (#374): the server updates its condition unless told not to.
       if (c.outcome === 'damaged') line.updateCondition = c.updateCondition;
       if (c.outcome === 'back' || c.outcome === 'damaged') {
-        const n = Number(westernNumber(c.back).trim());
-        if (!(n > 0) || n > Number(l.quantity)) {
+        // Read in the reader's format (#677): "1.000" is a thousand in German, never one.
+        const n = parseNumber(c.back);
+        if (n === null || !(n > 0) || n > Number(l.quantity)) {
           setError(t`How many came back: 1 to ${fmt.num(Number(l.quantity))}.`);
           return;
         }

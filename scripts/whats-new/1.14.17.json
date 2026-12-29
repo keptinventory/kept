@@ -1,0 +1,271 @@
+{
+  "media": [
+    {
+      "file": "place-icon.mp4",
+      "path": "/p/01926f00-0000-7000-8000-0000000c0003",
+      "setup": [
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "/^Rename/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Rename/"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Change icon"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "listbox",
+            "name": "Icons"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/^cooking pot/"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog",
+              "name": "/^Rename/"
+            }
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "scroll": 0
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Living room/",
+            "nth": 0
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "/^Rename/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Rename/"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Change icon"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "listbox",
+            "name": "Icons"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/^sofa/"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog",
+              "name": "/^Rename/"
+            }
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "scroll": 0
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Bedroom/",
+            "nth": 0
+          }
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "scroll": 0
+        },
+        {
+          "glide": [620, 330]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "/^Rename/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Rename/"
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Change icon"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "listbox",
+            "name": "Icons"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/^bed double/"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog",
+              "name": "/^Rename/"
+            }
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "scroll": 0
+        },
+        {
+          "wait": 900
+        },
+        {
+          "glide": [440, 300]
+        }
+      ],
+      "crop": [250, 80, 832, 520],
+      "hold": 1800
+    },
+    {
+      "file": "new-shop.mp4",
+      "path": "/t/01926f00-0000-7000-8000-0000000d0003",
+      "setup": [
+        {
+          "wait": 1200
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Edit the purchase"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "glide": [620, 330]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "combobox",
+            "name": "/Shop/",
+            "in": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": "Corner shop"
+        },
+        {
+          "wait": 1100
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/Corner shop/"
+          }
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "crop": [320, 20, 640, 400],
+      "hold": 1600
+    }
+  ]
+}

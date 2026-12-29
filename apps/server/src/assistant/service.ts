@@ -118,7 +118,10 @@ export async function cancelTurn(client: pg.ClientBase, id: string, now: Date): 
   if (!rows[0]) throw notFound();
   if (isLiveTurn(rows[0].status as never)) {
     await client.query(
-      `UPDATE public.assistant_turns SET status = 'cancelled', finished_at = now() WHERE id = $1`,
+      // status_reason goes too: a running turn's is the loop's hand-back marker (#688).
+      `UPDATE public.assistant_turns
+          SET status = 'cancelled', status_reason = NULL, finished_at = now()
+        WHERE id = $1`,
       [id],
     );
   }

@@ -5,13 +5,21 @@
  * body, and a small Arabic-aware fold for search. Test and demo data only.
  */
 import {
+  asItStands,
+  type CompartmentsProblem,
   canTurn,
+  compartmentInside,
   compartmentOf,
+  cubeShelfOutside,
   type FurnitureLayout,
+  gearAtUnit,
   gridOf,
   isAuditAction,
   naturalCompare,
+  parseRackAddress,
   type RackLayout,
+  rackFitOf,
+  rackOfShape,
   type StoredCell,
   type StoredRackPosition,
 } from '@kept/shared';
@@ -45,14 +53,29 @@ import type {
 
 export type StoredPlace = Omit<
   PlaceView,
-  'path' | 'counts' | 'attachments' | 'labelPrinted' | 'childOrder' | 'furniture' | 'rack'
+  | 'path'
+  | 'counts'
+  | 'attachments'
+  | 'labelPrinted'
+  | 'childOrder'
+  | 'furniture'
+  | 'addCompartments'
+  | 'rack'
+  | 'drawnAsRack'
 > & {
   /** A rack (#373): its units, numbering and mount. */
   rackLayout?: RackLayout;
+  /** #484: the shape the map draws it as (the map mock keeps it in step when a map is saved). */
+  mapModel?: string | null;
   /** A label of it was confirmed printed (the labels mock sets it). */
   labelPrinted?: boolean;
   /** Furniture made from a place template (#238): its layout as it stands, and its patterns. */
-  layout?: FurnitureLayout & { compartmentName: string | null; codePattern: string | null };
+  layout?: FurnitureLayout & {
+    compartmentName: string | null;
+    codePattern: string | null;
+    /** #432: the account's template it was made from. */
+    templateId?: string;
+  };
   /** A compartment of furniture: where it sits (packages/shared compartments.ts). */
   cell?: StoredCell;
   /** Its own codes (the furniture mock keeps them; the codes mock has its own). */
@@ -175,7 +198,13 @@ export function thingPath(inv: InventoryState, t: StoredThing): PathStep[] {
     seen.add(cur.id);
     const box = inv.things.find((x) => x.id === cur?.containerId);
     if (!box) break;
-    containers.unshift({ id: box.id, name: box.name ?? '', kind: 'container', isUnplaced: false });
+    // '' for a box with no name yet, as the server's paths have it.
+    containers.unshift({
+      id: box.id,
+      name: box.name ?? '',
+      kind: 'container',
+      isUnplaced: false,
+    });
     cur = box;
   }
   return [...placePath(inv, cur?.placeId ?? null), ...containers];
@@ -228,6 +257,14 @@ export function tagsOf(inv: InventoryState, t: StoredThing): ThingRow['tags'] {
     );
 }
 
+/** A thing's brand with its logo's flag and version, as the server sends it (#556). */
+function brandOf(inv: InventoryState, ref: ThingView['brand']): ThingView['brand'] {
+  if (!ref) return null;
+  const b = inv.brands.find((x) => x.id === ref.id);
+  if (b?.hasLogo === undefined && b?.logoVersion === undefined) return ref;
+  return { ...ref, hasLogo: !!b?.logoVersion, logoVersion: b?.logoVersion ?? null };
+}
+
 export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
   const { deletedAt: _d, trashBatchId: _b, deletedBy: _by, links, rackAt: _r, ...own } = t;
   const contents = contentsOf(inv, t.id);
@@ -242,9 +279,14 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
           units: rackPlace.rackLayout.units,
           numbering: rackPlace.rackLayout.numbering,
           at: rackAtOf(t),
+          // #484: as the server answers it.
+          fit: rackFitOf(t.size?.outside, rackPlace.rackLayout.width, rackPlace.size?.inside),
         }
       : null,
+    size: t.size ?? null,
+    archivedLabels: archivedLabelsOf(inv, t.archivedCustom),
     ...rowOf(inv, t),
+    brand: brandOf(inv, t.brand),
     isContainer: t.isContainer || contents.length > 0,
     contentsCount: contents.length,
     links: links.flatMap((l) => {
@@ -257,6 +299,47 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
   };
 }
 
+/**
+ * Each archived value's name, as the server gives it (#709, things/view.ts): the one name every
+ * type's field of that key carries (a label, or a built-in's key to translate), else none.
+ */
+function archivedLabelsOf(
+  inv: InventoryState,
+  archived: Record<string, unknown>,
+): NonNullable<ThingView['archivedLabels']> {
+  const out: NonNullable<ThingView['archivedLabels']> = {};
+  for (const key of Object.keys(archived)) {
+    const names = new Set(
+      inv.types.flatMap((x) => x.fields.filter((f) => f.key === key).map((f) => f.label)),
+    );
+    const [only] = names;
+    out[key] =
+      names.size !== 1
+        ? { label: null, labelKey: null }
+        : only
+          ? { label: only, labelKey: null }
+          : { label: null, labelKey: key };
+  }
+  return out;
+}
+
+/** A place's photos in their order (#435), as the server orders them: by sort. */
+export function placePhotosOf(inv: InventoryState, placeId: string) {
+  return inv.attachments
+    .filter((a) => 'placeId' in a.subject && a.subject.placeId === placeId && a.role === 'photo')
+    .sort((a, b) => a.sort - b.sort);
+}
+
+/** A place's cover (#435): its first photo with a thumbnail (places/cover-sql.ts). */
+export const placeCoverOf = (inv: InventoryState, placeId: string) =>
+  placePhotosOf(inv, placeId).find((a) => a.file?.thumbUrl) ?? null;
+
+/** Its kind's icon where the kind is the account's own (the server's places/kind-icon-sql.ts). */
+export const kindIconOf = (inv: InventoryState, p: StoredPlace): string | null =>
+  inv.placeKinds[inv.accountOf[p.locationId] ?? '']?.find(
+    (k) => k.key === p.kindKey && k.ownerAccountId !== null,
+  )?.icon ?? null;
+
 export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
   return {
     id: p.id,
@@ -264,6 +347,7 @@ export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
     name: p.name,
     kindKey: p.kindKey,
     icon: p.icon,
+    kindIcon: kindIconOf(inv, p),
     sort: p.sort,
     isUnplaced: p.isUnplaced,
     shortCode: p.shortCode,
@@ -272,7 +356,21 @@ export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
     createdAt: '',
     boxCount: boxesIn(inv, p.id).length,
     childOrder: p.childOrder ?? 'name',
+    ...placeThumbOf(inv, p),
   };
+}
+
+/** A place's thumbnail (#435): its cover, else (#432) its template's picture, marked. */
+export function placeThumbOf(
+  inv: InventoryState,
+  p: StoredPlace,
+): { thumbUrl: string | null; thumbFromTemplate?: true } {
+  const cover = placeCoverOf(inv, p.id)?.file?.thumbUrl ?? null;
+  if (cover) return { thumbUrl: cover };
+  const picture = placeholderOf(inv, p);
+  return picture?.thumbUrl
+    ? { thumbUrl: picture.thumbUrl, thumbFromTemplate: true }
+    : { thumbUrl: null };
 }
 
 /** The live boxes directly in a place, A to Z, as the server's tree has them. */
@@ -310,6 +408,13 @@ export function boxNodesOf(inv: InventoryState, locationId: string): BoxNode[] {
     );
 }
 
+/** #432: how the mock finds a template's picture (set by the place templates' routes, which
+ * this module can't import). */
+export const templatePlaceholders = new WeakMap<
+  InventoryState,
+  (templateId: string) => PlaceView['templatePicture']
+>();
+
 export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
   const {
     deletedAt: _d,
@@ -320,21 +425,111 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
     cell: _c,
     ownCodes: _o,
     rackLayout: _r,
+    mapModel: _m,
     ...own
   } = p;
   const node = placeNodeOf(inv, p);
   return {
     ...own,
+    kindIcon: node.kindIcon ?? null,
     labelPrinted: p.labelPrinted === true,
     childOrder: p.childOrder ?? 'name',
     path: placePath(inv, p.id),
     counts: { places: node.childCount, things: node.thingCount },
-    attachments: inv.attachments.filter(
-      (a) => 'placeId' in a.subject && a.subject.placeId === p.id,
-    ),
+    attachments: inv.attachments
+      .filter((a) => 'placeId' in a.subject && a.subject.placeId === p.id)
+      .sort((a, b) => a.sort - b.sort),
+    coverId: placeCoverOf(inv, p.id)?.id ?? null,
     furniture: furnitureOf(inv, p),
+    addCompartments: addCompartmentsOf(inv, p),
     rack: rackOf(inv, p),
+    size: p.size ?? null,
+    inside: insideOf(inv, p),
+    // #484: drawn as a rack shape, not set up yet (templates/rack-setup.ts drawnAsRack).
+    drawnAsRack: p.rackLayout || p.layout || p.cell ? null : rackOfShape(p.mapModel),
+    templatePicture: placeholderOf(inv, p),
   };
+}
+
+/** The sentences the server refuses Add compartments with (apps/server/src/templates/
+ * furniture-view.ts ADD_COMPARTMENTS_PROBLEMS), word for word. */
+export const ADD_COMPARTMENTS_PROBLEMS = {
+  unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
+  floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
+  room: 'A room can’t take compartments: if this is furniture, change its kind first.',
+  rack: 'This place is a rack: it has units, not compartments.',
+  furniture: 'This place already has compartments: change its layout instead.',
+  compartment:
+    'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
+  holdsCompartments:
+    'This place holds compartments of another piece of furniture: move them out first.',
+} as const;
+
+/** Where the codes mock keeps a place's own codes (it registers itself; the furniture mock keeps
+ * `ownCodes` on the place). */
+export const placeOwnCodes = new WeakMap<InventoryState, (placeId: string) => string[]>();
+
+/**
+ * Whether a place can be made into furniture (#436), by the server's seven rules in the server's
+ * order (templates/furniture-view.ts addCompartmentsOffer): not the Unplaced area, not a floor or
+ * a room, not a rack or furniture (judged on the raw layout), not a compartment of furniture, not a place
+ * holding another furniture's compartments. `parentCode` is its first own code, `{parent}`.
+ */
+export function addCompartmentsOffer(
+  inv: InventoryState,
+  p: StoredPlace,
+):
+  | { ok: true; parentCode: string | null }
+  | { ok: false; problem: string; key: CompartmentsProblem } {
+  const no = (k: keyof typeof ADD_COMPARTMENTS_PROBLEMS, key: CompartmentsProblem) =>
+    ({ ok: false, problem: ADD_COMPARTMENTS_PROBLEMS[k], key }) as const;
+  if (p.isUnplaced) return no('unplaced', 'unplaced');
+  if (p.kindKey === 'floor') return no('floor', 'floor');
+  if (p.kindKey === 'room') return no('room', 'room');
+  if (p.rackLayout) return no('rack', 'rack');
+  if (p.layout) return no('furniture', 'furniture');
+  const parent = p.cell ? inv.places.find((x) => x.id === p.parentId) : undefined;
+  if (parent?.layout) return no('compartment', 'compartment');
+  if (inv.places.some((x) => x.parentId === p.id && !x.deletedAt && x.cell)) {
+    return no('holdsCompartments', 'holds_compartments');
+  }
+  const codes = [...(placeOwnCodes.get(inv)?.(p.id) ?? []), ...(p.ownCodes ?? [])].sort();
+  return { ok: true, parentCode: codes[0] ?? null };
+}
+
+function addCompartmentsOf(inv: InventoryState, p: StoredPlace): PlaceView['addCompartments'] {
+  const offer = addCompartmentsOffer(inv, p);
+  return offer.ok ? { parentCode: offer.parentCode } : null;
+}
+
+/** A place's inside (#484), as the server works it out (apps/server/src/places/sizes.ts): its
+ * own, else, for a compartment, its furniture's outside shared out; a grid with no size is the
+ * cube shelf the map draws for it. */
+function insideOf(inv: InventoryState, p: StoredPlace): PlaceView['inside'] {
+  const own = p.size?.inside;
+  if (own) return { box: own, from: 'own', furniture: null };
+  const f = p.cell && p.parentId ? inv.places.find((x) => x.id === p.parentId) : undefined;
+  if (!f?.layout || !p.cell) return null;
+  const grid = asItStands(f.layout, f.layout.orientation);
+  const outside =
+    f.size?.outside ??
+    (f.layout.kind === 'grid' ? cubeShelfOutside(grid.columns, grid.rows) : null);
+  if (!outside) return null;
+  const box = compartmentInside(f.layout, outside, {
+    row: p.cell.row,
+    ...(p.cell.rows ? { rows: p.cell.rows } : {}),
+    ...(p.cell.cols ? { cols: p.cell.cols } : {}),
+  });
+  return box ? { box, from: 'furniture', furniture: { id: f.id, name: f.name } } : null;
+}
+
+/** The template's picture on furniture made from it, while the furniture has no photo (#432). */
+function placeholderOf(inv: InventoryState, p: StoredPlace): PlaceView['templatePicture'] {
+  const templateId = p.layout?.templateId;
+  if (!templateId) return null;
+  // Only while it has no cover of its own (#435's rule): a real photo always wins.
+  if (placeCoverOf(inv, p.id)) return null;
+  return templatePlaceholders.get(inv)?.(templateId) ?? null;
 }
 
 /** A rack's gear as the server's place view has it (#373), or null. */
@@ -351,9 +546,41 @@ export function rackOf(inv: InventoryState, p: StoredPlace): PlaceView['rack'] {
         shortCode: t.shortCode,
         units: t.rackUnits ?? null,
         at: rackAtOf(t),
+        size: t.size?.outside ?? null,
+        fit: rackFitOf(t.size?.outside, shape.width, p.size?.inside),
         rowVersion: t.rowVersion,
       })),
+    inside: p.size?.inside ?? null,
   };
+}
+
+/**
+ * A unit's address (#484) as the server reads it (templates/rack-address.ts): every rack with that
+ * own code among the places `visible` (codes are unique per location, not across them), each with
+ * the gear in the unit (the front first).
+ */
+export function rackAddressOf(
+  inv: InventoryState,
+  text: string,
+  visible: (locationId: string) => boolean,
+): { rack: StoredPlace; unit: number; gearId: string | null }[] {
+  const address = parseRackAddress(text);
+  if (!address) return [];
+  return inv.places.flatMap((rack) => {
+    const layout = rack.rackLayout;
+    if (
+      !layout ||
+      rack.deletedAt ||
+      !visible(rack.locationId) ||
+      !(rack.ownCodes ?? []).includes(address.code) ||
+      address.unit > layout.units
+    )
+      return [];
+    const gear = inv.things
+      .filter((t) => t.placeId === rack.id && !t.containerId && !t.deletedAt)
+      .map((t) => ({ id: t.id, units: t.rackUnits ?? null, at: rackAtOf(t) }));
+    return [{ rack, unit: address.unit, gearId: gearAtUnit(layout, gear, address.unit) }];
+  });
 }
 
 /** A thing's position, while it is in the rack it was given in. */
@@ -379,8 +606,9 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     shortCode: place.shortCode,
     code: c.codes[0] ?? null,
     things: inv.things.filter((t) => t.placeId === c.id && !t.deletedAt).length,
+    places: inv.places.filter((x) => x.parentId === c.id && !x.deletedAt).length,
   }));
-  const { compartmentName, codePattern, orientation, ...size } = p.layout;
+  const { compartmentName, codePattern, orientation, templateId: _t, ...size } = p.layout;
   return {
     layout: { ...size, orientation },
     columns: grid.columns,
@@ -389,17 +617,23 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     compartmentName,
     codePattern,
     compartments: compartments.sort((a, b) => a.n - b.n),
+    trashed: compartmentsOf(inv, p.id, grid, true).map(({ c }) => ({
+      id: c.id,
+      n: Math.max(c.n, ...c.parts.map((x) => x.n)),
+    })),
   };
 }
 
-/** Furniture's live compartments, with the rules' view of each. */
+/** Furniture's live compartments (or, `trashed`, those in the trash on their own, whose cells are
+ * holes), with the rules' view of each. */
 export function compartmentsOf(
   inv: InventoryState,
   furnitureId: string,
   grid: { columns: number; rows: number },
+  trashed = false,
 ) {
   return inv.places
-    .filter((k) => k.parentId === furnitureId && !k.deletedAt && k.cell)
+    .filter((k) => k.parentId === furnitureId && !!k.deletedAt === trashed && k.cell)
     .map((place) => ({
       place,
       c: compartmentOf(
@@ -464,6 +698,8 @@ const SENTENCES: Record<string, (name: string) => string> = {
   'place.update': (n) => `Edited ${n}`,
   'place.move': (n) => `Moved ${n}`,
   'place.reorder': (n) => `Put the places in ${n} in a new order`,
+  'thing.photo_order': (n) => `Put the photos of ${n} in a new order`,
+  'place.photo_order': (n) => `Put the photos of ${n} in a new order`,
   'place.convert_to_container': (n) => `Turned ${n} into a box`,
   'place.trash': (n) => `Trashed ${n}`,
   undo: (n) => `Undid a change to ${n}`,
@@ -515,7 +751,7 @@ export function recordEvent(
   actor: { id: string; displayName: string },
   e: {
     action: string;
-    entity: { type: 'thing' | 'place'; id: string };
+    entity: { type: 'thing' | 'place' | 'location'; id: string };
     locationId: string;
     name: string;
     diff?: HistoryEvent['diff'];

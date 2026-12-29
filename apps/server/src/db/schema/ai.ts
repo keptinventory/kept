@@ -83,6 +83,8 @@ export const aiProviders = pgTable(
     /** `{vision, structured, testedAt, model}` from "Test connection". */
     capabilities: jsonb('capabilities').notNull().default(sql`'{}'::jsonb`),
     reasoning: text('reasoning').notNull().default('low'),
+    /** How long a call waits for an answer, in seconds (#610; @kept/shared AI_WAIT_SECONDS). */
+    waitSeconds: integer('wait_seconds').notNull().default(80),
     disabledAt: tstz('disabled_at'),
     createdBy: uuid('created_by').notNull(),
     ...mutable(),
@@ -95,6 +97,7 @@ export const aiProviders = pgTable(
       sql`reasoning IN ('provider-default', 'none', 'minimal', 'low', 'medium', 'high')`,
     ),
     check('ai_providers_label_chk', sql`char_length(label) <= 60`),
+    check('ai_providers_wait_seconds_chk', sql`wait_seconds BETWEEN 10 AND 240`),
     check(
       'ai_providers_base_url_chk',
       sql`base_url IS NULL OR (base_url ~ '^https?://' AND char_length(base_url) <= 300)`,

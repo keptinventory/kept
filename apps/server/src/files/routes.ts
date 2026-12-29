@@ -19,6 +19,7 @@ import {
   deleteOriginal,
   deleteUnreferencedBlobs,
   listAttachments,
+  reorderPhotos,
   updateAttachment,
 } from './attachments.js';
 import { fileUrl, serveToken } from './serve.js';
@@ -36,6 +37,8 @@ import { AttachmentSubjectSchema } from './views.js';
 // POST   /api/v1/attachments                         → 201 AttachmentView
 // PATCH  /api/v1/attachments/:id (If-Match)          → 200 AttachmentView {role?, sort?, name?}
 // DELETE /api/v1/attachments/:id                     → 204
+// PUT    /api/v1/things/:id/photo-order {order}        → {order}; the first photo is the cover
+// PUT    /api/v1/places/:id/photo-order {order}        → {order}; the same for a place (#435)
 // GET    /api/v1/{things|places|purchases|locations}/:id/attachments?role&cursor&limit
 // GET    /f/<token>                                  the bytes; no session is read
 
@@ -144,6 +147,14 @@ const OWNERS: readonly (readonly [AttachmentOwner, string])[] = [
 ];
 
 const ListKey = z.tuple([z.number().int(), z.uuid()]);
+
+/** A thing's photos, each once (#503). */
+const PhotoIds = z
+  .array(Id)
+  .max(200)
+  .refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length, {
+    message: 'each photo once',
+  });
 
 export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;
@@ -339,6 +350,40 @@ export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
       return { status: 204, body: undefined };
     }),
   );
+
+  // #503: a thing's photos in a new order; #435: a place's. The first is the cover ("Make
+  // cover" names one).
+  const PhotoOrderBody = z.strictObject({
+    order: PhotoIds.min(1),
+    // The order the caller saw, from the first photo (a page shows 50): a 409 when the order no
+    // longer starts with it (a move made from a stale list would put the photos somewhere nobody
+    // chose).
+    expected: PhotoIds.optional(),
+  });
+  for (const kind of ['thing', 'place'] as const) {
+    app.put(
+      `/api/v1/${kind}s/:id/photo-order`,
+      {
+        schema: {
+          params: Params,
+          body: PhotoOrderBody,
+          response: { 200: z.object({ order: z.array(z.uuid()) }) },
+        },
+      },
+      (req, reply) =>
+        scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+          status: 200,
+          body: await reorderPhotos(
+            tx,
+            client,
+            scope.userId,
+            { kind, id: req.params.id.toLowerCase() },
+            req.body,
+            req.id,
+          ),
+        })),
+    );
+  }
 
   for (const [owner, url] of OWNERS) {
     app.get(

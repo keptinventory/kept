@@ -31,6 +31,7 @@ import { incidentRoutes } from '../incidents/routes.js';
 import { insightsRoutes } from '../insights/routes.js';
 import type { JobQueue } from '../jobs/queue.js';
 import { kitRoutes } from '../kits/routes.js';
+import { labelWebhookRoutes } from '../label-webhook/routes.js';
 import { labelRoutes } from '../labels/routes.js';
 import { lendingRoutes } from '../lending/routes.js';
 import { mailboxRoutes } from '../mailin/routes.js';
@@ -40,6 +41,7 @@ import { mcpRoutes } from '../mcp/routes.js';
 import { meterRoutes } from '../meters/routes.js';
 import { moneyRoutes } from '../money/routes.js';
 import { movingRoutes } from '../moving/routes.js';
+import type { Resolve } from '../net/ssrf.js';
 import type { NotifyDeps } from '../notify/channels.js';
 import { notifyRoutes } from '../notify/routes.js';
 import { oauthRoutes } from '../oauth/routes.js';
@@ -114,6 +116,10 @@ export type InventoryDeps = {
   /** 1.4 (D231): where the mailbox routes sign in to check a mailbox; absent: imapflow. Tests
    * pass a fake. */
   mailSource?: MailSource | null;
+  /** kept#624: how long a label webhook's receiver may take (default 10 s); tests shorten it. */
+  labelWebhookTimeoutMs?: number | null;
+  /** kept#624: the DNS lookup a saved label-webhook address is checked with; absent: the system's. */
+  labelWebhookResolve?: Resolve | null;
 };
 
 /** The route modules, in registration order. */
@@ -191,6 +197,8 @@ export const INVENTORY_ROUTE_MODULES = [
   mailboxRoutes,
   // 1.x (D248): a location's Paperless-ngx connection, and things' links to its documents.
   paperlessRoutes,
+  // 1.14.13 (kept#624): a location's label webhook, and printing a label to it.
+  labelWebhookRoutes,
   // 1.x (D235): renters' condition reports.
   conditionRoutes,
   // 1.5 (D233): read-only share links, and their public page.

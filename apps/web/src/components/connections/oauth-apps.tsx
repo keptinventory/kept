@@ -40,11 +40,11 @@ export function OAuthAppRow({ app }: { app: TokenRow }) {
         <div className="text-small text-ink-2 [overflow-wrap:anywhere]">
           {used ? (
             <Trans>
-              {scope} · <bdi>{where}</bdi> · allowed {granted} · used {used}
+              {scope}, <bdi>{where}</bdi>, allowed {granted}, used {used}
             </Trans>
           ) : (
             <Trans>
-              {scope} · <bdi>{where}</bdi> · allowed {granted} · not used yet
+              {scope}, <bdi>{where}</bdi>, allowed {granted}, not used yet
             </Trans>
           )}
         </div>

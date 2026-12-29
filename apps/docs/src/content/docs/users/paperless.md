@@ -30,7 +30,8 @@ An owner or admin of the location:
 
 Once connected the page shows Paperless's version and how many documents are linked. **Test
 connection** asks Paperless again. To change the token, type a new one and **Save**; leave it
-empty to keep the saved one.
+empty to keep the saved one. If you change the address, enter the token again: Kept never sends a
+saved token to a new address.
 
 ## Link documents
 

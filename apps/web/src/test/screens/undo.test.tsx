@@ -80,6 +80,31 @@ describe('the Undo toast', () => {
     await waitFor(() => expect(pathOf(router)).toBe(thingPath));
   });
 
+  // #484: a rack's units or its set-up, undone while gear needs them.
+  it.each([
+    [{ top: 11 }, "Can't undo: gear sits above U11 now"],
+    [{}, "Can't undo: gear has been placed in the rack since"],
+  ])('a rack refusal says what is in the way (%o)', async (extra, sentence) => {
+    const { user, mock } = await renderApp(`/t/${T.drill}`);
+    await findHeading('Bosch drill, 18 V');
+    mock.on(
+      'POST',
+      p.undo(':id'),
+      () =>
+        new MockReply(409, {
+          code: 'undo_refused',
+          error: "That can't be undone any more.",
+          hint: "Can't undo: gear (id …) is above U11 now.",
+          reason: 'rack_gear',
+          ...extra,
+        }),
+    );
+    await giveAway(user);
+    await within(region()).findByText('Given away');
+    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
+    expect(await within(region()).findByText(sentence)).toBeInTheDocument();
+  });
+
   it('offline, Undo says it needs a connection and sends nothing', async () => {
     const { user, mock } = await renderApp(`/t/${T.drill}`);
     await findHeading('Bosch drill, 18 V');

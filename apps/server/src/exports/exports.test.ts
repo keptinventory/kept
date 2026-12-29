@@ -609,10 +609,12 @@ describe('export my data', () => {
     expect(outcome.status, JSON.stringify(outcome)).toBe('done');
     const zip = await zipOf(id);
     const me = JSON.parse(text(zip, 'me.json')) as {
-      profile: unknown;
+      profile: { region?: string | null };
       placeFolds: { placeId: string }[];
     };
     expect(me.profile).toBeTruthy();
+    // #500: the region for dates and numbers is the person's, like their language.
+    expect(me.profile.region).toBeNull();
     expect(me.placeFolds).toEqual([{ placeId: shelf }]);
     expect(text(zip, 'me.json')).not.toMatch(/token|session/i);
     expect(zip.has('my-ai-calls.csv')).toBe(true);
@@ -638,6 +640,52 @@ describe('the readable copy', () => {
     expect(index).toContain('<bdi>غرفة المكتب</bdi>');
     expect(index).toMatch(/[٠-٩]/);
     expect(index).toContain('SN-TV-0001');
+  });
+
+  it('exports again with a run’s own options for a reader with a region (#500)', async () => {
+    await own(db, `UPDATE public.user_profiles SET region = 'DE' WHERE user_id = $1`, [
+      ibrahim.userId,
+    ]);
+    try {
+      const first = await exported(ibrahim, {
+        scope: { locationId: home.id },
+        options: { pdf: false, history: false },
+      });
+      const run = ok(await call(t, `/api/v1/exports/${first.id}`, { as: ibrahim })) as unknown as {
+        options: Record<string, unknown>;
+      };
+      // The language stays bare; the region is the server's to apply.
+      expect(run.options.locale).toBe('en');
+      expect(run.options).not.toHaveProperty('region');
+      const index = text(await zipOf(first.id), 'readable/index.html');
+      expect(index).toContain('<html lang="en"');
+      // "Export again" posts the run's options back.
+      const again = await createExport(ibrahim, {
+        scope: { locationId: home.id },
+        options: run.options,
+      });
+      expect(again.statusCode, again.body).toBe(202);
+      await buildExport(
+        deps(),
+        { userId: ibrahim.userId, mfa: false },
+        {
+          exportId: (again.json() as ExportRunView).id,
+        },
+      );
+      // Arabic with a region keeps its bare language, so the sheet keeps the digits choice.
+      const ar = await exported(ibrahim, {
+        scope: { locationId: home.id },
+        options: { locale: 'ar', digits: 'eastern', pdf: false, history: false },
+      });
+      const arRun = ok(await call(t, `/api/v1/exports/${ar.id}`, { as: ibrahim })) as unknown as {
+        options: { locale: string; digits: string };
+      };
+      expect(arRun.options).toMatchObject({ locale: 'ar', digits: 'eastern' });
+    } finally {
+      await own(db, `UPDATE public.user_profiles SET region = NULL WHERE user_id = $1`, [
+        ibrahim.userId,
+      ]);
+    }
   });
 
   it('takes a Vietnamese reader’s export, and writes its readable copy in Vietnamese (#465)', async () => {
@@ -671,6 +719,28 @@ describe('the readable copy', () => {
     const index = text(await zipOf(id), 'readable/index.html');
     expect(index).toContain('<html lang="es" dir="ltr">');
     expect(index).toContain('Copia legible');
+  });
+
+  it('takes a Simplified Chinese reader’s export, and writes its readable copy in Chinese (#532)', async () => {
+    const { id, outcome } = await exported(ibrahim, {
+      scope: { locationId: home.id },
+      options: { locale: 'zh', pdf: false, history: false },
+    });
+    expect(outcome.status, JSON.stringify(outcome)).toBe('done');
+    const index = text(await zipOf(id), 'readable/index.html');
+    expect(index).toContain('<html lang="zh" dir="ltr">');
+    expect(index).toContain('可读副本');
+  });
+
+  it('takes a Polish reader’s export, and writes its readable copy in Polish (#581)', async () => {
+    const { id, outcome } = await exported(ibrahim, {
+      scope: { locationId: home.id },
+      options: { locale: 'pl', pdf: false, history: false },
+    });
+    expect(outcome.status, JSON.stringify(outcome)).toBe('done');
+    const index = text(await zipOf(id), 'readable/index.html');
+    expect(index).toContain('<html lang="pl" dir="ltr">');
+    expect(index).toContain('Kopia do przeglądania');
   });
 
   it('holds more than the report cap, says why there is no PDF, and lists every thing', async () => {

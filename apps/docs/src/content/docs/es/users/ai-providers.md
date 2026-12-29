@@ -67,15 +67,27 @@ llamadas hace, los tokens que consume y el coste según la tabla de precios, a p
 
 - **Capturar** (modos Objeto, Recibo, Etiqueta, Lectura): una llamada por foto. Se rellenan nombres,
   marcas, modelos y tipos; precios, fechas, series y lecturas esperan en la bandeja de entrada como
-  valores sugeridos para que los aceptes. Cada borrador rellenado con IA lleva una línea como
-  "Leído por qwen/qwen3.8-27b (Groq), 2,502 tokens", con su coste y quién lo pagó.
+  valores sugeridos para que los aceptes. El tipo es uno de los tuyos o uno integrado, nunca uno
+  nuevo; si ninguno encaja, queda vacío. Cada borrador rellenado con IA lleva una línea como "IA,
+  Groq, 2,5 mil tokens", seguida de su coste y quién lo pagó; al tocarla se abre el detalle de la
+  llamada, con el id de modelo completo.
+  Cuando la IA no encuentra nada en una foto del modo Objeto, la página del objeto y su borrador en
+  la bandeja de entrada dicen "La IA no encontró nada en esta foto". Cuando la respuesta nombra
+  objetos pero ninguno se puede usar, la página del objeto dice "No se pudo leer esta foto, nada de
+  la respuesta se pudo usar" y la bandeja de entrada dice "No se pudo leer esta foto (nada de la
+  respuesta se pudo usar)", con **Volver a ejecutar extracción** en la página del objeto y
+  **Reintentar** en la bandeja de entrada.
 - **Varios objetos en una foto** (modo Objeto; Administrador → Configuración, desactivado por
   defecto): la misma llamada nombra hasta 12 objetos en la foto. La primera rellena el borrador de la
   propia captura y conserva la foto; cada una de las demás se convierte en un borrador a su lado, en
   el mismo lugar y lote, con su propia imagen recortada de la foto, para confirmar, fusionar o
   descartar en la bandeja de entrada. Qué tal se recortan las imágenes depende de las cajas del
   proveedor, así que revisa algunos borradores después de activarlo.
-- **Fotos de la habitación** (modo Habitación): una llamada por foto que lista hasta 60 objetos, y
+  La caja solo hace falta para distinguir varios objetos: un único objeto conserva su nombre, su
+  marca y lo demás aunque su caja esté mal. Con varios, se deja fuera el objeto sin una caja
+  válida, y un proveedor que da todas las cajas en píxeles (algunos modelos locales lo hacen)
+  termina en "No se pudo leer esta foto".
+- **Fotos de la habitación** (modo Sala): una llamada por foto que lista hasta 60 objetos, y
   para varias fotos una llamada corta solo de texto que las fusiona. Los objetos se convierten en
   borradores en la habitación, cada uno con su propia imagen ([Fotos de la habitación](/es/users/room-photos/)).
 - **Planos de planta** (el **Empezar desde un plano de planta** del mapa de ubicación): una llamada
@@ -137,8 +149,8 @@ así no cabe falla con "too large": un modelo o plan con un límite mayor la res
 El resumen propio de Kept, mostrado junto a cada proveedor:
 
 > Solo una copia de la foto con los datos de ubicación y cámara eliminados, nunca el original. Las
-> instrucciones fijas y los idiomas de tu ubicación. Para el asistente, tu pregunta y el inventario
-> que consulta, según tu rol. Nunca campos secretos.
+> instrucciones fijas, los idiomas de tu ubicación y los nombres de tus tipos y etiquetas. Para el
+> asistente, tu pregunta y el inventario que consulta, dentro de tu rol. Nunca campos secretos.
 
 Un plano de planta envía el mismo tipo de copia (la primera página de un PDF dibujada como imagen,
 con el texto de esa página) y ninguno de los nombres de tu ubicación, habitación o piso; el texto
@@ -182,6 +194,14 @@ modelos. Una dirección en tu red privada debe estar permitida por un administra
 Administrador → Configuración primero. Configuración, memoria y el perfil de Compose:
 [Ollama](/es/admin/ollama/).
 
+**Cuánto espera Kept:** en **Avanzado**, **Tiempo de espera de la respuesta** es cuánto espera Kept
+cada respuesta de este proveedor: de 10 a 240 segundos, 80 salvo que lo cambies. Un modelo local que
+tiene que cargarse antes de responder puede necesitar más. Una llamada que se queda sin tiempo
+falla: una foto se intenta dos veces más y luego dice "No se pudo leer esta foto (el proveedor tardó
+demasiado)". **Guardar y probar** hace dos llamadas seguidas y cada una espera lo mismo, así que un
+proxy delante de Kept que corta las peticiones antes (nginx a los 60 segundos si no se le indica
+otra cosa) interrumpe la prueba. La búsqueda por significado mantiene sus propios 80 segundos.
+
 ## Apagar la IA
 
 - **Para una ubicación:** **Configuración de ubicación → Qué seguir**, dentro de **IA en esta
@@ -195,7 +215,7 @@ La página de IA no tiene botón para borrar una clave guardada; reemplázala, p
 ubicación.
 
 :::note[ChatGPT o Claude como cliente]
-"Conectar ChatGPT o Claude" (el ajuste preestablecido Complete) funciona al revés: tu aplicación de
+"Conectar ChatGPT o Claude" (el ajuste preestablecido Completo) funciona al revés: tu aplicación de
 IA lee y actualiza Kept mediante MCP, usando su propio modelo y suscripción, con un token que creas
 en **Configuración → Conexiones**. Consulta [conectar aplicaciones de IA](/es/users/mcp-clients/) y, para
 los detalles, [MCP](/es/developers/mcp/).

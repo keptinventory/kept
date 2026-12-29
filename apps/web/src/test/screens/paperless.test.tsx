@@ -45,6 +45,40 @@ describe('Location settings → Paperless', () => {
     expectLogicalOnly();
   });
 
+  it('asks for the token again when the address changes, and never for the same address', async () => {
+    const state = ownerScenario();
+    seedPaperless(state, IDS.home);
+    const { user, mock } = await renderApp(PATH, { state });
+    const url = await screen.findByRole('textbox', { name: /Paperless address/ });
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save).toBeEnabled();
+
+    await user.clear(url);
+    await user.type(url, 'https://documents.example.com');
+    expect(
+      screen.getByText(/You changed the address, so enter the token again/),
+    ).toBeInTheDocument();
+    expect(save).toBeDisabled();
+
+    // The saved address typed another way is the same address.
+    await user.clear(url);
+    await user.type(url, 'https://Paperless.example.com/api/');
+    expect(screen.getByText('Saved. Leave it empty to keep it.')).toBeInTheDocument();
+    expect(save).toBeEnabled();
+
+    await user.clear(url);
+    await user.type(url, 'https://documents.example.com');
+    await user.type(screen.getByLabelText(/^API token/), 'b'.repeat(40));
+    await user.click(save);
+    await waitFor(() =>
+      expect(mock.lastCall('PUT', paperlessPaths.connection(IDS.home))?.body).toEqual({
+        url: 'https://documents.example.com',
+        token: 'b'.repeat(40),
+      }),
+    );
+    expect(await screen.findByText('Saved. Leave it empty to keep it.')).toBeInTheDocument();
+  });
+
   it('tests the connection, and disconnects after asking, saying the links go too', async () => {
     const state = ownerScenario();
     seedPaperless(state, IDS.home, { links: [{ subject: { thingId: TV }, documentIds: [13] }] });

@@ -9,12 +9,14 @@
  * Both outlines fold each place with something under it (#358, fold.ts): the person's folds are
  * kept on the server, and the path to the page they are on stays open. The move picker uses
  * treeEntries as it is and never folds.
+ *
+ * Both outlines take things dragged from a list onto a place or a box (#545, thing-drag.tsx).
  */
 import { comparePlaceSiblings } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type { BoxNode, PlaceNode } from '@/api/inventory/types';
 import { ChevronDownIcon } from '@/components/icons';
 import { TypeIcon } from '@/components/type-icon';
@@ -23,7 +25,10 @@ import { addressOf } from '@/lib/address';
 import { cn } from '@/lib/utils';
 import { childrenOf } from './api';
 import { foldableIds, isFoldedAll, keptOpen, nestEntries, type TreeItem } from './fold';
-import { placeIcon, usePlaceName } from './labels';
+import { usePlaceName } from './labels';
+import { PlaceIcon } from './place-icon';
+import { DROP_TARGET, type DropTarget, useThingDrop } from './thing-drag';
+import { useTreeScroll } from './tree-scroll';
 import { usePlaceFolds } from './use-place-folds';
 
 export type TreeRow = { place: PlaceNode; depth: number };
@@ -53,23 +58,26 @@ export function flattenTree(
   return out;
 }
 
-export type TreeEntry =
+/** The least a box needs to sit in the tree; a caller's own box type keeps its other fields. */
+type PlacedBox = { id: string; placeId: string };
+
+export type TreeEntry<B extends PlacedBox = BoxNode> =
   | { kind: 'place'; place: PlaceNode; depth: number }
-  | { kind: 'box'; box: BoxNode; depth: number }
+  | { kind: 'box'; box: B; depth: number }
   | { kind: 'more'; place: PlaceNode; count: number; depth: number };
 
 /**
  * flattenTree's rows with each place's boxes after everything under it (in the order given, the
  * server's A to Z), and a "+N boxes" entry when the place has more than it was given.
  */
-export function treeEntries(
+export function treeEntries<B extends PlacedBox = BoxNode>(
   places: PlaceNode[],
-  boxes: readonly BoxNode[],
+  boxes: readonly B[],
   options: Parameters<typeof flattenTree>[1] = {},
-): TreeEntry[] {
-  const byPlace = new Map<string, BoxNode[]>();
+): TreeEntry<B>[] {
+  const byPlace = new Map<string, B[]>();
   for (const b of boxes) byPlace.set(b.placeId, [...(byPlace.get(b.placeId) ?? []), b]);
-  const out: TreeEntry[] = [];
+  const out: TreeEntry<B>[] = [];
   const open: TreeRow[] = [];
   const close = (row: TreeRow) => {
     const here = byPlace.get(row.place.id) ?? [];
@@ -158,17 +166,31 @@ function FoldAll({ folding, className }: { folding: Folding; className?: string 
   );
 }
 
+type Drop = ReturnType<typeof useThingDrop>;
+
+/** A row's drop target (#545): a place or a box, never "+N boxes". */
+const targetOf = (entry: TreeEntry, locationId: string): DropTarget | null =>
+  entry.kind === 'place'
+    ? { kind: 'place', place: entry.place, locationId }
+    : entry.kind === 'box'
+      ? { kind: 'box', box: entry.box, locationId }
+      : null;
+
 /** The rows, nested as the places are: a place's fold button opens and closes its own list. */
 function Rows({
   items,
   currentId,
   folding,
   look,
+  locationId,
+  drop,
 }: {
   items: TreeItem[];
   currentId: string | undefined;
   folding: Folding;
   look: Look;
+  locationId: string;
+  drop: Drop;
 }) {
   const { t } = useLingui();
   const nameOf = usePlaceName();
@@ -179,9 +201,14 @@ function Rows({
     const open = !folds || folding.isOpen(entry.place.id);
     const groupId = `${uid}-${id}`;
     const name = entry.kind === 'place' ? nameOf(entry.place) : '';
+    const target = targetOf(entry, locationId);
     return (
       <li key={id}>
-        <div className={look.row} style={rowIndent(entry.depth)}>
+        <div
+          {...(target ? drop.props(target) : {})}
+          className={cn(look.row, DROP_TARGET)}
+          style={rowIndent(entry.depth)}
+        >
           {folds ? (
             <button
               type="button"
@@ -207,7 +234,14 @@ function Rows({
         {folds ? (
           <ul id={groupId} hidden={!open} className="m-0 grid list-none p-0">
             {open ? (
-              <Rows items={children} currentId={currentId} folding={folding} look={look} />
+              <Rows
+                items={children}
+                currentId={currentId}
+                folding={folding}
+                look={look}
+                locationId={locationId}
+                drop={drop}
+              />
             ) : null}
           </ul>
         ) : null}
@@ -230,6 +264,7 @@ export function PlaceTree({
 }) {
   const rows = useMemo(() => treeEntries(places, boxes), [places, boxes]);
   const folding = useFolding(places, boxes, currentId, locationId, rows);
+  const drop = useThingDrop(locationId);
   if (rows.length <= 1) return null;
   return (
     <details className="group rounded-[10px] border border-line bg-surface">
@@ -247,19 +282,23 @@ export function PlaceTree({
             currentId={currentId}
             folding={folding}
             look={LOOKS.outline}
+            locationId={locationId}
+            drop={drop}
           />
         </ul>
       </div>
+      {drop.sheet}
     </details>
   );
 }
 
 /**
  * The location's places as a panel beside the page (1.1, the maintainer's "railing" sidebar):
- * always open, the location heading it and the current place marked. Pages show it from 1280 px
- * (`useMediaQuery(DOCKED)`), and the collapsed outline below that. Each place folds (#358), and
- * the header folds or opens them all. Page's column gives it a width to drag and a rail to fold
- * to (#427, PageAside).
+ * always open, the location heading it and the current place marked. Pages show it from 1280 px,
+ * or from 768 px by choice (`usePlaceTreeBeside`, #505), and the collapsed outline otherwise.
+ * Each place folds (#358), and the header folds or opens them all. Page's column gives it a width
+ * to drag and a rail to fold to (#427, PageAside). It keeps its scroll from page to page and ends
+ * a tall tree with Back to top (#574, tree-scroll.ts).
  */
 export function PlacesPanel({
   places,
@@ -275,17 +314,24 @@ export function PlacesPanel({
   const { t } = useLingui();
   const rows = useMemo(() => treeEntries(places, boxes), [places, boxes]);
   const folding = useFolding(places, boxes, currentId, location.id, rows);
+  const drop = useThingDrop(location.id);
   const name = location.name;
+  const nav = useRef<HTMLElement>(null);
+  const { tall, toTop } = useTreeScroll(nav, location.id, currentId);
   return (
-    <nav aria-label={t`Places in ${name}`} className="grid gap-1">
+    <nav ref={nav} aria-label={t`Places in ${name}`} className="grid gap-1">
       {/* Stays in view as the rows scroll under it. The room at its start is for the column's
-          fold button (PageAside), which holds its place whether the panel is open or not. */}
-      <div className="sticky top-0 z-[1] flex items-center gap-1 bg-paper ps-10 pointer-coarse:ps-11">
+          fold button (PageAside), which holds its place whether the panel is open or not.
+          The name and Fold all wrap as a pair (#462, as the box rows since #431): the name asks
+          for its whole width first, so when both don't fit the button goes under it, at its
+          start, and the name keeps the line in whole words. overflow-wrap:anywhere is for a
+          word too long for that line. */}
+      <div className="sticky top-0 z-[1] flex flex-wrap items-center gap-x-1 bg-paper ps-10 pointer-coarse:ps-11">
         <Link
           to="/loc/$id"
           params={{ id: location.address ?? location.id }}
           aria-current={currentId === undefined ? 'page' : undefined}
-          className="flex min-h-10 min-w-0 flex-1 items-center rounded-lg px-2 font-semibold text-[14px] text-ink outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info aria-[current=page]:bg-sunken"
+          className="flex min-h-10 min-w-0 flex-auto items-center rounded-lg px-2 font-semibold text-[14px] text-ink outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info aria-[current=page]:bg-sunken"
         >
           <bdi className="[overflow-wrap:anywhere]">{name}</bdi>
         </Link>
@@ -297,8 +343,22 @@ export function PlacesPanel({
           currentId={currentId}
           folding={folding}
           look={LOOKS.panel}
+          locationId={location.id}
+          drop={drop}
         />
       </ul>
+      {drop.sheet}
+      {/* #574: one control after the last row, only when the tree is taller than its column. Its
+          room is there either way: the panel learns it is tall only after it is drawn, and a
+          scroll restored before then would stop short by the button's height. */}
+      <div className="flex h-10 items-center pointer-coarse:h-12">
+        {tall ? (
+          <Button variant="ghost" size="small" onPress={toTop} className="pointer-coarse:min-h-10">
+            <ChevronDownIcon aria-hidden="true" className="size-4 rotate-180" />
+            <Trans>Back to top</Trans>
+          </Button>
+        ) : null}
+      </div>
     </nav>
   );
 }
@@ -358,7 +418,7 @@ function EntryLink({
       aria-current={place.id === currentId ? 'page' : undefined}
       className={className}
     >
-      <TypeIcon icon={placeIcon(place)} className="size-4 shrink-0 text-ink-3" />
+      <PlaceIcon place={place} className="size-4 shrink-0 text-ink-3" />
       <bdi className="[overflow-wrap:anywhere]">{nameOf(place)}</bdi>
     </Link>
   );

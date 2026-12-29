@@ -63,13 +63,24 @@ some. Under **This month**, a bar per limit shows the spend so far.
 
 - **Capture** (Thing, Receipt, Label, Reading modes): one call per photo. Names, brands, models
   and types are filled in; prices, dates, serials and readings wait in the Inbox as suggested
-  values for you to accept. Each AI-filled draft carries a line such as "Read by qwen/qwen3.8-27b
-  (Groq), 2,502 tokens", with its cost and who paid.
+  values for you to accept. The type is one of yours or a built-in one, never a new one; when none
+  fits, it stays empty. Each AI-filled draft carries a line such as "AI, Groq, 2.5K tokens",
+  followed by its cost and who paid; tapping it opens the call's detail, with the full model id.
+  When AI finds nothing in a Thing photo, the thing's page and its Inbox draft say "AI found
+  nothing in this photo".
+  When the answer names things but none of them can be used, the thing's page says "Couldn't read
+  this photo, nothing in the answer could be used" and the Inbox says "Couldn't read this photo
+  (nothing in the answer could be used)", with **Re-run extraction** on the thing's page and
+  **Retry** in the Inbox.
 - **Several things in one photo** (Thing mode; Admin → Settings, off by default): the same one
   call names up to 12 things in the photo. The first fills in the capture's own draft and keeps
   the photo; each other one becomes a draft beside it, in the same place and batch, with its
   own picture cut from the photo, to confirm, merge or discard in the Inbox. How well the
   pictures are cut depends on the provider's boxes, so check a few drafts after turning it on.
+  A box is only needed to tell several things apart: one thing keeps its name, brand and the
+  rest even when its box is wrong. With several, a thing without a usable box is left out, and
+  a provider that gives every box in pixels (some local models do) ends with "Couldn't read this
+  photo".
 - **Room photos** (Room mode): one call per photo listing up to 60 objects, and for several
   photos one short text-only call that merges them. The objects become drafts in the room, each
   with its own picture ([Room photos](/users/room-photos/)).
@@ -125,8 +136,8 @@ still can't fit fails with "too large": a model or plan with a higher limit answ
 Kept's own summary, shown beside each provider:
 
 > Only a copy of the photo with location and camera data removed, never the original. The fixed
-> instructions and your location's languages. For the assistant, your question and the inventory
-> it looks up, within your role. Never secret fields.
+> instructions, your location's languages, and the names of your types and tags. For the assistant,
+> your question and the inventory it looks up, within your role. Never secret fields.
 
 A floor plan sends the same kind of copy (a PDF's first page drawn as a picture, with that page's
 text) and none of your location, room or floor names; the plan's own text is sent as data, and
@@ -168,6 +179,14 @@ To keep everything on your own hardware, run a model with Ollama and add it as a
 **OpenAI-compatible** provider with its base URL; Kept fills in nothing for this kind, so you name
 the models. An address on your private network has to be allowed by an instance admin in Admin →
 Settings first. Setup, memory and the Compose profile: [Ollama](/admin/ollama/).
+
+**How long Kept waits:** under **Advanced**, **Wait for an answer** is how long Kept waits for each
+answer from this provider: 10 to 240 seconds, 80 unless you change it. A local model that has to
+load before it answers may need longer. A call that runs out of time fails: a photo is tried twice
+more, then says "Couldn't read this photo (the provider took too long)". **Save and test** makes two
+calls one after the other, and each waits as long, so a proxy in front of Kept that ends requests
+sooner (nginx after 60 seconds unless told otherwise) cuts the test short. Search by meaning keeps
+its own 80 seconds.
 
 ## Turning AI off
 

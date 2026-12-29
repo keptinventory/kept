@@ -1,0 +1,147 @@
+---
+title: Inwentarz domowy na własnym serwerze
+description: "Otwartoźródłowy inwentarz domowy na własny serwer w Twoim homelabie: gdzie co leży, czym jest, kiedy mija termin. Mapa 3D, etykiety z kodem QR, gwarancje, aplikacja na telefon działająca offline."
+template: splash
+hero:
+  title: Inwentarz domowy na Twoim serwerze
+  tagline: Gdzie co leży. Czym jest. Kiedy mija termin.
+  actions:
+    - text: Zainstaluj
+      link: /pl/install/
+      variant: primary
+    - text: Wypróbuj Kept
+      link: /pl/try/kept/
+      variant: secondary
+    - text: Wypróbuj mapę
+      link: /pl/try/map/
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/keptinventory/kept
+      variant: minimal
+      icon: github
+---
+
+import Section from '../../../components/landing/Section.astro';
+import Cards from '../../../components/landing/Cards.astro';
+import Opened from '../../../components/landing/Opened.astro';
+import Integrations from '../../../components/landing/Integrations.astro';
+import HomeAssistantButton from '../../../components/HomeAssistantButton.astro';
+import Gallery from '../../../components/landing/Gallery.astro';
+import LoopClip from '../../../components/landing/LoopClip.astro';
+import clipDarkMp4 from '../../../assets/clips/map-add-tv-short-dark.mp4?url';
+import clipDarkPoster from '../../../assets/clips/map-add-tv-short-dark-poster.webp?url';
+import clipDarkWebm from '../../../assets/clips/map-add-tv-short-dark.webm?url';
+import clipMp4 from '../../../assets/clips/map-add-tv-short.mp4?url';
+import clipPoster from '../../../assets/clips/map-add-tv-short-poster.webp?url';
+import clipWebm from '../../../assets/clips/map-add-tv-short.webm?url';
+
+<Section title="Postaw telewizor na mapie" id="map-clip" split>
+  <Fragment slot="lede">Wybierz telewizor. Kształt bierze się z jego typu.</Fragment>
+  <LoopClip
+    light={{ webm: clipWebm, mp4: clipMp4, poster: clipPoster }}
+    dark={{ webm: clipDarkWebm, mp4: clipDarkMp4, poster: clipDarkPoster }}
+    width={960}
+    height={514}
+    label="Stawianie telewizora na mapie w przykładowym gospodarstwie domowym z Wypróbuj Kept: salon, Zmień układ, telewizor Samsung z listy, jego karta z kształtem Telewizor (na podstawie typu), potem Gotowe."
+    pause="Zatrzymaj klip"
+    play="Odtwórz klip"
+  />
+</Section>
+
+<Section eyebrow="Zajrzyj do Kept" title="Jeden inwentarz, na komputerze i w telefonie" id="opened" split>
+  <Fragment slot="points">
+    <li><span><strong>Start:</strong> co wymaga Twojej uwagi, na pierwszy rzut oka.</span></li>
+    <li><span><strong>Lokalizacje:</strong> pomieszczenia, półki, pudełka. Każda z własną mapą.</span></li>
+    <li><span><strong>Telefon:</strong> dodawanie, skanowanie, wyszukiwanie. Także offline.</span></li>
+  </Fragment>
+  <Opened
+    desktopAlt="Ekran Start w Kept na komputerze: Pierwsze kroki, kafelki Wymaga uwagi od Po terminie do Dawno niewidziane, lokalizacje z podglądem mapy, skróty i Statystyki"
+    phoneAlt="Ekran Start w Kept na telefonie: Pierwsze kroki, kafelki Wymaga uwagi i skróty, nad paskiem kart z przyciskiem Dodawanie"
+  />
+</Section>
+
+<Section eyebrow="Funkcje" title="Co potrafi inwentarz domowy" id="features">
+  <Cards
+    compact
+    heading="h3"
+    items={[
+      { icon: 'map', title: 'Mapa 3D', body: 'Piętra, pomieszczenia, meble. Pinezki przy tym, co wymaga uwagi.', href: '/pl/users/location-map/' },
+      { icon: 'places', title: 'Pomieszczenia i pudełka', body: 'Miejsca w miejscach. Przenieś pudełko, a jego zawartość przejdzie razem z nim.', href: '/pl/users/everyday-use/#lokalizacje-pomieszczenia-i-pudełka' },
+      { icon: 'qrcode', title: 'Etykiety z kodem QR', body: 'Krótki identyfikator na wszystkim. Zeskanuj pudełko i zobacz, co jest w środku.', href: '/pl/users/everyday-use/#krótkie-identyfikatory-i-etykiety' },
+      { icon: 'schedule', title: 'Gwarancje i serwisy', body: 'Według daty lub odczytu licznika. W kolejności, w jakiej wygasają.', href: '/pl/users/everyday-use/#przypomnienia-i-powiadomienia' },
+      { icon: 'phone', title: 'Aplikacja na telefon, offline', body: 'Dodawaj, skanuj i szukaj bez zasięgu. Synchronizacja później.', href: '/pl/users/phone-app/' },
+      { icon: 'insurance', title: 'Raporty dla ubezpieczyciela', body: 'Zdjęcia, numery seryjne, paragony. PDF i pakiet dla ubezpieczyciela.', href: '/pl/users/everyday-use/#raporty-spis-ubezpieczenie-i-roszczenia' },
+      { icon: 'lending', title: 'Pożyczanie', body: 'Komu i do kiedy. Osoba, która pożycza od Ciebie, nie potrzebuje konta.', href: '/pl/users/lending/' },
+      { icon: 'moving', title: 'Przeprowadzka', body: 'Ponumerowane pudełka, śledzone w furgonetce, rozpakowywane skanem.', href: '/pl/users/moving/' },
+      { icon: 'tool', title: 'Zestawy i przekazania', body: 'Pożycz pudełko ze wszystkim w środku. Każdy przedmiot wraca osobno.', href: '/pl/users/kits/' },
+    ]}
+  />
+  <details class="kd-more">
+    <summary>Jeszcze pięć</summary>
+    <Cards
+      compact
+      heading="h3"
+      items={[
+        { icon: 'vehicle', title: 'Pojazdy i maszyny', body: 'Odczyty, serwisy, paliwo, koszty.', href: '/pl/users/everyday-use/#pojazdy-i-maszyny' },
+        { icon: 'stock', title: 'Zapasy i materiały eksploatacyjne', body: 'Minimum dla każdego przedmiotu. Powiadomienie, gdy się kończy.', href: '/pl/users/everyday-use/#pojazdy-i-maszyny' },
+        { icon: 'condition', title: 'Protokoły stanu', body: 'Wprowadzenie, wyprowadzenie, pomieszczenie po pomieszczeniu. Ze zdjęciami.', href: '/pl/users/everyday-use/#protokoły-stanu-wynajem' },
+        { icon: 'insights', title: 'Statystyki', body: 'Wydatki według lat, wartość według miejsc. Nigdy szacowane.', href: '/pl/users/everyday-use/#statystyki' },
+        { icon: 'language', title: 'W Twoim języku', body: 'العربية, Deutsch, English, Español, Français, Italiano, Polski, Українська, Tiếng Việt, 简体中文.', href: '/pl/users/first-run/#6-język-i-motyw' },
+      ]}
+    />
+  </details>
+  <p><a href="/pl/users/features/">Wszystkie funkcje →</a></p>
+</Section>
+
+<Section eyebrow="Integracje" title="Co trafia do Kept" id="integrations">
+  <Integrations />
+  <p class="kd-ha-row"><HomeAssistantButton /></p>
+</Section>
+
+<Section eyebrow="Rozejrzyj się" title="Ekrany" id="screens">
+  <Gallery
+    label="Ekrany Kept z jego przykładowego gospodarstwa domowego"
+    items={[
+      { name: 'claude-mcp', title: 'Claude przez MCP', caption: 'Poproś Claude o dodanie przedmiotu. Trafi do właściwego pomieszczenia, z marką, modelem i numerem seryjnym.', alt: 'Claude Code: „Add my TV to the Living room: Samsung QE55Q80C, serial number 0B7H3CJT500123” i odpowiedź, że telewizor jest w Kept w Home › Living room' },
+      { name: 'place', title: 'Pomieszczenie', caption: 'Kuchnia: co w niej jest, co zostało wycofane, jej dokumenty.', alt: 'Pomieszczenie Kitchen w Kept: baterie AA, gaśnica i stary czajnik oznaczony jako wycofany' },
+      { name: 'search-phone', title: 'Szukaj', caption: 'Wystarczy fragment nazwy. Przy każdym wyniku widać, gdzie jest, aż do pudełka.', alt: 'Wyszukiwanie „cable” na telefonie: pudełko z kablami i kabel HDMI, każdy z typem, ścieżką i etykietą' },
+      { name: 'capture-phone', title: 'Dodawanie', caption: 'Jedno zdjęcie na przedmiot, prosto do wybranego miejsca. Nazwę nadasz później.', alt: 'Ekran dodawania na telefonie, aparat skierowany na opisane pudełko na regale w garażu' },
+      { name: 'inbox', title: 'Odebrane', caption: 'To, co czeka na Twoją decyzję: szkice, paragon bez waluty, dziwny odczyt licznika.', alt: 'Odebrane w Kept: odczyt licznika samochodu niższy niż poprzedni, z możliwymi rozwiązaniami' },
+      { name: 'labels', title: 'Etykiety', caption: 'Przedmioty bez wydrukowanej etykiety. Podgląd Twoich arkuszy etykiet przed drukiem.', alt: 'Drukowanie etykiet: sześć przedmiotów w Home bez wydrukowanej etykiety, na arkuszu A4 z 24 etykietami, każda z kodem QR, nazwą, miejscem i krótkim identyfikatorem' },
+      { name: 'expiring', title: 'Wygasające', caption: 'Gwarancje, ubezpieczenie, umowa najmu, gaśnica. W kolejności, w jakiej wygasają.', alt: 'Lista Wygasające: ubezpieczenie domu wkrótce wygasa, potem gwarancje, gaśnica i umowa najmu' },
+      { name: 'vehicles', title: 'Pojazdy', caption: 'Ostatni odczyt, następny serwis, termin licencji, zużycie paliwa.', alt: 'Pojazdy: samochód, agregat prądotwórczy i drugi samochód, z odczytami liczników i tym, co ma termin' },
+      { name: 'lending', title: 'Pożyczanie', caption: 'Komu co pożyczasz. Co masz pożyczone od innych. Co jest po terminie.', alt: 'Pożyczanie: wiertarka pożyczona komuś, dwa dni po terminie, i pożyczona drabina' },
+      { name: 'assistant', title: 'Asystent', caption: 'Zapytaj, gdzie coś jest. Odpowiedź wskazuje, co znalazła; zmiany czekają na Ciebie.', alt: 'Asystent odpowiada, gdzie jest kabel HDMI, wskazując kabel i jego pudełko, z przeniesieniem do potwierdzenia' },
+      { name: 'connections', title: 'Połączenia', caption: 'Tokeny dla aplikacji AI i skryptów, każdy ograniczony do wybranych lokalizacji. Webhooki.', alt: 'Ustawienia Połączenia: dwa tokeny osobiste, jedna połączona aplikacja i webhooki' },
+      { name: 'track', title: 'Co śledzić', caption: 'Dla każdej lokalizacji: Podstawowy, Domowy albo Pełny. Potem każdy moduł osobno.', alt: 'Ustawienia Co śledzić dla lokalizacji: wybrany wariant Domowy, z włączonymi modułami' },
+    ]}
+  />
+</Section>
+
+<Section eyebrow="Działa u Ciebie" title="Otwarty kod, Twój homelab, Twoje dane" id="trust">
+  <Cards
+    compact
+    heading="h3"
+    items={[
+      { icon: 'license', title: 'Otwarty kod', body: 'AGPL-3.0. Kod i wydania na GitHubie.', href: 'https://github.com/keptinventory/kept' },
+      { icon: 'server', title: 'Na własnym serwerze', body: 'Jeden kontener i Postgres. Przetestowany na 1 GB i 1 rdzeniu.', href: '/pl/install/hardware/' },
+      { icon: 'private', title: 'Bez telemetrii', body: 'AI opcjonalnie. Twój dostawca albo żaden.', href: '/pl/admin/security-model/#co-opuszcza-serwer' },
+      { icon: 'signature', title: 'Podpisane wydania', body: 'Podpisy cosign i SBOM.', href: '/pl/admin/verify-release/' },
+      { icon: 'backup', title: 'Nocne kopie zapasowe', body: 'Szyfrowany restic. Dysk, S3 lub SFTP.', href: '/pl/admin/backups/' },
+      { icon: 'book', title: 'Czytelne bez Kept', body: 'Strony WWW i arkusze w każdej kopii zapasowej.', href: '/pl/admin/read-with-restic/' },
+    ]}
+  />
+</Section>
+
+<Section eyebrow="Znajdź drogę" title="Od czego zacząć">
+  <Cards
+    compact
+    columns={4}
+    items={[
+      { icon: 'people', title: 'Używaj Kept', body: 'Instalacja, pierwsze logowanie, codzienność.', href: '/pl/users/first-run/' },
+      { icon: 'server', title: 'Administruj Kept', body: 'Konfiguracja, aktualizacje, zestaw odzyskiwania.', href: '/reference/configuration/' },
+      { icon: 'code', title: 'Buduj na Kept', body: 'Architektura, API, MCP, synchronizacja.', href: '/developers/architecture/' },
+      { icon: 'tool', title: 'Rozwijaj Kept', body: 'Wydania, podpisywanie, triaż, decyzje.', href: '/maintainers/releasing/' },
+    ]}
+  />
+</Section>

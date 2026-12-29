@@ -188,7 +188,7 @@ function FieldForm({
         <div className="grid gap-1 text-small text-ink-2">
           <span>
             <Trans>
-              Key <span className="font-mono text-ink">{editing.key}</span> ·{' '}
+              Key <span className="font-mono text-ink">{editing.key}</span>,{' '}
               {kindLabels[editing.kind]}
             </Trans>
           </span>

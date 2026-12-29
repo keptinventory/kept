@@ -36,6 +36,8 @@ export type GNode = {
   /** The floor it is on (itself for a floor), or null. */
   floorId: string | null;
   depth: number;
+  /** The location's own icon (#393), on the root only; absent or null: the house. */
+  icon?: string | null;
 };
 
 export type GraphTree = {
@@ -79,8 +81,12 @@ function node(
 }
 
 /** The tree of `view`, under a root named for the location. */
-export function buildTree(view: GraphView, location: { id: string; name: string }): GraphTree {
+export function buildTree(
+  view: GraphView,
+  location: { id: string; name: string; icon?: string | null | undefined },
+): GraphTree {
   const root = node(location.id, 'location', location.name, { shortCode: null });
+  root.icon = location.icon ?? null;
   const byId = new Map<string, GNode>([[root.id, root]]);
   const placeById = new Map(view.places.map((p) => [p.id, p]));
   const isFloor = (id: string | null) => {

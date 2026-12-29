@@ -26,8 +26,7 @@ deployment separato non richiede override del healthcheck.
 **Admin → Stato** mostra ciò che richiede attenzione: il kit di ripristino, la posta, i job in background falliti, la
 scansione dei promemoria e i backup: l'età del backup, l'ultimo drill di ripristino, il versioning del
 bucket, lo spazio su disco, il rilascio e le sue migrazioni, il controllo aggiornamenti, HTTPS e
-i connettori. Gli avvisi admin raggiungono gli admin dell'istanza nell'app, via mail e via push;
-ciascuno si risolve quando la sua causa si risolve.
+i connettori. Gli avvisi admin sono elencati in **Admin → Avvisi** e raggiungono ogni admin dell'istanza sui canali che ha scelto ([notifiche](/it/admin/notifications/)); ciascuno si risolve quando la sua causa si risolve.
 
 ## Metriche
 
@@ -43,7 +42,7 @@ token (`Authorization: Bearer <token>`); senza la variabile, il percorso non esi
 | `kept_backup_last_success_timestamp_seconds` | quando è terminato l'ultimo backup valido (0 prima del primo) |
 | `kept_backup_last_run_status{status}` | 1 per lo stato dell'ultima esecuzione completata, 0 per gli altri |
 | `kept_disk_used_ratio{volume}` | quanto sono pieni il disco dei dati e una destinazione di backup su directory |
-| `kept_update_available` | 1 quando il controllo aggiornamenti ha visto un rilascio più recente |
+| `kept_update_available` | 1 quando il controllo aggiornamenti ha visto un rilascio più recente di quello in esecuzione |
 
 Nessuna etichetta contiene mai un percorso o una destinazione. Un database che non risponde lascia fuori le righe
 di backup, disco e aggiornamento; lo scrape stesso riesce comunque.

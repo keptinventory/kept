@@ -453,7 +453,7 @@ describe('kept admin seed --scenario households', () => {
     expect(text).toContain(`Every password is: ${SEED_PASSWORD}`);
     expect(text).toContain('ibrahim@kept.test');
     expect(text).toContain('peter (username)');
-    expect(text).toMatch(/Ibrahim\s+ibrahim@kept\.test\s+instance admin · Home: owner/);
+    expect(text).toMatch(/Ibrahim\s+ibrahim@kept\.test\s+instance admin, Home: owner/);
     expect(text).toMatch(/Louis\s+louis@kept\.test\s+Home: member until \d{4}-\d{2}-\d{2}/);
     expect(text).toMatch(/Garage: 5 places, 12 things/);
 

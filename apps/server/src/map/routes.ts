@@ -28,7 +28,7 @@ import { MapViewSchema, mapView } from './view.js';
 // Floor plan to map (1.14.3, D266; floor-plans.ts):
 // POST /api/v1/locations/:id/floor-plans {fileId, sha256?, turn?} → 201 FloorPlanView
 // GET  /api/v1/floor-plans/:id → FloorPlanView (members and up)
-// POST /api/v1/floor-plans/:id/retry · /discard · /apply
+// POST /api/v1/floor-plans/:id/retry, /discard, /apply
 
 const Params = z.object({ id: z.uuid() });
 

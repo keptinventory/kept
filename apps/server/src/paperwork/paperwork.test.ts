@@ -188,10 +188,11 @@ describe('expiring documents: create, read, list', () => {
   it('makes a document on a thing, a place and the location itself, audited', async () => {
     const kitchen = await place(db, home, 'Kitchen');
     const boiler = await createThing(t, ibrahim, home, { name: 'Boiler', placeId: kitchen });
+    // Far-future expiries: the state is read against the real date, so a near one turns expiring.
     const onThing = await createDoc(ibrahim, {
       subject: { thingId: boiler.id },
       kind: 'inspection',
-      expiresOn: '2027-03-01',
+      expiresOn: '2099-03-01',
     });
     expect(onThing).toMatchObject({
       locationId: home.id,
@@ -560,7 +561,7 @@ describe('the paperwork library', () => {
     const lease = await createDoc(ibrahim, {
       subject: { locationId: home.id },
       kind: 'lease',
-      expiresOn: '2027-06-30',
+      expiresOn: '2099-06-30',
     });
     const file = await pdf(home, ibrahim, 'Tenancy agreement. The landlord Murdock lets the flat.');
     await attach(ibrahim, home, file, { expiringDocumentId: lease.id }, 'document');
@@ -572,7 +573,7 @@ describe('the paperwork library', () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({
       subject: { type: 'location', id: home.id },
-      expiring: { id: lease.id, kind: 'lease', expiresOn: '2027-06-30', state: 'ok' },
+      expiring: { id: lease.id, kind: 'lease', expiresOn: '2099-06-30', state: 'ok' },
     });
     expect(found[0]?.snippet).toContain('landlord Murdock');
     // By the subject's name too.

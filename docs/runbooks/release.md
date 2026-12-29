@@ -161,7 +161,9 @@ and the docs site's `install/home-assistant.md`.
 
 The app's AppArmor profile (`homeassistant/kept/apparmor.txt`) is enforced (since 1.14.3, after a
 Home Assistant OS VM run with zero denials through setup, backups, an uninstall and restore, a
-reboot, updates and photo uploads). A change that adds a feature touching files, processes or
+reboot, updates and photo uploads). CI and the release smoke load every native module and make a PDF
+under it on both CPU types (`scripts/smoke-ha-image.sh`, #778); the start script, Postgres and the
+backup run under it on Home Assistant OS only. A change that adds a feature touching files, processes or
 capabilities is checked the same way before release: `journalctl _TRANSPORT="audit" -g
 'apparmor="DENIED"'` empty for the app's profile. A denial is a missing rule: add the narrowest one
 and run again.
@@ -195,7 +197,9 @@ pull request.
    First write the **highlights**: 2–4 bullets, each led by a bold sentence, with the pull request
    or issue it came from, in an ignored file (under `.tmp/`). They open the
    release page and the Discord post; without the file there is no Highlights section, and nothing
-   is written for you. `gh` must be signed in (any account; read-only queries): it adds
+   is written for you. A release of fixes only may skip them: What's new then shows a short card,
+   "Fixes and small improvements", with the notes (`.tmp/release/release-pr.sh` still asks for the
+   file, so call `changelog.mjs` without `--highlights` for such a release). `gh` must be signed in (any account; read-only queries): it adds
    "closes #N, reported by @x" to each change's line and the Contributors line. Without it the
    section is still written, with a warning and neither.
 
@@ -264,14 +268,25 @@ pull request.
    ```
 
 **The release page** (`scripts/release/compose-notes.mjs`, run by `release.yml`'s "The GitHub
-release" step) is, in order: **Highlights** (from the section); **What's changed**, the
+release" step) is, in order: **Highlights** (from the section, each with its picture from the tag's
+`apps/web/public/whats-new/X.Y.Z/`; a clip shows its still); **What's changed**, the
 user-facing groups, then Documentation and Behind the scenes (features and fixes on an internal
 scope: `e2e`, `test`, `ci`, `release`, `build`, `deps-dev`) folded in `<details>`; **Upgrade**, the
 image on GHCR and Docker Hub, Compose, the chart, and whether the database changes (a migration
 `.sql` added or changed since the previous tag); **Contributors**, the section's @handles, from which
 GitHub draws the avatars; the **Full changelog** compare link; and the whole release record,
-folded. `docs/releases/X.Y.Z.md` stays the record alone. `discord.yml` posts the Highlights (or,
-without them, What's changed without the folded parts). Preview it before tagging:
+folded. `docs/releases/X.Y.Z.md` stays the record alone. `discord.yml` posts one
+card (`scripts/release/discord-post.mjs`): each highlight's title and first sentence with its
+picture or clip under it (or, without highlights, a short list of what changed), so **the first
+sentence of a highlight has to say it all**. Preview the words before tagging; it posts nothing:
+
+```sh
+echo '{"name":"Kept X.Y.Z","url":"https://github.com/keptinventory/kept/releases","isPrerelease":false}' >.tmp/release.json
+node scripts/release/discord-post.mjs --version X.Y.Z --changelog CHANGELOG.md --release .tmp/release.json \
+  --media apps/web/public/whats-new/X.Y.Z --role 0 --out .tmp/discord
+```
+
+Preview the page before tagging:
 
 ```sh
 node scripts/release/compose-notes.mjs --version X.Y.Z --from vPREVIOUS --section <(awk '/^## X.Y.Z /{on=1;print;next} on&&/^## /{exit} on' CHANGELOG.md) \
@@ -286,7 +301,22 @@ re-run it: "Re-run all jobs" on the run's page, or `gh workflow run release.yml 
 keptinventory/kept -f tag=vX.Y.Z`. Nothing is tagged until both architectures passed and the
 signature verified, so a failed run leaves only untagged digests behind (GHCR's untagged versions;
 delete them in the package settings if you like). After a failure in **publish** only, "Re-run
-failed jobs" re-runs publish alone with the build jobs' digests: no rebuild.
+failed jobs" re-runs publish alone with the build jobs' digests: no rebuild. It keeps what the first
+run already published (the images, their tags, the chart), after checking that it is the same image,
+and does the rest. Don't use "Re-run all jobs" then: the build jobs refuse a published version.
+
+A re-run uses the scripts of the release's own tag. If those can't finish it (1.14.16 and earlier
+stop at "already published"), publish the missing chart with main's scripts, then do the rest by
+hand:
+
+```sh
+gh workflow run chart.yml -R keptinventory/kept -f version=X.Y.Z      # the chart, signed
+gh workflow run dockerhub.yml -R keptinventory/kept -f version=X.Y.Z  # the Docker Hub copy
+```
+
+Then the GitHub release: write the record from the run's log and the chart's digest (the previous
+`docs/releases/*.md` is the model), compose the page with `compose-notes.mjs`, and `gh release
+create` as in the table below. A release made by hand is announced by `discord.yml` itself.
 
 The chart's version is the release's: release X.Y.Z publishes chart X.Y.Z with
 appVersion X.Y.Z, set by `helm package --version --app-version` at package time
@@ -294,7 +324,8 @@ appVersion X.Y.Z, set by `helm package --version --app-version` at package time
 `charts/kept/Chart.yaml`, which stays `0.0.0-dev` for both (`check-helm.sh` fails otherwise). Each
 published chart pins one image digest, so every release needs a new chart version anyway; a chart
 change ships with the next release. The release still refuses a chart version the registry already
-holds, before it builds anything and again before the push. Charts 0.1.0 and 0.2.0 (Kept 0.9.0 and
+holds, before it builds anything and again before the push (a publish job run again keeps it instead,
+if its files are the ones this commit makes). Charts 0.1.0 and 0.2.0 (Kept 0.9.0 and
 1.0.0) predate the rule; 1.0.0-rc.1 failed on exactly this, its chart version already taken.
 
 ## From the laptop (the fallback)
@@ -405,11 +436,12 @@ exercise the later stages meanwhile, a dry run (never a release) can smoke with 
 |---|---|---|
 | preflight (workflow) | signing half set up, an unsigned `1.0.0`+, the GitHub release exists | Finish W1 (or undo it, before 1.0); delete the stray release, or release the next version |
 | preconditions | "already published", "not newer than", "not on origin/main" | Release the next version; push `main` before the tag (W4) |
-| build | `ERR_PNPM_BROKEN_METADATA_JSON` / a registry timeout in an install (mostly the laptop's emulated amd64) | Retried once automatically; else re-run the workflow (or, on the laptop, run again on a quieter machine) |
+| build | `ERR_PNPM_BROKEN_METADATA_JSON` / a registry timeout in an install (mostly the laptop's emulated amd64), or a download that breaks off or comes back wrong (`digest mismatch`) | Retried once automatically; else re-run the workflow (or, on the laptop, run again on a quieter machine) |
 | build, push | `denied` / `permission_denied` from ghcr.io | W3: the package isn't linked to the repository; give it Write in "Manage Actions access" |
 | verify | `/readyz` not 200 in time | The workflow allows 180 s (native); on the laptop, amd64 is emulated: `KEPT_RELEASE_BOOT_TIMEOUT=600`. The smoke's log is `smoke-<arch>.log` in the work directory (`.tmp/release/X.Y.Z/`); the build job prints its last 30 lines |
 | publish, join | "the joined index has linux/… but the build job smoked …" | Never expected (imagetools copies manifests as they are). Re-run all jobs; if it repeats, release from the laptop and report it |
 | sign | `COSIGN_PASSWORD` wrong, or no registry login for cosign | W1 (the secret), M1–M2 on the laptop |
 | chart | "chart X.Y.Z is already published" | Release the next version (the chart's version is the release's; never bump `Chart.yaml`) |
+| chart, sign | "helm push failed 4 times", "cosign verify failed" right after signing: the registry (1.14.16) | "Re-run failed jobs"; if the tag's scripts can't resume, `chart.yml` (above) |
 | tarballs | a failed build or smoke of a tarball, or the signing | The release is out without its tarballs: "When the tarballs job fails", above |
 | GitHub release | the last step failed after everything was published | The notes are in that step's log: save them to a file, then `gh release create vX.Y.Z --verify-tag --title "Kept X.Y.Z" --notes-file <file>`, attaching `THIRD-PARTY-NOTICES.txt` (`docker run --rm --entrypoint cat ghcr.io/keptinventory/kept:X.Y.Z /app/THIRD-PARTY-NOTICES.txt`) |

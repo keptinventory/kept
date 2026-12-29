@@ -7,7 +7,7 @@ Kept se souvient de qui possède vos affaires. Prêtez la perceuse à un voisin 
 ## L'activer
 
 Le prêt est un module : **Paramètres du lieu → Ce que vous suivez → Prêts**. Il fait partie des
-réglages préconfigurés **Foyer** et **Terminer**. Le nouveau lieu Personnel d'un compte commence sur
+réglages préconfigurés **Foyer** et **Complet**. Le nouveau lieu Personnel d'un compte commence sur
 **Essentiel**, donc activez-le là si vous prêtez depuis Personnel
 ([modules et présets](/fr/users/modules/)).
 

@@ -20,7 +20,7 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
-import { decimalOf } from '@/components/services/fields';
+import { decimalOf } from '@/components/things/form-model';
 import { TextField } from '@/components/ui/text-field';
 import { useFormat } from '@/lib/format';
 import { useMeterUnit } from '@/lib/units';
@@ -175,8 +175,8 @@ export function ReadingField({
   );
 }
 
-/** A value typed in either digits, as the API's decimal: `''` for none, null when it isn't one
- * (at most 3 decimals, numeric(14,3)). */
+/** A value typed in the reader's format (`decimalOf`), as the API's decimal: `''` for none, null
+ * when it isn't one (at most 3 decimals, numeric(14,3)). */
 export function readingValueOf(s: string): string | null {
   const d = decimalOf(s);
   if (d === null || d === '') return d;

@@ -46,7 +46,9 @@ export function SplitSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   const save = async () => {
     const n = parseNumber(count);
     if (n === null || !Number.isInteger(n) || n < 1 || n >= thing.quantity) {
-      setError(t`Between 1 and ${fmt.num(thing.quantity - 1)}.`);
+      const min = fmt.num(1);
+      const max = fmt.num(thing.quantity - 1);
+      setError(t`Between ${min} and ${max}.`);
       return;
     }
     setBusy(true);

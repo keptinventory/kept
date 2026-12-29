@@ -6,7 +6,8 @@
 //        [--from <previous tag>] [--to <ref>] [--image <repo>] [--mirror <repo>|''] [--chart <oci ref>]
 //        [--repo-url <url>] [--out <file>]
 //
-// The page, in order: Highlights; What's changed (the user-facing groups, then documentation and
+// The page, in order: Highlights, each with its picture (a clip's still: GitHub plays no video from
+// a repository); What's changed (the user-facing groups, then documentation and
 // behind-the-scenes work folded away); Upgrade (the image on both registries, Compose, the chart,
 // and whether the database changes: a migration .sql added or changed between --from and --to);
 // Contributors; the full changelog link; and the whole release record, folded.
@@ -20,6 +21,23 @@ export const FOLDED = ['Documentation', 'Behind the scenes'];
 const MIGRATION = /^apps\/server\/migrations\/[^/]+\.sql$/;
 /** A highlight's media line, as changelog.mjs writes it (or bare, as the highlights file has it). */
 const WHATS_NEW_MEDIA = /^\s*(?:<!-- whats-new .*-->|!\[[^\]]*\]\([^)]*\))\s*$/;
+/** The file it names; a clip has a .webp still of the same name (scripts/record-whats-new.mjs). */
+const MEDIA_FILE = /!\[[^\]]*\]\(([a-z0-9][a-z0-9-]*)\.(?:webp|mp4)\)/;
+
+/**
+ * The highlights with each media line as its picture, from the release's own tag: main keeps only
+ * the latest release's files (scripts/whats-new-keep.mjs).
+ */
+function withPictures(highlights, folder) {
+  let title = '';
+  return highlights.split('\n').flatMap((line) => {
+    title = /^- \*\*([^*]+?)[.:]?\*\*/.exec(line)?.[1] ?? title;
+    if (!WHATS_NEW_MEDIA.test(line)) return [line];
+    const name = MEDIA_FILE.exec(line)?.[1];
+    const alt = title.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    return name ? ['', `  <img src="${folder}/${name}.webp" alt="${alt}" width="720">`, ''] : [];
+  });
+}
 
 /** A CHANGELOG section → { preamble, groups: [[title, text]] }, its "## X.Y.Z (date)" line dropped. */
 export function parseSection(section) {
@@ -55,13 +73,9 @@ export function composeBody({
   const out = [];
   const block = (...lines) => out.push(...lines, '');
 
-  // A highlight's media for What's new in Kept (a `<!-- whats-new … -->` line, changelog.mjs) is
-  // the app's, not the page's.
-  const highlights = take('Highlights')
-    ?.split('\n')
-    .filter((l) => !WHATS_NEW_MEDIA.test(l))
-    .join('\n');
-  if (highlights) block('## Highlights', '', highlights);
+  const highlights = take('Highlights');
+  const media = `${repoUrl}/raw/refs/tags/v${version}/apps/web/public/whats-new/${version}`;
+  if (highlights) block('## Highlights', '', ...withPictures(highlights, media));
 
   block("## What's changed");
   const open = groups.filter(([t]) => ![...FOLDED, 'Highlights', 'Contributors'].includes(t));

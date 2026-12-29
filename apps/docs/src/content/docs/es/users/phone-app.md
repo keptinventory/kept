@@ -37,7 +37,7 @@ La copia nunca contiene valores secretos ni datos de contacto de personas. El di
 Lo que haces sin conexión entra en una cola y se envía cuando el teléfono vuelve a estar en línea. Una línea bajo el encabezado aparece solo cuando hay algo que decir:
 
 - **Sin conexión, 12 esperando para sincronizar**, o **Sin conexión, según la última sincronización, 14:02**.
-- Los objetos nuevos muestran **ID pendiente** hasta que el servidor les da su ID corto; las etiquetas para ellos se pueden imprimir cuando llegue (Etiquetas ofrece **Imprimir etiquetas pendientes**).
+- Los objetos nuevos muestran **ID pendiente** hasta que el servidor les da su ID corto; las etiquetas para ellos se pueden imprimir cuando llegue (Etiquetas ofrece **Imprimir etiquetas pendientes**). Un objeto al que le pegas una etiqueta preimpresa en su lugar sale de esa lista cuando se sincroniza la reclamación.
 - **En iPhone, la cola avanza solo mientras Kept está abierto**: la línea dice **Abrir para terminar de sincronizar (12)**. Deja Kept abierto en pantalla un momento cuando vuelvas a estar en línea.
 - **Actualizar Kept para terminar de sincronizar** significa que el servidor es más nuevo que la aplicación: recarga. La cola se conserva.
 - **Este navegador puede borrar la copia sin conexión de Kept tras semanas sin usarse**: el teléfono rechazó el almacenamiento permanente de Kept. Abre Kept de vez en cuando para que sincronice.
@@ -53,6 +53,11 @@ Lo que haces sin conexión entra en una cola y se envía cuando el teléfono vue
 - **Capturar** mantiene la cámara abierta para una toma tras otra. **Galería** selecciona varias fotos a la vez; cada una se convierte en borrador. Si la cámara está bloqueada, Kept explica cómo permitirla, y con HTTP sin cifrar Capturar recurre a elegir archivos.
 - Las fotos de iPhone en HEIC se conservan como originales; si alguna no se puede previsualizar, dice **Vista previa no disponible** y nunca se rechaza.
 - **Compartir en Kept**: en Android y en Chrome de escritorio, la aplicación instalada aparece en la hoja de compartir, por lo que un recibo o PDF de otra aplicación llega a Capturar. iPhone no permite que las aplicaciones web aparezcan en la hoja Compartir: guarda el archivo y luego usa **Galería** en Capturar.
+- **Accesos directos**: mantén pulsado el icono de la aplicación instalada en Android (o haz clic
+  derecho en él en un ordenador) para **Scan** y **Scan session**, que abren el escáner al momento.
+  En Android un acceso directo se puede arrastrar a la pantalla de inicio como icono propio. Sin
+  sesión, primero inicias sesión y llegas al escáner. Sus nombres quedan en inglés, sea cual sea tu
+  idioma. El iPhone no ofrece accesos directos para aplicaciones web.
 - **Escanear** lee las etiquetas de Kept y los códigos de barras de productos, también sin conexión, desde la copia del teléfono, y los códigos Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 y Aztec; un número de serie o una etiqueta de activo abre su objeto cuando estás en línea. La lista completa:
   [IDs cortos y etiquetas](/es/users/everyday-use/#ids-cortos-y-etiquetas).
 - **Sugerir dónde estoy**, un interruptor en el selector de lugar de Capturar, compara tu posición

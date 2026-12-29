@@ -5,14 +5,14 @@
 #   docker buildx build --platform linux/arm64 --load \
 #     --build-arg REVISION=$(git rev-parse HEAD) --build-arg VERSION=1.2.3 -t kept:dev .
 #
-# One image for every role (KEPT_ROLE = all · web · worker) and for the one-shot `kept migrate`.
+# One image for every role (KEPT_ROLE = all, web, worker) and for the one-shot `kept migrate`.
 # `--target ha` builds the Home Assistant app's image instead (D272, at the end of this file): Kept
 # with its own Postgres 18 and pgvector, published as ghcr.io/keptinventory/kept-ha.
 # `--target unraid` builds the same without Home Assistant, settings from the environment, for
 # Unraid and a plain `docker run`: ghcr.io/keptinventory/kept-unraid.
 # It runs as uid 10001 (user `kept`) with a read-only root filesystem: the only writable paths are
 # /data (local file storage), /config (first-boot keys, D193), /owner (the database owner's
-# password, which Compose's bootstrap writes and only migrate mounts) and /tmp.
+# password, which Compose's bootstrap writes and migrate and kept mount read-only) and /tmp.
 #
 # Both installs share the pnpm store and pnpm's cache directory as BuildKit cache mounts, so a warm
 # build reuses downloaded packages. (The lockfile's supply-chain check still asks the registry for
@@ -60,7 +60,8 @@ ARG VERSION=0.0.0-dev
 RUN pnpm --filter @kept/shared build \
  && pnpm --filter @kept/mcp build \
  && pnpm --filter @kept/server build \
- && KEPT_VERSION="${VERSION}" pnpm --filter @kept/web build
+ && KEPT_VERSION="${VERSION}" pnpm --filter @kept/web build \
+ && node scripts/third-party-notices.mjs --collect apps/web --also tailwindcss --out web-packages.json
 # In the repo @kept/shared and @kept/mcp (the tool contracts) export their TypeScript
 # source (for tsx, vitest and vite); at runtime node needs the compiled files. Apply each one's
 # publishConfig the way a publish would. drizzle-kit's `meta/*_snapshot.json` are for generating
@@ -118,9 +119,6 @@ RUN apt-get update \
  && bunzip2 /restic.bz2 \
  && chmod 0755 /restic \
  && /restic version
-# Its licence (BSD-2-Clause) at the release's tag, by its recorded checksum.
-ADD --checksum=sha256:6f08a01a9fab5b24e139a09f15cc24a73087c7bc09e3bacf099fdf2d767bf897 \
-    https://raw.githubusercontent.com/restic/restic/v0.19.1/LICENSE /restic-LICENSE
 
 # ---------------------------------------------------------------------------------------------
 # The operating system the runtime gets, flattened into one layer below. `os-base` is what both
@@ -131,15 +129,21 @@ FROM ${NODE_IMAGE} AS os-base
 
 # pg_dump and pg_restore for backups and `kept admin backup | restore` (D207). They must be
 # the database's major version, 18 (an older pg_dump refuses a newer server), and Debian
-# bookworm's own client is 15, so they come from PGDG: the key pinned by its checksum (fingerprint
+# bookworm's own client is 15, so they come from PGDG: the key kept in this repository (fingerprint
 # B97B 0AFC AA1A 47F0 44F2 44A0 7FCC 7D46 ACCC 4CF8), the package pinned to the version in
-# bookworm-pgdg's index for both amd64 and arm64 (read 2026-09-27). Plain http, as the official
-# postgres image uses: apt checks every package against the key.
+# bookworm-pgdg's index for both amd64 and arm64 (read 2026-09-27; moved to 18.7-1.pgdg12+5 on
+# 2026-12-10 with the Home Assistant app's server, below). Plain http, as the official postgres
+# image uses: apt checks every package against the key.
 #
 # openssh-client is restic's SFTP transport, from Debian bookworm, pinned to
 # the version in bookworm's index for both architectures (read 2026-10-06). Pinned like the
 # Postgres client: a build after Debian publishes the next security update fails here and the pin
 # is bumped, rather than the image quietly changing.
+#
+# ca-certificates gives restic (a Go binary) the system roots it verifies an HTTPS S3 or other
+# remote with; Node bundles its own, but without these every restic request over TLS fails with
+# "x509: certificate signed by unknown authority" and retries without end (#573). Pinned the same
+# way, to bookworm-security's version (read 2026-11-18; architecture `all`).
 #
 # Full Perl (~49 MB installed) comes only from postgresql-client-common, whose /usr/bin/pg_dump,
 # psql, … are Perl wrappers that pick a version. Kept never runs them: the PATH below puts
@@ -147,19 +151,20 @@ FROM ${NODE_IMAGE} AS os-base
 # and each wrapper link is pointed at the version-18 binary of the same name, or removed when 18
 # has none: `pg_dump` reaches the same binary whatever the PATH. The notices stage reads dpkg
 # after this, so they list what the image really ships.
-ADD --checksum=sha256:0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76 \
-    https://www.postgresql.org/media/keys/ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
-RUN chmod 0644 /usr/share/keyrings/pgdg.asc \
- && echo 'deb [signed-by=/usr/share/keyrings/pgdg.asc] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main' \
+COPY --chmod=0644 docker/pgdg-ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
+RUN echo 'deb [signed-by=/usr/share/keyrings/pgdg.asc] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main' \
       >/etc/apt/sources.list.d/pgdg.list \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-      postgresql-client-18=18.6-1.pgdg12+2 \
+      postgresql-client-18=18.7-1.pgdg12+5 \
+      postgresql-client-common=294.pgdg12+2 \
       openssh-client=1:9.2p1-2+deb12u10 \
+      ca-certificates=20250419~deb12u2 \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log
 
 COPY --from=restic /restic /usr/local/bin/restic
-COPY --from=restic /restic-LICENSE /usr/share/doc/restic/LICENSE
+# Its licence (BSD-2-Clause), kept in this repository: the release's program comes without it.
+COPY docker/licence-texts/restic-0.19.1-LICENSE /usr/share/doc/restic/LICENSE
 
 # The runtime user. ssh refuses to start for a uid with no passwd entry ("No user exists for uid
 # 10001"), so SFTP backups need it; Helm's runAsUser: 10001 matches it too.
@@ -199,17 +204,22 @@ RUN dpkg --purge --force-depends perl libperl5.36 perl-modules-5.36 \
 # server, postgresql-common and pgvector come from the same PGDG repository and key as the client,
 # each pinned to the version in bookworm-pgdg's index for both amd64 and arm64 (read 2026-10-28:
 # postgresql-18 18.6-1.pgdg12+2, the client's own; postgresql-18-pgvector 0.8.7-1.pgdg12+1;
-# postgresql-common 293.pgdg12+1, Architecture: all). Perl and locales come back as their
-# dependencies. postgresql-common is installed first and told to make no cluster: the app's start
-# script makes its own under /data (docker/one-container.sh), and nothing may live outside /data.
-# `db-os` is that OS; `ha-os` and `unraid-os` add their start scripts.
+# postgresql-common 294.pgdg12+2, Architecture: all; read again 2026-11-12, when PGDG moved
+# postgresql-client-common to 294 and the unpinned client-common no longer matched common 293, so
+# client-common is now pinned with the client in os-base; read again 2026-12-10, when PGDG replaced
+# pgvector 0.8.7-1.pgdg12+1 with its rebuild 0.8.7-1.pgdg12+2, the same 0.8.7, which depends on
+# postgresql-18 (>> 18.7): the server and the client moved to 18.7-1.pgdg12+5, a minor release with
+# the same data format). Perl and locales
+# come back as their dependencies. postgresql-common is installed first and told to make no cluster:
+# the app's start script makes its own under /data (docker/one-container.sh), and nothing may live
+# outside /data. `db-os` is that OS; `ha-os` and `unraid-os` add their start scripts.
 FROM os-base AS db-os
 RUN apt-get update \
- && apt-get install -y --no-install-recommends postgresql-common=293.pgdg12+1 \
+ && apt-get install -y --no-install-recommends postgresql-common=294.pgdg12+2 \
  && sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf \
  && apt-get install -y --no-install-recommends \
-      postgresql-18=18.6-1.pgdg12+2 \
-      postgresql-18-pgvector=0.8.7-1.pgdg12+1 \
+      postgresql-18=18.7-1.pgdg12+5 \
+      postgresql-18-pgvector=0.8.7-1.pgdg12+2 \
  && /usr/lib/postgresql/18/bin/postgres --version | grep -q '(PostgreSQL) 18\.' \
  && test -f /usr/share/postgresql/18/extension/vector.control \
  && test ! -e /var/lib/postgresql/18/main \
@@ -229,17 +239,15 @@ COPY --chmod=0644 docker/one-container.sh /usr/local/lib/kept-unraid/one-contain
 
 # ---------------------------------------------------------------------------------------------
 # Third-party notices (D151): generated from this architecture's own pruned
-# node_modules, the OS packages above, Node's and restic's licences. It also fails the build when
+# node_modules, the packages compiled into the web app (listed by the build stage, the only one that
+# has them), the OS packages above, Node's and restic's licences. It also fails the build when
 # a shipped package's licence is off the runtime allowlist (scripts/check-licences.mjs), so the
-# licence scan covers exactly what the image ships.
+# licence scan covers everything the image ships.
 FROM scratch AS notices-inputs
-# Node.js's LICENSE at the base image's tag: the base image doesn't ship it. Its SHA-256 was
-# computed from that file on 2026-10-06 (157,609 bytes).
-ADD --checksum=sha256:5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777f14c62ace \
-    https://raw.githubusercontent.com/nodejs/node/v24.21.0/LICENSE /notices/node-LICENSE
 COPY --from=prod-deps /src/node_modules /notices/node_modules
 COPY --from=build /src/apps/server/assets/fonts/*-OFL.txt /notices/fonts/
 COPY --from=build /src/apps/web/src/map/models/NOTICE.txt /notices/map-models-NOTICE.txt
+COPY --from=build /src/web-packages.json /notices/web-packages.json
 
 FROM os AS notices
 COPY --from=notices-inputs /notices /notices
@@ -456,7 +464,7 @@ COPY --from=prod-deps /src/packages/mcp/node_modules ./packages/mcp/node_modules
 COPY --from=build /src/package.json ./package.json
 COPY --from=build /src/apps/server/package.json ./apps/server/package.json
 COPY --from=build /src/apps/server/dist ./apps/server/dist
-# The inventory report's fonts (D201): eight TTFs the server build converts from the @ibm/plex-*
+# The inventory report's fonts (D201): eleven TTFs the server build converts from the @ibm/plex-*
 # devDependencies, with their OFL texts. dist/ already holds the report's child renderer and
 # Typst template beside the modules that load them (src/reports/render/build-assets.ts).
 COPY --from=build /src/apps/server/assets ./apps/server/assets

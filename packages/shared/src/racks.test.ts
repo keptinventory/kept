@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_RACK_TEMPLATES,
+  dropStart,
   elevationOf,
   firstFree,
   type Gear,
+  gearAbove,
+  gearAtUnit,
   halvesOf,
+  isRackLayout,
+  nextSpot,
   parseRack,
+  parseRackAddress,
   parseRackPosition,
+  rackAddress,
+  rackOfShape,
   rackProblem,
   shownRange,
   shownStart,
   shownUnit,
   startFromShown,
+  templateLayoutProblem,
 } from './racks.js';
 
 const rack12 = { units: 12, numbering: 'bottom' as const };
@@ -218,5 +227,101 @@ describe('built-in rack templates', () => {
     const keys = BUILTIN_RACK_TEMPLATES.map((b) => b.key);
     expect(new Set(keys).size).toBe(keys.length);
     for (const b of BUILTIN_RACK_TEMPLATES) expect(parseRack(b.layout)).toEqual(b.layout);
+  });
+});
+
+describe('unit addresses (#484)', () => {
+  it('reads a rack code and a unit, as typed or scanned', () => {
+    expect(parseRackAddress('RACK1-U12')).toEqual({ code: 'RACK1', unit: 12 });
+    expect(parseRackAddress(' rack1-u012 ')).toEqual({ code: 'RACK1', unit: 12 });
+    expect(parseRackAddress('RACK1\u2013U7')).toEqual({ code: 'RACK1', unit: 7 });
+    expect(parseRackAddress('NET-RACK-U3')).toEqual({ code: 'NET-RACK', unit: 3 });
+    // Eastern digits fold, as codes do.
+    expect(parseRackAddress('RACK1-U\u0661\u0662')).toEqual({ code: 'RACK1', unit: 12 });
+  });
+
+  it('refuses what is not one', () => {
+    expect(parseRackAddress('RACK1')).toBeNull();
+    expect(parseRackAddress('RACK1-U0')).toBeNull();
+    expect(parseRackAddress('RACK1-U61')).toBeNull();
+    expect(parseRackAddress('RACK1-U12.5')).toBeNull();
+    expect(parseRackAddress('-U12')).toBeNull();
+    expect(parseRackAddress('RACK1U12')).toBeNull();
+  });
+
+  it('writes an address as the rails print it', () => {
+    expect(rackAddress('RACK1', 12)).toBe('RACK1-U12');
+  });
+
+  it('finds the gear in a unit, the front first', () => {
+    const pieces = [
+      gear('rear-shelf', 1, rear(11)),
+      gear('front-switch', 1, front(11)),
+      gear('server', 2, front(3, true)),
+    ];
+    expect(gearAtUnit(rack12, pieces, 11)).toBe('front-switch');
+    expect(gearAtUnit(rack12, [pieces[0] as Gear], 11)).toBe('rear-shelf');
+    expect(gearAtUnit(rack12, pieces, 4)).toBe('server');
+    expect(gearAtUnit(rack12, pieces, 5)).toBeNull();
+    // Numbered from the top, U1 is the top unit.
+    expect(gearAtUnit({ units: 12, numbering: 'top' }, pieces, 2)).toBe('front-switch');
+    // A half unit counts in the unit it is in.
+    expect(gearAtUnit(rack12, [gear('panel', 0.5, front(8.5))], 8)).toBe('panel');
+  });
+});
+
+describe('moving gear (#484)', () => {
+  const pc = gear('pc', 2, front(3, true)) as Gear & { at: NonNullable<Gear['at']> };
+
+  it('steps a unit up or down, past what is in the way', () => {
+    expect(nextSpot(rack12, pc, [pc], 1)).toBe(4);
+    expect(nextSpot(rack12, pc, [pc], -1)).toBe(2);
+    const nas = gear('nas', 2, front(5, true));
+    // 4 would overlap the NAS at U5–U6: the next spot up is U7.
+    expect(nextSpot(rack12, pc, [pc, nas], 1)).toBe(7);
+  });
+
+  it('stays put at the ends of the rack', () => {
+    expect(nextSpot(rack12, { ...pc, at: { ...pc.at, u: 1 } }, [], -1)).toBeNull();
+    expect(nextSpot(rack12, { ...pc, at: { ...pc.at, u: 11 } }, [], 1)).toBeNull();
+  });
+
+  it('drops a piece with its top at the unit under the pointer, inside the run', () => {
+    // A run of U1–U10; the top edge is U10.
+    expect(dropStart({ from: 1, to: 10 }, 0, 1)).toBe(10);
+    expect(dropStart({ from: 1, to: 10 }, 0, 2)).toBe(9);
+    expect(dropStart({ from: 1, to: 10 }, 0.95, 1)).toBe(1);
+    // Too low for its height: it stays in the run.
+    expect(dropStart({ from: 1, to: 10 }, 0.95, 3)).toBe(1);
+    expect(dropStart({ from: 4, to: 4 }, Number.NaN, 1)).toBe(4);
+  });
+
+  it('names the gear a lower rack would leave above its top', () => {
+    const pieces = [gear('top', 1, front(12)), gear('low', 2, front(1)), gear('loose', 1, null)];
+    expect(gearAbove(12, pieces)).toEqual([]);
+    expect(gearAbove(11, pieces)).toEqual(['top']);
+    expect(gearAbove(1, pieces)).toEqual(['top', 'low']);
+  });
+});
+
+describe('rack shapes (#484)', () => {
+  it('reads the map’s rack shapes as racks', () => {
+    expect(rackOfShape('rack_42u')).toEqual({ units: 42, mount: 'floor' });
+    expect(rackOfShape('rack_wall_6u')).toEqual({ units: 6, mount: 'wall' });
+    expect(rackOfShape('bookcase')).toBeNull();
+    expect(rackOfShape(null)).toBeNull();
+    expect(rackOfShape('toString')).toBeNull();
+  });
+});
+
+describe('racks in your own templates (#484)', () => {
+  it('checks a template’s layout, a rack or furniture', () => {
+    const rack = { kind: 'rack', units: 12, width: 19, numbering: 'top', mount: 'wall' } as const;
+    expect(templateLayoutProblem(rack)).toBeNull();
+    expect(templateLayoutProblem({ ...rack, units: 61 })).toBe('A rack is 1 to 60 units high.');
+    expect(templateLayoutProblem({ kind: 'grid', across: 2, up: 4 })).toBeNull();
+    expect(templateLayoutProblem({ kind: 'levels', count: 0 })).toBe('Choose 1 to 40.');
+    expect(isRackLayout(rack)).toBe(true);
+    expect(isRackLayout({ kind: 'drawers', count: 4 })).toBe(false);
   });
 });

@@ -155,11 +155,11 @@ export function TokenRowView({ token }: { token: Row }) {
         <div className="text-small text-ink-2 [overflow-wrap:anywhere]">
           {used ? (
             <Trans>
-              {scope} · <bdi>{where}</bdi> · used {used}
+              {scope}, <bdi>{where}</bdi>, used {used}
             </Trans>
           ) : (
             <Trans>
-              {scope} · <bdi>{where}</bdi> · not used yet
+              {scope}, <bdi>{where}</bdi>, not used yet
             </Trans>
           )}
         </div>

@@ -16,13 +16,14 @@ import { placeAccepted } from '../room/map.js';
 import { moveBackForUndo, moveThings } from '../things/move.js';
 import { requireRole, updateThing, writableThing } from '../things/service.js';
 import { MoveTarget, type UpdateBody } from '../things/validate.js';
-import { type Ctx, openItem, resolveItem } from './service.js';
+import { type Ctx, confirmDraftPurchase, openItem, resolveItem } from './service.js';
 
 // Bulk review (D36 "inbox bulk actions", D150; the bulk bar):
 // POST /api/v1/inbox/bulk {ids (≤ 200), action, typeId?, to?, tagIds?} → {results, undo?}
 //
 // - `accept_names`: drafts that have a name become confirmed (their AI fields confirmed too), and
-//   their items resolve `accepted`. A draft without a name is `validation`.
+//   their items resolve `accepted`. A draft without a name is `validation`. A connection's draft
+//   confirms its own purchase too (#501), which the undo leaves confirmed.
 // - `set_type`, `set_tags` (replaces the tags), `set_place` (a move, across locations too): the
 //   item's thing changes and the item stays open.
 // - `discard`: drafts go to the trash together (one trash batch per location); their items wait
@@ -152,6 +153,8 @@ async function bulkOne(
         fieldStatus: status,
         undoable: false,
       });
+      // A connection's draft brings its purchase in with it (#501), as one Accept does.
+      await confirmDraftPurchase(ctx, item);
       await resolveItem(ctx, item, 'accepted');
       resolved = true;
       break;

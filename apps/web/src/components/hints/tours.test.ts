@@ -65,7 +65,7 @@ describe('TOURS', () => {
 
   it('walks today’s app: the five views, the graph, Select, a vehicle’s services', () => {
     const steps = (id: Parameters<typeof tourById>[0]) => tourById(id).steps.map((s) => s.id);
-    // List · Grid · Graph · Table · Map: the switch first, then the graph, then the map.
+    // List, Grid, Graph, Table, Map: the switch first, then the graph, then the map.
     expect(steps('map')).toEqual(['layout', 'graph', 'view', 'pins', 'floors', 'arrange']);
     // Table is only from 1024 px (SHEET, map/remembered.tsx): there, and only there, the switch's
     // stop names it. A tablet's sidebar layout (768–1023 px) has no Table, so no Table words.
@@ -102,6 +102,7 @@ describe('tour gating', () => {
   const EVERYTHING: ModuleId[] = [
     'ai_capture',
     'labels',
+    'counts',
     'moving',
     'lending',
     'schedules',
@@ -131,6 +132,8 @@ describe('tour gating', () => {
     ]);
     // Labels is one step of Search & labels, not its own tour.
     expect(stepIds('search', none)).toEqual(['field', 'views', 'select', 'scan']);
+    // Counts is the last step of Scan sessions (#506).
+    expect(stepIds('scanning', none)).toEqual(['start', 'modes', 'target', 'finish']);
   });
 
   it('follows a module that is on in any one location', () => {

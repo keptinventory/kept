@@ -17,15 +17,18 @@ import {
   page,
   type Table,
   tokens,
+  writingIn,
 } from './message-kit.js';
 import { DE, DE_CHROME } from './messages-de.js';
 import { ES, ES_CHROME } from './messages-es.js';
 import { FR, FR_CHROME } from './messages-fr.js';
 import { IT, IT_CHROME } from './messages-it.js';
 import { NOTIFY_MESSAGES } from './messages-notify.js';
+import { PL, PL_CHROME } from './messages-pl.js';
 import { TRANSPARENCY_MESSAGES } from './messages-transparency.js';
 import { UK, UK_CHROME } from './messages-uk.js';
 import { VI, VI_CHROME } from './messages-vi.js';
+import { ZH, ZH_CHROME } from './messages-zh.js';
 
 export type { Chrome, Message, MessageContext } from './message-kit.js';
 
@@ -35,7 +38,7 @@ export type { Chrome, Message, MessageContext } from './message-kit.js';
 // error, so a new mail kind can't ship untranslated. The test checks every kind renders in each.
 // English and Arabic live here; every other language in messages-<locale>.ts.
 
-export const MAIL_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi'] as const;
+export const MAIL_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const;
 export type MailLocale = (typeof MAIL_LOCALES)[number];
 
 /** The mail language for a BCP 47 tag (`ar-EG` → `ar`, `fr-CA` → `fr`); English for anything else. */
@@ -132,6 +135,15 @@ const EN_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Choose a new password, and set up two-factor again if you use it, in your account settings.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Your email address is confirmed',
+    paragraphs: [
+      'You opened a sign-in link sent to this mailbox in a browser already signed in to your Kept account, which confirms that the account’s email address is yours.',
+      'Because it was opened there, the account’s password, passkeys, two-factor settings and signed-in devices were kept.',
+    ],
+    footnote:
+      'If you didn’t set up this account’s password, passkeys or devices, reset your password now from the sign-in page and check Settings → Sign-in and security.',
+  }),
 };
 
 const EN_ADMIN: Record<AdminAction, (locationName: string) => Message> = {
@@ -215,10 +227,10 @@ function enCapOf(c: AiCapFacts): string {
         : 'the allowance on this server’s AI key';
   }
 }
-const enUsed = (c: AiCapFacts) =>
+const enUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.currency} ${c.used} of ${c.currency} ${c.limit}`
-    : `${tokens('en', c.used)} of ${tokens('en', c.limit)} tokens`;
+    : `${tokens('en', c.used, region)} of ${tokens('en', c.limit, region)} tokens`;
 
 function enCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = enCapOf(c);
@@ -226,7 +238,7 @@ function enCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept: 80% of ${cap} used this month`,
       paragraphs: [
-        `${capitalise(cap)} is at ${enUsed(c)} so far this month.`,
+        `${capitalise(cap)} is at ${enUsed(c, ctx.region)} so far this month.`,
         'When it reaches the cap, AI pauses until the 1st of next month. Captures still save, and their photos are read once AI resumes.',
       ],
       action: { label: 'Open AI settings', url: aiPage(ctx, c.scope) },
@@ -236,7 +248,7 @@ function enCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: AI paused until ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${capitalise(cap)} is reached: ${enUsed(c)} this month.`,
+      `${capitalise(cap)} is reached: ${enUsed(c, ctx.region)} this month.`,
       `AI is paused until ${day(c.pausedUntil)}. Captures still save, and their photos are read when it resumes. To resume sooner, raise or remove the cap.`,
     ],
     action: { label: 'Resume now', url: aiPage(ctx, c.scope) },
@@ -282,8 +294,8 @@ const EN: CoreTable = {
     ],
     footnote: 'If you didn’t make this change, contact the person who runs your Kept.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('en', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('en', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `Your Kept account will be deleted on ${day}`,
       paragraphs: [
@@ -334,8 +346,8 @@ const EN: CoreTable = {
     footnote: 'If it wasn’t you, there’s nothing you need to do.',
   }),
   'security-notice': (m, ctx) => EN_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('en', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('en', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} on ${os}`);
     return {
       subject: 'A backup code was used to sign in to your Kept account',
@@ -636,6 +648,15 @@ const AR_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     ],
     footnote: 'اختر كلمة مرور جديدة من إعدادات حسابك، وأعد إعداد التحقق بخطوتين إن كنت تستخدمه.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'تأكّد عنوان بريدك الإلكتروني',
+    paragraphs: [
+      'فتحت رابط دخول أُرسل إلى هذا البريد في متصفح مسجَّل الدخول أصلًا إلى حسابك على Kept، وهذا يؤكد أن عنوان البريد الإلكتروني للحساب يخصّك.',
+      'ولأنه فُتح هناك، بقيت كلمة مرور الحساب ومفاتيح المرور وإعدادات التحقق بخطوتين والأجهزة المسجَّلة كما هي.',
+    ],
+    footnote:
+      'إذا لم تكن أنت من أعدّ كلمة مرور هذا الحساب أو مفاتيح المرور أو الأجهزة، فأعد تعيين كلمة المرور فورًا من صفحة تسجيل الدخول وراجع الإعدادات، قسم «تسجيل الدخول والأمان».',
+  }),
 };
 
 const AR_ADMIN: Record<AdminAction, (locationName: string) => Message> = {
@@ -709,10 +730,10 @@ function arCapOf(c: AiCapFacts): string {
         : 'الحصة من مفتاح الذكاء الاصطناعي لهذا الخادم';
   }
 }
-const arUsed = (c: AiCapFacts) =>
+const arUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.used} ${c.currency} من أصل ${c.limit} ${c.currency}`
-    : `${tokens('ar', c.used)} من أصل ${tokens('ar', c.limit)} رمز`;
+    : `${tokens('ar', c.used, region)} من أصل ${tokens('ar', c.limit, region)} رمز`;
 
 function arCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = arCapOf(c);
@@ -720,7 +741,7 @@ function arCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept: استُخدم 80% من ${cap} هذا الشهر`,
       paragraphs: [
-        `بلغ استخدام ${cap} ${arUsed(c)} حتى الآن هذا الشهر.`,
+        `بلغ استخدام ${cap} ${arUsed(c, ctx.region)} حتى الآن هذا الشهر.`,
         'عند بلوغ السقف يتوقف الذكاء الاصطناعي حتى أول الشهر القادم. تُحفظ الالتقاطات كالمعتاد، وتُقرأ صورها عند استئنافه.',
       ],
       action: { label: 'فتح إعدادات الذكاء الاصطناعي', url: aiPage(ctx, c.scope) },
@@ -730,7 +751,7 @@ function arCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: الذكاء الاصطناعي متوقف حتى ${day(c.pausedUntil)}`,
     paragraphs: [
-      `بلغ ${cap} حدّه: ${arUsed(c)} هذا الشهر.`,
+      `بلغ ${cap} حدّه: ${arUsed(c, ctx.region)} هذا الشهر.`,
       `توقف الذكاء الاصطناعي حتى ${day(c.pausedUntil)}. تُحفظ الالتقاطات كالمعتاد، وتُقرأ صورها عند استئنافه. لاستئنافه قبل ذلك، ارفع السقف أو أزله.`,
     ],
     action: { label: 'الاستئناف الآن', url: aiPage(ctx, c.scope) },
@@ -777,8 +798,8 @@ const AR: CoreTable = {
     ],
     footnote: 'إذا لم تُجرِ هذا التغيير، فتواصل مع الشخص الذي يدير Kept لديك.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('ar', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('ar', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `سيُحذف حسابك على Kept في ${day}`,
       paragraphs: [
@@ -825,8 +846,8 @@ const AR: CoreTable = {
     footnote: 'إذا لم تكن أنت، فلا داعي لفعل أي شيء.',
   }),
   'security-notice': (m, ctx) => AR_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('ar', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('ar', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} على ${os}`);
     return {
       subject: 'استُخدم رمز احتياطي لتسجيل الدخول إلى حسابك على Kept',
@@ -1033,8 +1054,10 @@ export const MESSAGES: Record<MailLocale, Table> = {
   es: { ...ES, ...NOTIFY_MESSAGES.es, ...TRANSPARENCY_MESSAGES.es },
   fr: { ...FR, ...NOTIFY_MESSAGES.fr, ...TRANSPARENCY_MESSAGES.fr },
   it: { ...IT, ...NOTIFY_MESSAGES.it, ...TRANSPARENCY_MESSAGES.it },
+  pl: { ...PL, ...NOTIFY_MESSAGES.pl, ...TRANSPARENCY_MESSAGES.pl },
   uk: { ...UK, ...NOTIFY_MESSAGES.uk, ...TRANSPARENCY_MESSAGES.uk },
   vi: { ...VI, ...NOTIFY_MESSAGES.vi, ...TRANSPARENCY_MESSAGES.vi },
+  zh: { ...ZH, ...NOTIFY_MESSAGES.zh, ...TRANSPARENCY_MESSAGES.zh },
 };
 
 export const CHROME: Record<MailLocale, Chrome> = {
@@ -1054,12 +1077,14 @@ export const CHROME: Record<MailLocale, Chrome> = {
   es: ES_CHROME,
   fr: FR_CHROME,
   it: IT_CHROME,
+  pl: PL_CHROME,
   uk: UK_CHROME,
   vi: VI_CHROME,
+  zh: ZH_CHROME,
 };
 
 /** What `mail` says in `locale`. */
 export function messageFor(mail: MailBody, locale: MailLocale, ctx: MessageContext): Message {
   const render = MESSAGES[locale][mail.kind] as (m: MailBody, c: MessageContext) => Message;
-  return render(mail, ctx);
+  return writingIn(locale, ctx.region, () => render(mail, ctx));
 }

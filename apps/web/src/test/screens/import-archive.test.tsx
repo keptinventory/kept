@@ -7,7 +7,8 @@
  * connection; and the report's every archive and Homebox reason is translated.
  */
 import { ARCHIVE_ISSUE_CODES, HB_ISSUE_CODES } from '@kept/shared';
-import { screen, waitFor, within } from '@testing-library/react';
+import { createBrowserHistory } from '@tanstack/react-router';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { capturePaths as cp } from '@/api/capture/paths';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
@@ -15,7 +16,7 @@ import { err, PASS } from '@/api/mock/kit';
 import { PORTABILITY_IDS, pt } from '@/api/portability/mock/state';
 import { portabilityPaths as p } from '@/api/portability/paths';
 import type { CreateArchiveImportBody, HomeboxConnectBody } from '@/api/portability/types';
-import { findHeading, renderApp } from '@/test/app';
+import { findHeading, pathOf, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -514,6 +515,61 @@ describe('the upload', () => {
     expect(within(dialog).getByText('Stop the upload?')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Keep uploading' }));
     expect(screen.getByRole('heading', { name: 'The Homebox export' })).toBeInTheDocument();
+  });
+
+  describe("left mid-upload, in the browser's own history", () => {
+    const settle = () => act(() => new Promise((r) => setTimeout(r, 150)));
+
+    /** An upload that never ends, on a page reached from Settings. */
+    async function uploading() {
+      window.history.pushState(null, '', '/settings');
+      const app = await renderApp('/settings', { history: createBrowserHistory() });
+      await findHeading('Settings');
+      await act(() =>
+        app.router.navigate({ to: '/settings/import', search: { location: IDS.home } } as never),
+      );
+      await findHeading('Choose the file');
+      await app.user.click(await screen.findByRole('radio', { name: /A Homebox export/ }));
+      await findHeading('The Homebox export');
+      await waitFor(() => expect(fileInput()).not.toBeNull());
+      app.mock.hang('PUT', p.importArchive(':id'));
+      await app.user.upload(fileInput() as HTMLInputElement, zip());
+      await screen.findByRole('progressbar', { name: 'Uploading' });
+      await settle();
+      return app;
+    }
+    const leave = async (router: Awaited<ReturnType<typeof uploading>>['router']) => {
+      act(() => void router.navigate({ to: '/trash' } as never));
+      const ask = await screen.findByRole('alertdialog', { name: 'Stop the upload?' });
+      await settle();
+      return ask;
+    };
+
+    afterEach(async () => {
+      cleanup();
+      await new Promise((r) => setTimeout(r, 20));
+    });
+
+    it('"Stop and leave" opens the next page, with no question on it', async () => {
+      const { user, router } = await uploading();
+      const ask = await leave(router);
+      await user.click(within(ask).getByRole('button', { name: 'Stop and leave' }));
+      await waitFor(() => expect(pathOf(router)).toBe('/trash'));
+      await settle();
+      expect(window.location.pathname).toBe('/trash');
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+
+    it('"Keep uploading" asks once, and the upload goes on', async () => {
+      const { user, router } = await uploading();
+      const ask = await leave(router);
+      await user.click(within(ask).getByRole('button', { name: 'Keep uploading' }));
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+      await settle();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(window.location.pathname).toBe('/settings/import');
+      expect(screen.getByRole('progressbar', { name: 'Uploading' })).toBeInTheDocument();
+    });
   });
 
   it('names the version text, and explains a spreadsheet chosen as the Homebox export', async () => {

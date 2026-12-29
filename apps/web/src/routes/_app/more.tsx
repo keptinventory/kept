@@ -43,7 +43,7 @@ function MorePage() {
                 <Row
                   leading={
                     <IconTile>
-                      <KindIcon kind={l.kind} />
+                      <KindIcon kind={l.kind} icon={l.icon} />
                     </IconTile>
                   }
                   title={nameOf(l)}

@@ -1,7 +1,9 @@
 import {
   ACCOUNT_LEVEL_KINDS,
   type AuditAction,
+  adminAlertDefault,
   defaultPreference,
+  kindChannels,
   NOTIFY_KINDS,
   type NotifyKind,
   PREFERENCE_CHANNELS,
@@ -29,6 +31,10 @@ import { invalid, notFound } from '../http/errors.js';
 //
 // The reminder engine's recipients, the notices (notify/notices.ts wants()), the AI cap
 // notices and the calendar feed read the same rule.
+//
+// Admin alerts (1.14.15, #612) are a kind of their own, `admin_alert`: account-level, shown and
+// stored for instance admins only, on ADMIN_ALERT_CHANNELS (never the centre or a webhook), with
+// email and push on until the admin chooses (adminAlertDefault()). alerts/alerts.ts reads them.
 
 export const DEFAULT_DIGEST = '08:00';
 
@@ -49,6 +55,7 @@ export function preferenceDefault(p: {
   channel: PreferenceChannel;
   recordedByMe?: boolean;
 }): boolean {
+  if (p.kind === 'admin_alert') return adminAlertDefault(p.channel);
   if (p.channel === 'webhook') return false;
   return defaultPreference({
     role: p.role,
@@ -169,12 +176,23 @@ export function kindsFor(
   return out;
 }
 
-/** The all-locations table (D239): every kind, each value chosen or the owner default. */
+/** Whether the caller is an instance admin now (`kept.is_instance_admin()`, 0009). */
+export async function callerIsInstanceAdmin(client: pg.ClientBase): Promise<boolean> {
+  const { rows } = await client.query<{ admin: boolean }>(
+    'SELECT kept.is_instance_admin() AS admin',
+  );
+  return rows[0]?.admin === true;
+}
+
+/** The all-locations table (D239): every kind, each value chosen or the owner default. Admin
+ * alerts (#612) only for an instance admin. */
 export function accountKinds(
   stored: ReadonlyMap<string, boolean>,
-): Record<NotifyKind, KindPreference> {
-  const out = {} as Record<NotifyKind, KindPreference>;
+  opts: { instanceAdmin: boolean },
+): Partial<Record<NotifyKind, KindPreference>> {
+  const out: Partial<Record<NotifyKind, KindPreference>> = {};
   for (const kind of NOTIFY_KINDS) {
+    if (kind === 'admin_alert' && !opts.instanceAdmin) continue;
     const pref = { isDefault: true, set: [] } as unknown as KindPreference;
     for (const channel of PREFERENCE_CHANNELS) {
       const chosen = stored.get(prefKey(null, kind, channel));
@@ -354,6 +372,9 @@ export async function putPreferences(
 ): Promise<void> {
   const mine = await myLocations(client);
   const roles = new Map(mine.map((l) => [l.locationId, l.role]));
+  const admin = items.some((i) => i.kind === 'admin_alert')
+    ? await callerIsInstanceAdmin(client)
+    : false;
   const stored = storedMap(await myPreferences(client));
   const before: Change[] = [];
   const after: Change[] = [];
@@ -370,6 +391,13 @@ export async function putPreferences(
   for (const item of items) {
     if (item.locationId !== null && isAccountLevel(item.kind)) {
       throw invalid(`${item.kind} belongs to your account: send it with locationId null.`);
+    }
+    if (item.kind === 'admin_alert') {
+      // #612: only an instance admin gets admin alerts, and only on the channels they go by.
+      if (!admin) throw invalid('Admin alerts reach instance admins only.');
+      if (!kindChannels('admin_alert').includes(item.channel)) {
+        throw invalid(`Admin alerts aren't sent by ${item.channel}.`);
+      }
     }
     const cell = { locationId: item.locationId, kind: item.kind, channel: item.channel };
     if (item.locationId === null) {

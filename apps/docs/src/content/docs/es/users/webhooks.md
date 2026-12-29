@@ -8,6 +8,8 @@ Un **webhook** es Kept publicando en una dirección que eliges cuando ocurre alg
 
 Los propietarios y administradores gestionan los webhooks de una ubicación en **Configuración de ubicación → Webhooks**: **Agregar webhook**, la dirección y los eventos que acepta. **Configuración → Conexiones** muestra los webhooks que gestionas en tus ubicaciones.
 
+Una ubicación también puede tener un **webhook de etiquetas**, una dirección que recibe los datos de una etiqueta cuando alguien pulsa **Imprimir**. Se configura en su propia página y no es uno de los webhooks anteriores: consulta [Webhook de etiquetas](/es/users/label-webhook/).
+
 ## Los eventos
 
 | Evento | Se envía cuando |
@@ -89,7 +91,7 @@ de enviar a él y sus entregas se olvidan.
 ## Tu propio webhook, para recordatorios
 
 Separado de los webhooks de una ubicación, **Configuración → Yo → Notificaciones** puede agregar un
-webhook como uno de tus propios canales, junto a correo electrónico, push, ntfy, Telegram y Apprise
+webhook como uno de tus propios canales, junto a correo electrónico, push, ntfy, Telegram, Apprise, Discord y Slack
 ([recordatorios](/es/users/reminders/)). Recibe un POST por recordatorio (`reminder.due`) con IDs, el
 tipo de recordatorio, su tipo de origen y fecha de vencimiento, el elemento, lugar o ubicación de
 que se trata, y un enlace de regreso a Kept: sin nombres ni valores. Se firma de la misma manera,
@@ -103,7 +105,7 @@ envía uno ahora. Puedes tener hasta cinco.
 
 Kept se niega a publicar en direcciones privadas (como `192.168.x.x`), por lo que un webhook no
 puede apuntar a un router o a otro servicio en la red del servidor. Un administrador de instancia
-puede permitirlo en **Administrador → Registro** (**Permitir direcciones privadas**), para un
+puede permitirlo en **Administrador → Configuración → Permitir direcciones privadas**, para un
 receptor que aloques tú mismo, como Home Assistant. El mismo interruptor permite que un proveedor
 de IA, una importación de Homebox y un inicio de sesión de OIDC alcancen esa red, así que actívalo
 sabiendo quién puede agregarlos. Consulta el

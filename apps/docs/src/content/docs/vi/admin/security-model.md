@@ -18,11 +18,11 @@ Kept kết nối với Postgres bằng bốn tài khoản đăng nhập, mỗi t
 
 Mọi yêu cầu chạy trong một giao dịch ghi tên người đã đăng nhập, và mọi chính sách hỏi một hàm về các địa điểm người đó thuộc. Khi không ai được thiết lập, các chính sách không trả về gì, nên một đường dẫn mã quên phạm vi bị chặn lại. Một kiểm tra rò rỉ toàn schema kiểm tra các đường dẫn yêu cầu, xác thực và công việc nền. Chi tiết nằm ở [bảo mật cấp dòng](/vi/developers/rls/).
 
-Điều này có nghĩa gì với bạn: vùng chứa phục vụ không bao giờ giữ tài khoản đăng nhập của chủ sở hữu trừ khi bạn cho nó một tài khoản cho sao lưu ([sao lưu](/vi/admin/backups/#bật-lên)). Một quản trị viên máy chủ **không có quyền truy cập trong ứng dụng** đến các địa điểm của người khác; một người vận hành có quyền truy cập cơ sở dữ liệu có thể bỏ qua điều đó, nên chính cơ sở dữ liệu phải được giữ riêng cho máy chủ.
+Điều này có nghĩa gì với bạn: các yêu cầu không bao giờ chạy với tư cách chủ sở hữu. Tiến trình chạy bản sao lưu hằng đêm giữ đăng nhập của chủ sở hữu, vì một bản sao lưu đọc mọi bảng ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)); với Compose đó là container `kept`. Chủ sở hữu làm được điều mà các đăng nhập khác không làm được: thay đổi lược đồ và viết lại nhật ký kiểm toán. Xóa hai dòng biến môi trường và dòng volume khỏi dịch vụ `kept` trong `compose.yaml` sẽ đưa nó ra khỏi container đó, và tắt các bản sao lưu riêng của Kept. Một quản trị viên máy chủ **không có quyền truy cập trong ứng dụng** đến các địa điểm của người khác; một người vận hành có quyền truy cập cơ sở dữ liệu có thể bỏ qua điều đó, nên chính cơ sở dữ liệu phải được giữ riêng cho máy chủ.
 
 ## Khóa và mã hóa
 
-- **`KEPT_SECRET_KEY`** đóng kín mọi giá trị bí mật: trường bí mật trên đồ vật, khóa AI, cài đặt kênh thông báo, bí mật webhook, mật khẩu hộp thư đến, mã thông báo API Paperless-ngx, khóa riêng đẩy web, mật khẩu sao lưu. AES-256-GCM với một khóa dữ liệu cho mỗi dòng, mỗi bản mã được ràng buộc với bảng, dòng và trường của nó, nên không thể hoán đổi lẫn nhau.
+- **`KEPT_SECRET_KEY`** đóng kín mọi giá trị bí mật: trường bí mật trên đồ vật, khóa AI, cài đặt kênh thông báo, bí mật webhook, mật khẩu hộp thư đến, mã thông báo API Paperless-ngx, bí mật webhook nhãn, khóa riêng đẩy web, mật khẩu sao lưu. AES-256-GCM với một khóa dữ liệu cho mỗi dòng, mỗi bản mã được ràng buộc với bảng, dòng và trường của nó, nên không thể hoán đổi lẫn nhau.
 - **`KEPT_AUTH_SECRET`** ký các phiên và mã thông báo. Nó được tách riêng để mỗi cái có thể được xoay vòng một mình.
 - **Tự tạo khi khởi động đầu tiên** khi cả hai đều chưa được thiết lập, vào volume cấu hình (chứ không phải volume dữ liệu), với một dòng nhật ký cho biết nơi lưu. Thiết lập chúng bằng tay với `kept admin gen-key`; khởi động từ chối khóa ngắn hơn 32 byte, và từ chối một cái được thiết lập mà không có cái kia.
 - **Không cái nào ở trong cơ sở dữ liệu hoặc bản sao lưu.** Giữ [bộ khôi phục](/vi/admin/recovery-kit/). Không có khóa bí mật, việc khôi phục mang lại tất cả trừ các giá trị bí mật và khóa AI.
@@ -30,6 +30,8 @@ Mọi yêu cầu chạy trong một giao dịch ghi tên người đã đăng nh
 - **Mật khẩu hộp thư chỉ được ghi:** máy chủ, tên người dùng và mật khẩu của một hộp thư đến được đóng kín cùng nhau; trang chỉ hiển thị máy chủ và tên người dùng, không bao giờ hiển thị mật khẩu.
 - **Khóa AI chỉ được ghi:** sau khi lưu, Kept chỉ hiển thị bốn ký tự cuối của chúng.
 - **Mã thông báo Paperless-ngx chỉ được ghi:** địa chỉ và mã thông báo Paperless của một địa điểm được đóng kín cùng nhau; trang hiển thị địa chỉ, không bao giờ hiển thị mã thông báo, và trình duyệt không bao giờ nói chuyện với Paperless bằng nó. Hình thu nhỏ và các bản tải xuống đi qua Kept, sau khi Kept tự kiểm tra quyền truy cập của mình.
+- **Bí mật của webhook nhãn chỉ được ghi:** địa chỉ, tên tiêu đề, tham số và bí mật của webhook nhãn trong một địa điểm được đóng kín cùng nhau, và lệnh in được gửi tới bản sao niêm phong, không bao giờ tới địa chỉ thô mà trang hiển thị (dòng bị đổi bên ngoài Kept sẽ bị từ chối cho đến khi chủ sở hữu hoặc quản trị viên lưu lại). Trang hiển thị địa chỉ, không bao giờ hiển thị bí mật. Chỉ chủ sở hữu hoặc quản trị viên mới đọc hay đổi được; mã thông báo thì không bao giờ.
+- **Bí mật đã lưu không bao giờ đi theo địa chỉ mới:** sau khi đổi máy chủ hoặc tên người dùng của hộp thư, địa chỉ Paperless, hay nhà cung cấp AI hoặc địa chỉ của nó, Kept hỏi lại bí mật. Webhook nhãn bỏ bí mật đã lưu khi địa chỉ hoặc tên tiêu đề của nó thay đổi.
 
 ## Đăng nhập
 
@@ -66,12 +68,14 @@ Như đã xây dựng:
 | API và MCP, trên mỗi mã thông báo | 120 lần đọc và 30 lần ghi mỗi phút |
 | Đặt lại mật khẩu và liên kết ma thuật | 3 lần mỗi giờ trên mỗi tài khoản |
 | Trang của liên kết chia sẻ | 60 lượt xem mỗi phút trên mỗi liên kết |
+| Webhook nhãn, **Kiểm tra webhook** | 6 lần mỗi phút trên mỗi người |
+| Webhook nhãn, một lần in | 30 lần mỗi phút trên mỗi địa điểm |
 
 Giới hạn được giữ trong cơ sở dữ liệu, nên các bản sao chép chia sẻ chúng. Địa chỉ của máy khách đến từ socket, hoặc từ `X-Forwarded-For` chỉ khi kết nối từ một địa chỉ trong `KEPT_TRUSTED_PROXIES` ([proxy ngược](/vi/install/reverse-proxy/#tin-tưởng-proxy-và-chỉ-proxy)).
 
 ## Yêu cầu đi ra (SSRF)
 
-Kept chỉ tải các địa chỉ ai đó đã cấu hình: URL cơ sở của nhà cung cấp AI, webhooks, đẩy, một nhà cấp OIDC, siêu dữ liệu của máy khách OAuth, một máy chủ Homebox để nhập từ, tra cứu mã vạch, kiểm tra cập nhật, hộp thư đến qua email của một địa điểm (IMAP) và Paperless-ngx của một địa điểm. Mỗi cái đều đi qua cùng một cổng kiểm duyệt ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
+Kept chỉ tải các địa chỉ ai đó đã cấu hình: URL cơ sở của nhà cung cấp AI, webhooks, webhook nhãn của một địa điểm, đẩy, một nhà cấp OIDC, siêu dữ liệu của máy khách OAuth, một máy chủ Homebox để nhập từ, tra cứu mã vạch, kiểm tra cập nhật, hộp thư đến qua email của một địa điểm (IMAP) và Paperless-ngx của một địa điểm. Mỗi cái đều đi qua cùng một cổng kiểm duyệt ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
 
 - địa chỉ được kiểm tra **khi kết nối được thiết lập**, sau khi tên được phân giải, nên một tên thay đổi giữa lần kiểm tra và yêu cầu không thể lách qua;
 - các dải riêng, vòng lặp, cục bộ liên kết (bao gồm địa chỉ siêu dữ liệu đám mây), NAT cấp nhà cung cấp, đa phát và dành riêng đều bị từ chối, IPv4 và IPv6;
@@ -95,8 +99,8 @@ Các tệp đã lưu được tải thông qua một liên kết đã ký có hi
 ## Những gì rời khỏi máy chủ
 
 - **Không có gì về chính Kept.** Không có telemetry nào cả; telemetry riêng của thư viện đăng nhập đã bị tắt. Việc theo dõi và báo cáo lỗi chỉ đi đến một trình thu thập bạn thiết lập ([giám sát](/vi/admin/observability/#theo-dõi-và-báo-cáo-lỗi)).
-- **Việc kiểm tra cập nhật bị tắt theo mặc định.** Khi bật, nó hỏi GitHub về bản phát hành mới nhất một lần mỗi ngày, không gửi gì ngoài yêu cầu ([nâng cấp](/vi/admin/upgrades/#biết-có-phiên-bản-mới)).
-- **Nhà cung cấp AI thấy gì**, khi một địa điểm dùng một cái: ảnh dưới dạng bản sao đã mã hóa lại với EXIF và XMP bị loại bỏ (Kept từ chối gửi một ảnh vẫn chứa chúng), lời nhắc cố định và các ngôn ngữ của địa điểm cho trích xuất, câu hỏi và kết quả công cụ mà vai trò của người hỏi cho phép đối với trợ lý, và trường mô tả cho tìm kiếm ngữ nghĩa. **Không bao giờ có giá trị bí mật**, và không bao giờ có dữ liệu tiền bạc cho tìm kiếm. Bản ghi riêng của Kept về mỗi cuộc gọi lưu số token và chi phí, không bao giờ lưu lời nhắc, ảnh, phản hồi hoặc khóa. Xem [nhà cung cấp AI](/vi/users/ai-providers/).
+- **Việc kiểm tra cập nhật bị tắt theo mặc định.** Khi bật, nó hỏi GitHub về bản phát hành mới nhất một lần mỗi ngày, và một lần sau khi nâng cấp, không gửi gì ngoài yêu cầu ([nâng cấp](/vi/admin/upgrades/#biết-có-phiên-bản-mới)).
+- **Nhà cung cấp AI thấy gì**, khi một địa điểm dùng một cái: ảnh dưới dạng bản sao đã mã hóa lại với EXIF và XMP bị loại bỏ (Kept từ chối gửi một ảnh vẫn chứa chúng), lời nhắc cố định, các ngôn ngữ của địa điểm, và tên các loại và thẻ của tài khoản cho trích xuất, câu hỏi và kết quả công cụ mà vai trò của người hỏi cho phép đối với trợ lý, và trường mô tả cho tìm kiếm ngữ nghĩa. **Không bao giờ có giá trị bí mật**, và không bao giờ có dữ liệu tiền bạc cho tìm kiếm. Bản ghi riêng của Kept về mỗi cuộc gọi lưu số token và chi phí, không bao giờ lưu lời nhắc, ảnh, phản hồi hoặc khóa. Xem [nhà cung cấp AI](/vi/users/ai-providers/).
 - **Liên kết chia sẻ** (`/s/<token>`) là trang duy nhất bất kỳ ai cũng có thể mở mà không cần đăng nhập. Mã thông báo là 32 byte ngẫu nhiên, hiển thị một lần và lưu dưới dạng băm SHA-256 của nó; nó không bao giờ xuất hiện trong một dòng nhật ký. Trang được đọc thông qua một hàm cơ sở dữ liệu lấy băm của mã thông báo và chỉ trả về tên, loại, nơi các đồ vật nằm, số lượng, tình trạng, ghi chú và ảnh, cho hộp, vị trí hoặc tìm kiếm được chia sẻ trong địa điểm đó. Ảnh là bản xem trước đã loại bỏ GPS, dưới dạng URL đã ký có hiệu lực năm phút, và chỉ cho những đồ vật đó. Một liên kết dừng khi bị thu hồi hoặc hết hạn, hoặc khi người tạo không còn quản trị địa điểm; nó được kiểm tra trên mọi lượt xem.
 - **Sao lưu** là các ảnh chụp nhanh restic được mã hóa bằng một mật khẩu ít nhất 12 ký tự trước khi chúng rời đi; không có mật khẩu thì không có sao lưu ([sao lưu](/vi/admin/backups/)).
 

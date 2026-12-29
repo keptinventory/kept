@@ -7,6 +7,8 @@ Một **webhook** là Kept gửi POST đến một địa chỉ bạn chọn khi
 
 Chủ sở hữu và quản trị viên quản lý webhook của một địa điểm tại **Cài đặt địa điểm → Webhook**: **Thêm webhook**, địa chỉ, và các sự kiện nó nhận. **Cài đặt → Kết nối** liệt kê các webhook bạn quản lý trên các địa điểm của bạn.
 
+Một địa điểm cũng có thể có một **webhook nhãn**, địa chỉ nhận dữ liệu của một nhãn khi ai đó nhấn **In**. Nó được thiết lập ở trang riêng và không thuộc các webhook ở trên: xem [Webhook nhãn](/vi/users/label-webhook/).
+
 ## Các sự kiện
 
 | Sự kiện | Gửi khi |
@@ -69,10 +71,10 @@ Một webhook được chuyển **Tắt** khi một chủ sở hữu hoặc qu�
 
 ## Webhook của bạn, cho nhắc nhở
 
-Riêng biệt với webhook của địa điểm, **Cài đặt → Tôi → Thông báo** có thể thêm một webhook làm một trong các kênh của bạn, bên cạnh email, push, ntfy, Telegram và Apprise ([nhắc nhở](/vi/users/reminders/)). Nó nhận một POST cho mỗi nhắc nhở (`reminder.due`) với các id, loại nhắc nhở, loại nguồn và ngày đến hạn, đồ vật, vị trí hoặc địa điểm nó liên quan, và một liên kết quay lại Kept: không có tên hay giá trị. Nó được ký theo cùng cách, với một mã bí mật chỉ hiện một lần.
+Riêng biệt với webhook của địa điểm, **Cài đặt → Tôi → Thông báo** có thể thêm một webhook làm một trong các kênh của bạn, bên cạnh email, push, ntfy, Telegram, Apprise, Discord và Slack ([nhắc nhở](/vi/users/reminders/)). Nó nhận một POST cho mỗi nhắc nhở (`reminder.due`) với các id, loại nhắc nhở, loại nguồn và ngày đến hạn, đồ vật, vị trí hoặc địa điểm nó liên quan, và một liên kết quay lại Kept: không có tên hay giá trị. Nó được ký theo cùng cách, với một mã bí mật chỉ hiện một lần.
 
 Một lần gửi thất bại được thử lại tối đa 10 lần trong khoảng 24 giờ; nếu không cái nào thành công, kênh được đánh dấu **Đang thất bại từ** và Kept gửi email cho bạn một lần. **Kiểm tra** gửi một cái ngay. Bạn có thể có tối đa năm cái.
 
 ## Địa chỉ trên mạng của riêng bạn
 
-Kept từ chối gửi POST đến các địa chỉ riêng tư (như `192.168.x.x`), nên một webhook không thể nhắm vào một bộ định tuyến hoặc dịch vụ khác trên mạng của máy chủ. Quản trị viên thể hiện có thể cho phép chúng trong **Quản trị → Đăng ký** (**Cho phép địa chỉ riêng tư**), cho một bộ nhận bạn tự lưu trữ, như Home Assistant. Cùng công tắc đó cho phép một nhà cung cấp AI, một nhập Homebox và một đăng nhập OIDC tiếp cận mạng đó, vì vậy hãy bật nó biết ai có thể thêm những thứ đó. Xem [mô hình bảo mật](/vi/admin/security-model/#yêu-cầu-đi-ra-ssrf).
+Kept từ chối gửi POST đến các địa chỉ riêng tư (như `192.168.x.x`), nên một webhook không thể nhắm vào một bộ định tuyến hoặc dịch vụ khác trên mạng của máy chủ. Quản trị viên thể hiện có thể cho phép chúng trong **Quản trị → Cài đặt → Cho phép địa chỉ riêng tư**, cho một bộ nhận bạn tự lưu trữ, như Home Assistant. Cùng công tắc đó cho phép một nhà cung cấp AI, một nhập Homebox và một đăng nhập OIDC tiếp cận mạng đó, vì vậy hãy bật nó biết ai có thể thêm những thứ đó. Xem [mô hình bảo mật](/vi/admin/security-model/#yêu-cầu-đi-ra-ssrf).

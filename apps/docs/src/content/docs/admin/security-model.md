@@ -23,15 +23,19 @@ function which locations that person belongs to. When no person is set, the poli
 nothing, so a code path that forgets the scope fails closed. A schema-wide leak test checks the
 request, auth and worker paths. The depth is in [row-level security](/developers/rls/).
 
-What this means for you: the serving container never holds the owner's login unless you give it
-one for backups ([backups](/admin/backups/#turning-it-on)). An instance admin has **no in-app
+What this means for you: requests never run as the owner. The process that runs the nightly
+backup holds the owner's login, because a backup reads every table
+([the owner login](/admin/backups/#the-owner-login)); with Compose that is the `kept` container.
+The owner can do what the other logins can't: change the schema and rewrite the audit log.
+Removing the two environment lines and the volume line from the `kept` service in `compose.yaml`
+takes it out of that container, and turns Kept's own backups off. An instance admin has **no in-app
 access** to other people's locations; an operator with database access can bypass that, which is
 why the database itself must stay private to the server.
 
 ## Keys and encryption
 
 - **`KEPT_SECRET_KEY`** seals every secret value: secret fields on things, AI keys, notification
-  channel settings, webhook secrets, email-in mailbox passwords, Paperless-ngx API tokens, the
+  channel settings, webhook secrets, email-in mailbox passwords, Paperless-ngx API tokens, label webhook secrets, the
   web push private key, the backup password. AES-256-GCM
   with a per-row data key, each ciphertext bound to its table, row and field, so one can't be
   swapped for another.
@@ -51,6 +55,14 @@ why the database itself must stay private to the server.
 - **Paperless-ngx tokens are write-only:** a location's Paperless address and token are sealed
   together; the page shows the address, never the token, and the browser never talks to Paperless
   with it. Thumbnails and downloads come through Kept, after Kept's own access check.
+- **A label webhook's secret is write-only:** a location's label webhook address, header name,
+  parameters and secret are sealed together, and a print is sent to the sealed copy, never to the
+  plain address the page shows (a row changed outside Kept is refused until an owner or admin saves
+  it again). The page shows the address, never the secret. Only an owner or admin can read or change
+  it; a token never can.
+- **A saved secret never follows a new address:** after a change to a mailbox's server or user name,
+  the Paperless address, or an AI provider or its address, Kept asks for the secret again. A label
+  webhook drops its saved one when its address or header name changes.
 
 ## Signing in
 
@@ -126,6 +138,8 @@ As built:
 | API and MCP, per token | 120 reads and 30 writes a minute |
 | Password reset and magic link | 3 an hour per account |
 | A share link's page | 60 views a minute per link |
+| Label webhook, **Test webhook** | 6 a minute per person |
+| Label webhook, a print | 30 a minute per location |
 
 Limits are kept in the database, so replicas share them. The client's address comes from the
 socket, or from `X-Forwarded-For` only when the connection is from an address in
@@ -133,7 +147,7 @@ socket, or from `X-Forwarded-For` only when the connection is from an address in
 
 ## Outbound requests (SSRF)
 
-Kept fetches only addresses someone configured: an AI provider's base URL, webhooks, push,
+Kept fetches only addresses someone configured: an AI provider's base URL, webhooks, a location's label webhook, push,
 an OIDC issuer, an OAuth client's metadata, a Homebox server to import from, barcode lookups,
 the update check, a location's email-in mailbox (IMAP) and a location's Paperless-ngx. Each goes through the same guard
 ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
@@ -169,13 +183,14 @@ Kept's own re-encoded JPEGs. Exported CSV cells that start like a formula are ne
   telemetry is switched off. Tracing and error reporting go only to a collector you set
   ([monitoring](/admin/observability/#tracing-and-error-reporting)).
 - **The update check is off by default.** On, it asks GitHub for the latest release once a day,
-  sending nothing but the request ([upgrades](/admin/upgrades/#knowing-theres-a-new-version)).
+  and once after an upgrade, sending nothing but the request ([upgrades](/admin/upgrades/#knowing-theres-a-new-version)).
 - **What an AI provider sees**, when a location uses one: photos as a re-encoded copy with
-  EXIF and XMP removed (Kept refuses to send an image that still has them), the fixed prompt and
-  the location's languages for extraction, the question and the tool results the asker's role
-  allows for the assistant, and descriptive fields for semantic search. **Never secret values**,
-  and never money for search. Kept's own record of each call stores tokens and cost, never the
-  prompt, the image, the reply or the key. See [AI providers](/users/ai-providers/).
+  EXIF and XMP removed (Kept refuses to send an image that still has them), the fixed prompt, the
+  location's languages and the names of the account's types and tags for extraction, the question
+  and the tool results the asker's role allows for the assistant, and descriptive fields for
+  semantic search. **Never secret values**, and never money for search. Kept's own record of each
+  call stores tokens and cost, never the prompt, the image, the reply or the key. See
+  [AI providers](/users/ai-providers/).
 - **Share links** (`/s/<token>`) are the one page anyone can open without signing in. The token
   is 32 random bytes, shown once and stored as its SHA-256; it never reaches a log line. The page
   is read through one database function that takes the token's hash and returns only names,

@@ -48,7 +48,7 @@ export function ProofStrip({ meterId, unit }: { meterId: string; unit: string })
                   : t`Proof photo, ${fmt.day(p.takenAt)}`
               }
             >
-              <span className="grid aspect-[4/3] w-28 place-items-center overflow-hidden rounded-[10px] border border-line bg-sunken text-ink-3">
+              <span className="grid grid-cols-1 grid-rows-1 aspect-[4/3] w-28 place-items-center overflow-hidden rounded-[10px] border border-line bg-sunken text-ink-3">
                 {p.thumbUrl ? (
                   <img src={p.thumbUrl} alt="" className="size-full object-cover" />
                 ) : (

@@ -108,7 +108,7 @@ configuration:
     description: >-
       true deja el registro abierto, false lo deja cerrado (solo invitaciones); la configuración
       del administrador entonces se muestra como bloqueada. Sin configurar: un administrador
-      decide en Kept (Administrador → Registro).
+      decide en Kept (Administrador → Configuración).
   max_file_mb:
     name: Límite de carga (MB)
     description: >-

@@ -304,7 +304,22 @@ pnpm --filter @kept/web i18n:extract
 ```
 
 and fill in its `msgstr` in `apps/web/src/locales/<language>/messages.po`, with every plural
-form. `pnpm lint` and `node scripts/check-i18n-extract.mjs` say what is missing.
+form. Commit the catalogues as the extract writes them: don't reorder, merge or append entries by
+hand. `pnpm lint` and `node scripts/check-i18n-extract.mjs` say what is missing, and the second
+also fails when a catalogue differs from what the extract writes.
+
+A conflict in a catalogue: never keep both sides. A message then sits in the file twice, Lingui
+keeps one copy and the other side's translation is lost while every check passes. Either turn on
+the per-message merge once per clone (`.gitattributes` names it; git uses it only when configured):
+
+```sh
+git config merge.kept-po.driver "node scripts/po-merge.mjs %O %A %B"
+```
+
+and run the extract after the merge; or take main's catalogues
+(`git checkout origin/main -- apps/web/src/locales`), run the extract, write your own `msgstr`
+again, and check that `git diff origin/main -- apps/web/src/locales` shows only your messages.
+[Languages and right-to-left](https://keptinventory.info/developers/i18n-rtl/) has the details.
 
 ### A setting
 

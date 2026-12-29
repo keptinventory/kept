@@ -2,7 +2,7 @@
  * A thing's or a place's page from the phone's copy (D36,
  * D188): when the server can't be reached, `/t/$id` and `/p/$id` show what the
  * snapshot holds, "as of last sync": the name, short ID, where it is, the derived states and the
- * loan line ("With Murdock · due 17 Oct"), its tags, a container's or place's contents, and
+ * loan line ("With Murdock, due 17 Oct"), its tags, a container's or place's contents, and
  * "Details need a connection" for the rest. Only tags change here (#209: queued as a `tag_things`
  * op); every other action waits for the server, as the offline matrix says.
  *
@@ -38,6 +38,7 @@ import { asOfTime } from '@/offline/as-of';
 import { useOffline } from '@/offline/provider';
 import type { OfflineStore } from '@/offline/store';
 import { usePlaceName } from './labels';
+import { ReadOnlyRack } from './rack-elevation';
 import { PathText, rowLink, ThingRowView } from './rows';
 import { PlaceTree } from './tree';
 
@@ -161,15 +162,15 @@ async function copyOf(store: OfflineStore, locationId: string): Promise<Copy> {
   return { asOf, locationName: locations.find((l) => l.id === locationId)?.name ?? null };
 }
 
-/** "Offline · as of last sync, 14:02 · Details need a connection." */
+/** "Offline, as of last sync, 14:02, Details need a connection." */
 function AsOf({ asOf }: { asOf: string | null }) {
   const { t } = useLingui();
-  const { locale, digits } = usePrefs();
-  const time = asOf ? asOfTime(asOf, formatLocale(locale, digits)) : null;
+  const { locale, digits, region } = usePrefs();
+  const time = asOf ? asOfTime(asOf, formatLocale(locale, digits, region)) : null;
   return (
     <Notice
       tone="info"
-      title={time ? t`On this phone · as of last sync, ${time}` : t`On this phone`}
+      title={time ? t`On this phone, as of last sync, ${time}` : t`On this phone`}
     >
       <Trans>Details need a connection.</Trans>
     </Notice>
@@ -243,14 +244,14 @@ export function OfflineThingPage({ id }: { id: string }) {
   const loanLine = !loan ? null : loan.direction === 'out' ? (
     due ? (
       <Trans>
-        With {who} · due {due}
+        With {who}, due {due}
       </Trans>
     ) : (
       <Trans>With {who}</Trans>
     )
   ) : due ? (
     <Trans>
-      From {who} · due back {due}
+      From {who}, due back {due}
     </Trans>
   ) : (
     <Trans>From {who}</Trans>
@@ -316,6 +317,21 @@ export function OfflinePlacePage({ id }: { id: string }) {
           .sort(siblingOrder(place.childOrder)),
         tree: await offlineTree(store, places),
         things: things.filter((x) => !x.deleted && !x.containerId).map((x) => rowOf(x, [], tags)),
+        // #484: a rack's gear, each with its height and its position in this rack.
+        gear: place.rack
+          ? things
+              .filter((x) => !x.deleted && !x.containerId)
+              .map((x) => ({
+                id: x.id,
+                name: x.name ?? '',
+                shortCode: x.shortCode,
+                units: x.rackUnits ?? null,
+                at:
+                  x.rackAt && x.rackAt.rackId === id
+                    ? { u: x.rackAt.u, face: x.rackAt.face, full: x.rackAt.full }
+                    : null,
+              }))
+          : [],
         ...(await copyOf(store, loc.id)),
       };
     }
@@ -329,7 +345,7 @@ export function OfflinePlacePage({ id }: { id: string }) {
     );
   const found = q.data;
   if (!found) return <Missing title={t`Place`} />;
-  const { place, path, children, tree, things, asOf, locationName } = found;
+  const { place, path, children, tree, things, gear, asOf, locationName } = found;
   const name = placeName(stepOf(place));
   return (
     <Page title={<bdi>{name}</bdi>} back="/">
@@ -348,6 +364,8 @@ export function OfflinePlacePage({ id }: { id: string }) {
           currentId={place.id}
           locationId={place.locationId}
         />
+        {/* #484: a rack reads offline from the phone's copy; changing it needs a connection. */}
+        {place.rack ? <ReadOnlyRack rack={place.rack} gear={gear} /> : null}
         {children.length ? (
           <Section title={<Trans>Places</Trans>}>
             <List aria-label={t`Places in ${name}`}>

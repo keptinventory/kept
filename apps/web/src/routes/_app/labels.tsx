@@ -29,7 +29,8 @@ import { useBatchSummary } from '@/components/labels/batch-summary';
 import { perPage } from '@/components/labels/layout';
 import { PendingPrompt } from '@/components/labels/pending-prompt';
 import { useConfirmPrinted } from '@/components/labels/printed-ok';
-import { rememberedStock, useStockText } from '@/components/labels/stock-picker';
+import { DEFAULT_STOCK, rememberedStock, useStockText } from '@/components/labels/stock-picker';
+import { useLabelStocks, useStockResolver } from '@/components/labels/stocks';
 import {
   EmptyState,
   ErrorState,
@@ -258,7 +259,8 @@ function LocationLabels({ location, name }: { location: LocationDetail; name: st
   const summary = useLabelSummary(location.id);
   const fmt = useFormat();
   const unprinted = summary.data?.unprinted ?? 0;
-  const stock = labelStock(rememberedStock());
+  const own = useLabelStocks(location.ownerAccountId);
+  const stock = own.resolve(rememberedStock()) ?? labelStock(DEFAULT_STOCK);
   const sheetCount = Math.min(MAX_BLANK, perPage(stock) > 1 ? perPage(stock) : 10);
   const b = fmt.num(summary.data?.blankUnclaimed ?? 0);
   const s = fmt.num(sheetCount);
@@ -305,17 +307,16 @@ function LocationLabels({ location, name }: { location: LocationDetail; name: st
 function RecentBatches({ locations }: { locations: LocationDetail[] }) {
   const { t } = useLingui();
   const stockText = useStockText();
+  const resolve = useStockResolver(locations.map((l) => l.ownerAccountId));
   const locationName = useLocationName();
   const batches = useLabelBatches();
   const items = batches.data?.pages.flatMap((p) => p.items) ?? [];
   if (batches.isPending) return <LoadingRows rows={2} label={t`Loading recent batches`} />;
   if (items.length === 0) return null;
   const stockName = (key: string) => {
-    try {
-      return stockText(labelStock(key)).title;
-    } catch {
-      return key; // A stock this build doesn't know.
-    }
+    const known = resolve(key);
+    // A stock this build doesn't know, or a sheet template deleted since.
+    return known ? stockText(known).title : t`A sheet that was deleted`;
   };
   return (
     <Section title={<Trans>Recent batches</Trans>}>

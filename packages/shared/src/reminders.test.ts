@@ -3,6 +3,8 @@ import { LIST_SURFACES, SURFACE_FILTER_KEYS } from './list-views.js';
 import {
   ACCOUNT_LEVEL_KINDS,
   ACTIVE_SOURCE_TYPES,
+  ADMIN_ALERT_CHANNELS,
+  adminAlertDefault,
   CHANNEL_KINDS,
   CHANNEL_KINDS_BUILT,
   DEFAULT_DIGEST_TIME,
@@ -13,6 +15,7 @@ import {
   NOTIFY_KINDS,
   OCCURRENCE_KINDS,
   PREFERENCE_CHANNELS,
+  RELAY_CHANNEL_KINDS,
   resolvePreference,
   SOURCE_KINDS,
   SOURCE_MODULE,
@@ -115,8 +118,9 @@ describe('notification kinds and channels', () => {
       'membership',
       'ai_cap',
       'ai_summary',
+      'admin_alert',
     ]);
-    expect(ACCOUNT_LEVEL_KINDS).toEqual(['ai_summary']);
+    expect(ACCOUNT_LEVEL_KINDS).toEqual(['ai_summary', 'admin_alert']);
   });
 
   it("holds every preference kind in the table's CHECK (0067), the stale-reading nudge taking its slot", () => {
@@ -124,7 +128,7 @@ describe('notification kinds and channels', () => {
     expect(NOTIFY_KINDS).toContain('reading_stale');
   });
 
-  it('builds email, push and webhook in 1.0, ntfy and Telegram in 1.3, Apprise in 1.5; preferences add in-app', () => {
+  it('builds email, push and webhook in 1.0, ntfy and Telegram in 1.3, Apprise in 1.5, Discord and Slack in 1.14.15; preferences add in-app', () => {
     expect(CHANNEL_KINDS_BUILT).toEqual([
       'email',
       'webpush',
@@ -132,7 +136,10 @@ describe('notification kinds and channels', () => {
       'ntfy',
       'telegram',
       'apprise',
+      'discord',
+      'slack',
     ]);
+    expect([...RELAY_CHANNEL_KINDS]).toEqual(['ntfy', 'telegram', 'apprise', 'discord', 'slack']);
     for (const c of CHANNEL_KINDS_BUILT) expect(CHANNEL_KINDS).toContain(c);
     expect(PREFERENCE_CHANNELS).toEqual([
       'inapp',
@@ -142,6 +149,8 @@ describe('notification kinds and channels', () => {
       'ntfy',
       'telegram',
       'apprise',
+      'discord',
+      'slack',
     ]);
   });
 
@@ -191,6 +200,23 @@ describe('resolvePreference() and kindChannels()', () => {
     expect(resolvePreference({ location: undefined, account: undefined, fallback: true })).toBe(
       true,
     );
+  });
+
+  it('admin alerts (#612): every personal channel but the webhook, never the centre; email and push on until chosen', () => {
+    expect(kindChannels('admin_alert')).toEqual(ADMIN_ALERT_CHANNELS);
+    expect([...ADMIN_ALERT_CHANNELS]).toEqual([
+      'email',
+      'webpush',
+      'ntfy',
+      'telegram',
+      'apprise',
+      'discord',
+      'slack',
+    ]);
+    expect(ADMIN_ALERT_CHANNELS).not.toContain('inapp');
+    expect(ADMIN_ALERT_CHANNELS).not.toContain('webhook');
+    // Today's behaviour stays the default: email and push on, the channels a person added off.
+    expect(ADMIN_ALERT_CHANNELS.filter((c) => adminAlertDefault(c))).toEqual(['email', 'webpush']);
   });
 
   it('reminders reach every channel; notices only Kept and email', () => {

@@ -135,7 +135,7 @@ not the full gate. Each step runs in a subshell that cleans up what it created.
 |---|---|
 | `install` | `pnpm install --frozen-lockfile` |
 | `lint` | `pnpm lint`: Biome, `check-logical-css.mjs`, `check-i18n.mjs`, `check-no-local-paths.mjs` |
-| `catalogues` | `node scripts/check-i18n-extract.mjs`: the real `lingui extract` into a scratch copy |
+| `catalogues` | `node scripts/check-i18n-extract.mjs`: the real `lingui extract --clean` into a scratch copy, which must find nothing new and write the committed catalogues byte for byte |
 | `typecheck` | `pnpm typecheck` |
 | `unit` (fast only) | Every Vitest project except the server's: `pnpm exec vitest run --project '!@kept/server'` |
 | `compose` | Starts `compose.dev.yaml` with the `s3` profile (RustFS on 9452) |
@@ -175,6 +175,8 @@ These jobs are the required checks on `main`; a pull request merges only when al
 | `e2e-update` | The update-migration spec on its own |
 | `images-amd64` | The image built natively and smoked in full |
 | `images-arm64` | The same on an ARM runner. It builds on the nightly run and by hand only; on a pull request it is skipped |
+| `ha` | The Home Assistant app's image: built, smoked (its PDF code under the app's AppArmor profile too), then driven through a stand-in for Home Assistant's ingress |
+| `ha-arm64` | The same on an ARM runner, nightly and by hand only |
 | `helm` | The chart's lint, golden renders and kubeconform, at the pinned Helm and kubeconform |
 | `attribution` | On a pull request: no AI attribution in any commit or in the description |
 | `build` (`docs.yml`) | The docs site, with its link check |

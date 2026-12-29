@@ -6,6 +6,7 @@ import {
   type LinkKind,
   LOAN_DIRECTIONS,
   type LoanDirection,
+  type Size,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -25,6 +26,8 @@ import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
 import { type Estimate, EstimateSchema, estimatesOf } from '../meters/estimate.js';
 import { currentValueOf } from '../money/valuations.js';
 import { type CurrentValue, CurrentValueSchema } from '../money/view.js';
+import { SizeSchema, sizeForView } from '../places/sizes.js';
+import { brandLogoVersion, logoFieldsOf } from '../registries/view.js';
 import { derivedStatesOf, householdStateSql, isContainerSql, pathSql } from '../search/query.js';
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import {
@@ -36,6 +39,7 @@ import {
 } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { type ThingRack, ThingRackSchema, thingRackOf } from '../templates/rack-view.js';
+import { typeKeySql } from '../types/graph.js';
 import { moneyShaped } from './audit-image.js';
 import { type ResolvedFieldView, resolvedFields } from './fields.js';
 import { type ThingTag, ThingTagSchema, tagsOfRow, tagsSql } from './tag-sql.js';
@@ -98,7 +102,7 @@ export const ROW_COLUMNS = `t.id, t.location_id, t.name, t.quantity::text AS qua
        ${shownCodeSql('thing_id', 't.id')} AS short_code,
        ${labelPrintedSql('thing_id', 't.id')} AS label_printed,
        ty.id AS type_id, ty.icon AS type_icon, ty.name AS type_name,
-       ty.builtin_key AS type_builtin_key,
+       ${typeKeySql('ty')} AS type_builtin_key,
        ${firstThumb('t.id')} AS thumb_file_id,
        CASE WHEN t.container_id IS NULL THEN NULL ELSE ${firstThumb('t.container_id')} END
          AS container_thumb_file_id,
@@ -245,8 +249,11 @@ export type ThingPurchase = {
   receipts: AttachmentView[];
 };
 
+/** A thing's brand: with its logo's flag and version (#556), so its page can draw the logo. */
+export type ThingBrand = { id: string; name: string; hasLogo: boolean; logoVersion: string | null };
+
 export type ThingView = ThingRow & {
-  brand: { id: string; name: string } | null;
+  brand: ThingBrand | null;
   model: string | null;
   serial: string | null;
   barcode: string | null;
@@ -275,6 +282,9 @@ export type ThingView = ThingRow & {
   fields: ResolvedFieldView[];
   custom: Record<string, unknown>;
   archivedCustom: Record<string, unknown>;
+  /** #709: each archived value's name, by key: an account field's `label`, or a built-in's
+   * `labelKey` (the web translates it), or both null when no one name can be vouched for. */
+  archivedLabels: Record<string, ArchivedLabel>;
   secrets: SecretSummary[];
   placeId: string | null;
   containerId: string | null;
@@ -303,13 +313,15 @@ export type ThingView = ThingRow & {
   currentValue?: CurrentValue | null;
   /** Step 4, T9 (D54): the claim in repair, "at <vendor>"; null when none is. */
   repairAt: { vendorName: string | null } | null;
-  /** Step 4, T10 (D57): the open loan, "with Murdock since 3 Oct · due 17 Oct" (the web words it);
+  /** Step 4, T10 (D57): the open loan, "with Murdock since 3 Oct, due 17 Oct" (the web words it);
    * a person's name only, never a contact detail. Null when it isn't on loan. */
   loanLine: ThingLoanLine | null;
   /** #373: how many rack units it takes (null: not given), and the rack it is directly in with
    * its position there (null: not in a rack). */
   rackUnits: number | null;
   rack: ThingRack | null;
+  /** #484: its real size as given (outside, and inside when it holds things), or null. */
+  size: Size | null;
   rowVersion: number;
   createdAt: string;
   updatedAt: string;
@@ -320,6 +332,7 @@ type DetailRecord = RowRecord & {
   container_id: string | null;
   brand_id: string | null;
   brand_name: string | null;
+  brand_logo: string | null;
   model: string | null;
   serial: string | null;
   barcode: string | null;
@@ -345,6 +358,7 @@ type DetailRecord = RowRecord & {
   purchase_line_id: string | null;
   rack_units: number | null;
   rack_at: unknown;
+  size: unknown;
   row_version: number;
   created_at: Date;
   updated_at: Date;
@@ -364,7 +378,8 @@ export async function viewOf(
 ): Promise<ThingView> {
   const { rows } = await client.query<DetailRecord>(
     `SELECT ${ROW_COLUMNS},
-            t.place_id, t.container_id, t.brand_id, b.name AS brand_name, t.model, t.serial,
+            t.place_id, t.container_id, t.brand_id, b.name AS brand_name,
+            ${brandLogoVersion('b.id', 'brand_logo')}, t.model, t.serial,
             t.barcode, t.colour, t.condition, t.notes, t.aliases,
             t.belongs_to_person_id AS person_id, p.display_name AS person_name,
             t.manual_url, t.expires_on::text AS expires_on, t.expiry_lead_days,
@@ -372,7 +387,7 @@ export async function viewOf(
             t.ended_currency::text AS ended_currency, t.ended_to, t.ended_notes,
             t.acquired_from, t.provenance_notes, t.field_status, t.custom, t.archived_custom,
             t.purchase_line_id, t.rack_units::float8 AS rack_units, t.rack_at,
-            t.row_version, t.created_at, t.updated_at,
+            t.size, t.row_version, t.created_at, t.updated_at,
             (SELECT count(*)::int FROM public.things c
               WHERE c.container_id = t.id AND c.deleted_at IS NULL) AS contents_count,
             (SELECT count(*)::int FROM public.attachments a WHERE a.thing_id = t.id)
@@ -423,9 +438,14 @@ export async function viewOf(
   // stray key must never turn an amount into plain text).
   const customDefs = moneyAwareDefs(fields, r.custom, false);
   const archivedDefs = moneyAwareDefs(fields, r.archived_custom, true);
+  const archivedCustom = customForView(gate, archivedDefs, r.archived_custom);
+  const archivedLabels = await archivedLabelsOf(client, r.location_id, Object.keys(archivedCustom));
   return {
     ...row,
-    brand: r.brand_id && r.brand_name ? { id: r.brand_id, name: r.brand_name } : null,
+    brand:
+      r.brand_id && r.brand_name
+        ? { id: r.brand_id, name: r.brand_name, ...logoFieldsOf(r.brand_logo) }
+        : null,
     model: r.model,
     serial: r.serial,
     barcode: r.barcode,
@@ -447,7 +467,8 @@ export async function viewOf(
     fieldStatus: r.field_status ?? {},
     fields,
     custom: customForView(gate, customDefs, r.custom),
-    archivedCustom: customForView(gate, archivedDefs, r.archived_custom),
+    archivedCustom,
+    archivedLabels,
     secrets,
     placeId: r.place_id,
     containerId: r.container_id,
@@ -465,6 +486,7 @@ export async function viewOf(
     loanLine,
     rackUnits: r.rack_units,
     rack,
+    size: sizeForView(r.size),
     rowVersion: r.row_version,
     createdAt: r.created_at.toISOString(),
     updatedAt: r.updated_at.toISOString(),
@@ -528,6 +550,27 @@ async function loanLineOf(client: pg.ClientBase, thingId: string): Promise<Thing
   };
 }
 
+/**
+ * The keys of `custom` the thing page shows (#730): what the caller's gate lets it see
+ * (customForView, money-aware as viewOf is), of a live field that isn't secret or archived, with a
+ * value (not null, blank or an empty list). The Inbox counts these on a draft's card.
+ */
+export function shownCustomKeys(
+  gate: Gate,
+  fields: readonly ResolvedFieldView[],
+  custom: Readonly<Record<string, unknown>> | null | undefined,
+): string[] {
+  const live = new Set(fields.filter((f) => !f.secret && !f.archivedAt).map((f) => f.key));
+  const shown = customForView(gate, moneyAwareDefs(fields, custom, false), custom);
+  return Object.entries(shown)
+    .filter(([key, v]) => {
+      if (!live.has(key) || v === null || v === undefined) return false;
+      if (typeof v === 'string') return v.trim() !== '';
+      return !Array.isArray(v) || v.length > 0;
+    })
+    .map(([key]) => key);
+}
+
 /** The field definitions `customForView()` gates `values` by: each key's field, classed money
  * when its value is money-shaped (audit-image.ts's `moneyShaped()`: arrays too). A key no field
  * defines gets a stand-in (text, or money when money-shaped) only with `standIns` (archived
@@ -547,6 +590,50 @@ function moneyAwareDefs(
       kind: moneyShaped(v) ? 'money' : (field?.kind ?? 'text'),
       secret: field?.secret ?? false,
     });
+  }
+  return out;
+}
+
+/** An archived value's name: its field's own `label`, or a built-in's `labelKey`; both null when
+ * the key could have come from fields of different names. */
+export type ArchivedLabel = { label: string | null; labelKey: string | null };
+
+/**
+ * The name of each archived value (#709). `archived_custom` keeps only key and value, and a
+ * re-type may have archived it from any earlier type, so the name is the one every field of that
+ * key could have given it: the built-ins' and the location's account's types', archived fields
+ * included. One name among them: that name (an account field's label; a built-in's, or a
+ * customised copy's, as `labelKey`). Two or more (an account's own "Size" beside the built-in
+ * battery `size`), or none left: both null, and the web shows the key itself, never another
+ * field's name.
+ */
+async function archivedLabelsOf(
+  client: pg.ClientBase,
+  locationId: string,
+  keys: readonly string[],
+): Promise<Record<string, ArchivedLabel>> {
+  if (keys.length === 0) return {};
+  const { rows } = await client.query<{ key: string; label: string | null }>(
+    `SELECT DISTINCT f.key, f.label
+       FROM public.type_fields f
+      WHERE f.type_id IS NOT NULL AND f.key = ANY ($1::text[])
+        AND (f.owner_account_id IS NULL
+             OR f.owner_account_id =
+                (SELECT l.owner_account_id FROM public.locations l WHERE l.id = $2))`,
+    [keys, locationId],
+  );
+  const names = new Map<string, (string | null)[]>();
+  for (const r of rows) names.set(r.key, [...(names.get(r.key) ?? []), r.label]);
+  const out: Record<string, ArchivedLabel> = {};
+  for (const key of keys) {
+    const found = names.get(key) ?? [];
+    const only = found.length === 1 ? found[0] : undefined;
+    out[key] =
+      only === undefined
+        ? { label: null, labelKey: null }
+        : only === null
+          ? { label: null, labelKey: key }
+          : { label: only, labelKey: null };
   }
   return out;
 }
@@ -790,7 +877,15 @@ async function photosOf(
       ORDER BY a.sort, a.created_at, a.id LIMIT 50`,
     [thingId],
   );
-  return attachmentViews(client, files, rows);
+  // #435: a room photo still under review is marked, so the app never offers it as the cover.
+  const { rows: inReview } = await client.query<{ id: string }>(
+    `SELECT id FROM public.attachments WHERE thing_id = $1 AND role = 'photo' AND in_review`,
+    [thingId],
+  );
+  const reviewed = new Set(inReview.map((r) => r.id));
+  return (await attachmentViews(client, files, rows)).map((a) =>
+    reviewed.has(a.id) ? { ...a, inReview: true as const } : a,
+  );
 }
 
 async function metersOf(client: pg.ClientBase, thingId: string): Promise<ThingView['meters']> {
@@ -944,6 +1039,8 @@ const AttachmentSchema = z.object({
   name: z.string().nullable().optional(),
   /** A purchase's receipt that is also the thing's own file (#348). */
   alsoInPaperwork: z.literal(true).optional(),
+  /** #435: a box's room photo still under review (only its reviewers see it): never the cover. */
+  inReview: z.literal(true).optional(),
   createdBy: z.object({ displayName: z.string() }),
   rowVersion: z.number(),
 });
@@ -970,7 +1067,16 @@ export const LinkSchema = z.object({
   thing: ThingRowSchema,
 });
 export const ThingViewSchema = ThingRowSchema.extend({
-  brand: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  brand: z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      /** Whether the brand has a logo (`GET /brands/:id/logo`), and its version for the image's
+       * address (#556); read as the brand is, under the caller's row-level security. */
+      hasLogo: z.boolean(),
+      logoVersion: z.string().nullable(),
+    })
+    .nullable(),
   model: z.string().nullable(),
   serial: z.string().nullable(),
   barcode: z.string().nullable(),
@@ -1001,6 +1107,10 @@ export const ThingViewSchema = ThingRowSchema.extend({
   fields: z.array(ResolvedFieldSchema),
   custom: z.record(z.string(), z.unknown()),
   archivedCustom: z.record(z.string(), z.unknown()),
+  archivedLabels: z.record(
+    z.string(),
+    z.object({ label: z.string().nullable(), labelKey: z.string().nullable() }),
+  ),
   secrets: z.array(
     z.object({
       fieldKey: z.string(),
@@ -1057,6 +1167,7 @@ export const ThingViewSchema = ThingRowSchema.extend({
     .nullable(),
   rackUnits: z.number().nullable(),
   rack: ThingRackSchema.nullable(),
+  size: SizeSchema.nullable(),
   rowVersion: z.number(),
   createdAt: Iso,
   updatedAt: Iso,

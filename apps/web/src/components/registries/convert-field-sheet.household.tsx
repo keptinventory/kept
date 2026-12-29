@@ -5,7 +5,7 @@
  * Loaded on demand (./convert-field-sheet.tsx): it reads and writes the server.
  *
  * The sheet previews per location, counts only, never a value (`POST
- * /type-fields/:id/convert/preview`): "12 values move to secrets", or for a kind "9 convert ·
+ * /type-fields/:id/convert/preview`): "12 values move to secrets", or for a kind "9 convert,
  * 3 go to the notes"; a location the owner can't see is named as such (D123). To secret it warns
  * that past history keeps only that the value changed and that exports already made still hold
  * it. Nothing here is undoable, so the field's name is typed to confirm. To secret needs the

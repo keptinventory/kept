@@ -89,7 +89,7 @@ export function useRememberedLayout(locationId: string, placeId?: string): Locat
   return view;
 }
 
-/** List · Grid · Graph (· Table on a wide screen) · Map, each with its icon (#207), above the
+/** List, Grid, Graph (and Table on a wide screen), Map, each with its icon (#207), above the
  * map, where the list's Display menu isn't. A place's page has no Table (`table={false}`). */
 export function LayoutSwitch({ table = true }: { table?: boolean } = {}) {
   const { t } = useLingui();

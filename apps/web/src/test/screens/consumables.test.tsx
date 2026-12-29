@@ -11,6 +11,7 @@ import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { pt } from '@/api/portability/mock/state';
 import { parseAmount } from '@/components/consumables/stock.household';
 import { FSI, PDI } from '@/lib/bidi';
+import { type Region, setRegion } from '@/lib/prefs';
 import { expectLogicalOnly } from '@/test/render';
 import { findHeading, renderApp } from '../app';
 
@@ -42,6 +43,18 @@ describe('parsing a count', () => {
     expect(parseAmount('0')).toBe(0);
     expect(parseAmount('-1')).toBeNull();
     expect(parseAmount('a few')).toBeNull();
+  });
+
+  it('reads a decimal comma by the reader’s locale, three decimals too', () => {
+    expect(parseAmount('1,125', 'de')).toBe(1.125);
+    expect(parseAmount('2,5', 'fr')).toBe(2.5);
+    expect(parseAmount('1.125', 'en')).toBe(1.125);
+    expect(parseAmount('١٫٨٧٥', 'ar')).toBe(1.875);
+    // As in every amount field (#474): where the comma is the decimal mark, points group, and a
+    // point that can't be told apart is refused.
+    expect(parseAmount('1.125', 'de')).toBe(1125);
+    expect(parseAmount('0.125', 'de')).toBeNull();
+    expect(parseAmount('1,1255', 'de')).toBeNull();
   });
 });
 
@@ -140,6 +153,179 @@ describe('the consumables list', { timeout: 20_000 }, () => {
     expect(document.documentElement.dir).toBe('rtl');
     expect(batteries.textContent).toContain('١٢');
     expectLogicalOnly();
+  });
+});
+
+/** The batteries at `quantity` with a minimum of `minimum`: the decimal mark is on screen. */
+function stocked(quantity: number, minimum: number): MockState {
+  const state = ownerScenario();
+  const thing = state.inventory.things.find((t) => t.id === INV_IDS.thing.batteries);
+  const rule = pt(state).stockRules.find((r) => r.thingId === INV_IDS.thing.batteries);
+  if (!thing || !rule) throw new Error('no batteries');
+  thing.quantity = quantity;
+  rule.minQuantity = minimum;
+  return state;
+}
+
+/** Each language's labels, from its catalogue. */
+const LABELS = {
+  de: {
+    adjust: /anpassen$/,
+    count: 'Wie viele noch da sind',
+    min: 'Mindestens behalten',
+    more: 'Eins mehr',
+    save: 'Speichern',
+  },
+  fr: {
+    adjust: /^Ajuster/,
+    count: 'Combien il en reste',
+    min: 'Garder au moins',
+    more: 'Un de plus',
+    save: 'Enregistrer',
+  },
+  en: {
+    adjust: /^Adjust/,
+    count: 'How many are left',
+    min: 'Keep at least',
+    more: 'One more',
+    save: 'Save',
+  },
+  ar: {
+    adjust: /^تعديل/,
+    count: 'كم تبقّى',
+    min: 'الاحتفاظ بما لا يقل عن',
+    more: 'واحد أكثر',
+    save: 'حفظ',
+  },
+} as const;
+
+type AdjustCase = {
+  name: string;
+  locale: keyof typeof LABELS;
+  region?: Region;
+  quantity: number;
+  minimum: number;
+  /** The count, the minimum, and the count after +. */
+  shown: readonly [string, string, string];
+  /** A new minimum as typed, and what it is. */
+  typed: string;
+  typedValue: number;
+};
+
+const ADJUST_IN: AdjustCase[] = [
+  ...(['de', 'fr'] as const).flatMap((locale) => [
+    {
+      name: `${locale}, 2.5`,
+      locale,
+      quantity: 2.5,
+      minimum: 0.5,
+      shown: ['2,5', '0,5', '3,5'] as const,
+      typed: '1,5',
+      typedValue: 1.5,
+    },
+    // Three decimals after a whole part: "1,875" is no grouping where the comma is the decimal mark.
+    {
+      name: `${locale}, 1.875`,
+      locale,
+      quantity: 1.875,
+      minimum: 1.125,
+      shown: ['1,875', '1,125', '2,875'] as const,
+      typed: '2,125',
+      typedValue: 2.125,
+    },
+  ]),
+  {
+    name: 'en, 2.5',
+    locale: 'en',
+    quantity: 2.5,
+    minimum: 0.5,
+    shown: ['2.5', '0.5', '3.5'],
+    typed: '1.5',
+    typedValue: 1.5,
+  },
+  {
+    name: 'en, 1.875',
+    locale: 'en',
+    quantity: 1.875,
+    minimum: 1.125,
+    shown: ['1.875', '1.125', '2.875'],
+    typed: '2.125',
+    typedValue: 2.125,
+  },
+  // English for Germany writes its numbers the German way (#500), in Western digits.
+  {
+    name: 'en for Germany, 1.875',
+    locale: 'en',
+    region: 'DE',
+    quantity: 1.875,
+    minimum: 1.125,
+    shown: ['1,875', '1,125', '2,875'],
+    typed: '2,125',
+    typedValue: 2.125,
+  },
+  {
+    name: 'ar, 2.5',
+    locale: 'ar',
+    quantity: 2.5,
+    minimum: 0.5,
+    shown: ['٢٫٥', '٠٫٥', '٣٫٥'],
+    typed: '١٫٥',
+    typedValue: 1.5,
+  },
+  {
+    name: 'ar, 1.875',
+    locale: 'ar',
+    quantity: 1.875,
+    minimum: 1.125,
+    shown: ['١٫٨٧٥', '١٫١٢٥', '٢٫٨٧٥'],
+    typed: '٢٫١٢٥',
+    typedValue: 2.125,
+  },
+];
+
+describe.each(ADJUST_IN)('Adjust in $name keeps the decimal mark', { timeout: 20_000 }, (c) => {
+  const l = LABELS[c.locale];
+  const stockRule = `/api/v1/things/${INV_IDS.thing.batteries}/stock-rule`;
+  async function open() {
+    const app = await renderApp('/consumables', {
+      state: stocked(c.quantity, c.minimum),
+      locale: c.locale,
+    });
+    if (c.region) setRegion(c.region);
+    await app.user.click(within(await row()).getByRole('button', { name: l.adjust }));
+    const sheet = await screen.findByRole('dialog');
+    const count = await within(sheet).findByRole('textbox', { name: l.count });
+    const min = within(sheet).getByRole('textbox', { name: l.min });
+    return { ...app, sheet, count, min };
+  }
+  const quantityNow = (mock: { state: MockState }) =>
+    mock.state.inventory.things.find((t) => t.id === INV_IDS.thing.batteries)?.quantity;
+
+  it(`shows ${c.shown[0]} and ${c.shown[1]}, and + gives ${c.shown[2]}`, async () => {
+    const { user, sheet, count, min } = await open();
+    expect(count).toHaveValue(c.shown[0]);
+    expect(min).toHaveValue(c.shown[1]);
+    await user.click(within(sheet).getByRole('button', { name: l.more }));
+    expect(count).toHaveValue(c.shown[2]);
+  });
+
+  it('Save with nothing changed writes nothing', async () => {
+    const { user, mock, sheet } = await open();
+    await user.click(within(sheet).getByRole('button', { name: l.save }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mock.calls.filter((c) => c.method !== 'GET')).toEqual([]);
+    expect(quantityNow(mock)).toBe(c.quantity);
+  });
+
+  it('a new minimum alone leaves the count as it was', async () => {
+    const { user, mock, sheet, min } = await open();
+    await user.clear(min);
+    await user.type(min, c.typed);
+    await user.click(within(sheet).getByRole('button', { name: l.save }));
+    await waitFor(() => expect(pt(mock.state).stockRules[0]?.minQuantity).toBe(c.typedValue));
+    expect(mock.lastCall('PUT', stockRule)?.body).toEqual({ minQuantity: c.typedValue });
+    expect(mock.calls.filter((c) => c.path.endsWith('/adjust'))).toEqual([]);
+    expect(quantityNow(mock)).toBe(c.quantity);
   });
 });
 

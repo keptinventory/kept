@@ -1,6 +1,6 @@
 /**
  * Email-in's types (1.4, D231), as `apps/server/src/mailin/routes.ts` answers them. The password
- * is write-only: sent in a PUT, never answered.
+ * is write-only: sent in a PUT, never answered, and needed again when the server or user changes.
  */
 
 export type ImapSecurity = 'tls' | 'starttls';

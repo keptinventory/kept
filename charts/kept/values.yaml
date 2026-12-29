@@ -91,9 +91,11 @@ storage:
 backup:
   # Backups run in the worker (D186), never in a CronJob. The pod that runs the jobs then holds
   # the owner login (the dump runs as kept_owner), and `kept migrate` takes its pre-upgrade
-  # snapshot. false: the owner login stays in the migrate Job only, and no backup can run.
+  # snapshot. With it on, a bucket or SFTP is set up entirely in Admin → Backups (target,
+  # password, Test, nightly time): nothing below is needed. false: the owner login stays in the
+  # migrate Job only, no backup can run, and Admin → Backups says so.
   enabled: true
-  # A secret holding the backup's secret variables: KEPT_BACKUP_PASSWORD, and for S3
+  # Optional. A secret holding the backup's secret variables: KEPT_BACKUP_PASSWORD, and for S3
   # KEPT_BACKUP_S3_ACCESS_KEY_ID and KEPT_BACKUP_S3_SECRET_ACCESS_KEY. Each one set locks its
   # field in Admin → Backups; leave it empty to set everything there.
   existingSecret: ""

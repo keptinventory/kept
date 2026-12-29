@@ -96,8 +96,9 @@ export function DataUseNote({ kind, id }: { kind: ProviderKind | null; id?: stri
       <p className="m-0 text-small text-ink-2">
         <Trans>
           Only a copy of the photo with location and camera data removed, never the original. The
-          fixed instructions and your location's languages. For the assistant, your question and the
-          inventory it looks up, within your role. Never secret fields.
+          fixed instructions, your location's languages, and the names of your types and tags. For
+          the assistant, your question and the inventory it looks up, within your role. Never secret
+          fields.
         </Trans>
       </p>
       {terms && summary ? (

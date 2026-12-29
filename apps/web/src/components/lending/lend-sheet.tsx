@@ -24,7 +24,7 @@ import { inventoryApi } from '@/api/inventory/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { useErrorText } from '@/components/page';
 import { ModuleOff, useThingCtx } from '@/components/things/context';
-import { westernNumber } from '@/components/things/form-model';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { todayIn, useBlocked, useHouseholdDone } from '@/components/things/household';
 import { PendingFiles, useAttachAll } from '@/components/things/pending-files';
 import { useLocationAccountId } from '@/components/things/pickers';
@@ -86,7 +86,7 @@ function LendForm({ onClose }: { onClose: () => void }) {
   const options = usePersonOptions(location.id, accountId);
   const today = todayIn(location.timezone);
   const [person, setPerson] = useState<PersonValue>(emptyPerson);
-  const [count, setCount] = useState(String(thing.quantity));
+  const [count, setCount] = useState(() => numberText(thing.quantity));
   const [dueOn, setDueOn] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [condition, setCondition] = useState<Condition | null>(null);
@@ -115,9 +115,12 @@ function LendForm({ onClose }: { onClose: () => void }) {
     }
     const body: LendBody = { person: who };
     if (thing.quantity > 1) {
-      const n = Number(westernNumber(count).trim());
-      if (!Number.isInteger(n) || n < 1 || n > thing.quantity) {
-        setError({ field: 'count', text: t`Between 1 and ${fmt.num(thing.quantity)}.` });
+      // Read in the reader's format (#677): "1.000" is a thousand in German, never one.
+      const n = parseNumber(count);
+      if (n === null || !Number.isInteger(n) || n < 1 || n > thing.quantity) {
+        const min = fmt.num(1);
+        const max = fmt.num(thing.quantity);
+        setError({ field: 'count', text: t`Between ${min} and ${max}.` });
         return;
       }
       if (n < thing.quantity) body.quantity = String(n);

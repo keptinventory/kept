@@ -31,9 +31,11 @@ the others.
 
 A step is one of `go` (a path), `click`, `hover`, `waitFor`, `clickAll` (a target), `wait`
 (milliseconds), `press` (a key), `type` (text), `fill` (a target and `text`), `scroll` (a page
-offset) and `glide` (`[x, y]`, the drawn pointer). A target is `{ "role", "name", "exact"?, "nth"?,
-"in"? }`, `{ "text" }`, `{ "css" }` or `{ "option" }` (a segmented control's label, by its
-radio's name); a `name` or `text` between slashes is a regular expression.
+offset), `glide` (`[x, y]`, the drawn pointer) and `drag` (a target dropped on the target `to`,
+with the browser's own drag and drop; the drawn pointer and the page's drag label follow it). A
+target is `{ "role", "name", "exact"?, "nth"?, "in"? }`, `{ "text" }`, `{ "css" }` or
+`{ "option" }` (a segmented control's label, by its radio's name); a `name` or `text` between
+slashes is a regular expression.
 
 ## An example
 

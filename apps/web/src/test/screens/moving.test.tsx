@@ -8,6 +8,8 @@ import type { SnapPlace } from '@kept/shared';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
+import { seedLabelWebhook } from '@/api/label-webhook/mock';
+import { labelWebhookPaths } from '@/api/label-webhook/paths';
 import { IDS, type MockState, memberScenario, ownerScenario } from '@/api/mock/fixtures';
 import { seedMove } from '@/api/moving/mock';
 import { movingPaths } from '@/api/moving/paths';
@@ -125,6 +127,31 @@ describe('Moving', () => {
     expect(await screen.findByText('Box 1: In transit')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Back to packed' })).toBeInTheDocument();
+  });
+
+  it("a box's Print its label sends it to the label webhook when there is one (kept#624)", async () => {
+    const state = seeded();
+    seedLabelWebhook(state, IDS.home);
+    const { user, mock } = await renderApp(`/moving/${MOVE}/boxes/${T.box3}`, { state });
+    await findHeading('Box 1');
+    await user.click(await screen.findByRole('button', { name: 'Print its label' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Print label' });
+    await user.click(within(dialog).getByRole('button', { name: 'Print' }));
+    expect(await screen.findByText('1 label sent to the printer')).toBeInTheDocument();
+    expect(mock.lastCall('POST', labelWebhookPaths.print(IDS.home))?.body).toEqual({
+      target: { kind: 'thing', id: T.box3 },
+      copies: 1,
+    });
+  });
+
+  it("a box's Print its label is the batch builder link without a webhook", async () => {
+    const { mock } = await renderApp(`/moving/${MOVE}/boxes/${T.box3}`, { state: seeded() });
+    await findHeading('Box 1');
+    expect(await screen.findByRole('link', { name: 'Print its label' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/labels'),
+    );
+    expect(mock.lastCall('POST', labelWebhookPaths.print(IDS.home))).toBeUndefined();
   });
 
   it('unpacks a box into its room, and the board counts it', async () => {

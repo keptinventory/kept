@@ -39,7 +39,7 @@ La sezione Inizia da Home chiede a un amministratore dell'istanza di mettere Kep
 
 ## Restare sulla tua rete
 
-Chi gestisce Kept può cambiare due cose sul server: quanto dura un accesso con HTTP in chiaro e a quali indirizzi Kept risponde. Nessuna delle due si può cambiare dall'app; Admin → Status mostra ciò che è in vigore.
+Chi gestisce Kept può cambiare due cose sul server: quanto dura un accesso con HTTP in chiaro e a quali indirizzi Kept risponde. Nessuna delle due si può cambiare dall'app; Admin → Stato mostra ciò che è in vigore.
 
 ### Accessi più lunghi con HTTP in chiaro
 
@@ -73,7 +73,7 @@ vuoto equivale a non impostarlo.
 
 Se attivato, un accesso già fatto assume la durata più lunga la prossima volta che viene usato. Se disattivato, uno
 scade con i suoi tempi, fino alla durata che aveva; per terminarli prima, usa **Disconnetti ovunque**
-in Admin → Users.
+in Admin → Utenti.
 
 ### Più di un indirizzo
 

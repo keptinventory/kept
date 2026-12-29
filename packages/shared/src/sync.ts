@@ -19,6 +19,7 @@ import { ATTACHMENT_ROLES, type Lifecycle } from './inventory.js';
 import type { ModuleId } from './modules.js';
 import { BOX_STATES } from './moving.js';
 import type { ChildOrder } from './order.js';
+import type { RackLayout, StoredRackPosition } from './racks.js';
 import type { Role } from './roles.js';
 import { SHORT_CODE } from './short-code.js';
 import { TAG_LIMITS } from './tags.js';
@@ -554,6 +555,8 @@ export type SnapPlace = {
   createdAt?: string;
   /** How it orders the places inside it (A to Z or its own); absent in an older copy: A to Z. */
   childOrder?: ChildOrder;
+  /** #484: a rack's layout, for its elevation offline. Additive: absent for any other place. */
+  rack?: RackLayout;
   deleted: boolean;
 };
 
@@ -611,7 +614,7 @@ export type SnapThing = {
   meters?: SnapMeter[];
   /**
    * The loan and repair states derived on the server (D119), so the offline path reads
-   * "with Murdock · due 17 Oct". Absent means none. Additive: no payload version change.
+   * "with Murdock, due 17 Oct". Absent means none. Additive: no payload version change.
    */
   derived?: ('lent' | 'borrowed' | 'in_repair')[];
   /** The open loan, if any: a person's name is not a contact detail; no phone, email or notes
@@ -626,6 +629,10 @@ export type SnapThing = {
   };
   /** 1.14 (#170): a kit's parts (thing ids), for "Check this kit" offline. Additive. */
   kitParts?: string[];
+  /** #484: gear's height in rack units and where it is mounted (counts only while `placeId` is
+   * `rackAt.rackId`), for a rack's elevation offline. Additive. */
+  rackUnits?: number;
+  rackAt?: StoredRackPosition;
   deleted: boolean;
 };
 

@@ -101,10 +101,16 @@ const baseLinks = defineMdastPlugin({
   },
 });
 
-/** A sidebar group with its label in every language (src/sidebar-labels.mjs). */
+/**
+ * A sidebar group with its label in every language (src/sidebar-labels.mjs, by the site's code for
+ * the language), handed to Starlight by each language's BCP-47 tag (`zh` is `zh-CN`).
+ */
 const group = (label, items, extra = {}) => {
-  const translations = sidebarLabels[label];
-  if (!translations) throw new Error(`no sidebar labels for the group "${label}"`);
+  const labels = sidebarLabels[label];
+  if (!labels) throw new Error(`no sidebar labels for the group "${label}"`);
+  const translations = Object.fromEntries(
+    Object.entries(labels).map(([code, text]) => [locales[code]?.lang ?? code, text]),
+  );
   return { label, translations, items, ...extra };
 };
 /** A page in the sidebar, under its own title. */
@@ -156,6 +162,7 @@ const sidebar = [
     page('users/insights'),
     page('users/reports'),
     page('users/webhooks'),
+    page('users/label-webhook'),
     page('integrations'),
     group('Backups and restore', [
       page('admin/backups'),

@@ -1,13 +1,16 @@
 import { newId } from '@kept/shared';
+import { MockLanguageModelV4 } from 'ai/test';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { type TestFiles, testFiles, upload } from '../../test/files.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
 import { roomPhoto } from '../../test/room-photos.js';
+import { ownerTx } from '../../test/tenancy.js';
 import { createLocation, type Json, type Loc, ok, own, place } from '../../test/things.js';
+import type { AiRuntime } from '../ai/call.js';
 import { providerKeyAad } from '../ai/db-keys.js';
-import { type MockAnswer, mockKey } from '../ai/mock.js';
+import { createMockModel, type MockAnswer, mockKey } from '../ai/mock.js';
 import { aiRuntime } from '../ai/runtime.js';
 import { seal } from '../crypto/envelope.js';
 import { partsFor } from '../extraction/image.js';
@@ -31,6 +34,7 @@ const MASTER = { key: Buffer.alloc(32, 9), keyVersion: 1 };
 const keyring = new Map([[1, MASTER.key]]);
 const silent = { warn: () => {}, info: () => {}, error: () => {} };
 let answers: Record<string, MockAnswer> = {};
+let overrides: Partial<AiRuntime> = {};
 let seed = 0;
 
 const deps = (): ExtractionJobDeps => ({
@@ -38,7 +42,10 @@ const deps = (): ExtractionJobDeps => ({
   ai: {
     mock: true,
     runtime: (scope) =>
-      aiRuntime({ pools: db.pools, keyring: () => keyring, log: silent, mock: answers }, scope),
+      aiRuntime(
+        { pools: db.pools, keyring: () => keyring, log: silent, mock: answers, overrides },
+        scope,
+      ),
   },
   files,
   sendLater: async () => {},
@@ -200,8 +207,12 @@ beforeAll(async () => {
   );
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   answers = {};
+  overrides = {};
+  // Every room here is read on one account, whose default is 60,000 tokens a clock minute: on a
+  // fast run the later rooms would wait for the next one.
+  await own(db, `DELETE FROM public.ai_usage_windows WHERE window_kind = 'minute'`);
 });
 
 afterAll(async () => {
@@ -258,6 +269,14 @@ describe('a room capture', () => {
         [home.id],
       ),
     ).toEqual([{ entity_type: 'place', entity_id: study }]);
+  });
+
+  it('numbers its photos with the place locked, as a place’s photo order locks it (D396)', async () => {
+    const p = await photo();
+    const res = await waitsForThePlace(study, () =>
+      capture(louis, { files: [{ fileId: p.fileId, role: 'photo' }] }),
+    );
+    expect(res.statusCode, res.body).toBe(201);
   });
 
   it('into a box: the photos go on the box', async () => {
@@ -346,6 +365,40 @@ describe('reading and finishing a room', () => {
       [chair?.thingId],
     );
     expect(drafts).toEqual([{ kind: 'draft', extraction_id: null }]);
+  });
+
+  it("asks with the household's own types, and drafts with the one picked (#785)", async () => {
+    const [stand] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon)
+       VALUES ($1, 'Christmas tree stand', 'lucide:tree-pine') RETURNING id`,
+      [home.accountId],
+    );
+    const mock = createMockModel(answers);
+    const asked: string[] = [];
+    overrides = {
+      modelFactory: () =>
+        new MockLanguageModelV4({
+          doGenerate: async (options) => {
+            for (const m of options.prompt) {
+              if (m.role !== 'user') continue;
+              for (const p of m.content) if (p.type === 'text') asked.push(p.text);
+            }
+            return mock.doGenerate(options);
+          },
+        }),
+    };
+    const { row } = await roomOf([
+      [obj('Tree stand', [0.1, 0.1, 0.2, 0.3], 'item', { type_hint: c('christmas tree stand') })],
+    ]);
+    expect(asked[0]).toMatch(/<types>\n(?:.+\n)*Christmas tree stand\n(?:.+\n)*<\/types>/);
+    const result = row?.result as RoomResult;
+    const [made] = await own<{ type_id: string | null }>(
+      db,
+      'SELECT type_id FROM public.things WHERE id = $1',
+      [result.drafts[0]?.thingId],
+    );
+    expect(made?.type_id).toBe(stand?.id);
   });
 
   it('merges what the merge call groups, keeping the clearest picture', async () => {
@@ -468,6 +521,103 @@ describe('reading and finishing a room', () => {
   });
 });
 
+// #533: a brand a room's draft names is found or made through brandByName(), as POST
+// /locations/:id/brands makes one: a new brand leaves one `brand.create` row naming the capturing
+// person, an existing one (after kept.normalize()) is only found.
+describe('a brand a room photo reads (#533)', () => {
+  const brandsNamed = async (name: string) =>
+    (
+      await own<{ id: string }>(
+        db,
+        `SELECT id FROM public.brands
+          WHERE owner_account_id = $1 AND kept.normalize(name) = kept.normalize($2)`,
+        [home.accountId, name],
+      )
+    ).map((r) => r.id);
+  const brandCreates = (name: string) =>
+    own<{ actor_type: string; actor_id: string; entity_id: string }>(
+      db,
+      `SELECT e.actor_type, e.actor_id, e.entity_id FROM public.audit_events e
+         JOIN public.brands b ON b.id = e.entity_id
+        WHERE e.action = 'brand.create' AND b.owner_account_id = $1
+          AND kept.normalize(b.name) = kept.normalize($2)`,
+      [home.accountId, name],
+    );
+  const brandsOf = async (result: RoomResult | null | undefined) =>
+    (
+      await own<{ brand_id: string | null }>(
+        db,
+        'SELECT brand_id FROM public.things WHERE id = ANY ($1::uuid[]) ORDER BY name',
+        [(result?.drafts ?? []).map((d) => d.thingId)],
+      )
+    ).map((r) => r.brand_id);
+
+  it('makes a new brand once, audited as the person; a later room with the name finds it', async () => {
+    const { row } = await roomOf([
+      [
+        obj('Kettle', [0.1, 0.1, 0.2, 0.3], 'item', { brand: c('Luxorbrand') }),
+        obj('Toaster', [0.5, 0.4, 0.3, 0.3], 'item', { brand: c('luxorbrand') }),
+      ],
+    ]);
+    expect(row?.status).toBe('ready');
+    const ids = await brandsNamed('Luxorbrand');
+    expect(ids).toHaveLength(1);
+    expect(await brandsOf(row?.result)).toEqual([ids[0], ids[0]]);
+    expect(await brandCreates('Luxorbrand')).toEqual([
+      { actor_type: 'user', actor_id: louis.userId, entity_id: ids[0] },
+    ]);
+
+    const again = await roomOf([
+      [obj('Blender', [0.1, 0.1, 0.2, 0.3], 'item', { brand: c('LUXORBRAND ') })],
+    ]);
+    expect(again.row?.status).toBe('ready');
+    expect(await brandsNamed('Luxorbrand')).toEqual(ids);
+    expect(await brandsOf(again.row?.result)).toEqual([ids[0]]);
+    expect(await brandCreates('Luxorbrand')).toHaveLength(1);
+  });
+
+  it('makes no brand and no draft for a member demoted to viewer during the merge', async () => {
+    const mock = createMockModel(answers);
+    overrides = {
+      modelFactory: () =>
+        new MockLanguageModelV4({
+          doGenerate: async (options) => {
+            const format = options.responseFormat;
+            if (format?.type === 'json' && format.name === 'kept_room_merge') {
+              // Ibrahim makes Louis a viewer after the photos are read, before the drafts.
+              await own(
+                db,
+                `UPDATE public.memberships SET role = 'viewer'
+                  WHERE location_id = $1 AND user_id = $2`,
+                [home.id, louis.userId],
+              );
+            }
+            return mock.doGenerate(options);
+          },
+        }),
+    };
+    let room: Awaited<ReturnType<typeof roomOf>>;
+    try {
+      room = await roomOf([
+        [obj('Rice cooker', [0.1, 0.1, 0.2, 0.3], 'item', { brand: c('Dakhlabrand') })],
+        [obj('Stand mixer', [0.5, 0.4, 0.3, 0.3], 'item', { brand: c('Dakhlabrand') })],
+      ]);
+    } finally {
+      await own(
+        db,
+        `UPDATE public.memberships SET role = 'member' WHERE location_id = $1 AND user_id = $2`,
+        [home.id, louis.userId],
+      );
+    }
+    // A viewer adds no thing (0016), so no draft is made to carry the brand, and none is made.
+    expect(await brandsNamed('Dakhlabrand')).toEqual([]);
+    expect(await brandCreates('Dakhlabrand')).toEqual([]);
+    expect(
+      await own(db, 'SELECT id FROM public.things WHERE capture_batch_id = $1', [room.batchId]),
+    ).toEqual([]);
+  });
+});
+
 /** The audit actions written about one entity, oldest first. */
 const auditActionsOf = async (entityId: string) =>
   (
@@ -477,6 +627,36 @@ const auditActionsOf = async (entityId: string) =>
       [entityId],
     )
   ).map((r) => r.action);
+
+/**
+ * Runs `request` while another transaction holds the place's row (FOR NO KEY UPDATE, what a place's
+ * photo order takes first): it must wait until that transaction ends.
+ */
+async function waitsForThePlace<T>(placeId: string, request: () => Promise<T>): Promise<T> {
+  let pending: Promise<T> | undefined;
+  await ownerTx(db, async (c) => {
+    await c.query('SELECT 1 FROM public.places WHERE id = $1 FOR NO KEY UPDATE', [placeId]);
+    let done = false;
+    pending = request().finally(() => {
+      done = true;
+    });
+    await new Promise((r) => setTimeout(r, 500));
+    expect(done, 'it went ahead while the place was locked').toBe(false);
+  });
+  return pending as Promise<T>;
+}
+
+/** The cover a Room card's Done kept, from its `inbox.resolve` audit row (#435). */
+const resolvedCover = async (itemId: string) =>
+  (
+    (
+      await own<{ diff: Record<string, unknown> }>(
+        db,
+        `SELECT diff FROM public.audit_events WHERE entity_id = $1 AND action = 'inbox.resolve'`,
+        [itemId],
+      )
+    )[0]?.diff as { cover?: unknown } | undefined
+  )?.cover;
 
 describe('the Room card', () => {
   type Card = {
@@ -621,6 +801,152 @@ describe('the Room card', () => {
         home.id,
       ]);
     }
+  });
+
+  // #435: Done can keep one of the room's photos as the room's cover, kept or not.
+  it('Done keeps the chosen photo as the room’s cover and deletes the others', async () => {
+    const r = await roomOf([
+      [obj('Globe', [0.1, 0.1, 0.2, 0.3])],
+      [obj('Ink pot', [0.1, 0.1, 0.2, 0.3])],
+    ]);
+    const [first, second] = (r.row?.attachment_ids ?? []) as [string, string];
+    const photosOfRoom = () =>
+      own<{ id: string; in_review: boolean }>(
+        db,
+        'SELECT id, in_review FROM public.attachments WHERE id = ANY ($1::uuid[])',
+        [[first, second]],
+      );
+    // Only a photo of this card can be its cover.
+    const stranger = newId();
+    expect((await act(louis, await cardOf(r.id), 'done', { cover: stranger })).statusCode).toBe(
+      400,
+    );
+    expect(await photosOfRoom()).toHaveLength(2);
+    // D396: this location deletes room photos, so keeping one is the owners' and admins' call.
+    const member = await act(louis, await cardOf(r.id), 'done', { cover: second });
+    expect(member.statusCode, member.body).toBe(403);
+    expect(await photosOfRoom()).toHaveLength(2);
+
+    const card = await cardOf(r.id);
+    expect(ok(await act(ibrahim, card, 'done', { cover: second }))).toEqual({
+      photosKept: false,
+    });
+    // The cover stays, as an ordinary photo; the other full photo is deleted.
+    expect(await photosOfRoom()).toEqual([{ id: second, in_review: false }]);
+    const view = ok(await call(t, `/api/v1/places/${study}`, { as: talia })) as unknown as {
+      coverId: string | null;
+    };
+    expect(view.coverId).toBe(second);
+    // The Done's own audit row names the cover, whether or not the order moved.
+    expect(await resolvedCover(card.id)).toMatchObject({ before: null, after: second });
+  });
+
+  it('Done keeps a cover for any member where the location keeps room photos', async () => {
+    await own(db, 'UPDATE public.locations SET keep_room_photos = true WHERE id = $1', [home.id]);
+    try {
+      const r = await roomOf([
+        [obj('Atlas', [0.1, 0.1, 0.2, 0.3])],
+        [obj('Lamp shade', [0.1, 0.1, 0.2, 0.3])],
+      ]);
+      const [, second] = (r.row?.attachment_ids ?? []) as [string, string];
+      const card = await cardOf(r.id);
+      expect(ok(await act(louis, card, 'done', { cover: second }))).toEqual({ photosKept: true });
+      const view = ok(await call(t, `/api/v1/places/${study}`, { as: talia })) as unknown as {
+        coverId: string | null;
+      };
+      expect(view.coverId).toBe(second);
+      expect(await resolvedCover(card.id)).toMatchObject({ before: null, after: second });
+    } finally {
+      await own(db, 'UPDATE public.locations SET keep_room_photos = false WHERE id = $1', [
+        home.id,
+      ]);
+    }
+  });
+
+  it('Done locks the room before its photos where the location keeps room photos', async () => {
+    await own(db, 'UPDATE public.locations SET keep_room_photos = true WHERE id = $1', [home.id]);
+    try {
+      const r = await roomOf([[obj('Paperweight', [0.1, 0.1, 0.2, 0.3])]]);
+      const card = await cardOf(r.id);
+      const res = await waitsForThePlace(study, () => act(louis, card, 'done'));
+      expect(ok(res)).toEqual({ photosKept: true });
+    } finally {
+      await own(db, 'UPDATE public.locations SET keep_room_photos = false WHERE id = $1', [
+        home.id,
+      ]);
+    }
+  });
+
+  // The #606 review: a box's room photos kept on Done lock the box first, as a box's photo order
+  // and an upload to it do (D393).
+  it('Done locks the box before its photos where the location keeps room photos', async () => {
+    await own(db, 'UPDATE public.locations SET keep_room_photos = true WHERE id = $1', [home.id]);
+    try {
+      const box = await seedThing('Cable box');
+      // Left unread, as where AI capture is off: the lock is what's under test.
+      const out = ok(
+        await capture(louis, {
+          target: { containerId: box },
+          files: [{ fileId: (await photo()).fileId, role: 'photo' }],
+        }),
+        201,
+      ) as Json & { room: { id: string } };
+      await own(db, `UPDATE public.room_captures SET status = 'off' WHERE id = $1`, [out.room.id]);
+      const [room] = await own<{ attachment_ids: string[] }>(
+        db,
+        'SELECT attachment_ids FROM public.room_captures WHERE id = $1',
+        [out.room.id],
+      );
+      const card = await cardOf(out.room.id);
+      let pending: ReturnType<typeof act> | undefined;
+      await ownerTx(db, async (c) => {
+        await c.query('SELECT 1 FROM public.things WHERE id = $1 FOR NO KEY UPDATE', [box]);
+        pending = act(louis, card, 'done');
+        // Until the Done waits on a lock: keeping the photos writes the box's cover too, so it
+        // waits either way. What tells the order apart is what it holds while it waits.
+        for (let i = 0; i < 100; i++) {
+          const { rows } = await c.query<{ n: number }>(
+            `SELECT count(*)::int AS n FROM pg_stat_activity
+              WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+          );
+          if ((rows[0]?.n ?? 0) > 0) break;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        // The box first, then its photos: none of them is held yet (NOWAIT fails if one is).
+        await c.query(
+          'SELECT 1 FROM public.attachments WHERE id = ANY ($1::uuid[]) FOR NO KEY UPDATE NOWAIT',
+          [room?.attachment_ids ?? []],
+        );
+      });
+      expect(ok(await (pending as ReturnType<typeof act>))).toEqual({ photosKept: true });
+    } finally {
+      await own(db, 'UPDATE public.locations SET keep_room_photos = false WHERE id = $1', [
+        home.id,
+      ]);
+    }
+  });
+
+  it('Done keeps the chosen photo as a box’s cover', async () => {
+    const box = await seedThing('Shoe box');
+    const r = await roomOf([[obj('Sandals', [0.1, 0.1, 0.2, 0.3])]], {
+      target: { containerId: box },
+    });
+    const [only] = (r.row?.attachment_ids ?? []) as [string];
+    const [file] = await own<{ file_id: string }>(
+      db,
+      'SELECT file_id FROM public.attachments WHERE id = $1',
+      [only],
+    );
+    const card = await cardOf(r.id);
+    ok(await act(ibrahim, card, 'done', { cover: only }));
+    const [row] = await own<{ cover_file_id: string | null }>(
+      db,
+      'SELECT cover_file_id FROM public.things WHERE id = $1',
+      [box],
+    );
+    expect(row?.cover_file_id).toBe(file?.file_id);
+    // The box had no other photo, so the order didn't move: the Done's row is the record.
+    expect(await resolvedCover(card.id)).toMatchObject({ before: null, after: only });
   });
 
   // catalogue: POST /api/v1/inbox/:id/room/discard

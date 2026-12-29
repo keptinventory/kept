@@ -1,5 +1,5 @@
 /**
- * The ⌘K command palette (frame 04 · 2; D24, D42): search as you type, jump to
+ * The ⌘K command palette (frame 04, 2; D24, D42): search as you type, jump to
  * a location or place, and a few actions, all by keyboard. The frame is React Aria's modal Dialog
  * (focus trapped, Escape closes, focus returns to where it was). Inside is an ARIA 1.2 combobox
  * with an always-open listbox: the input keeps focus, ↑↓ move the active option
@@ -22,7 +22,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Dialog, Modal, ModalOverlay } from 'react-aria-components';
-import type { ThingRow } from '@/api/inventory/types';
+import type { PlaceNode, ThingRow } from '@/api/inventory/types';
 import { useAllLocations, useLocations, useMe } from '@/api/queries';
 import { useOpenAssistant } from '@/assistant/open';
 import {
@@ -36,7 +36,8 @@ import {
 import { LabelTape } from '@/components/id-chip';
 import { KindIcon } from '@/components/kind-icon';
 import { useAllPlaceTrees } from '@/components/places/api';
-import { placeIcon, usePlaceName } from '@/components/places/labels';
+import { usePlaceName } from '@/components/places/labels';
+import { PlaceIcon } from '@/components/places/place-icon';
 import { TypeText } from '@/components/places/rows';
 import { StatusPill } from '@/components/status-pill';
 import { TypeIcon } from '@/components/type-icon';
@@ -55,8 +56,15 @@ const MAX_PLACES = 5;
 
 type Entry =
   | { id: string; kind: 'thing'; thing: ThingRow }
-  | { id: string; kind: 'place'; placeId: string; name: string; path: string; icon: string }
-  | { id: string; kind: 'location'; locationId: string; name: string; locKind: string }
+  | { id: string; kind: 'place'; placeId: string; name: string; path: string; place: PlaceNode }
+  | {
+      id: string;
+      kind: 'location';
+      locationId: string;
+      name: string;
+      locKind: string;
+      locIcon: string | null;
+    }
   | { id: string; kind: 'action'; label: string; icon: ReactNode; run: () => void; hint?: string };
 
 /** Whether `name` matches `q` the way search does: each word of q starts some word of name. */
@@ -117,6 +125,7 @@ export default function Palette({
       locationId: l.id,
       name: nameOf(l),
       locKind: l.kind,
+      locIcon: l.icon ?? null,
     }));
   const placeEntries: Entry[] = q
     ? trees
@@ -137,7 +146,7 @@ export default function Palette({
                 placeId: pl.id,
                 name: pl.name,
                 path: [...up, ...chain].join(' › '),
-                icon: placeIcon(pl),
+                place: pl,
               };
             });
         })
@@ -269,7 +278,7 @@ export default function Palette({
       const step = e.key === 'ArrowDown' ? 1 : -1;
       setActive(enabled[(at + step + enabled.length) % enabled.length] ?? null);
     } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-      // ⌘↵ asks the assistant with the words typed (frame 04 · 2).
+      // ⌘↵ asks the assistant with the words typed (frame 04, 2).
       e.preventDefault();
       onAction('act:assistant');
     } else if (e.key === 'Enter') {
@@ -416,7 +425,7 @@ export default function Palette({
                           e.name,
                           <>
                             <Glyph>
-                              <KindIcon kind={e.locKind as never} />
+                              <KindIcon kind={e.locKind as never} icon={e.locIcon} />
                             </Glyph>
                             <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
                               <bdi>
@@ -431,7 +440,7 @@ export default function Palette({
                             `${e.name}, ${e.path}`,
                             <>
                               <Glyph>
-                                <TypeIcon icon={e.icon} />
+                                <PlaceIcon place={e.place} />
                               </Glyph>
                               <span className="grid min-w-0 flex-1 gap-0.5">
                                 <span className="font-medium [overflow-wrap:anywhere]">

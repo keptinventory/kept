@@ -591,8 +591,8 @@ describe('callModel on the DB adapters', () => {
         output_tokens: 37,
         cost_source: 'price_table',
         price_id: price?.id,
-        // 877 × 0.2 and 37 × 0.6 per million, each rounded half up to 6 places (cost.ts).
-        cost_amount: '0.000197',
+        // 877 × 0.2 + 37 × 0.6 per million = 0.0001976, rounded half up once to 6 places (cost.ts).
+        cost_amount: '0.000198',
         user_id: alfred,
         paying_account_id: ibrahim.accountId,
       },

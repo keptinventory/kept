@@ -2,7 +2,8 @@ import { addThingItem, TOOL_DEFS } from '@kept/mcp';
 import { describe, expect, it } from 'vitest';
 import { ReturnBody } from '../lending/routes.js';
 import { UpdatePlaceBody } from '../places/service.js';
-import { CreateBody, LifecycleBody, UpdateFields } from '../things/validate.js';
+import { CreateScheduleBody, UpdateScheduleBody } from '../schedules/routes.js';
+import { CreateBody, LifecycleBody, LinkBody, UpdateFields } from '../things/validate.js';
 
 // Every field a person can set on a thing in the app (the create sheet and the edit form send
 // POST /things' CreateBody and PATCH /things/:id's UpdateFields) can be set by add_thing and
@@ -36,6 +37,8 @@ const AS_TOOL: Record<string, string> = {
   // #373: gear in a rack.
   rackUnits: 'rack_units',
   rackAt: 'rack_at',
+  // #484: its real size: `size` its outside, `inside` the tool's second field.
+  size: 'size',
 };
 
 /** Body fields no tool sets, and why. */
@@ -72,18 +75,22 @@ describe('add_thing and update_thing take every field the app’s forms set', ()
 });
 
 // #313: the same for a place. PATCH /places/:id's UpdatePlaceBody is what the place page sends
-// (Rename: name and kind; Move: the parent; its fields; Order of the places here).
+// (Rename: name, kind and icon; Move: the parent; its fields; Order of the places here).
 const PLACE_AS_TOOL: Record<string, string> = {
   name: 'name',
   kindKey: 'kind',
+  icon: 'icon',
   parentId: 'parent_id',
   childOrder: 'child_order',
   custom: 'custom',
 };
 
+// #484: a place's size is `inside` (and furniture's `outside`, the tool's second field).
+PLACE_AS_TOOL.size = 'inside';
+// #484: a rack set up or changed after it was made.
+PLACE_AS_TOOL.rack = 'rack';
+
 const PLACE_NOT_A_TOOL_FIELD: Record<string, string> = {
-  // No form in the app sets a place's icon: its kind gives it one.
-  icon: 'no form sets it',
   // Move up / Move down set the position (POST …/reorder): update_place's `move`.
   sort: 'update_place.move',
 };
@@ -147,5 +154,59 @@ describe('return_thing takes every field the return dialog sets', () => {
     if (key in RETURN_NOT_A_TOOL_FIELD) return;
     expect(RETURN_AS_TOOL[key], `${key} has no tool field`).toBeDefined();
     expect(returnKeys).toContain(RETURN_AS_TOOL[key]);
+  });
+});
+
+// #631: a link between two things. POST /things/:id/links' body is what the thing page's Links
+// send; the thing itself is the tool's `thing_id`.
+const LINK_AS_TOOL: Record<string, string> = { toThingId: 'to_thing_id', kind: 'kind' };
+
+describe('link_things takes every field the thing page’s Links set', () => {
+  const linkKeys = keysOf(TOOL_DEFS.link_things.input.shape);
+  it.each(keysOf(LinkBody.shape))('link: %s', (key) => {
+    expect(LINK_AS_TOOL[key], `${key} has no tool field`).toBeDefined();
+    expect(linkKeys).toContain(LINK_AS_TOOL[key]);
+  });
+});
+
+// #620: a schedule. POST /schedules' and PATCH /schedules/:id's bodies are what the schedule
+// sheet sends (Add schedule, Edit).
+const SCHEDULE_AS_TOOL: Record<string, string> = {
+  subject: 'thing_id',
+  kind: 'kind',
+  name: 'name',
+  everyMonths: 'every_months',
+  everyUnits: 'every_units',
+  meterId: 'meter_id',
+  dueOn: 'due_on',
+  leadDays: 'lead_days',
+  leadUnits: 'lead_units',
+  anchorOn: 'anchor_on',
+  anchorValue: 'anchor_value',
+  active: 'active',
+};
+
+const SCHEDULE_NOT_A_TOOL_FIELD: Record<string, string> = {
+  // The client-chosen id of an offline create; a tool's create picks its own.
+  id: 'client id',
+};
+
+describe('create_schedule and update_schedule take every field the schedule sheet sets', () => {
+  const createKeys = keysOf(TOOL_DEFS.create_schedule.input.shape);
+  const updateKeys = keysOf(TOOL_DEFS.update_schedule.input.shape.fields.shape);
+
+  it.each(keysOf(CreateScheduleBody.shape))('create: %s', (key) => {
+    if (key in SCHEDULE_NOT_A_TOOL_FIELD) return;
+    expect(SCHEDULE_AS_TOOL[key], `${key} has no tool field`).toBeDefined();
+    expect(createKeys).toContain(SCHEDULE_AS_TOOL[key]);
+  });
+
+  it('create: the subject is a thing or a place', () => {
+    expect(createKeys).toEqual(expect.arrayContaining(['thing_id', 'place_id']));
+  });
+
+  it.each(keysOf(UpdateScheduleBody.shape))('edit: %s', (key) => {
+    expect(SCHEDULE_AS_TOOL[key], `${key} has no tool field`).toBeDefined();
+    expect(updateKeys).toContain(SCHEDULE_AS_TOOL[key]);
   });
 });

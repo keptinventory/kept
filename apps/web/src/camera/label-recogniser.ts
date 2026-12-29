@@ -1,7 +1,7 @@
 /**
  * Kept labels recognised in any capture mode (D137): every 400 ms a downscaled copy of
  * the frame goes to the scanner, and a Kept code in view is reported, so the screen can offer
- * "Open Box 3" · "Capture into Box 3". It never reads a code aloud or fetches anything: the name
+ * "Open Box 3", "Capture into Box 3". It never reads a code aloud or fetches anything: the name
  * comes from the phone's snapshot.
  *
  * The scanner is a `Detect` function. By default it is the browser's own `BarcodeDetector` (QR

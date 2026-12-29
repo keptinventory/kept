@@ -204,7 +204,7 @@
       "mode": "multi",
       "languages": ["en"],
       "locationCurrency": "EGP",
-      "notes": "Three objects on a shelf (V2, multi-item photos, 1.x): measured only, through an evaluation-only prompt. Boxes measured from the rendered pixels.",
+      "notes": "Three objects on a shelf (V2, multi-item photos, 1.x): THING with the many-things prompt and schema the worker sends. Boxes measured from the rendered pixels.",
       "expected": {
         "objects": [
           {

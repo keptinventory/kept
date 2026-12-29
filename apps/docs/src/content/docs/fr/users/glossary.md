@@ -23,7 +23,7 @@ Boîte : voir Conteneur.
 
 **Dossier de sinistre** : un ZIP du rapport pour l'assurance contenant chaque reçu, facture, photo et numéro de série pour un sinistre, partagé avec l'assureur par un lien de téléchargement. [Rapports](/fr/users/reports/)
 
-**Compartiment** : un emplacement dans un meuble, créé à partir d'un modèle d'emplacement : un cube, une étagère ou un tiroir, avec son propre nom, sa propre étiquette et, si vous le souhaitez, son propre code. Les compartiments côte à côte peuvent être fusionnés en un seul, et séparés à nouveau. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
+**Compartiment** : un emplacement dans un meuble, créé à partir d'un modèle d'emplacement : un cube, une étagère ou un tiroir, avec son propre nom, sa propre étiquette et, si vous le souhaitez, son propre code. Les compartiments côte à côte peuvent être fusionnés en un seul, et séparés à nouveau. Ils sont créés avec le meuble, ou ajoutés plus tard à un emplacement qui n'en a pas. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments), [Ajouter des compartiments à un emplacement](/fr/users/locations/#ajouter-des-compartiments-à-un-emplacement)
 
 **État des lieux** : un état de la façon dont un logement loué était à votre entrée et à votre sortie, pour un litige de dépôt de garantie. [États des lieux](/fr/users/condition-reports/)
 
@@ -32,6 +32,10 @@ Boîte : voir Conteneur.
 **Contenant** : un objet qui en contient d'autres, comme une boîte ou un sac. Les contenants s'imbriquent, une boîte dans une boîte sur une étagère. Un contenant est un objet, pas un emplacement.
 
 **Compter** : compter un emplacement, ou vérifier une boîte, par rapport à ce que Kept attend d'y trouver. Chaque comptage est conservé, avec ce qui a été trouvé et ce qui manquait. Aussi appelé un inventaire. [Comptages et inventaires](/fr/users/counts/)
+
+## D
+
+**Brouillon** : un objet enregistré sans nom par la Capture, pas encore accepté. Il attend dans la Réception jusqu'à ce qu'il soit accepté ou rejeté. [La capture et la Réception](/fr/users/everyday-use/#la-capture-et-la-réception)
 
 ## F
 
@@ -99,9 +103,9 @@ Boîte : voir Conteneur.
 
 **Emplacement** : une pièce ou un endroit à l'intérieur d'un lieu : un étage, une pièce, une étagère, un tiroir. Une boîte est un contenant, pas un emplacement.
 
-**Modèle d'emplacement** : les meubles et leurs compartiments en une seule recette : la disposition (cubes en largeur et en hauteur, étagères ou tiroirs), les types, les noms et un motif de code. Kept propose des étagères à cubes, une bibliothèque, une commode et une unité de rangement ; un compte ajoute les siens sous **Paramètres → Compte → Modèles → Meubles**. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
+**Modèle d'emplacement** : les meubles et leurs compartiments en une seule recette : la disposition (cubes en largeur et en hauteur, étagères ou tiroirs), les types, les noms et un motif de code. Kept propose des étagères à cubes, une bibliothèque, une commode et une unité de rangement ; un compte ajoute les siens sous **Paramètres → Compte → Modèles → Meubles**. Il crée un nouveau meuble, ou ajoute des compartiments à un emplacement existant. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
 
-**Préréglage** : l'ensemble des modules avec lesquels un lieu commence : Essentiels, Foyer ou Complet. [Modules et préréglages](/fr/users/modules/)
+**Préréglage** : l'ensemble des modules avec lesquels un lieu commence : Essentiel, Foyer ou Complet. [Modules et préréglages](/fr/users/modules/)
 
 ## R
 
@@ -129,7 +133,7 @@ Boîte : voir Conteneur.
 
 **Objet** : tout ce que vous suivez : une perceuse, une voiture, une boîte de câbles.
 
-**Corbeille** : où attendent pendant 30 jours les objets mis à la corbeille. Les membres et plus haut les restaurent ; les administrateurs les suppriment définitivement.
+**Corbeille** : où attendent pendant 30 jours les objets mis à la corbeille. Les membres et plus haut les restaurent ; les administrateurs les suppriment définitivement. Les codes d'un emplacement mis à la corbeille sont libres tout de suite ; **Restaurer** reprend chacun, sauf si autre chose l'a pris entre-temps.
 
 ## U
 
@@ -143,7 +147,7 @@ Boîte : voir Conteneur.
 
 ## W
 
-**Nouveautés** : la carte après une mise à jour de Kept, avec les points forts de cette version, une fois par personne ; **Aide** la réaffiche. [Faire un tour](/fr/users/first-run/#7-faire-la-visite)
+**Nouveautés** : la carte après une mise à jour de Kept, avec les points forts de cette version ou ses seules corrections, une fois par personne ; **Aide** la réaffiche. [Faire un tour](/fr/users/first-run/#7-faire-la-visite)
 
 ## Articles associés
 

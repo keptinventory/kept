@@ -3,7 +3,7 @@ title: Veicoli e macchine
 description: "Registra le letture, i servizi e il carburante per qualsiasi cosa misurata: auto, generatori, caldaie. Pianificazioni per data o per lettura, pianificazioni iniziali, consumabili da scorta e rapporto storico."
 ---
 
-Kept tiene traccia di qualsiasi cosa con un contatore: un'auto, un generatore, una caldaia, un tosaerba. Un oggetto il cui tipo è misurato ottiene **Contatori**: letture, servizi e pianificazioni. **Veicoli** (predefiniti Domestico e Completo) riunisce tutti i veicoli in un unico posto, ciascuno con schede per panoramica, letture, servizi, documenti, costi e, su Completo, carburante.
+Kept tiene traccia di qualsiasi cosa con un contatore: un'auto, un generatore, una caldaia, un tosaerba. Un oggetto il cui tipo è misurato ottiene **Contatori**: letture, servizi e pianificazioni. **Veicoli** (predefiniti Famiglia e Completo) riunisce tutti i veicoli in un unico posto, ciascuno con schede per panoramica, letture, servizi, documenti, costi e, su Completo, carburante.
 
 Questa pagina riguarda la registrazione delle letture e dei servizi, le pianificazioni, il carburante e il rapporto storico. Per le forme sulla mappa che un veicolo può trasportare, vedere [forme sulla mappa](/it/users/map-shapes/).
 
@@ -49,10 +49,18 @@ Una pianificazione è un promemoria per ripetere qualcosa, per data o per lettur
 - **Aggiungi le scadenze di base** aggiunge le solite: cambio olio, rotazione pneumatici, liquido freni, filtro aria.
 - **Una tantum** (una data, senza ripetizione) viene eseguita una volta completata. Lascia **Da fare** e **In ritardo**, e **Pianificazioni** la elenca come **Fatta** con il giorno. Annulla il completamento, o elimina quel servizio, e diventa nuovamente in scadenza.
 - Le pianificazioni in scadenza e in ritardo compaiono nella sezione **Tocca a te** di Home, e nel feed del calendario e nel centro delle notifiche. Vedere promemoria e notifiche.
+- **Aggiungere una pianificazione si può annullare** per 7 giorni, finché non viene modificata o fatta. Un'[app collegata o un token personale](/it/users/mcp-clients/) aggiunge e modifica anche le pianificazioni: con gli strumenti `create_schedule` e `update_schedule`, o con `POST /api/v1/schedules` e `PATCH /api/v1/schedules/{id}` (con `If-Match` dal `rowVersion` dell'elenco). `active: false` ne spegne una; nessuno dei due la elimina, tranne che un'app o un token può annullare la propria aggiunta finché niente l'ha toccata da allora.
 
 ## Carburante (preset Completo)
 
 Nel preset Completo, la scheda **Carburante** registra ogni rifornimento. Il modulo chiede la **quantità** (nell'unità che usi: litri, galloni, o una carica in kWh per un VE) e il **costo**; il prezzo per unità viene calcolato da questi valori, non inserito. Include inoltre la data e l'ora, **Pieno completo** o **Parziale**, il contachilometri (opzionale, verificato rispetto alle letture prima e dopo di esso), una foto del contachilometri, la ricevuta del distributore, una nota e la stazione — una nuova stazione viene aggiunta ai tuoi fornitori quando salvi. **Ho saltato un rifornimento prima di questo** segnala un intervallo, così il consumo rimane corretto: il consumo viene misurato da un pieno completo all'altro, e riappare dopo due pieni completi con le letture del contachilometri.
+
+Ogni rifornimento nell'elenco ha **Modifica** e **Rimuovi** (in **Altro** sul telefono), per chi lo ha registrato e per il proprietario e gli amministratori del luogo:
+
+- **Modifica** apre lo stesso modulo, già compilato. Il salvataggio cambia solo ciò che hai cambiato, poi offre **Annulla**. Il contachilometri si può correggere, non svuotare; la sua foto resta com'era.
+- **Rimuovi** chiede prima conferma, poi offre **Annulla**. La lettura del contachilometri di quel rifornimento va via con lui.
+
+L'assistente e i clienti MCP possono registrare un rifornimento allo stesso modo (`log_fuel`), con la stazione, quando è avvenuto, un rifornimento saltato e una nota.
 
 ## Unità
 

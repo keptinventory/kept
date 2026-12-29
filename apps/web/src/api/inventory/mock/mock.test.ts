@@ -90,6 +90,18 @@ describe('the inventory mock', () => {
     expect(tree.places[0]?.isUnplaced).toBe(true);
   });
 
+  it('a compartment moved to another place leaves its cell', async () => {
+    const state = ownerScenario();
+    use(state);
+    const drawer = state.inventory.places.find((x) => x.id === INV_IDS.place.deskDrawer);
+    if (!drawer) throw new Error('no Desk drawer');
+    drawer.cell = { row: 2, col: 1, n: 2 };
+    await api.updatePlace(drawer.id, { name: 'Top drawer' }, drawer.rowVersion);
+    expect(drawer.cell).toEqual({ row: 2, col: 1, n: 2 });
+    await api.updatePlace(drawer.id, { parentId: null }, drawer.rowVersion);
+    expect(drawer.cell).toBeUndefined();
+  });
+
   it('Home counts the attention rows from the data', async () => {
     const home = await api.home();
     // "to review" is the one reading plus the inbox's open items.

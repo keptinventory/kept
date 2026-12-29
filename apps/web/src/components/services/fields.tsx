@@ -1,13 +1,13 @@
 /**
  * Pieces the Complete sheet and Log a service share: a reading
  * refused at entry, said with the neighbour it collides with (D112, as the meters section says
- * it); a decimal typed in either digits; and an amount with its currency (the Purchase rule).
+ * it); and an amount with its currency (the Purchase rule). A decimal typed is `decimalOf`
+ * (things/form-model).
  */
 import { AmountError } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { isApiError } from '@/api/client';
 import type { ReadingConflictDetails } from '@/api/inventory/types';
-import { westernNumber } from '@/components/things/form-model';
 import { CurrencyPicker } from '@/components/things/pickers';
 import { TextField } from '@/components/ui/text-field';
 import { readAmount } from '@/lib/amount';
@@ -35,14 +35,6 @@ export function useReadingRefusal() {
   };
 }
 
-/** A non-negative decimal typed in Western or Eastern digits, as a canonical string; `''` for
- * nothing; `null` when it isn't a number. */
-export function decimalOf(s: string): string | null {
-  const w = westernNumber(s).trim();
-  if (w === '') return '';
-  return /^\d+(\.\d+)?$/.test(w) ? w : null;
-}
-
 /** An amount, or `''` for none, or null when it isn't one (the Purchase rule): read by the
  * reader's language (#474). */
 export function amountOf(s: string): string | null {
@@ -54,6 +46,9 @@ export function amountOf(s: string): string | null {
     throw e;
   }
 }
+
+/** Two canonical numbers that mean the same: "51392" and "51392.0", or both empty. */
+export const sameNumber = (a: string, b: string) => (a && b ? Number(a) === Number(b) : a === b);
 
 /** The total and its currency, side by side from `md`. */
 export function MoneyFields({

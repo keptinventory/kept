@@ -23,7 +23,7 @@ empfiehlt: PostgreSQL, Node und Kept unter systemd. Die Backups von Proxmox erfa
 In der Shell des Proxmox-VE-Hosts, als root:
 
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 - **Default:** fragt nur nach der Bestätigung, mit den Einstellungen unten.
@@ -42,8 +42,8 @@ Adresse aus. Schlägt etwas fehl, sagt es was und entfernt den unfertigen Contai
 Lade das Skript und die `SHA256SUMS` der Release herunter, prüfe, lies, dann führe es aus:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh
-curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.7/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh
+curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.17/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS && bash kept.sh
 ```
 
@@ -92,7 +92,7 @@ Jeder Wert lässt sich vorbelegen, und `var_unattended=yes` läuft ohne Fragen:
 
 ```sh
 var_unattended=yes var_ram=4096 var_ip=192.0.2.50/24 var_gateway=192.0.2.1 \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 ## Erster Start

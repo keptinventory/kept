@@ -16,6 +16,7 @@ import {
   BUILTIN_RACK_TEMPLATES,
   type BuiltinPlaceTemplate,
   type BuiltinRackTemplate,
+  type CompartmentsProblem,
   canTurn,
   cellsOf,
   fillPattern,
@@ -34,17 +35,19 @@ import {
 } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useMemo, useState } from 'react';
 import { api, isApiError, written } from '@/api/client';
 import { inventoryPaths as p, qs } from '@/api/inventory/paths';
 import type {
+  AddCompartmentsBody,
   FailedCode,
   FromTemplateBody,
   FromTemplateResult,
   PlaceTemplate,
   PlaceTemplateLayout,
 } from '@/api/inventory/types';
+import { mapKeys } from '@/api/map/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { Notice, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -58,10 +61,22 @@ import { useRackCaption } from './rack';
 
 export type FurnitureFormProps = {
   locationId: string;
-  /** Where the furniture goes: a place, or null for the top level of the location. */
-  parentId: string | null;
   onDone: () => void;
-};
+} & (
+  | {
+      /** Where the furniture goes: a place, or null for the top level of the location. */
+      parentId: string | null;
+      existing?: undefined;
+    }
+  | {
+      /**
+       * #436: a place that is already there, made into furniture by adding compartments to it.
+       * No name and no own code (it has them); `parentCode` is its first own code, `{parent}`.
+       */
+      existing: { id: string; name: string; parentCode: string | null };
+      parentId?: undefined;
+    }
+);
 
 export const placeTemplateKeys = {
   all: ['place-templates'] as const,
@@ -74,6 +89,8 @@ export const placeTemplateApi = {
     api.get<{ items: PlaceTemplate[] }>(`${p.placeTemplates}${qs({ locationId })}`),
   fromTemplate: (locationId: string, body: FromTemplateBody) =>
     written.post<FromTemplateResult>(p.placesFromTemplate(locationId), body),
+  addCompartments: (placeId: string, body: AddCompartmentsBody) =>
+    written.post<{ place: unknown }>(p.placeAddCompartments(placeId), body),
 };
 
 /** A built-in template's name in the reader's language. */
@@ -134,6 +151,48 @@ export function useFailedCodeText() {
   };
 }
 
+/**
+ * #759: why compartments were refused, in the person's language, by the error body's `problem`
+ * (the server's `hint` is English, and some of it names the API's fields). Null for a refusal
+ * without one: the caller says it its own way.
+ */
+export function useCompartmentsProblemText() {
+  const { t } = useLingui();
+  return (error: unknown, existing: boolean): string | null => {
+    const problem = isApiError(error) ? error.details.problem : undefined;
+    switch (problem as CompartmentsProblem | undefined) {
+      case 'unplaced':
+        return t`The Unplaced area can't take compartments: it is where things wait for a place.`;
+      case 'floor':
+        return t`A floor can't take compartments: add a room or a piece of furniture to it instead.`;
+      case 'room':
+        return t`A room can't take compartments: if this is furniture, change its kind first.`;
+      case 'rack':
+        return t`This place is a rack: it has units, not compartments.`;
+      case 'furniture':
+        return t`This place already has compartments: change its layout instead.`;
+      case 'compartment':
+        return t`A compartment can't have compartments of its own: add them to the furniture or to a place inside it.`;
+      case 'holds_compartments':
+        return t`This place holds compartments of another piece of furniture: move them out first.`;
+      case 'codes_need_parent_code':
+        return existing
+          ? t`Give the place its own code first: these codes start with it.`
+          : t`Give the furniture its own code first: these codes start with it.`;
+      case 'names_need_parent_code':
+        return existing
+          ? t`Give the place its own code first: these names start with it.`
+          : t`Give the furniture its own code first: these names start with it.`;
+      case 'compartment_name_length':
+        return t`Each compartment's name is 1 to 120 characters. Make the names shorter.`;
+      case 'rack_template':
+        return t`A rack has units, not compartments. Choose another template.`;
+      default:
+        return null;
+    }
+  };
+}
+
 /** Placeholders, put into sentences as values so the catalogues never parse them. */
 const N = '{n}';
 const ROW = '{row}';
@@ -153,14 +212,16 @@ type Choice = {
   rack?: RackLayout;
 };
 
-export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormProps) {
+export function FurnitureForm({ locationId, parentId, existing, onDone }: FurnitureFormProps) {
   const { t } = useLingui();
+  const queryClient = useQueryClient();
   const fmt = useFormat();
   const builtinName = useBuiltinTemplateName();
   const rackName = useRackTemplateName();
   const rackCaption = useRackCaption();
   const defaultName = useDefaultCompartmentName();
   const failedText = useFailedCodeText();
+  const problemText = useCompartmentsProblemText();
   const invalidate = useInvalidateBrowse();
   const offerUndo = useOfferUndo();
   const own = useQuery({
@@ -168,8 +229,9 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
     queryFn: () => placeTemplateApi.usable(locationId),
   });
 
-  const choices = useMemo<Choice[]>(
-    () => [
+  const noRacks = !!existing;
+  const choices = useMemo<Choice[]>(() => {
+    const all: Choice[] = [
       ...BUILTIN_PLACE_TEMPLATES.map((b) => ({
         id: `builtin:${b.key}`,
         name: builtinName(b),
@@ -190,18 +252,33 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
         template: { builtin: b.key },
         rack: b.layout,
       })),
-      ...(own.data?.items ?? []).map((x) => ({
-        id: `own:${x.id}`,
-        name: x.name,
-        layout: x.layout,
-        adjustable: x.layout.kind !== 'grid',
-        compartmentName: x.compartmentName,
-        codePattern: x.codePattern,
-        template: { id: x.id },
-      })),
-    ],
-    [own.data, builtinName, rackName],
-  );
+      ...(own.data?.items ?? []).map((x) =>
+        // #484: one of the account's rack templates makes a rack, as a built-in one does.
+        x.layout.kind === 'rack'
+          ? {
+              id: `own:${x.id}`,
+              name: x.name,
+              layout: { kind: 'levels' as const, count: 1 },
+              adjustable: false,
+              compartmentName: null,
+              codePattern: null,
+              template: { id: x.id },
+              rack: x.layout,
+            }
+          : {
+              id: `own:${x.id}`,
+              name: x.name,
+              layout: x.layout,
+              adjustable: x.layout.kind !== 'grid',
+              compartmentName: x.compartmentName,
+              codePattern: x.codePattern,
+              template: { id: x.id },
+            },
+      ),
+    ];
+    // #436: a place gets compartments, not units: no rack, built-in or the account's own.
+    return noRacks ? all.filter((c) => !c.rack) : all;
+  }, [own.data, builtinName, rackName, noRacks]);
 
   const [choiceId, setChoiceId] = useState('builtin:cube_2x4');
   const choice = choices.find((c) => c.id === choiceId) ?? (choices[0] as Choice);
@@ -230,11 +307,12 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
     setCodePattern(null);
     setOrientation('upright');
     setUnitsText(null);
-    setNumbering('bottom');
+    // A rack template says where U1 is (#484: your own may say the top).
+    setNumbering(choices.find((c) => c.id === id)?.rack?.numbering ?? 'bottom');
     setErrors({});
   };
 
-  const furnitureName = name ?? choice.name;
+  const furnitureName = existing ? existing.name : (name ?? choice.name);
   const baseCount = choice.layout.kind === 'grid' ? null : choice.layout.count;
   const count = countText === null ? baseCount : Number(countText);
   const layout: PlaceLayout =
@@ -248,9 +326,11 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
   const layoutOk = layoutProblem(layout) === null;
   const cells = layoutOk ? cellsOf(layout, stands) : [];
   const grid = layoutOk ? asItStands(layout, stands) : { columns: 1, rows: 0 };
-  const parentCode = code.trim().toUpperCase();
+  const parentCode = existing ? (existing.parentCode ?? '') : code.trim().toUpperCase();
+  // #432: names and codes may use the furniture's code {parent} and its name {parent_name}.
+  const parents = { parent: parentCode, parentName: furnitureName.trim() };
   const codeOf = (cell: (typeof cells)[number]) =>
-    pattern ? fillPattern(pattern, { ...cell, parent: parentCode }).toUpperCase() : null;
+    pattern ? fillPattern(pattern, { ...cell, ...parents }).toUpperCase() : null;
   const first = cells[0];
   const last = cells.at(-1);
 
@@ -285,13 +365,37 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
       onDone();
     },
   });
+  const addTo = useMutation({
+    mutationFn: () =>
+      placeTemplateApi.addCompartments(existing?.id ?? '', {
+        template: choice.template,
+        ...rackless(),
+      }),
+    onSuccess: async ({ auditEvents }) => {
+      await Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: mapKeys.all })]);
+      const placeName = furnitureName;
+      const inside = cells.length;
+      offerUndo(
+        {
+          title: t`Added compartments to ${placeName}`,
+          description: plural(inside, {
+            one: 'With # place inside',
+            other: 'With # places inside',
+          }),
+        },
+        auditEvents,
+      );
+      onDone();
+    },
+  });
+  const send = existing ? addTo : make;
   /** What furniture with compartments sends besides its template and name. */
   function rackless(): Partial<FromTemplateBody> {
     return {
       ...(turnable ? { orientation: stands } : {}),
       ...(choice.adjustable && count !== null ? { count } : {}),
       compartmentName: namePattern.trim(),
-      ...(parentCode ? { code: parentCode } : {}),
+      ...(parentCode && !existing ? { code: parentCode } : {}),
       codePattern: pattern.trim() ? pattern.trim() : null,
     };
   }
@@ -300,7 +404,9 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
     e.preventDefault();
     const next: typeof errors = {};
     const n = furnitureName.trim();
-    if (!n) next.name = t`Give it a name, like Cube shelf 01.`;
+    if (existing) {
+      // Its name is its own already.
+    } else if (!n) next.name = t`Give it a name, like Cube shelf 01.`;
     else if (n.length > 120) next.name = t`Keep the name under 120 characters.`;
     if (rack) {
       if (rackUnitsProblem(units)) {
@@ -317,16 +423,22 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
     }
     if (patternProblem(namePattern, { code: false })) {
       next.names = t`Use ${N} for the number, or ${ROW} and ${COL}.`;
+    } else if (usesParent(namePattern) && !parentCode) {
+      next.names = existing
+        ? t`Give the place its own code first: these names start with it.`
+        : t`Give the furniture its own code first: these names start with it.`;
     }
     if (pattern.trim()) {
       if (patternProblem(pattern, { code: true, distinct: true })) {
         next.codes = t`Use ${N}, or ${ROW} and ${COL}, so each one gets its own code.`;
       } else if (usesParent(pattern) && !parentCode) {
-        next.codes = t`Give the furniture its own code first: these codes start with it.`;
+        next.codes = existing
+          ? t`Give the place its own code first: these codes start with it.`
+          : t`Give the furniture its own code first: these codes start with it.`;
       }
     }
     setErrors(next);
-    if (Object.keys(next).length === 0) make.mutate();
+    if (Object.keys(next).length === 0) send.mutate();
   };
 
   const across = fmt.num(grid.columns);
@@ -345,18 +457,20 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
           </SelectItem>
         )}
       </Select>
-      <TextField
-        label={t`Name`}
-        value={furnitureName}
-        maxLength={120}
-        onChange={(v) => {
-          setName(v);
-          setErrors((x) => ({ ...x, name: undefined }));
-        }}
-        isInvalid={!!errors.name}
-        errorMessage={errors.name}
-        inputProps={{ dir: 'auto' }}
-      />
+      {existing ? null : (
+        <TextField
+          label={t`Name`}
+          value={furnitureName}
+          maxLength={120}
+          onChange={(v) => {
+            setName(v);
+            setErrors((x) => ({ ...x, name: undefined }));
+          }}
+          isInvalid={!!errors.name}
+          errorMessage={errors.name}
+          inputProps={{ dir: 'auto' }}
+        />
+      )}
       {rack && rackLayout ? (
         <>
           <TextField
@@ -452,24 +566,26 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
           />
           {first && last && !patternProblem(namePattern, { code: false }) ? (
             <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">
-              <bdi>{fillPattern(namePattern, first)}</bdi>
+              <bdi>{fillPattern(namePattern, { ...first, ...parents })}</bdi>
               {' … '}
-              <bdi>{fillPattern(namePattern, last)}</bdi>
+              <bdi>{fillPattern(namePattern, { ...last, ...parents })}</bdi>
             </p>
           ) : null}
         </>
       )}
-      <TextField
-        label={t`Its own code (optional)`}
-        value={code}
-        maxLength={100}
-        placeholder="KX01"
-        onChange={(v) => {
-          setCode(v);
-          setErrors((x) => ({ ...x, codes: undefined }));
-        }}
-        inputProps={{ dir: 'ltr', autoCapitalize: 'characters' }}
-      />
+      {existing ? null : (
+        <TextField
+          label={t`Its own code (optional)`}
+          value={code}
+          maxLength={100}
+          placeholder="KX01"
+          onChange={(v) => {
+            setCode(v);
+            setErrors((x) => ({ ...x, codes: undefined }));
+          }}
+          inputProps={{ dir: 'ltr', autoCapitalize: 'characters' }}
+        />
+      )}
       {rack ? null : (
         <>
           <TextField
@@ -499,12 +615,17 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
           ) : null}
         </>
       )}
-      {make.error ? <Notice tone="danger">{failedText(make.error)}</Notice> : null}
+      {send.error ? (
+        <Notice tone="danger">
+          {/* #436, #759: why compartments were refused, in the person's language. */}
+          {problemText(send.error, !!existing) ?? failedText(send.error)}
+        </Notice>
+      ) : null}
       <DialogFooter>
         <Button variant="secondary" onPress={onDone}>
           <Trans>Cancel</Trans>
         </Button>
-        <Button type="submit" isPending={make.isPending}>
+        <Button type="submit" isPending={send.isPending}>
           <Trans>Add</Trans>
         </Button>
       </DialogFooter>

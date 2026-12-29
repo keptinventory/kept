@@ -1,10 +1,10 @@
 ---
 title: Suche
-description: Dinge nach Name, Marke, Seriennummer, ID, Ort oder den Wörtern finden, die KI als Aliase hinzugefügt hat. Filter, Gespeicherte Suchen, Offline-Suche und semantische Suche.
+description: Gegenstände nach Name, Marke, Seriennummer, ID, Ort oder den Wörtern finden, die KI als Aliase hinzugefügt hat. Filter, Gespeicherte Suchen, Offline-Suche und semantische Suche.
 ---
 
-Suche findet Dinge nach Name, Marke, Seriennummer, ID, Ort oder den Wörtern, die KI als Aliase
-hinzugefügt hat, und gruppiert Ergebnisse in Dinge, Orte, Personen, Geschäfte und Dokumente (mit
+Suche findet Gegenstände nach Name, Marke, Seriennummer, ID, Ort oder den Wörtern, die KI als Aliase
+hinzugefügt hat, und gruppiert Ergebnisse in Gegenstände, Orte, Personen, Geschäfte und Dokumente (mit
 einem Auszug aus dem Belegtext).
 
 Diese Seite behandelt, wonach du suchen kannst, Filter, Gespeicherte Suchen, Offline-Suche und

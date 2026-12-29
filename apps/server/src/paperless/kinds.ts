@@ -23,6 +23,14 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'гарантії',
       'гарантійний',
       'bảo hành',
+      '保修',
+      '质保',
+      'gwarancja',
+      'gwarancje',
+      'gwarancji',
+      'gwarancyjna',
+      'gwarancyjne',
+      'gwarancyjny',
     ],
   ],
   [
@@ -45,6 +53,14 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'посібник',
       'посібники',
       'hướng dẫn',
+      '说明书',
+      '使用手册',
+      '用户手册',
+      '操作指南',
+      'instrukcja',
+      'instrukcje',
+      'podręcznik',
+      'podręczniki',
     ],
   ],
   [
@@ -61,6 +77,11 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'рахунок',
       'рахунки',
       'hóa đơn',
+      '发票',
+      'faktura',
+      'faktury',
+      'rachunek',
+      'rachunki',
     ],
   ],
   [
@@ -86,6 +107,14 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'квитанції',
       'biên lai',
       'phiếu thu',
+      '收据',
+      '小票',
+      'paragon',
+      'paragony',
+      'pokwitowanie',
+      'pokwitowania',
+      'dowód zakupu',
+      'dowody zakupu',
     ],
   ],
 ];
@@ -100,13 +129,22 @@ const wordsOf = (s: string) =>
     .filter(Boolean)
     .join(' ');
 
-const FOLDED = WORDS.map(([kind, words]) => [kind, words.map((w) => ` ${wordsOf(w)} `)] as const);
+const HAN = /\p{Script=Han}/u;
+
+const FOLDED = WORDS.map(
+  ([kind, words]) =>
+    [kind, words.map((w) => (HAN.test(w) ? wordsOf(w) : ` ${wordsOf(w)} `))] as const,
+);
 
 /** Names that hold a kind's word and mean something else: a checklist, proof of address, a bank
  * account. They're taken out before matching. */
-const NOT_KINDS = ['чек-лист', 'comprobante de domicilio', 'банківський рахунок'].map(
-  (phrase) => ` ${wordsOf(phrase)} `,
-);
+const NOT_KINDS = [
+  'чек-лист',
+  'comprobante de domicilio',
+  'банківський рахунок',
+  'rachunek bankowy',
+  'rachunki bankowe',
+].map((phrase) => ` ${wordsOf(phrase)} `);
 
 function kindOfName(name: string | null | undefined): PaperlessKind | null {
   if (!name) return null;

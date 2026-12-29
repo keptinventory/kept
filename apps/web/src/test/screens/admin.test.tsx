@@ -55,6 +55,14 @@ describe('Instance admin', () => {
 
   it('Sign-up: the toggle saves; an environment value is locked', async () => {
     const { user, mock } = await renderApp('/admin/settings');
+    // The tab holds more than sign-up, so it is called Settings; Sign-up is its first section.
+    const tabs = await screen.findByRole('navigation', { name: 'Instance admin' });
+    expect(within(tabs).getByRole('link', { name: 'Settings' })).toHaveAttribute(
+      'href',
+      '/admin/settings',
+    );
+    expect(within(tabs).queryByRole('link', { name: 'Sign-up' })).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Sign-up' })).toBeInTheDocument();
     const toggle = await screen.findByRole('switch', {
       name: /Anyone with the address can create an account/,
     });
@@ -219,6 +227,19 @@ describe('Instance admin', () => {
     state.admin.alerts = [];
     await renderApp('/admin/alerts', { state });
     expect(await screen.findByText('Nothing needs you')).toBeInTheDocument();
+    expect(screen.queryByText(/No admin is told about alerts/)).toBeNull();
+  });
+
+  it('Alerts: says so when no admin would be told (#612)', async () => {
+    const state = ownerScenario();
+    state.admin.nobodyTold = true;
+    await renderApp('/admin/alerts', { state });
+    expect(
+      await screen.findByText(
+        'No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Open' })).toBeInTheDocument();
   });
 
   it('Status: asks for the recovery kit until it is acknowledged', async () => {

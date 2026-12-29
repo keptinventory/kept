@@ -3,6 +3,408 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.17 (2026-12-24)
+
+### Highlights
+
+- **An icon for each place.** A room, a piece of furniture, a shelf or a drawer can have an icon of its own: on its page, choose Rename, then Change icon (#790). It shows in the place tree, lists, search and history. The assistant and connected AI apps can set it too, and a place of a kind you made shows that kind's icon everywhere.
+  <!-- whats-new ![places](place-icon.mp4) -->
+- **Take a photo from a thing's page.** On a phone or a tablet, a thing's page has Take a photo beside Add a photo, and it opens the camera (#724). And with AI connected, a captured photo's type is now chosen from your own types and the built-in ones, so it no longer stays empty because the AI put it in other words (#785).
+- **Add a new shop as you type.** Type a shop that isn't in your list and choose Add, as with a brand. If you leave the box without adding it, the name stays and the box says it isn't saved yet. A new thing keeps its purchase date and shop when you leave the price empty, and a price starts with the location's currency (#800).
+  <!-- whats-new ![things](new-shop.mp4) -->
+- **Smaller things and fixes.** Moving several things at once offers every box, one inside another too, and searching by name finds any box however many a location has. The Shop and Brand lists close once you pick, and emptying the box takes the choice away. A box with no name reads Untitled, not Unplaced. A shop recognised on a receipt can be cleared. The assistant's card always shows the box you chose under Where. The assistant understands a request for another icon in Arabic and Ukrainian. Help no longer shows a finished chapter as not done while it opens. When two people add compartments to one place at once, the second is told it already has them. Email-in checks the sender before it reads an email's files, and skips an email whose HTML is too deep to read. A passkey that doesn't check who holds it, by Face ID, a fingerprint or a PIN, no longer signs you in. Dates in the Try Kept sample home move with today.
+
+### Features
+
+- **web:** take a photo from a thing's page, and say which box on the assistant's card (#811, closes #724, reported by @PatrickDelancy) (2ecb457)
+- **web:** add a new shop from the Shop box (#808) (1c3187f)
+- **places:** AI apps can set a place's icon, and it shows everywhere (#798) (ee4ae31)
+- **places:** an icon for each place (#791, closes #790) (35a196a)
+
+### Fixes
+
+- keep a shop or brand typed in a form, name untitled boxes, and smaller fixes before 1.14.17 (#810) (f06fd00)
+- **mail-in:** turn an email's HTML into text only after its sender is known, with a size limit (#809) (66187f6)
+- **web:** the sample TV and fire extinguisher never go stale (#807) (841b2d8)
+- **web:** the shop and brand lists close once one is picked, and emptying the box clears it (#806) (a9a5e0b)
+- **web:** adding a thing keeps its purchase date and shop without a price (#805) (86cb8e8)
+- **web:** a new price starts with the location's currency (#804, closes #800, reported by @ericpritchett) (b073277)
+- **web:** the sample car's dates move with today (#803) (01dc7e8)
+- **move:** find any box by name, however many a location has (#802) (c9d1f8b)
+- **mail-in:** limit how deeply an email's HTML may nest, and check the sender first (#799) (37dab10)
+- **ai:** a photo's type is picked from the types you have (#794, closes #785, reported by @MrWhiteM) (ff34457)
+- **web:** bulk Move offers every box, nested ones included (#789) (f231f2a)
+- **help:** never show a finished chapter as not done while Help opens (#787) (ca55e67)
+- **places:** say a place already has compartments when two people add them at once (#786) (f8d4c7e)
+
+### Documentation
+
+- **release:** the 1.14.16 record (#784) (6876c5f)
+
+### Behind the scenes
+
+- **release:** a release's Discord post shows its pictures and clips (#795) (f89e259)
+- **release:** retry the chart push, and let a stopped release carry on (#783) (001d70d)
+
+### Contributors
+
+@ibrahimroshdy, @valentindotxyz
+
+## 1.14.16 (2026-12-22)
+
+### Highlights
+
+- **Compartments for furniture you already have, and a new layout later.** A place you already have can take compartments from a template, and keeps its name, codes and contents (#436). Later, add or take out rows, columns, shelves or drawers, or turn shelves into drawers, with a preview first. Compartments that stay keep their codes and labels unless you renumber; what was in one that goes moves to the furniture or to a compartment you choose; one Undo puts it back (#744). A trashed place frees its codes, and its compartments', for something new at once; Restore and Undo take each back unless something else has it by then (#743).
+  <!-- whats-new ![places](compartments.mp4) -->
+- **Notes in Markdown.** A thing's notes show headings, lists, tables, links, bold and code, and the Notes field has Write and Preview. HTML stays text, a link says where it goes, and a picture in a note is never loaded (#613).
+  <!-- whats-new ![notes](notes.webp) -->
+- **Drag things onto a place, and floors in your order.** On a list, drag a thing onto a place or a box in the place tree to move it there; with Select on, every ticked thing goes. It is the same move as the picker, with Undo (#545). A location's floors keep the order you give them, by a drag or the up and down arrows, and the map stacks them that way (#694).
+  <!-- whats-new ![things](drag.mp4) -->
+- **Smaller things and fixes.** Kept speaks Polish, in the app, its e-mails and reports, and its docs (#726, #748). A fuel fill can be edited, not only removed (#740). With numbering on, own codes show the right next number (#761). The Admin tab with the instance settings is called Settings. "Print the place" can be turned off when printing, for a label with the name alone (#695). In AI apps, `log_fuel` takes the station, when the fill happened, a missed fill before it and a note, as the app's form does (#745, #746). Dates from another year show the year everywhere in the app. German calls a thing a Gegenstand everywhere (#698). A place that becomes a floor goes after the other floors (#734). Drafts from a connection keep their Inbox item through an export and import, stay off the agenda and Home's counts, and their card shows what Accept takes (#730). Every Home count leaves drafts out. A connected app can write notes as long as the app's, 5,000 characters. With a label webhook, a thing's label preview shows the place the webhook sends. Undoing a place's trash keeps the floors in order (#742). A list's search box keeps the keyboard while its results change, on a phone too (#729). Discarding the receipt of a purchase that is already confirmed says its photos stay, and closes the currency question from the same read (#728). Change the address of a saved Paperless, mailbox or AI connection, and Kept asks for its token, password or key again (#781). In the Home Assistant app, reports and other PDFs are made again, and a floor plan can be read from a PDF (#778). A drawer or shelf moved into other furniture no longer locks its layout; if a piece already says its compartments no longer fill its grid, move the one that doesn't belong out and back in (#756).
+
+### Features
+
+- **web:** a fuel fill can be edited (#760, closes #740) (055eead)
+- **places:** add compartments to an existing place (#759) (089d1f8)
+- **mcp:** log_fuel takes the station, the time of the fill and a missed fill (#747, closes #745, #746, reported by @Freak4365 and @DUC750) (9ebde66)
+- **places:** change a piece of furniture's layout (#744) (f0b0e50)
+- **web:** a thing's notes render Markdown, with a preview while editing (#737, closes #613) (b906970)
+- reorder floors, and drag to reorder places (#713, closes #694, reported by @itsjakobx) (b899346)
+- **web:** drag things onto a place in the tree (#701, closes #545, reported by @strausmann) (41e3d35)
+- **web:** print labels without the place (#710, closes #695, reported by @itsjakobx) (0036bcb)
+
+### Fixes
+
+- **security:** ask for a saved secret again when its destination changes (#781) (ad6cf04)
+- **ha:** PDFs work in the Home Assistant app (#779, closes #778, reported by @valentindotxyz) (602e644)
+- release review for 1.14.16 (undo keeps a kept reading, layout undo frees codes, translated compartment errors) (#775) (bc38529)
+- **i18n:** paths to Admin → Settings and the other admin tabs use the app's own words (#774) (7130e13)
+- follow-ups to adding compartments and editing a fill (#764) (63046b0)
+- **web:** the Admin tab with the instance settings is called Settings (#763) (bf16068)
+- **codes:** the next number is the counter plus one (#762, closes #761, reported by @gereon) (ae4dff2)
+- release review for 1.14.16 (a trashed compartment restores without landing on another, numbering after it, docs) (#756) (75dda89)
+- **inbox:** discarding the receipt of a confirmed purchase says the photos stay and closes its currency question (#755, closes #728) (56e429c)
+- **places:** a trashed place frees its codes; Restore takes them back (#743) (e6d5dd4)
+- **web:** a list's search box keeps the keyboard as its results change (#729) (8b02f10)
+- release review for 1.14.16 (a link names its real site, drafts out of every Home count, precache room) (#742) (8662eb4)
+- drafts from a connection survive an export, stay off the agenda and Home counts, and show what Accept takes (#738, closes #730) (069e521)
+- a place that becomes a floor at the top goes last, like a new floor (#736, closes #734) (35834a8)
+- **i18n:** German calls a thing a Gegenstand everywhere (#698) (95a3222)
+
+### Translations
+
+- add Polish (pl) translation (#726) (7af05e1)
+
+### Documentation
+
+- Kept's docs in Polish (#748) (ede70b6)
+- point to the private-addresses switch under Admin → Settings (#758) (40a97f4)
+- **de:** align the webhooks page with the app's German wording (#757) (455d42a)
+- the place and floor order uses arrows, not Move up and Move down buttons (#749) (d41fd6c)
+- release review fixes for 1.14.16 (German Kiste, connected apps, label webhook, drafts in counts) (#741) (dad60a2)
+- **release:** the 1.14.15 record (#733) (e6bcc00)
+
+### Contributors
+
+@cDurham, @Freak4365, @ibrahimroshdy, @JakubHAMx, @strausmann
+
+## 1.14.15 (2026-12-12)
+
+### Highlights
+
+- **Reminders in Discord and Slack.** A Discord or Slack webhook is a reminder channel beside ntfy, Telegram and Apprise, in Settings, Me, Notifications. Reminders and the daily digest arrive with the same words as the email (#690).
+  <!-- whats-new ![settings](channels.webp) -->
+- **Admin alerts where each admin wants them.** An instance admin chooses where admin alerts go: email, push, ntfy, Telegram, Apprise, Discord or Slack. Email and push stay on until changed (#692).
+- **An assistant's things wait in the Inbox.** An MCP connection can add things as drafts for someone to check. They wait in the Inbox, and stay off reminders and Home until accepted (#691).
+- **Fixes.** AI work in progress is handed back when Kept stops, and picked up again (#689). A slow search-by-meaning job is no longer run twice at once (#718). Archived and custom fields keep their own names (#714). Four messages count and show numbers your way (#720). A receipt in the Inbox can be discarded, with D or its button, thanks to @cDurham (#706).
+
+### Features
+
+- admin alerts go to each admin's own channels (#692, closes #612) (707a545)
+- **mcp:** add things as drafts for the Inbox (#691, closes #501) (d1a0e0a)
+- reminders straight to a Discord or Slack webhook (#690, closes #611) (d62e1ab)
+
+### Fixes
+
+- docs in every language, channel count digits and pod stop time, from the 1.14.15 review (#731) (84249d3)
+- **web:** four messages count and show numbers the reader's way (#720) (68f0dcd)
+- AI jobs outlast their calls, and migrations stay in order (#718) (1daa1b9)
+- **web:** archived and custom fields keep their own names (#714, closes #709) (ea74780)
+- hand back in-flight AI work when Kept stops (#689, closes #688) (7117a96)
+- a receipt in the Inbox can be discarded, with D or its button (#706) (effe8b3)
+
+### Documentation
+
+- **release:** the 1.14.14 record (#723) (00ffb2a)
+
+### Contributors
+
+@cDurham, @ibrahimroshdy
+
+## 1.14.14 (2026-12-10)
+
+### Highlights
+
+- **Details show what's filled in.** A thing's Details list only the fields that have a value. An empty field leaves no row (Size stays for anyone who can add one), a line under the box says how many are still empty, and a thing with none filled in has no Details box (#685).
+  <!-- whats-new ![things](details.webp) -->
+- **How long Kept waits for the AI.** Each AI provider has its own wait, from 10 to 240 seconds (80 unless you change it), for a slow model on your own machine. A photo read that runs out says the provider took too long (#686).
+  <!-- whats-new ![settings](ai-wait.webp) -->
+- **Fixes.** The Inbox says when the AI found nothing in a photo, and a receipt's history names the right line (#680). The Batteries field reads Battery size (#708). The mail-in port reads your region's digits (#683). The Home Assistant app runs Postgres 18.7 (#717).
+
+### Features
+
+- a setting for how long Kept waits for the AI (#686, closes #610) (09e1438)
+- **web:** Details shows only fields with a value (#685) (c3b24bd)
+
+### Fixes
+
+- **web:** the Batteries field reads Battery size (#708, closes #704) (ce3ee23)
+- receipt line paths name the model's own line, and the Inbox says AI found nothing (#680) (f7e08cf)
+- **web:** mail-in port reads the reader's digits (#683) (252931c)
+
+### Documentation
+
+- Details' filled-in fields in the README and features, and a link for the AI wait (#719) (6d4dad3)
+- **release:** the 1.14.13 record (#705) (77b6bf3)
+
+### Contributors
+
+@ibrahimroshdy
+
+## 1.14.13 (2026-12-10)
+
+### Highlights
+
+- **Print a label to a webhook.** A location can send a label's words to an address its owners or admins set, such as a small script that drives a label printer, instead of the browser's print dialog. The address and its secret are stored sealed, and only an explicit Print sends (#639, thanks @strausmann).
+  <!-- whats-new ![labels](label.mp4) -->
+- **Numbers read the way you write them.** Quantities, number fields, readings, schedules, exchange rates and AI prices and limits all read and show numbers in your region's format: 2,5 in German, Arabic digits in Arabic. A number that could mean two things is refused instead of guessed (#661, #662, thanks @canblmz1; #677, #679). Repeatable text fields keep spaces and commas while typing (#674).
+  <!-- whats-new ![vehicles](numbers.mp4) -->
+- **The thing page and the map.** A thing's name sits beside its photo, and its notes come first under Details (#676). The map has a dishwasher shape (#675).
+  <!-- whats-new ![things](thing.webp) -->
+- **Fixes.** The Home Assistant app starts with ssl on when the key is root's alone (#673). A place with a repeatable number field saves its Details again (#699). The AI model list keeps a model you typed (#678). The docs use the app's own words in every language (#693, #700).
+
+### Features
+
+- **label-webhook:** print a label to a webhook (#639) (a665f71)
+- **web:** thing page shows the name beside the photo and notes above Details (#676, closes #670, #671) (0ed3949)
+- **map:** a dishwasher shape of its own (#675, closes #648, reported by @nguyenhuutuananh) (2379852)
+
+### Fixes
+
+- **web:** a place with a repeatable number field saves its Details again (#699) (4b39e18)
+- **ha:** Kept can read the TLS key with ssl on (#673, closes #667, reported by @charlesglenn) (636483f)
+- **web:** readings, counts and templates read numbers in the reader's format (#679) (e819d62)
+- **server:** the AI model list keeps a save's typed model and its listed time (#678) (d2cb70b)
+- **web:** numbers read in the reader's own format (#677) (9aa2448)
+- **web:** repeatable fields keep spaces and commas while typing (#674, closes #664, reported by @ITensEI) (262a857)
+- **web:** each value of a repeatable number or url field is validated (#662) (088bcee)
+- **web:** a comma that isn't grouping or a decimal comma makes the number invalid (#661) (ae5d244)
+
+### Documentation
+
+- the README tour shows the thing page as it looks now (#702) (a8d730c)
+- what 1.14.13 changed, in every language, and the links translations missed (#700) (6a3e895)
+- every language uses the app's own words (#693) (feeb82f)
+- **release:** the 1.14.12 record (#668) (cd5b1d6)
+
+### Contributors
+
+@canblmz1, @ibrahimroshdy, @strausmann
+
+## 1.14.12 (2026-12-08)
+
+### Highlights
+
+- **The name arrives on its own.** A thing's page shows its name and fields as soon as AI has read the photo, without a reload, and looks again when a provider's wait ends (#650).
+- **AI settings save.** Loading the model list or testing the connection no longer counts as a change, so the open form saves instead of answering "This changed since you opened it" (#651).
+- **A photo AI couldn't use says so.** When nothing in the model's answer could be used, the photo fails with that reason instead of passing as read. One thing keeps its name and details even when the model gives its box in the wrong units (#649).
+- **Fixes and security updates.** In languages that write 2,5, the stock dialog no longer saves a quantity of 2,5 as 25. A broken invite or reset link shows "this link is incomplete" instead of an error page (#656), small AI calls are no longer recorded as free (#657), and glob, minimatch, cross-spawn and the docs' astro are on patched versions.
+
+### Fixes
+
+- the stock dialog keeps a decimal comma, so 2,5 no longer saves as 25 (#665) (2f1cc59)
+- what the 1.14.12 final review found (#660) (0c05b67)
+- an extraction that kept no object fails and says why (#659, closes #649, reported by @ITensEI) (435cbc4)
+- **deps:** patched glob, minimatch, cross-spawn and astro (#658) (5e7d15c)
+- **server:** a call's price-table cost rounds once, not per part (#657) (7c0b081)
+- **web:** a malformed escape in a link's fragment reads as no token (#656) (c4d063f)
+- the thing page follows naming until the name arrives (#654, closes #650, reported by @ITensEI) (35ae643)
+- fetching the model list no longer bumps the provider's version (#655, closes #651, reported by @ITensEI) (a26fde2)
+
+### Documentation
+
+- **release:** the 1.14.11 record (#653) (f43f2e1)
+
+### Contributors
+
+@canblmz1, @ibrahimroshdy
+
+## 1.14.11 (2026-12-05)
+
+### Highlights
+
+- **Step through a place.** Previous and next on a thing's page, also with `[` and `]`, and Save and next on the edit form, for going through a batch you just captured (#550).
+  <!-- whats-new ![things](steps.mp4) -->
+- **Move by scanning.** The move sheet scans the label of the place or box it goes to, and each field has a clear button to search again (#575). The installed app gets Scan and Scan session shortcuts on Android (#577).
+  <!-- whats-new ![scan](move.mp4) -->
+- **Tags as photos.** A tag's page shows its things as a grid of photo tiles in three sizes (#561).
+- **More over MCP and tokens.** Create and change schedules, link things to each other, and set a rack unit while moving gear into a rack; every change is in the history and can be undone (#620, #631, #547).
+
+### Features
+
+- **mcp:** set the rack position when moving a thing into a rack (#644, closes #547, reported by @strausmann) (978319f)
+- **mcp:** create and change schedules (#641, closes #620) (a3817c6)
+- **web:** scan the target's label in the move sheet, and clear a picker to search anew (#645, closes #575, reported by @strausmann) (14ab9fc)
+- **web:** home-screen shortcuts that open the scanner (#646, closes #577, reported by @strausmann) (2446986)
+- **mcp:** link things to each other over MCP and with a write token (#642) (9332b2b)
+- **web:** step to the previous and next thing in a place (#640, closes #550, reported by @strausmann) (382c651)
+- **web:** a tag's page as a grid of photo tiles (#643, closes #561, reported by @FeelUsM) (cb5fe45)
+
+### Fixes
+
+- Undo for links and schedules everywhere, and wording from the 1.14.11 review (#647) (6e80a09)
+- **i18n:** commas instead of middle dots (#636) (#636, closes #633) (adef9ef)
+- **web:** brand logo tiles hold tall logos, and commas for two separators (#634) (#634) (526d09f)
+- **web:** centre cropped photos (#632) (#632, closes #628, reported by @Heickl) (33083ad)
+
+### Documentation
+
+- **release:** the 1.14.10 record (#630) (711d8bb)
+
+### Contributors
+
+@ibrahimroshdy
+
+## 1.14.10 (2026-12-02)
+
+### Highlights
+
+- **Kept's docs in Simplified Chinese.** Every user, admin and install page at keptinventory.info is now in Simplified Chinese too, so the docs speak every language the app does (#626).
+- **Clearer words in Chinese and Spanish.** In Chinese, AI models read 模型, the Complete preset 完整模式, the home screen's Shortcuts 快捷方式, and Type the code 输入编码. In Spanish, the preset and a full kit read Completo and the schedule button Completar (#627).
+
+### Fixes
+
+- **i18n:** Chinese words for AI models, the Complete preset, Shortcuts and Type the code (#627) (2c57a46)
+
+### Documentation
+
+- Kept's docs in Simplified Chinese (#626) (c86e930)
+- **release:** the 1.14.9 record (#625) (7915ba5)
+
+### Contributors
+
+@canblmz1, @ibrahimroshdy
+
+## 1.14.9 (2026-12-02)
+
+### Highlights
+
+- **Simplified Chinese, and a region for dates and numbers.** Kept now speaks Simplified Chinese (thanks to X-T-E-R and huhubeibei), and Settings → Me → Display has a Region apart from the language, so English in Germany writes 10.11.2026 and 1.234,50 in the app, emails and PDFs (#562, #565, #500).
+  <!-- whats-new ![settings](region.mp4) -->
+- **Photos where you want them.** Drop photos and files onto a thing, choose its cover and the order, and give rooms, furniture and compartments a cover photo too (#504, #503, #435).
+- **Does it fit here?** Sizes on things and places, and a plain answer when moving a thing ("Too wide by 4 cm"); racks get unit addresses like RACK1-U12, dragging gear, and furniture templates you can copy and manage over MCP (#484, #432).
+  <!-- whats-new ![places](fit.mp4) -->
+- **Labels on your own sheets, and backups from Admin.** Your own sheet templates, printer calibration with a test page, and a smaller QR code that holds the code alone; and backups set up and tested in Admin → Backups (#389, #564, #377).
+  <!-- whats-new ![labels](labels.mp4) -->
+
+### Features
+
+- **backups:** set them up entirely from Admin (#616, closes #377) (a6f3eab)
+- **racks:** unit addresses, dragging gear, and the rest of racks (#619, closes #484) (25c137b)
+- **places:** does it fit here, with sizes on things and places (#618) (6ba5622)
+- **templates:** furniture templates over MCP, copied, with a picture (#615, closes #432, reported by @strausmann) (c6038ac)
+- **labels:** your own sheet templates and printer calibration (#614, closes #389, reported by @strausmann) (47c4478)
+- **places:** a cover photo for rooms, furniture and compartments (#607, closes #435, reported by @strausmann) (11b1b1a)
+- **locations:** an icon for each location (#609, closes #393) (c92ed47)
+- **web:** What's new shows the version you came from, an overview and what you missed (#608) (b561c5f)
+- **display:** a region for dates and numbers, apart from the language (#605, closes #500) (ec5aa1a)
+- **web:** the Simplified Chinese catalogue (#565, closes #532) (72d379d)
+- **imports:** remove the codes a Homebox import kept, in one go (#604, closes #507) (92436ee)
+- **web:** the place tree keeps its place, and can stay beside the page (#599, closes #505, #574, reported by @strausmann) (041980e)
+- **things:** choose the cover photo, remove and reorder photos (#598, closes #503) (dd7578a)
+- **web:** choose which back camera Scan uses (#597, closes #516) (f4ad881)
+- **web:** drop photos and files onto a thing to add them (#596, closes #504) (508f3c8)
+- **map:** six requested shapes: guitar, aquarium, stick vacuum, kitchen island, oven, corner sofa (#595, closes #566, #567, #568, #569, #570, #571, reported by @kaibagley) (7633765)
+- **labels:** a label's QR can hold the code alone (#564) (55e6478)
+
+### Fixes
+
+- the final review before the 1.14.9 tag (#621) (6108637)
+- loose ends before the 1.14.9 tag (#617) (908db54)
+- the 1.14.9 review (#606) (cc4adac)
+- **auth:** confirming your email in your own session keeps your password (#600, closes #558, reported by @strausmann) (d997b89)
+- **web:** a pick list opens when you click into it (#602, closes #549, reported by @strausmann) (19d9f13)
+- **brands:** a brand's logo shows wherever the brand does (#603, closes #556, reported by @strausmann) (87dbb33)
+- **things:** reorder a thing's photos past the fiftieth (#601) (0519600)
+- **web:** the desktop Actions menu scrolls in a short window (#593, closes #591, reported by @strausmann) (f958260)
+
+### Translations
+
+- add Simplified Chinese (zh) translation (#562, closes #532, reported by @huhubeibei) (2aa1902)
+
+### Documentation
+
+- **release:** the 1.14.8 record (#588) (a21cba9)
+
+### Behind the scenes
+
+- **release:** the changelog lists contributors with commas (#589) (4b2a8b3)
+
+### Contributors
+
+@Brandon2255p, @canblmz1, @huhubeibei, @ibrahimroshdy, @X-T-E-R
+
+## 1.14.8 (2026-11-25)
+
+### Highlights
+
+- **Turn Counts off.** A location that doesn't count can switch Counts off like Labels or Lending: its menus, reminders and planned counts step aside, box checks stay, and nothing is deleted (#506).
+  <!-- whats-new ![scan](counts.mp4) -->
+- **Two new map shapes.** A shelving unit you size by width, depth, height and shelves, and a water purifier (#485, #443).
+  <!-- whats-new ![map](shapes.mp4) -->
+- **More for personal tokens and MCP.** A token can read and add warranties, look up and add vendors and tags, and change a thing's lifecycle. Every change is in the history, and a new warranty or a lifecycle change can be undone (#522, #524, #526).
+- **Fixes people ran into.** Backups to HTTPS storage such as S3 and R2 no longer hang (#573), taking units off a thing that was moved between locations now works (#583), a customised built-in type keeps its name (#546), and Move to Trash no longer disappears from the selection bar (#543).
+
+### Features
+
+- **counts:** a location can turn Counts off (#541, closes #506) (eb6aa69)
+- **map:** a shelving unit sized by width, depth, height and shelves (#538, closes #485, reported by @erikosvaldsson) (b3916f4)
+- **map:** a water purifier shape (#537, closes #443, reported by @nguyenhuutuananh) (95258d7)
+- **tokens:** read and add a thing's warranties with a personal token (#524) (47c505f)
+- **things:** set where a thing came from when it is created (#523) (1347bfe)
+- **mcp:** change_lifecycle, and a thing's lifecycle route for write tokens (#526, closes #520) (4903bd2)
+- **tokens:** look up and add vendors and tags with a personal token (#522) (7a36f27)
+
+### Fixes
+
+- the 1.14.8 final review (#586) (c0a205b)
+- **things:** a split keeps its purchase after a move (#585, closes #583, reported by @HexagonDot) (0b41ff9)
+- **image:** install ca-certificates so restic can reach HTTPS backup targets (#580, closes #573) (02dab10)
+- **types:** a customised built-in type keeps its name (#560, closes #546, reported by @strausmann) (52a19f0)
+- **updates:** never announce the version already running (#559, closes #552, reported by @strausmann) (6626581)
+- **places:** the tree's header keeps the location's name in whole words (#539, closes #462, reported by @strausmann) (26e7315)
+- **web:** Move to Trash never disappears from the selection bar (#544, closes #543) (702de99)
+- **docker:** pin postgresql-common and postgresql-client-common at 294 (#542) (b91946b)
+- **deps:** glob 14.0.2 and minimatch 11.0.1 for two moderate advisories (#536) (3e56a40)
+- **audit:** brands from extraction and room capture are audited; the last hand-built imports actor; tokenId required (#534, closes #533, reported by @ibrahimroshdy) (9c13f72)
+- **audit:** token-aware actors on the remaining registry paths, and an audited brand for MCP (#530) (ac34d19)
+- **imports:** with money off, a purchase keeps its date and shop and the price stays in the notes (#528) (6e596ee)
+- **mcp:** a purchase's new shop is a store, not a service centre (#529) (212a7d4)
+- **imports:** Homebox purchases keep their date when there is no price (#527) (b1764a7)
+- **mcp:** add_thing records a purchase with no price, as the form does (#525) (9a2c7d1)
+- **tokens:** a new shop or person named over a token is created, not refused by row security (#521) (b9342c0)
+- **imports:** a purchase date with no price still makes a purchase (#519) (6bb1efa)
+- **mcp:** get_thing answers the serial and the shop (#518) (41c984a)
+
+### Documentation
+
+- what Draft means, and finishing a capture in the Inbox (#540, closes #508) (5332606)
+- **release:** the 1.14.7 record (#517) (#517) (282f437)
+
+### Contributors
+
+@ibrahimroshdy, @jessejamesjohnston, @nchornii
+
 ## 1.14.7 (2026-11-10)
 
 ### Highlights

@@ -83,4 +83,51 @@ describe('token access', () => {
     });
     expect(warranties.length).toBeGreaterThanOrEqual(10);
   });
+
+  it('opens a thing’s links to add and remove; Paperless links stay closed (#631, D248)', () => {
+    expect(tokenAccessOf('POST', '/api/v1/things/:id/links')).toBe('write');
+    expect(tokenAccessOf('DELETE', '/api/v1/thing-links/:linkId')).toBe('write');
+    const paperless = [...routes].filter((r) => /\/paperless/.test(r));
+    expect(paperless.length).toBeGreaterThan(3);
+    const open = paperless.filter((r) => {
+      const [method, url] = r.split(' ') as [string, string];
+      return tokenAccessOf(method, url) !== 'none';
+    });
+    expect(open.sort()).toEqual(['GET /api/v1/paperless-links', 'HEAD /api/v1/paperless-links']);
+  });
+
+  it('opens schedules to list, add, change and mark done; deleting, snoozing and skipping stay closed (#620)', () => {
+    const schedules = [...routes].filter((r) => /^\S+ \/api\/v1\/schedules(\/|$)/.test(r));
+    const open = Object.fromEntries(
+      schedules
+        .map((r) => [r, tokenAccessOf(...(r.split(' ') as [string, string]))] as const)
+        .filter(([, access]) => access !== 'none'),
+    );
+    expect(open).toEqual({
+      'GET /api/v1/schedules': 'read',
+      'HEAD /api/v1/schedules': 'read',
+      'POST /api/v1/schedules': 'write',
+      'PATCH /api/v1/schedules/:id': 'write',
+      'POST /api/v1/schedules/:id/complete': 'write',
+    });
+    expect(tokenAccessOf('DELETE', '/api/v1/schedules/:id')).toBe('none');
+  });
+
+  it('token_may_print_but_never_configure', () => {
+    const url = '/api/v1/locations/:id/label-webhook';
+    expect(tokenAccessOf('POST', `${url}/print`)).toBe('write');
+    // Its setup, its status and its test send stay the app's, every method.
+    for (const method of ['GET', 'HEAD', 'PUT', 'POST', 'PATCH', 'DELETE']) {
+      for (const path of [url, `${url}/status`, `${url}/test`]) {
+        expect(tokenAccessOf(method, path), `${method} ${path}`).toBe('none');
+      }
+    }
+    // The routes are real, and none but print is in the table.
+    const real = [...routes].filter((r) => r.includes('/label-webhook'));
+    expect(real.length).toBeGreaterThanOrEqual(6);
+    const open = real.filter(
+      (r) => tokenAccessOf(...(r.split(' ') as [string, string])) !== 'none',
+    );
+    expect(open).toEqual([`POST ${url}/print`]);
+  });
 });

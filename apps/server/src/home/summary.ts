@@ -13,10 +13,12 @@ import { notHidden } from '../locations/hidden.js';
 // the same caller (home/summary.test.ts checks it):
 // - overdue, due, expiring: the agenda view's rows of that state, low stock left out
 //   (agenda/query.ts LISTED_SOURCES); the view already pauses a source whose module is off;
-// - lentOut, borrowedIn: open loans on live things, null where Lending is off;
+// - lentOut, borrowedIn: open loans on live things, drafts left out (#730), null where Lending
+//   is off;
 // - lowStock: things in use below their minimum, null where Consumables is off;
-// - uncertain, longUnseen (the location's own months), unplaced;
-// - things: the things in use, as a location card counts them.
+// - uncertain, longUnseen (the location's own months), unplaced: drafts left out of each;
+// - things: the things in use, as a location card counts them, drafts left out: a draft waiting
+//   in the Inbox isn't in the inventory until a person accepts it (#730, D412).
 // A null is "doesn't apply here", never zero; a total sums the locations where it applies.
 //
 // Read as the caller on kept_app: row-level security, intersected with a token's own locations,
@@ -86,10 +88,13 @@ export async function summaryOf(client: pg.ClientBase): Promise<SummaryResponse>
      ),
      th AS (
        SELECT t.location_id,
-              count(*) FILTER (WHERE t.lifecycle = 'in_use')::int AS things,
-              count(*) FILTER (WHERE pl.is_unplaced)::int AS unplaced,
-              count(*) FILTER (WHERE t.location_uncertain)::int AS uncertain,
-              count(*) FILTER (WHERE t.lifecycle = 'in_use'
+              count(*) FILTER (WHERE t.lifecycle = 'in_use' AND t.review_state <> 'draft')::int
+                AS things,
+              count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')::int
+                AS unplaced,
+              count(*) FILTER (WHERE t.location_uncertain AND t.review_state <> 'draft')::int
+                AS uncertain,
+              count(*) FILTER (WHERE t.lifecycle = 'in_use' AND t.review_state <> 'draft'
                 AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months))::int
                 AS long_unseen
          FROM public.things t
@@ -113,13 +118,14 @@ export async function summaryOf(client: pg.ClientBase): Promise<SummaryResponse>
               count(*) FILTER (WHERE o.direction = 'in')::int AS borrowed_in
          FROM public.loans o
          JOIN public.things t ON t.id = o.thing_id
-        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL
+        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL AND t.review_state <> 'draft'
         GROUP BY o.location_id
      ),
      st AS (
        SELECT r.location_id, count(*)::int AS low_stock
          FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
-        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND ${LOW}
+        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
+          AND ${LOW}
         GROUP BY r.location_id
      )
      SELECT l.id, l.name, l.kind, l.timezone, l.lending, l.consumables,

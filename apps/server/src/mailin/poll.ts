@@ -14,7 +14,7 @@ import { renderPdf, writeData } from '../reports/render/render.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { ImageLimiter } from '../storage/derivatives.js';
 import { openMailboxConfig } from './config.js';
-import { type ReadMail, readMail } from './read.js';
+import { type ReadMail, readMail, senderAllowed } from './read.js';
 import { type MailSession, type MailSource, MailSourceError } from './source.js';
 
 // The `mail-in` job (1.4, D231): every 10 minutes, each active mailbox's new mail becomes draft
@@ -286,11 +286,8 @@ export async function pollMailbox(deps: MailInDeps, m: Due): Promise<PollOutcome
         else {
           const raw = await session.source(ref.uid);
           if (raw) {
-            mail = await readMail(raw);
-            if (
-              m.allowed_senders.length > 0 &&
-              !(mail.from && m.allowed_senders.includes(mail.from))
-            ) {
+            mail = await readMail(raw, m.allowed_senders);
+            if (!senderAllowed(mail.from, m.allowed_senders)) {
               outcome = 'sender_not_allowed';
             } else {
               purchaseId = await captureMail({ ...deps, files }, scope, m, mail, dir);

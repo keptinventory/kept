@@ -36,6 +36,49 @@ Full detail: [things](/users/things/).
 A thing's page has its photos, its name and **ID**, its full path, and sections for what it
 tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loans**, **Claims**,
 **Links**, **Schedules** and **History**. Sections whose module is off in the location don't show.
+
+## Capture and the Inbox
+
+**Capture**, the middle tab on a phone, saves a thing from its photo in the place the chip at the
+top names. Saved without a name, it starts as a draft and waits in the Inbox; with an AI
+provider, Kept names it from the photo. A capture you named is saved as it is, and any values AI
+reads for it wait in the Inbox as suggestions.
+
+### What Draft means
+
+A thing captured without a name is marked **Draft**: saved, in its place, with its photo and
+short ID, but not accepted yet. Until it's accepted, it waits in the **Inbox**, the totals on **Home** and in
+**Insights** leave it out, and Search lists it under the **Draft** filter. Editing it on its own
+page doesn't finish it; the Inbox does.
+
+### Finishing a capture in the Inbox
+
+1. **Open the Inbox**: the tab after **Capture** on a phone, or **Inbox** in the sidebar.
+   **Drafts** shows only the captures waiting there.
+2. **Choose it.** On a computer, pick it in the list and it opens beside it. On a phone, each
+   capture is a card in the list.
+3. **Check its fields.** A draft with no name shows as **Unnamed thing**: **Edit**, type the
+   name, then **Save**. Values AI read but didn't fill in wait as suggestions: **Confirm** or
+   **Reject** each one. **Move** and **Set type** fix its place and type; on a phone these and
+   **Discard** are under **More**.
+4. **Accept** or **Discard**. **Accept** finishes it, once it has a name and every suggestion is
+   confirmed or rejected; **Save** after **Edit** finishes it too. **Discard** moves it to the
+   Trash with its photos, where it can be restored for 30 days.
+
+To finish several at once, tick them, then **Accept names**. Drafts with no name, or with values
+to confirm, stay for you to review.
+
+### Drafts from a connected app
+
+A [connected app](/users/mcp-clients/), such as an assistant reading your purchase emails, can add
+things as drafts with `draft_thing` instead of adding them at once. Each one waits in the Inbox like
+a capture, with a line saying which connection added it, and the shop, date, price and notes it
+read. Check them, then **Accept** to add the thing with its purchase, or **Discard**. Until you
+accept, its purchase isn't counted in **Insights**. The card also lists the other fields it set,
+such as quantity, size, expiry or tags, and links to the thing's page for its type's own. A
+warranty, loan or schedule added to a draft isn't listed as due and sends no reminder until you
+accept it. What an app wrote is shown as text, exactly as it wrote it.
+
 ## Short IDs and labels
 
 Full detail: [short IDs and labels](/users/short-ids/).
@@ -63,6 +106,14 @@ set for you or a whole location. On a computer, ⌘K or Ctrl+K opens the same se
 
 - **Move** on a thing picks the new place or box. Moving into another location you belong to warns
   who will lose sight of it.
+- **Move** on one thing, or on several with **Select**, offers every box, one inside another
+  included. In a location with more than 2,000 boxes it says **Not every box is listed. Search by
+  name to find the others.**
+- In **Move**, the × in **Location** or **Room, spot or box** empties it and opens its list, so
+  the next letters you type search for the new one; clearing **Location** clears the place too.
+  **Scan a label** beside the place reads a place's or a box's label into it, and **Move here** is
+  ready: scan the box, **Move**, scan the shelf, **Move here**. A label in another location is
+  refused until you choose that location, or clear **Location** first.
 - **The tray**: **Pick up** several things (from their menu, or by scanning), then open the
   destination and **Move here**, or **Scan destination**. The tray stays with you offline.
 - **Box check** on a box: tick what's there (with a count for "found 4 of 6"), add **Found

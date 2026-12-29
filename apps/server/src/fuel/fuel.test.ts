@@ -5,6 +5,7 @@ import { COROLLA_FILLS, corollaShift, logCorollaFills, type Shift } from '../../
 import { type TestDb, testDb } from '../../test/db.js';
 import { type TestFiles, testFiles, uniqueJpeg, upload } from '../../test/files.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
+import { op, sent } from '../../test/sync-ops.js';
 import {
   builtinType,
   createLocation,
@@ -386,6 +387,203 @@ describe('changing a fill', () => {
       isFull: true,
       reading: { value: '1400' },
     });
+  });
+
+  it("reads a fill's note back, and clears its station, cost and note, undoable (#740)", async () => {
+    const car = await newCar('Cleared fields car');
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(3),
+      amount: '30',
+      cost: '600',
+      vendor: { name: 'Corniche Station' },
+      note: 'Full tank',
+    });
+    expect(out.entry).toMatchObject({ note: 'Full tank' });
+    const id = out.entry.id;
+    const only = async () =>
+      (ok(await list(alfred, car)) as unknown as { items: Json[] }).items[0] as Json;
+    expect(await only()).toMatchObject({ note: 'Full tank' });
+
+    const cleared = ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { vendor: null, cost: null, note: null },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    for (const k of ['vendor', 'cost', 'currency', 'note']) expect(cleared).not.toHaveProperty(k);
+
+    const update = (await eventsOf(db, garage.id, id)).find((e) => e.action === 'fuel.update');
+    expect(update?.diff).toMatchObject({ vendor_id: { after: null }, note: { after: null } });
+    ok(await undo(alfred, update?.id as string));
+    expect(await only()).toMatchObject({
+      vendor: { name: 'Corniche Station' },
+      cost: '600',
+      note: 'Full tank',
+    });
+  });
+
+  it('undoing an odometer edit leaves a reading that no longer fits waiting for review', async () => {
+    const car = await newCar('Overtaken car');
+    await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '52541' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { reading: { value: '152541' } },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    // Fits only while the typo waits: lower than what the undo puts back.
+    await fill(alfred, car, { takenAt: daysAgo(2), amount: '20', reading: { value: '52300' } });
+    const edit = (await eventsOf(db, garage.id, id)).filter((e) => e.action === 'fuel.update');
+    ok(await undo(alfred, edit.at(-1)?.id as string));
+    const rows = await own<{ value: string; state: string; review_reason: string | null }>(
+      db,
+      `SELECT trim_scale(value)::text AS value, state, review_reason
+         FROM public.meter_readings WHERE id = $1`,
+      [readingId],
+    );
+    expect(rows).toEqual([
+      { value: '52541', state: 'needs_review', review_reason: 'higher_than_next' },
+    ]);
+    // The reading's own history says so too.
+    const last = (await eventsOf(db, garage.id, readingId)).at(-1);
+    expect(last?.action).toBe('reading.update');
+    expect(last?.diff).toMatchObject({
+      value: { after: '52541' },
+      review_reason: { after: 'higher_than_next' },
+    });
+  });
+
+  it('undoes an edit that sent the same odometer value again: a kept jump stays kept', async () => {
+    const car = await newCar('Kept jump car');
+    await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '152541' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    ok(await call(t, `/api/v1/readings/${readingId}/accept`, { as: alfred, method: 'POST' }));
+    const state = async () =>
+      (
+        await own<{ state: string }>(db, 'SELECT state FROM public.meter_readings WHERE id = $1', [
+          readingId,
+        ])
+      )[0]?.state;
+    expect(await state()).toBe('accepted');
+    ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { amount: '31', reading: { value: '152541' } },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    expect(await state()).toBe('needs_review');
+    const edit = (await eventsOf(db, garage.id, id)).filter((e) => e.action === 'fuel.update');
+    ok(await undo(alfred, edit.at(-1)?.id as string));
+    expect(await state()).toBe('accepted');
+  });
+
+  it('undoing an odometer edit puts back whether the reading waits for review, both ways', async () => {
+    const car = await newCar('Typo car');
+    await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '52541' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    const edit = async (value: string, version: number) => {
+      ok(
+        await call(t, `/api/v1/fuel/${id}`, {
+          as: alfred,
+          method: 'PATCH',
+          body: { reading: { value } },
+          headers: { 'if-match': String(version) },
+        }),
+      );
+      const events = await eventsOf(db, garage.id, id);
+      return events.filter((e) => e.action === 'fuel.update').at(-1)?.id as string;
+    };
+    const stored = async () =>
+      (
+        await own<{ value: string; state: string; review_reason: string | null }>(
+          db,
+          `SELECT trim_scale(value)::text AS value, state, review_reason
+             FROM public.meter_readings WHERE id = $1`,
+          [readingId],
+        )
+      )[0];
+    const typo = await edit('152541', 1);
+    expect(await stored()).toMatchObject({ value: '152541', state: 'needs_review' });
+    ok(await undo(alfred, typo));
+    expect(await stored()).toEqual({ value: '52541', state: 'accepted', review_reason: null });
+
+    // The other way: a jump corrected, and the correction undone, waits for review again.
+    await edit('152541', 3);
+    const fixed = await edit('52600', 4);
+    expect(await stored()).toMatchObject({ value: '52600', state: 'accepted' });
+    ok(await undo(alfred, fixed));
+    const back = await stored();
+    expect(back).toMatchObject({ value: '152541', state: 'needs_review' });
+    expect(back?.review_reason).not.toBeNull();
+  });
+
+  it('undoing an edit that left the odometer alone leaves a kept reading as it is', async () => {
+    const car = await newCar('Note only car');
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '1000' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    // A lower reading from the phone, after the fill: waits for review, and is kept.
+    const later = newId();
+    const results = await sent(t, alfred, [
+      op('log_reading', garage.id, {
+        id: later,
+        meterId: car.meterId,
+        value: '990',
+        takenAt: daysAgo(3),
+      }),
+    ]);
+    expect(results[0]).toMatchObject({ outcome: 'needs_review' });
+    ok(await call(t, `/api/v1/readings/${later}/accept`, { as: alfred, method: 'POST' }));
+    ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { note: 'Ring road' },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    const edit = (await eventsOf(db, garage.id, id)).filter((e) => e.action === 'fuel.update');
+    ok(await undo(alfred, edit.at(-1)?.id as string));
+    const rows = await own<{ value: string; state: string; review_reason: string | null }>(
+      db,
+      `SELECT trim_scale(value)::text AS value, state, review_reason
+         FROM public.meter_readings WHERE id = $1`,
+      [readingId],
+    );
+    expect(rows).toEqual([{ value: '1000', state: 'accepted', review_reason: null }]);
+    const touched = (await eventsOf(db, garage.id, readingId)).filter(
+      (e) => e.action === 'reading.update',
+    );
+    expect(touched).toEqual([]);
   });
 
   it('undoes replacing a receipt: the old one comes back with its name, the new one goes (#425)', async () => {

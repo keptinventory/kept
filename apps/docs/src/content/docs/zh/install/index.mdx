@@ -1,0 +1,266 @@
+---
+title: 安装 Kept
+description: 选择运行 Kept 的方式：Docker Compose、Kubernetes、从源码构建，或作为 Home Assistant 应用，然后按该方式的步骤操作，每一步之后都有检查。
+sidebar:
+  order: 0
+  label: 从这里开始
+---
+
+import { Aside, Code, Steps } from '@astrojs/starlight/components';
+import HomeAssistantButton from '../../../../components/HomeAssistantButton.astro';
+import InstallPath from '../../../../components/install/InstallPath.astro';
+import InstallPicker from '../../../../components/install/InstallPicker.astro';
+import Need from '../../../../components/install/Need.astro';
+import See from '../../../../components/install/See.astro';
+import { commands, printed } from '../../../../components/install/commands';
+
+选择运行 Kept 的方式，然后按它的步骤操作。每种方式在本节都有完整指南，链接在步骤末尾。
+
+<InstallPicker>
+<InstallPath id="compose">
+
+<Need>
+带 Compose 插件的 Docker，以及一个终端。已在 1 GB 内存、单核 CPU 上测试；Kept 和它的数据库占用其中约
+200–400 MB（[测试了什么](/zh/install/hardware/)）。
+</Need>
+
+<Steps>
+
+1. **下载 `compose.yaml`** 到一个单独的文件夹：Kept 和它的数据库都在一个文件里，不需要仓库副本，也不需要自己设置密码。
+
+   <Code code={commands.compose.download} lang="sh" />
+
+2. **写入 `.env`。** `init` 会询问你打开 Kept 的地址，例如 `http://kept.home.arpa:8080`。请使用域名而不是
+   IP 地址：打印的标签上带有这个地址。
+
+   <Code code={commands.compose.init} lang="sh" />
+
+   <See>
+   <Code code={printed.init} lang="text" />
+   </See>
+
+3. **启动。** 数据库先启动，两个一次性服务创建它的登录角色并执行迁移，然后 Kept 在 8080 端口启动。
+
+   <Code code={commands.compose.start} lang="sh" />
+
+   <See>
+   在该地址打开 Kept 的 **输入设置码** 页面。
+   </See>
+
+4. **完成设置。** 输入 `init` 显示的设置码并创建第一个账号：它会成为实例管理员。
+
+5. **保管好密钥。** 打印恢复工具包，并把它存放在这台服务器以外的地方，例如密码管理器。只有拥有这些密钥，备份才能恢复机密值。
+
+   <Code code={commands.compose.recoveryKit} lang="sh" />
+
+   <See>
+   以 `KEPT RECOVERY KIT` 开头的文本。
+   </See>
+
+</Steps>
+
+<Aside title="Windows">
+在 PowerShell 中，步骤里写 `curl` 的地方请输入 `curl.exe`，并分开运行 `mkdir kept` 和 `cd kept`。也可以在 WSL
+中运行所有步骤。
+</Aside>
+
+完整步骤，包括用 Caddy 提供 HTTPS 和用 Ollama 运行本地 AI：
+[使用 Docker Compose 安装](/zh/install/compose/)。
+
+</InstallPath>
+<InstallPath id="kubernetes">
+
+<Aside type="caution" title="尚未在真实集群上测试">
+Chart 在每次检查中都能渲染并通过校验，每个版本发布时也会与镜像一起发布它，但它还没有在真实集群上安装过。请把第一次安装当作一次测试。
+</Aside>
+
+<Need>
+一个 Kubernetes 集群（例如 k3s）、`kubectl` 和 `helm`，以及一个终端。Chart 为 Kept 申请 384 MiB
+内存（最多 1 GiB），为内置的 Postgres 申请 256 MiB（最多 512 MiB）。
+</Need>
+
+<Steps>
+
+1. **创建 secret。** Chart 从不写入 secret：数据库登录角色和内置 Postgres 的超级用户的密码，来自你事先创建的 secret。
+
+   <Code code={commands.kubernetes.secrets} lang="sh" />
+
+2. **安装 chart**，把 `publicUrl` 设为大家要打开的地址。第一次安装时不要加 `--wait`：迁移在安装之后运行。
+
+   <Code code={commands.kubernetes.install} lang="sh" />
+
+   <See>
+   Helm 打印的说明的第一行：
+
+   <Code code={printed.helmInstalled} lang="text" />
+   </See>
+
+3. **找到设置码。** Kept 只在首次启动时打印一次。
+
+   <Code code={commands.kubernetes.setupCode} lang="sh" />
+
+   <See>
+   <Code code={printed.setupCode} lang="text" />
+   </See>
+
+   打开该地址，输入设置码并创建第一个账号：它会成为实例管理员。
+
+4. **保管好密钥。** 保存恢复工具包，并把它存放在集群之外。
+
+   <Code code={commands.kubernetes.recoveryKit} lang="sh" />
+
+   <See>
+   `kept-recovery-kit.txt`，以 `KEPT RECOVERY KIT` 开头。
+   </See>
+
+5. **检查。** `helm test` 向正在运行的 Kept 请求 `/readyz` 和 `/version`。
+
+   <Code code={commands.kubernetes.test} lang="sh" />
+
+</Steps>
+
+在 Windows 上，请在 WSL 中运行这些命令。各项配置值、可选的 secret 以及 chart 运行的内容：
+[使用 Helm 安装到 Kubernetes](/zh/install/kubernetes/)。
+
+</InstallPath>
+<InstallPath id="source">
+
+<Need>
+Git、带 Compose 插件的 Docker，以及一个终端。Kept 的运行方式与 Docker Compose 相同，只是使用你自己构建的镜像。
+</Need>
+
+<Steps>
+
+1. **获取代码。**
+
+   <Code code={commands.source.clone} lang="sh" />
+
+2. **构建镜像**，标签为 `kept:local`。
+
+   <Code code={commands.source.build} lang="sh" />
+
+3. **写入 `.env`。** 让 `compose.yaml` 指向你的镜像，然后运行 `init`。它会找到 `.env`，询问是否更新（回答
+   `Y`），然后询问你打开 Kept 的地址。
+
+   <Code code={commands.source.init} lang="sh" />
+
+   <See>
+   <Code code={printed.initUpdated} lang="text" />
+   </See>
+
+4. **启动**，然后打开该地址。
+
+   <Code code={commands.compose.start} lang="sh" />
+
+   <See>
+   Kept 的 **输入设置码** 页面。输入 `init` 显示的设置码并创建第一个账号：它会成为实例管理员。
+   </See>
+
+5. **保管好密钥。** 打印恢复工具包，并把它存放在这台服务器以外的地方。
+
+   <Code code={commands.compose.recoveryKit} lang="sh" />
+
+   <See>
+   以 `KEPT RECOVERY KIT` 开头的文本。
+   </See>
+
+</Steps>
+
+在 Windows 上，请在 WSL 中运行这些命令。与正式版本相同的 `compose.yaml`，完整说明见：
+[使用 Docker Compose 安装](/zh/install/compose/)。
+
+</InstallPath>
+<InstallPath id="home-assistant">
+
+<Need>
+Home Assistant OS，Supervisor 2026.10.4 或更高版本：应用需要 Supervisor，所以 Home Assistant Container 和
+Core 不行。一台 `aarch64` 或 `amd64` 机器，例如运行 64 位系统的 Raspberry Pi 4 或 5，或一台迷你主机。4 GB
+内存；其他应用不多时 2 GB 也可以。不需要终端。
+</Need>
+
+<Steps>
+
+1. **添加 Kept 的仓库。** 这个按钮会打开你的 Home Assistant 并自动填好仓库。也可以进入
+   **设置 → 应用 → 安装应用 → ⋮ → 仓库**，添加
+   `https://github.com/keptinventory/kept`。
+
+   <HomeAssistantButton />
+
+2. **安装，然后启动。** 在应用商店中找到 **Kept**，点击 **安装**，然后点击 **启动**。
+
+   <See>
+   在应用的 **日志** 标签页中，可以看到 Kept 自己的地址和设置码：
+
+   <Code code={printed.homeAssistant} lang="text" />
+
+   <Code code={printed.setupCode} lang="text" />
+   </See>
+
+3. **打开 Web UI。** Kept 在 Home Assistant 内打开，也会出现在侧边栏中。
+
+   <See>
+   Home Assistant 管理员看到的是 **创建第一个账号**，不需要设置码。其他人看到的是 **输入设置码**，需要输入
+   **日志** 标签页中的设置码。
+   </See>
+
+</Steps>
+
+Kept 的地址、https 和备份：[作为 Home Assistant 应用安装](/zh/install/home-assistant/)。
+
+</InstallPath>
+</InstallPicker>
+
+## 遇到问题？
+
+- **容器不断重启。** 查看它的日志：`docker compose logs kept`。Kept 在启动前会检查配置，发现问题时会停止，并输出一行说明第一个问题，例如
+  `kept: invalid environment: KEPT_PUBLIC_URL`（运行 `docker compose run --rm init`）。如果
+  `docker compose up -d` 停在 `bootstrap`，`docker compose logs bootstrap` 会说明原因。内存不足 1 GB
+  时，备份可能耗尽内存，Docker 会重启 Kept（[需要什么](/zh/install/hardware/)）。
+  [详情](/zh/admin/troubleshooting/#kept-启动时退出显示-kept-invalid-environment--或其他-kept-开头的行)
+- **端口被占用。** Kept 占用主机的 8080 端口。用一个空闲端口上的 `http://` 地址再次运行
+  `docker compose run --rm init`：它会把地址和端口（`KEPT_HTTP_PORT`）写入 `.env`。然后运行
+  `docker compose up -d`。在 Home Assistant 应用中，在 **配置 → 网络** 下修改端口，并相应地设置
+  **Kept 访问地址**。
+  [详情](/zh/install/compose/#1-写入-env)
+- **权限被拒绝。** Kept 以用户 10001 身份运行，文件系统为只读，所以你挂载给它的文件夹（例如备份目录）必须归 uid
+  10001 所有。`init` 会把 `.env` 写入你运行它时所在的文件夹：请在你拥有的文件夹中运行它。
+  [详情](/zh/admin/troubleshooting/#备份没有运行或触发了backup-stale告警)
+- **其他设备打不开。** `localhost` 只能在本机打开。请使用其他设备能解析的名称（在路由器的 DNS 或每台设备的
+  hosts 文件中设置），并用它再次运行 `init`。如果 Kept 提示“此 Kept 实例配置的地址为 *地址*。请从该地址打开。”，请完全按照该地址打开，或把另一个地址加入
+  `KEPT_EXTRA_ADDRESSES`（[多个地址](/zh/install/home-network/#多个地址)）。
+  [详情](/zh/admin/troubleshooting/#this-kept-is-set-up-for-或the-request-did-not-come-from-this-site)
+- **反向代理返回 502。** Kept 在 8080 端口上使用普通 HTTP：让代理指向该端口的 `http://`，而不是
+  `https://`（[在反向代理之后](/zh/install/reverse-proxy/)）。只有 `migrate` 完成后 Kept 才会启动；如果它失败了，`docker compose logs migrate`
+  会说明原因。
+  [详情](/zh/admin/troubleshooting/#升级后-kept-无法启动migrate-以错误退出)
+
+其他问题：[故障排除](/zh/admin/troubleshooting/)。
+
+## 进一步了解
+
+- **HTTPS：** 相机、安装应用、推送和位置都需要它。
+  [为 Kept 启用 HTTPS](/zh/install/https/)，或查看 [家庭网络中的 Kept](/zh/install/home-network/)，了解没有它时哪些功能可用。
+- **AI 助手：** 用日常语言提问，使用你自己的 AI 服务商；没有它 Kept 也能正常使用。
+  [AI 服务商](/zh/users/ai-providers/)，以及 [连接 AI 客户端（MCP）](/zh/users/mcp-clients/)。
+- **备份：** 每晚自动加密备份，可存到目录、S3 或 SFTP。[备份](/zh/admin/backups/)。
+- **邮件：** 通过邮件发送密码重置、邀请和提醒，需要设置 `KEPT_SMTP_URL` 和
+  `KEPT_SMTP_FROM`。[邮件、推送和日历订阅](/zh/admin/notifications/)。
+- **Home Assistant：** 集成会把到期事项带进仪表盘和自动化。
+  [Home Assistant](/zh/users/home-assistant/)。
+
+## 更新
+
+- **Docker Compose：** 在 `.env` 中把 `KEPT_IMAGE` 设为新版本，然后运行：
+
+  <Code code={commands.compose.update} lang="sh" />
+
+  如果某个版本修改了 `compose.yaml`，它的发布说明里会写明：下载该版本的文件覆盖你的文件。
+- **从源码：**
+
+  <Code code={commands.source.update} lang="sh" />
+
+- **Kubernetes：** 每个版本都会发布一个同版本号的 chart，它的迁移会在新版本提供服务之前，在一个 Job 中运行。
+- **Home Assistant：** Home Assistant 会提示更新。在它的更新对话框中开启 **保留上一版本的备份**。
+
+设置了备份目标后，Kept 会在迁移前创建一个快照。
+[升级与回滚](/zh/admin/upgrades/)。

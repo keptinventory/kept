@@ -58,7 +58,7 @@ Bên trong Home Assistant, Kept mở từ thanh bên. Điện thoại, nhãn QR 
 | Tùy chọn | Ý |
 |---|---|
 | Địa chỉ của Kept | Thiết lập nó khi `homeassistant.local` không được phân giải trên mạng của bạn, hoặc cổng đã thay đổi. `http(s)://host[:port]`, không có đường dẫn. |
-| https trên cổng của Kept | Phục vụ cổng qua HTTPS bằng chứng chỉ của Home Assistant từ `/ssl` (từ các ứng dụng DuckDNS hoặc Let's Encrypt). Khởi động lại ứng dụng sau khi chứng chỉ gia hạn. |
+| https trên cổng của Kept | Phục vụ cổng qua HTTPS bằng chứng chỉ của Home Assistant từ `/ssl` (từ các ứng dụng DuckDNS hoặc Let's Encrypt). Khóa có thể chỉ để root đọc được: mỗi lần khởi động, cả hai tệp được sao chép vào nơi chỉ Kept đọc được. Khởi động lại ứng dụng sau khi chứng chỉ gia hạn. |
 | HSTS | `on` theo mặc định. `off` khi chính Home Assistant, hoặc một ứng dụng khác trên tên máy chủ đó, dùng http thuần: HSTS của Kept bao gồm tên máy chủ trên mọi cổng, bao gồm cả 8123 ([HSTS](/vi/install/reverse-proxy/#hsts)). |
 | Thời gian đăng nhập qua http | Trống: 12 giờ, không gia hạn. Số ngày một lần đăng nhập kéo dài qua http thuần, 1 đến 30, gia hạn khi được sử dụng. Không có tác dụng khi https bật; chi phí nằm ở [Giữ trên mạng của bạn](/vi/install/home-network/#giữ-trong-mạng-của-bạn). |
 | Địa chỉ bổ sung | Các địa chỉ khác mà Kept này trả lời, cách bằng dấu phẩy, ví dụ `http://192.0.2.20:8080`. Trống: một. Thêm vào bản của Home Assistant, không thay thế nó ([nhiều hơn một địa chỉ](/vi/install/home-network/#hơn-một-địa-chỉ)). |
@@ -103,4 +103,4 @@ http thuần. Khóa truy cập thuộc về địa chỉ riêng của Kept: đă
 
 Ứng dụng này chạy Kept; một tích hợp riêng đưa nó vào Home Assistant ([ứng dụng và tích hợp](/vi/users/home-assistant/#ứng-dụng-và-tích-hợp)).
 
-Cài [tích hợp Kept](/vi/users/home-assistant/) bằng HACS rồi khởi động lại Home Assistant: Kept hiện là đã phát hiện trong **Cài đặt → Thiết bị & dịch vụ**. Thêm nó, rồi cho phép trong Kept (**Cài đặt → Kết nối**). Không có token để sao chép, không cần https: Kept và Home Assistant nói chuyện qua mạng nội bộ của Home Assistant.
+Cài [tích hợp Kept](/vi/users/home-assistant/) bằng HACS rồi khởi động lại Home Assistant: Kept hiện là đã phát hiện trong **Cài đặt → Thiết bị & dịch vụ**. Thêm nó, rồi cho phép trong Kept (**Cài đặt → Kết nối**). Không có token để sao chép, không cần https: Kept và Home Assistant nói chuyện qua mạng nội bộ của Home Assistant ([Thiết lập từ ứng dụng](/vi/users/home-assistant/#thiết-lập-từ-ứng-dụng)).

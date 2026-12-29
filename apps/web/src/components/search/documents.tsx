@@ -1,8 +1,8 @@
 /**
- * Search's Documents group (frame 04 · 1): attachments whose
+ * Search's Documents group (frame 04, 1): attachments whose
  * file's text matches (a PDF's text layer, or a receipt's), from `documents` of GET /search.
  *
- * - Each row names the document's role and what it is attached to ("Manual · Bosch drill"), the
+ * - Each row names the document's role and what it is attached to ("Manual, Bosch drill"), the
  *   location, and an excerpt of the text around the match. The excerpt is plain text: React
  *   escapes it, and only the matched words are marked.
  * - Where the reader can't see money, the server sends no excerpt (`moneyHidden`), and none is

@@ -23,7 +23,7 @@ d’autre ne change sur l’hôte.
 Dans le shell de l’hôte Proxmox VE, en root :
 
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 - **Default :** ne demande que la confirmation, avec les réglages ci-dessous.
@@ -42,8 +42,8 @@ l’adresse. Si quelque chose échoue, il dit quoi et supprime le conteneur inac
 Téléchargez le script et le `SHA256SUMS` de la version, vérifiez, lisez, puis lancez-le :
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh
-curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.7/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh
+curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.17/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS && bash kept.sh
 ```
 
@@ -92,7 +92,7 @@ Chaque valeur peut être préréglée, et `var_unattended=yes` le lance sans que
 
 ```sh
 var_unattended=yes var_ram=4096 var_ip=192.0.2.50/24 var_gateway=192.0.2.1 \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 ## Premier lancement

@@ -1,0 +1,30 @@
+---
+title: Kształty na mapie
+description: Każdy kształt, który potrafi narysować mapa lokalizacji, z obrazkiem, rozmiarem i słowami, po których znajdziesz go w każdym z języków Kept.
+---
+
+import ShapeLibrary from '../../../../components/shapes/ShapeLibrary.astro';
+
+Każdy kształt, który potrafi narysować [mapa lokalizacji](/pl/users/location-map/), w grupach, które
+pokazuje wybór kształtu. Każdy ma obrazek, rozmiar (szerokość × głębokość × wysokość, przed obróceniem)
+i słowa, po których znajduje go **Znajdź kształt** albo po których przedmiot dostaje ten kształt na
+podstawie swojej nazwy. Ta strona powstaje z katalogu kształtów samego Kept, więc wymienia dokładnie
+to, co ma Twoja wersja Kept.
+
+Rozmiary są typowe, w centymetrach: przedmiot ma na mapie rozmiar swojego kształtu, niezależnie od
+prawdziwego. Gdy **Jednostki** są ustawione na **Imperialne** (Ustawienia → Ja → Wyświetlanie), mapa
+pokazuje rozmiary w stopach i calach, a karta regału na książki, regału albo wyspy kuchennej przyjmuje
+cale; Kept i tak zapisuje centymetry. Cztery kształty mają rozmiar ustawiany na swojej karcie:
+**Regał z przegródkami** liczbą przegródek w poziomie i w pionie (każda przegródka 33 cm, głęboka na
+39 cm: 2 × 2 to 77 × 39 × 77 cm, 4 × 4 to 147 × 39 × 147 cm), **Wysoki regał na książki** szerokością,
+głębokością, wysokością i liczbą poziomów, **Regał** szerokością, głębokością, wysokością i liczbą
+półek, a **Wyspa kuchenna** szerokością, głębokością i wysokością. Podane tu rozmiary to te, od których
+zaczynają. Mebel z przegródkami ma własny rozmiar: jego przegródki są rysowane w środku. Szafa rack
+utworzona z szablonu szafy rack jest rysowana jako najbliższa szafa serwerowa o co najmniej tylu
+jednostkach, ze sprzętem na swoich jednostkach.
+
+**Brakuje kształtu?** [Zgłoś go](https://github.com/keptinventory/kept/issues/new?template=shape-request.yml)
+z konta GitHub: napisz, co to jest, podaj rozmiar i dodaj zdjęcie albo link. Możesz też
+[dodać go samodzielnie](/developers/add-a-shape/).
+
+<ShapeLibrary />

@@ -3,7 +3,7 @@ title: Fahrzeuge und Maschinen
 description: "Protokolliere Messwerte, Wartungen und Kraftstoff für alles Gemessene: Autos, Generatoren, Kessel. Zeitpläne nach Datum oder nach Messwert, Standardtermine, vom-Vorrat-Verbrauchsmaterialien und ein Verlaufsbericht."
 ---
 
-Kept verfolgt alles mit einem Zähler: ein Auto, einen Generator, einen Kessel, einen Rasenmäher. Etwas, dessen Typ messwertbasiert ist, erhält **Zähler**: Ablesungen, Wartungen und Zeitpläne. **Fahrzeuge** (Haushalt- und Vollausstattung-Voreinstellungen) sammelt alle Fahrzeuge an einem Ort, jeweils mit Registern für Übersicht, Ablesungen, Wartungen, Dokumente, Kosten und bei der Vollausstattung auch Kraftstoff.
+Kept verfolgt alles mit einem Zähler: ein Auto, einen Generator, einen Kessel, einen Rasenmäher. Etwas, dessen Typ messwertbasiert ist, erhält **Zähler**: Ablesungen, Wartungen und Zeitpläne. **Fahrzeuge** (Voreinstellungen Haushalt und Vollständig) sammelt alle Fahrzeuge an einem Ort, jeweils mit Registern für Übersicht, Ablesungen, Wartungen, Dokumente, Kosten und bei der Vollausstattung auch Kraftstoff.
 
 Diese Seite behandelt das Erfassen von Ablesungen und Wartungen, Zeitpläne, Kraftstoff und den Verlaufsbericht. Für die Kartenformen, die ein Fahrzeug tragen kann, siehe [Kartenformen](/de/users/map-shapes/).
 
@@ -49,15 +49,23 @@ Ein Zeitplan ist eine Erinnerung, etwas erneut zu tun, entweder nach Datum oder 
 - **Standardtermine hinzufügen** fügt die üblichen hinzu: Ölwechsel, Reifenrotation, Bremsflüssigkeit, Luftfilter.
 - **Einmalig** (ein Datum, keine Wiederholung) wird einmal erledigt, nachdem du es abgeschlossen hast. Es lässt Fällig und Überfällig zurück, und **Zeitpläne** listet es als **Erledigt** mit dem Tag auf. Hebe die Abschlussannahme auf, oder lösche diesen Dienst, und es ist wieder fällig.
 - Fällige und überfällige Zeitpläne erscheinen in Home unter **Braucht dich**, sowie im Kalender-Feed und im Benachrichtigungszentrum. Siehe Erinnerungen und Benachrichtigungen.
+- **Das Anlegen eines Zeitplans ist 7 Tage rückgängig machbar**, solange er nicht geändert oder erledigt wurde. Eine [verbundene App oder ein persönliches Token](/de/users/mcp-clients/) legt Zeitpläne ebenfalls an und ändert sie: mit den Werkzeugen `create_schedule` und `update_schedule` oder mit `POST /api/v1/schedules` und `PATCH /api/v1/schedules/{id}` (mit `If-Match` aus der `rowVersion` der Liste). `active: false` schaltet einen aus; keiner der Wege löscht einen, außer dass eine App oder ein Token die eigene Anlage rückgängig machen darf, solange nichts sie seitdem berührt hat.
 
-## Tanken (Vollausstattung-Voreinstellung)
+## Tanken (Voreinstellung Vollständig)
 
-Bei der Vollausstattung-Voreinstellung registriert der **Tanken**-Tab jede Tankfüllung. Das Formular fragt nach der **Menge** (in deiner Einheit: Liter, Gallonen oder einer Ladung in kWh für ein Elektrofahrzeug) und dem **Kosten**; der Preis pro Einheit wird daraus berechnet, nicht eingegeben. Es beinhaltet auch das Datum und die Uhrzeit, **Voller Tank** oder **Teilweise**, den Kilometerstand (optional, überprüft anhand der Ablesungen davor und danach), ein Foto des Kilometerstands, den Tankquittenzettel, eine Notiz und die Tankstelle – eine neue Tankstelle wird zu deinen Lieferanten hinzugefügt, wenn du speicherst. **Ich habe davor eine Tankfüllung vergessen** kennzeichnet eine Lücke, sodass der Verbrauch richtig bleibt: der Verbrauch wird von einer vollen Tankfüllung zur nächsten gemessen und zeigt sich erneut nach zwei vollen Tankfüllungen mit Kilometerstand-Ablesungen.
+Bei der Voreinstellung Vollständig registriert der **Tanken**-Tab jede Tankfüllung. Das Formular fragt nach der **Menge** (in deiner Einheit: Liter, Gallonen oder einer Ladung in kWh für ein Elektrofahrzeug) und dem **Kosten**; der Preis pro Einheit wird daraus berechnet, nicht eingegeben. Es beinhaltet auch das Datum und die Uhrzeit, **Voller Tank** oder **Teilweise**, den Kilometerstand (optional, überprüft anhand der Ablesungen davor und danach), ein Foto des Kilometerstands, den Tankquittenzettel, eine Notiz und die Tankstelle – eine neue Tankstelle wird zu deinen Lieferanten hinzugefügt, wenn du speicherst. **Ich habe davor eine Tankfüllung vergessen** kennzeichnet eine Lücke, sodass der Verbrauch richtig bleibt: der Verbrauch wird von einer vollen Tankfüllung zur nächsten gemessen und zeigt sich erneut nach zwei vollen Tankfüllungen mit Kilometerstand-Ablesungen.
+
+Jede Tankfüllung in der Liste hat **Bearbeiten** und **Entfernen** (am Telefon unter **Mehr**), für die Person, die sie eingetragen hat, und für Eigentümer und Admins des Standorts:
+
+- **Bearbeiten** öffnet dasselbe Formular, ausgefüllt. Beim Speichern ändert sich nur, was du geändert hast, und es gibt **Rückgängig**. Der Kilometerstand lässt sich korrigieren, aber nicht leeren; sein Foto bleibt, wie es war.
+- **Entfernen** fragt erst nach und bietet dann **Rückgängig** an. Der Kilometerstand der Tankfüllung geht mit.
+
+Der Assistent und MCP-Clients können eine Tankfüllung auf die gleiche Weise protokollieren (`log_fuel`), mit Tankstelle, Zeitpunkt, einer vergessenen Tankfüllung und einer Notiz.
 
 ## Einheiten
 
 - **Kilometerzähler**: der Kilometerzähler eines neuen Fahrzeugs zählt in **km**, oder in **mi**, wenn deine Einstellung **Einheiten** (Einstellungen → Profil → Anzeige) auf **Imperial** steht. Der Zähler eines Generators zählt Stunden.
-- **Einheit ändern**: Besitzer und Admins finden es auf der Kilometerzähler-Karte der Übersicht und an einem Zähler auf der Seite eines Dings. Ein Kilometerzähler wechselt auf eine von zwei Arten zwischen km und mi:
+- **Einheit ändern**: Besitzer und Admins finden es auf der Kilometerzähler-Karte der Übersicht und an einem Zähler auf der Seite eines Gegenstands. Ein Kilometerzähler wechselt auf eine von zwei Arten zwischen km und mi:
   - **Nur umbenennen**: die Ablesungen waren immer schon in der neuen Einheit. Jeder Wert bleibt, wie er ist.
   - **Zählerstände umrechnen**: jede Ablesung (auch die, die auf Prüfung warten), der Versatz nach einem Tausch, das Tageslimit und die Zeitpläne, die am Kilometerzähler laufen (alle so viele km, die Vorwarnung davor, die Ablesung, ab der er zählt, und ein Aufschieben bis zu einer Ablesung), werden mit 1 mi = 1,609344 km umgerechnet, auf das Tausendstel.
 

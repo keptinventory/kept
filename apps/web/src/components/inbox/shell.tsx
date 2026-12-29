@@ -59,7 +59,7 @@ export function Thumb({
   return (
     <span
       className={cn(
-        'grid size-14 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-sunken text-ink-3 [&_svg]:size-6',
+        'grid grid-cols-1 grid-rows-1 size-14 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-sunken text-ink-3 [&_svg]:size-6',
         className,
       )}
     >
@@ -72,7 +72,7 @@ export function Thumb({
   );
 }
 
-/** "Alfred · 2 hours ago" for someone else's item; nothing for your own. */
+/** "Alfred, 2 hours ago" for someone else's item; nothing for your own. */
 export function WhoWhen({ item }: { item: InboxItem }) {
   const me = useMe();
   const fmt = useFormat();
@@ -82,7 +82,7 @@ export function WhoWhen({ item }: { item: InboxItem }) {
   return (
     <span className="text-small text-ink-3">
       <Trans>
-        <bdi>{item.createdBy.displayName}</bdi> · {when}
+        <bdi>{item.createdBy.displayName}</bdi>, {when}
       </Trans>
     </span>
   );

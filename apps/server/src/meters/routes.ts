@@ -38,7 +38,7 @@ import { changeUnit, previewUnitChange, registerUnitUndo } from './units.js';
 // GET    /api/v1/meters/:id/readings?f.when&f.source*&f.state*&not*&sort&dir&cursor&limit
 //                                                                    → {items: Reading[], next_cursor}
 // POST   /api/v1/meters/:id/readings {id?, value, takenAt, note?, confirmJump?, proofFileId?,
-//                                     source? (manual · home_assistant, D244)}
+//                                     source? (manual, home_assistant, D244)}
 //                                             → 201 {reading, state, reason?, undo}  undoable
 //                                               409 {reason} when backwards (confirmJump or not)
 // PATCH  /api/v1/readings/:id {value?, takenAt?, note?} (If-Match optional) → Reading

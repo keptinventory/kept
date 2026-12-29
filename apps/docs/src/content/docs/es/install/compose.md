@@ -15,7 +15,7 @@ Cuatro pasos, sin copiar el repositorio y sin contraseñas que crear:
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```
@@ -49,7 +49,7 @@ perfil `https`), Ollama para IA local (el perfil `ollama`) y un despliegue separ
 comentado. También funciona por sí solo. Para usarlo en su lugar:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.full.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.full.yaml
 docker compose -f compose.full.yaml run --rm init
 echo COMPOSE_FILE=compose.full.yaml >> .env
 docker compose up -d
@@ -128,7 +128,7 @@ Imprime las claves y guárdalas en algún lugar distinto de este servidor, como 
 docker compose exec kept kept admin recovery-kit
 ```
 
-Admin → Status te pide que confirmes el kit de recuperación, y Kept lo exige antes del primer
+Administrador → Estado te pide que confirmes el kit de recuperación, y Kept lo exige antes del primer
 valor secreto, clave de IA o configuración de copia de seguridad. Consulta [el kit de recuperación](/es/admin/recovery-kit/).
 
 ## 5. Qué sigue
@@ -138,7 +138,7 @@ valor secreto, clave de IA o configuración de copia de seguridad. Consulta [el 
 - [Configurar copias de seguridad](/es/admin/backups/).
 - Correo: configura `KEPT_SMTP_URL` (`smtp://` o `smtps://`, con credenciales) y `KEPT_SMTP_FROM` para
   restablecimientos de contraseña, invitaciones y recordatorios por correo. Sin ellas, los recordatorios llegan a las personas solo
-  en la app, y Admin → Status dice que el correo no está configurado.
+  en la app, y Administrador → Estado dice que el correo no está configurado.
 
 ## Qué crea Compose
 
@@ -156,9 +156,9 @@ comparte la red de ese contenedor. A través de la red cada inicio de sesión ne
 el puerto del servicio `db` (sin `ports:` en él): Kept lo alcanza a través de la red de compose.
 
 Los contenedores de Kept se ejecutan como un usuario sin privilegios de root (uid 10001) con un sistema de archivos raíz de solo lectura, todas las capacidades de Linux
-eliminadas y `no-new-privileges`. El servicio `migrate` tiene el inicio de sesión del propietario
-de la base de datos; el contenedor que sirve no lo ve (el volumen `kept-owner` no está montado allí) hasta que le
-das uno para la copia de seguridad nocturna ([copias de seguridad](/es/admin/backups/#activarlo)). `init` es la única
+eliminadas y `no-new-privileges`. Los servicios `migrate` y `kept` tienen el inicio de sesión del
+propietario de la base de datos, con su contraseña de solo lectura desde el volumen `kept-owner`, nunca en `kept-config`:
+`kept` ejecuta la copia de seguridad nocturna ([el inicio de sesión del propietario](/es/admin/backups/#activarlo)). Una instalación anterior a 1.13.0 con `KEPT_DB_OWNER_PASSWORD` en `.env` tiene esa contraseña en el entorno del contenedor `kept` (`docker inspect` la muestra). `init` es la única
 excepción a la regla de no-root: se ejecuta como root, sin red y solo con las capacidades que
 crean `.env` en tu carpeta y te lo dan, y luego termina.
 

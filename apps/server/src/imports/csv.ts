@@ -151,13 +151,16 @@ export function cell(value: string | undefined): string {
 }
 
 /** A number cell with Western digits and one decimal point: `٫` and a decimal comma become the
- * point, grouping marks and spaces go. */
+ * point, grouping marks and spaces go. A sheet has no reader, so a comma is read as
+ * `decimalCommaAsPoint` reads it, in every language. `٬` is a grouping mark that groups in threes
+ * as `,` does, never a decimal mark: `١٢٬٣٤٥` is 12345, `١٢٬٣٤` is refused. */
 function plainNumber(value: string): string {
   const spaced = foldDigits(value).replace(/٫/g, '.').replace(/\s/g, '');
-  const point = decimalCommaAsPoint(spaced);
+  // `٬` becomes a comma only after the decimal comma is read, so it is never taken for one.
+  const point = decimalCommaAsPoint(spaced).replace(/٬/g, ',');
   // `1234,567` is neither grouping nor a clear decimal: left as is, so the cell is refused.
   if (point.includes(',') && !/^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(point)) return point;
-  return point.replace(/[,٬]/g, '');
+  return point.replace(/,/g, '');
 }
 
 /** A quantity (`3`, `٣٤٥`, `2.5`, `2٫5`, `2,5`), or null when it isn't one a thing can hold. */

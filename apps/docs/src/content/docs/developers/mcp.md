@@ -40,6 +40,7 @@ User-written strings in outputs sit under an `untrusted` key. Lists default to 2
 | `find_documents` | read | core |
 | `upcoming` | read | schedules |
 | `add_thing` | write | core |
+| `draft_thing` | write | core (MCP only) |
 | `update_thing` | write | core |
 | `move_thing` | write | core |
 | `mark_seen` | write | core |
@@ -48,14 +49,18 @@ User-written strings in outputs sit under an `untrusted` key. Lists default to 2
 | `update_place`, `turn_into_boxes` | write | core |
 | `attach_link` | write | core |
 | `log_reading` | write | core |
+| `link_things`, `unlink_things` | write | core (MCP only) |
 | `log_service` | write | core |
 | `lend_thing`, `return_thing`, `borrow_thing` | write | lending |
 | `complete_schedule`, `snooze_schedule` | write | schedules |
+| `create_schedule`, `update_schedule` | write | schedules (MCP only) |
 | `add_warranty`, `open_claim`, `update_claim` | write | warranties |
 | `log_fuel` | write | fuel |
 | `adjust_stock` | write | consumables |
 | `list_tags` | read | core |
 | `tag_things` | write | core |
+| `list_place_templates` | read | core |
+| `create_place_template`, `update_place_template` | write | core (MCP only) |
 | `list_moves`, `get_move` | read | moving (MCP only) |
 | `start_move`, `add_box`, `pack_into_box`, `set_box_status`, `unpack_box` | write | moving (MCP only) |
 
@@ -67,19 +72,85 @@ a field the tools don't take; its exclusions (the client id, the per-item locati
 shortcut) say why. The handlers write through `insertThing()` and `updateThing()`, so the money
 gate, the type's custom-field validation and the audit are the routes' own. `update_thing`'s
 `purchase` writes through the purchase service (`createPurchase()`, `updatePurchase()`), as the
-thing page's purchase sheet does with the purchase routes (#348).
+thing page's purchase sheet does with the purchase routes (#348). `move_thing` takes
+`update_thing`'s `rack_units` and `rack_at` (#547) and, after the move, sets them with
+`updateThing()` in the same transaction, so a refused unit refuses the whole call; a taken unit's
+hint names the gear there by id, never by name (D179), and `update_thing` says it the same way.
+The answer lists the move's event and the position's in `audit_event_ids`, so one Undo (the
+assistant's, or `POST /api/v1/audit/undo`) reverses both.
 
-**A place's form.** `update_place` takes what the place page changes: its name and kind
-(Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
-`child_order` (Order of the places here); `move: 'up' | 'down'` is Move up / Move down in its
-parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
-`apps/server/src/places/service.ts`, so the role check, If-Match (the assistant's card sends the
-place's version), the custom-field validation and the audit are the route's own: `place.update` or
-`place.move`, undoable, and `place.reorder`, not (the opposite step is its undo). `turn_into_boxes`
+**Drafts (#501).** `draft_thing` takes `add_thing`'s items without `new_place`
+(`draftThingItem`), so the parity test covers it too. Each item goes through `insertDraft()` in
+`apps/server/src/inbox/drafts.ts`: `insertThing()` with `review_state` `draft` and a draft purchase,
+audited `thing.capture` as the token and undoable like a capture, then an inbox item of kind
+`draft` whose payload names the token (`source.tokenId`). The Inbox shows the token's name only to
+a person, through `kept.token_actor_names()` as History does, and renders it, the purchase and the
+notes as text. Accept and Discard are the Inbox's own (`accept()`, `discard()` in
+`inbox/service.ts`); accepting also confirms the draft's purchase (`purchase.confirm`), which the
+accept's Undo leaves confirmed. A draft makes no place, tag or person: an unknown tag, a
+`belongs_to` name no person has, or a `new_place`, is left out and reported in `not_set`
+(`itemFields()` with `draft: true`); `add_thing` still makes the tag and the person. A draft never sends `thing.created`;
+accepting it sends `thing.updated`, as a capture's does. Until it is accepted, its expiry and its
+"keep at least" stay off the agenda, Consumables, Home and the map, so it reminds no one
+(migration 0194). A token holds at most 500 open drafts in a location; past that `draft_thing`
+and the REST twin refuse until some are reviewed. The REST twin is
+`POST /api/v1/inbox/drafts` (`POST /things`' body, a write token); reviewing stays with the app.
+
+**A place's form.** `update_place` takes what the place page changes: its name, kind and icon
+(Rename; `icon` is `lucide:<name>`, and `null` its kind's icon; the server checks how it is written,
+not that the icon exists, and the app shows the kind's icon for one that doesn't), the place it is
+inside (Move; `null` is the top of the location), its kind's fields, and `child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
+rack page's Change rack, or Set up as a rack on a place with no layout, refused with
+`rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is the up and
+down arrows in its parent's Custom order, or, for a floor at the top of a location, in the location's
+Order of the floors (any other place at the top is refused: that level is A to Z). It calls
+`updatePlace()`, `reorderChild()` and `reorderFloors()` in `apps/server/src/places/service.ts`, so
+the role check, If-Match (the assistant's card sends the place's version), the custom-field
+validation and the audit are the route's own: `place.update` or `place.move`, undoable, and
+`place.reorder` or `location.floor_order`, not (the opposite step is its undo). `turn` and `layout`
+call `turnFurniture()` and `changeFurnitureLayout()` in `apps/server/src/templates/furniture.ts`,
+the operations behind `POST /places/:id/turn` and `POST /places/:id/change-layout`; `layout`'s
+counts become the route's row and column maps through `changeMap()` in
+`packages/shared/src/compartments.ts`, and both are one undoable event (`place.turn`,
+`place.change_layout`). `template` (a key, id or name, with `orientation`, `count` and `code_pattern` beside it, as `create_place` takes them; one kind of change per call) calls
+`addCompartments()` in the same file, the operation behind `POST /places/:id/add-compartments`: the
+template is found as `create_place` finds it, a place that can't take compartments (furniture, a
+rack, a compartment, a floor, a place of the kind Room, the Unplaced area, a place still holding another furniture's
+compartments) is a 409, and it is one undoable `place.add_compartments`. No tool puts anything in the Trash: only the app's route passes
+`{ allowRemoval: true }`, and a token-scoped call never removes, flag or not. Without it a change
+that would take compartments out is refused before anything is written, naming them, and the hints
+use the tool's field names. `turn_into_boxes`
 groups the places by their parent and calls `convertChildren()` for each, the operation behind
 "Turn places into boxes": one undoable `place.convert_to_container` per box, undone together by
 `POST /api/v1/audit/undo`. A place at the top of a location is refused (`top_level`): the app's
 single conversion has no Undo.
+
+**A schedule's sheet.** `create_schedule` and `update_schedule` (#620) take the fields of
+`POST /schedules` and `PATCH /schedules/:id` (`CreateScheduleBody`, `UpdateScheduleBody` in
+`apps/server/src/schedules/routes.ts`; `fields-parity.test.ts` checks both): a thing or a place,
+the name, `kind` (`task`, or `count` for a place's planned count), `every_months`, `every_units`
+on a `meter_id` (the thing's only meter when left out), `due_on` for a one-off, `lead_days`,
+`lead_units`, `anchor_on`, `anchor_value` and, on an edit, `active`. They call
+`createSchedule()` and `updateSchedule()` in `apps/server/src/schedules/service.ts`, so the role
+(`schedules-claims.manage`), the Schedules module (and Counts for a count), the rule's checks and
+the audit are the routes' own: `schedule.create` and `schedule.update`, both undoable for 7 days
+(the create's undo removes the schedule while no later event, completion or count touched it).
+Nothing deletes a schedule, except the undo of an add, made by whoever made it while nothing
+has touched it since (a connection undoes only its own); `active: false` turns one off. The two routes are open to a write
+token too, with If-Match on the list's `rowVersion`.
+
+**A thing's links.** `link_things` (#631) takes `POST /things/:id/links`' body (`LinkBody`:
+`to_thing_id`, `kind`) and calls `addLink()`; `unlink_things` takes a link's id, or the two things
+and the kind, and calls `removeLink()` (`apps/server/src/things/service.ts`). So `things.edit`,
+both things live and in one location, the unique link and the audit are the routes' own:
+`thing.link` and `thing.unlink`, both undoable for 7 days (`things/undo.ts`: a link's undo
+removes it while nothing touched it since; an unlink's undo puts it back with its id while both
+things are live there and the same link wasn't made again). Removing a link changes neither
+thing, so it is not a delete in D58's sense. A link's undo is refused when its row links other
+things now (`kept.merge_things()` re-points a merged thing's links in place). `get_thing` lists a
+thing's links with their ids, the first 20, and `links_total` when it has more.
+Paperless links are not among them: adding one asks Paperless through the location's
+connection, which is the app's to use (D248). Both routes are open to a write token too.
 
 **No tool trashes, deletes, merges, transfers ownership, reveals a secret, uploads a file or runs
 SQL** (D58, D63, D124). `packages/mcp/src/tools.test.ts` walks the names and fails on one that
@@ -96,8 +167,18 @@ principal may write. `capabilities` lists what each location allows. Roles are c
 call, never cached in a token (D180).
 
 A tool's `doors` say who is offered it: MCP and the in-app assistant, unless it names fewer. The
-Moving mode tools (D251) and `change_lifecycle` are MCP's only; `runTool()` answers
-`tool_unavailable` at the other door.
+Moving mode tools (D251), `change_lifecycle`, `draft_thing`, the furniture template writes, the
+thing link tools and the schedule writes are MCP's only;
+`runTool()` answers `tool_unavailable` at the other door.
+The furniture template tools (#432) call `templates/place-templates.ts`, the Settings form's own
+functions: owners and admins of every location a template is shared with, account-level
+`template.create` / `template.update`, undoable in Kept for 7 days (a connection never undoes an
+account change, D180). `create_place_template` with `from` copies a template, its picture too
+where the caller may use it; no tool uploads the picture, the answer's `attach_link` opens the
+template's form. `create_place` resolves a template name to one of the account's templates and
+refuses a name two share, listing their ids. A template's `layout` may be a rack (#484:
+`{kind: 'rack', units, width, numbering, mount}`, no compartment fields, refused with them), and
+`from` copies a rack template, built in or the account's; furniture made from one is that rack.
 The moving tools call `moving/service.ts`, the routes' own functions: packing is the ordinary move
 into the box's container, and a box's state change and an unpack are undoable for 7 days, as in
 the web.

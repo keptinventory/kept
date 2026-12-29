@@ -1,3 +1,5 @@
+import { contentForCell, type SheetTemplate, sheetCheck } from '@kept/shared';
+
 /**
  * Mock handlers for label batches, blank sheets, "Printed OK?" and claims (T16). A thing without
  * a code (an offline capture not yet synced) can't be in a batch: it's counted as `pending`. A
@@ -38,6 +40,10 @@ import type {
   LabelBatch,
   LabelBatchPreview,
   LabelCellContent,
+  LabelTemplate,
+  LabelTemplateBody,
+  PrinterProfile,
+  PrinterProfileBody,
 } from '../types';
 import { allocateCode } from './capture';
 import { urlOf } from './state';
@@ -383,6 +389,171 @@ export function labelsRoutes(state: MockState): MockRoute[] {
       code.printedAt ??= now();
       markLabelled(target);
       return { outcome: 'claimed', target: { kind: target.kind, id: target.id } };
+    }),
+    ...labelSetupRoutes(state),
+  ];
+}
+
+/**
+ * Sheet templates and printer profiles (#389), as the server keeps them: an account's own, read
+ * by whoever sees one of its locations, made and changed by owners, admins and members, deleted
+ * by owners and admins; a template's figures must add up to its page.
+ */
+function labelSetupRoutes(state: MockState): MockRoute[] {
+  const cap = () => state.capture;
+  const templates = () => {
+    cap().labelTemplates ??= [];
+    return cap().labelTemplates as LabelTemplate[];
+  };
+  const printers = () => {
+    cap().printerProfiles ??= [];
+    return cap().printerProfiles as PrinterProfile[];
+  };
+  const roles = (accountId: string) =>
+    state.locations.filter((l) => l.ownerAccountId === accountId).map((l) => l.role);
+  const sees = (accountId: string) => roles(accountId).length > 0;
+  const writes = (accountId: string) => roles(accountId).some((r) => r !== 'viewer');
+  const manages = (accountId: string) =>
+    roles(accountId).some((r) => r === 'owner' || r === 'admin');
+  const mismatch = (t: SheetTemplate) => {
+    const check = sheetCheck(t);
+    return check.ok
+      ? null
+      : err(400, 'validation', "The sheet's figures don't add up to its page.", undefined, {
+          problems: check.problems,
+          across: Math.round(check.across * 100) / 100,
+          down: Math.round(check.down * 100) / 100,
+        });
+  };
+  const stamp = () => now();
+  const named = (name: string, q: string | null) =>
+    !q || name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
+  const paperOf = (page: { w: number; h: number }) =>
+    page.w === 210 && page.h === 297
+      ? 'a4'
+      : page.w === 215.9 && page.h === 279.4
+        ? 'letter'
+        : 'other';
+  /** By name A to Z, or the newest change first, as the server sorts. */
+  const sorted = <T extends { name: string; updatedAt: string }>(
+    items: T[],
+    sort: string | null,
+    dir: string | null,
+  ) => {
+    const updated = sort === 'updated';
+    const desc = dir ? dir === 'desc' : updated;
+    const out = [...items].sort((a, b) =>
+      updated ? a.updatedAt.localeCompare(b.updatedAt) : a.name.localeCompare(b.name),
+    );
+    return desc ? out.reverse() : out;
+  };
+  return [
+    route('GET', p.accountLabelTemplates(':accountId'), ({ params, query }) => {
+      const id = params.accountId ?? '';
+      if (!sees(id)) return notFound();
+      const content = query.getAll('content');
+      const paper = query.getAll('page');
+      const not = query.getAll('not');
+      const pick = (want: string[], key: string, value: string) =>
+        want.length === 0 || want.includes(value) !== not.includes(key);
+      const items = templates().filter(
+        (t) =>
+          t.accountId === id &&
+          named(t.name, query.get('q')) &&
+          pick(content, 'content', contentForCell(t.cell)) &&
+          pick(paper, 'page', paperOf(t.page)),
+      );
+      return { items: sorted(items, query.get('sort'), query.get('dir')), next_cursor: null };
+    }),
+    route('POST', p.accountLabelTemplates(':accountId'), ({ params, body }) => {
+      const id = params.accountId ?? '';
+      if (!sees(id)) return notFound();
+      if (!writes(id)) return forbidden();
+      const b = body as LabelTemplateBody;
+      const bad = mismatch(b);
+      if (bad) return bad;
+      const made: LabelTemplate = {
+        ...b,
+        id: newId(),
+        accountId: id,
+        rowVersion: 1,
+        createdAt: stamp(),
+        updatedAt: stamp(),
+      };
+      templates().push(made);
+      return reply(201, made);
+    }),
+    route('PATCH', p.labelTemplate(':id'), ({ params, body }) => {
+      const t = templates().find((x) => x.id === params.id);
+      if (!t || !sees(t.accountId)) return notFound();
+      if (!writes(t.accountId)) return forbidden();
+      const next = { ...t, ...(body as Partial<LabelTemplateBody>) };
+      const bad = mismatch(next);
+      if (bad) return bad;
+      Object.assign(t, next, { rowVersion: t.rowVersion + 1, updatedAt: stamp() });
+      return t;
+    }),
+    route('DELETE', p.labelTemplate(':id'), ({ params }) => {
+      const at = templates().findIndex((x) => x.id === params.id);
+      const t = templates()[at];
+      if (!t || !sees(t.accountId)) return notFound();
+      if (!manages(t.accountId)) return forbidden();
+      templates().splice(at, 1);
+      return reply(204);
+    }),
+    route('GET', p.accountPrinterProfiles(':accountId'), ({ params, query }) => {
+      const id = params.accountId ?? '';
+      if (!sees(id)) return notFound();
+      const want = query.getAll('corrected');
+      const not = query.getAll('not').includes('corrected');
+      const items = printers().filter((x) => {
+        const state =
+          x.offsetX === 0 && x.offsetY === 0 && x.scaleX === 100 && x.scaleY === 100 ? 'no' : 'yes';
+        return (
+          x.accountId === id &&
+          named(x.name, query.get('q')) &&
+          (want.length === 0 || want.includes(state) !== not)
+        );
+      });
+      return { items: sorted(items, query.get('sort'), query.get('dir')), next_cursor: null };
+    }),
+    route('POST', p.accountPrinterProfiles(':accountId'), ({ params, body }) => {
+      const id = params.accountId ?? '';
+      if (!sees(id)) return notFound();
+      if (!writes(id)) return forbidden();
+      const b = body as PrinterProfileBody;
+      const made: PrinterProfile = {
+        id: newId(),
+        accountId: id,
+        name: b.name,
+        offsetX: b.offsetX ?? 0,
+        offsetY: b.offsetY ?? 0,
+        scaleX: b.scaleX ?? 100,
+        scaleY: b.scaleY ?? 100,
+        rowVersion: 1,
+        createdAt: stamp(),
+        updatedAt: stamp(),
+      };
+      printers().push(made);
+      return reply(201, made);
+    }),
+    route('PATCH', p.printerProfile(':id'), ({ params, body }) => {
+      const x = printers().find((y) => y.id === params.id);
+      if (!x || !sees(x.accountId)) return notFound();
+      if (!writes(x.accountId)) return forbidden();
+      Object.assign(x, body as Partial<PrinterProfileBody>, {
+        rowVersion: x.rowVersion + 1,
+        updatedAt: stamp(),
+      });
+      return x;
+    }),
+    route('DELETE', p.printerProfile(':id'), ({ params }) => {
+      const at = printers().findIndex((y) => y.id === params.id);
+      const x = printers()[at];
+      if (!x || !sees(x.accountId)) return notFound();
+      if (!manages(x.accountId)) return forbidden();
+      printers().splice(at, 1);
+      return reply(204);
     }),
   ];
 }

@@ -97,10 +97,15 @@ release_verify_extra() { # <variant>
     [[ $got == "$version" ]] || die "linux/$arch: $label says $label_key '$got', expected '$version'"
     log=$work/smoke-$v-$arch.log
     note "smoke linux/$arch ($ref); log $log"
-    BOOT_TIMEOUT=${KEPT_RELEASE_BOOT_TIMEOUT:-300} bash "$smoke" "$ref" >"$log" 2>&1 || {
+    # On GitHub the AppArmor profile must be tried (#778); on a laptop its skip is said out loud.
+    KEPT_SMOKE_APPARMOR=${CI:+required} BOOT_TIMEOUT=${KEPT_RELEASE_BOOT_TIMEOUT:-300} \
+      bash "$smoke" "$ref" >"$log" 2>&1 || {
       tail -n 30 "$log" >&2
       die "the linux/$arch smoke of $label failed"
     }
+    if grep -q '^skipped: Docker has no AppArmor' "$log"; then
+      warn "linux/$arch, $label: not tried under its AppArmor profile on this machine"
+    fi
     note "linux/$arch $label: smoke PASS"
   done
 }

@@ -2,16 +2,18 @@
  * Fuel and charging: the summary with the designs' Corolla numbers, imperial units as
  * mpg, `whyNone` in words for each reason, Log fuel full and partial (the request body, the
  * Idempotency-Key, a backwards odometer refused with the neighbour), the list's filter in the URL,
- * the viewer (litres and consumption, no money, no Log fuel), Fuel off, offline, and Arabic.
+ * the viewer (litres and consumption, no money, no Log fuel), Fuel off, offline, and Arabic. Edit
+ * a fill (#740): the sheet filled in, only what changed sent with If-Match, who may, and Undo.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { ensureVehiclesSeeded } from '@/api/vehicles/mock';
-import { acceptedReadings, COROLLA } from '@/api/vehicles/mock/state';
+import { acceptedReadings, COROLLA, vehiclesOf } from '@/api/vehicles/mock/state';
 import { vehiclePaths } from '@/api/vehicles/paths';
 import type { CreateFuelBody, FuelSummary } from '@/api/vehicles/types';
 import { toastQueue } from '@/components/ui/toast';
+import { setRegion } from '@/lib/prefs';
 import { expectLogicalOnly } from '@/test/render';
 import { renderThingPart } from '@/test/thing-part';
 import { VehicleFuel } from './fuel-tab';
@@ -197,5 +199,200 @@ describe('the Fuel tab', () => {
       expect(svg.style.direction).toBe('ltr');
     expect(document.body.textContent).toMatch(/[٠-٩]/);
     expectLogicalOnly();
+  });
+});
+
+describe('Edit a fill (#740)', () => {
+  type User = Awaited<ReturnType<typeof render>>['user'];
+  /** The Corolla's fills, newest first, as the list shows them: the first is Ibrahim's. */
+  const fillsOf = (s: MockState) =>
+    vehiclesOf(s)
+      .fills.filter((f) => f.thingId === COROLLA.thing)
+      .sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+  const newest = (s: MockState) => {
+    const f = fillsOf(s)[0];
+    if (!f) throw new Error('fixture');
+    return f;
+  };
+  const rows = async () =>
+    within(await screen.findByRole('list', { name: 'Fills and charges' })).findAllByRole(
+      'listitem',
+    );
+  /** A row's Edit, from its More menu (the phone's), and the sheet it opens. */
+  const openEdit = async (user: User, index = 0) => {
+    const row = (await rows())[index] as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: 'More' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    return within(await screen.findByRole('dialog', { name: 'Edit the fill' }));
+  };
+  const retype = async (user: User, field: HTMLElement, text: string) => {
+    await user.clear(field);
+    await user.type(field, text);
+  };
+  const patched = (mock: Awaited<ReturnType<typeof render>>['mock'], id: string) =>
+    mock.lastCall('PATCH', vehiclePaths.fuelEntry(id));
+
+  it('opens the sheet filled in; Save sends only what changed with If-Match, and Undo puts it back', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    Object.assign(fill, { note: 'Full tank', rowVersion: 3 });
+    const { amount } = fill;
+    const { user, mock } = await render(state);
+    const form = await openEdit(user);
+    const field = (name: string) => form.getByRole('textbox', { name });
+    expect(field('Amount, Litres')).toHaveValue(String(Number(amount)));
+    expect(field('Cost')).toHaveValue(String(Number(fill.cost)));
+    expect(field('Odometer, km')).toHaveValue('52541');
+    expect(field('Note')).toHaveValue('Full tank');
+    expect(form.getByRole('combobox', { name: 'Station' })).toHaveValue('Ring Road Station');
+    expect(form.getByRole('radio', { name: 'Full tank' })).toBeChecked();
+    await retype(user, field('Amount, Litres'), '12.5');
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Fuel changed')).toBeInTheDocument();
+    expect(patched(mock, fill.id)?.body).toEqual({ amount: '12.5' });
+    expect(patched(mock, fill.id)?.headers['if-match']).toMatch(/3/);
+    expect(mock.lastCall('POST', vehiclePaths.thingFuel(COROLLA.thing))).toBeUndefined();
+    expect(await within((await rows())[0] as HTMLElement).findByText('12.5 L')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(newest(state).amount).toBe(amount));
+  });
+
+  it('sends every field that changed: the fill, the station, the cost, the odometer and the note', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    // Home's fixture readings are days ago, so whether one follows the fill depends on today's date.
+    const odo = state.inventory.readings;
+    odo[COROLLA.meter] = (odo[COROLLA.meter] ?? []).filter((r) => r.takenAt <= fill.takenAt);
+    const { user, mock } = await render(state);
+    const form = await openEdit(user);
+    const field = (name: string) => form.getByRole('textbox', { name });
+    await user.click(form.getByRole('radio', { name: 'Partial' }));
+    await user.click(form.getByRole('switch', { name: 'I missed a fill-up before this one' }));
+    await retype(user, field('Cost'), '700.25');
+    await retype(user, field('Odometer, km'), '52542');
+    await retype(user, form.getByRole('combobox', { name: 'Station' }), 'Corniche Station');
+    await user.keyboard('{Escape}');
+    await user.type(field('Note'), 'Read it again');
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(patched(mock, fill.id)?.body).toEqual({
+      isFull: false,
+      missedBefore: true,
+      cost: '700.25',
+      vendor: { name: 'Corniche Station' },
+      reading: { value: '52542' },
+      note: 'Read it again',
+    });
+  });
+
+  it('clears the cost, the station and the note when they are emptied', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    fill.note = 'Full tank';
+    const { user, mock } = await render(state);
+    const form = await openEdit(user);
+    await user.clear(form.getByRole('textbox', { name: 'Cost' }));
+    await user.clear(form.getByRole('combobox', { name: 'Station' }));
+    await user.keyboard('{Escape}');
+    await user.clear(form.getByRole('textbox', { name: 'Note' }));
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(patched(mock, fill.id)?.body).toEqual({ cost: null, vendor: null, note: null });
+    const row = (await rows())[0] as HTMLElement;
+    await waitFor(() => expect(within(row).queryByText(/Ring Road/)).toBeNull());
+  });
+
+  it('asks for the odometer again when it is emptied: a fill keeps its reading', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    const { user, mock } = await render(state);
+    const form = await openEdit(user);
+    await user.clear(form.getByRole('textbox', { name: 'Odometer, km' }));
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    expect(await form.findByText('Enter a number, like 52340.')).toBeInTheDocument();
+    expect(patched(mock, fill.id)).toBeUndefined();
+  });
+
+  it('Save with nothing changed sends nothing', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    const { user, mock } = await render(state);
+    const form = await openEdit(user);
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(patched(mock, fill.id)).toBeUndefined();
+    expect(screen.queryByText('Fuel changed')).toBeNull();
+  });
+
+  it('keeps the receipt it has unless another is picked', async () => {
+    const state = seeded();
+    const fill = fillsOf(state)[1];
+    if (!fill?.receipt) throw new Error('fixture');
+    const { user, mock } = await render(state);
+    const form = await openEdit(user, 1);
+    expect(form.getByRole('button', { name: 'Replace the receipt' })).toBeInTheDocument();
+    await user.type(form.getByRole('textbox', { name: 'Note' }), 'Checked.');
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(patched(mock, fill.id)?.body).toEqual({ note: 'Checked.' }));
+  });
+
+  it('fills in the German way, and reads the numbers back the same', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    fill.amount = '38.125';
+    fill.cost = '1250.5';
+    const { user, mock } = await render(state);
+    act(() => setRegion('DE'));
+    const form = await openEdit(user);
+    expect(form.getByRole('textbox', { name: 'Amount, Litres' })).toHaveValue('38,125');
+    expect(form.getByRole('textbox', { name: 'Cost' })).toHaveValue('1250,5');
+    await user.type(form.getByRole('textbox', { name: 'Note' }), 'Checked.');
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(patched(mock, fill.id)?.body).toEqual({ note: 'Checked.' }));
+  });
+
+  it('refuses an odometer lower than the reading before it, on the field, the fill as it was', async () => {
+    const state = seeded();
+    const fill = newest(state);
+    const { user } = await render(state);
+    const form = await openEdit(user);
+    await retype(user, form.getByRole('textbox', { name: 'Odometer, km' }), '40000');
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    expect(
+      await form.findByText('Lower than the reading before it', { exact: false }),
+    ).toBeInTheDocument();
+    expect(acceptedReadings(state, COROLLA.meter).find((r) => r.id === fill.readingId)?.value).toBe(
+      '52541',
+    );
+  });
+
+  it('where money is hidden, an admin edits without the cost or the receipt, and neither is sent', async () => {
+    const state = seeded((s) => {
+      const g = garage(s);
+      g.modules = g.modules.filter((m) => m !== 'money');
+      if (g.effectiveModules) g.effectiveModules = g.effectiveModules.filter((m) => m !== 'money');
+    });
+    const fill = newest(state);
+    const { user, mock } = await render(state);
+    const form = await openEdit(user);
+    expect(form.queryByRole('textbox', { name: 'Cost' })).toBeNull();
+    expect(form.queryByRole('button', { name: /receipt/i })).toBeNull();
+    await retype(user, form.getByRole('textbox', { name: 'Amount, Litres' }), '20');
+    await user.click(form.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(patched(mock, fill.id)?.body).toEqual({ amount: '20' }));
+  });
+
+  it('offers Edit to who logged it and to the admins: a member their own, a viewer none', async () => {
+    const state = seeded((s) => (garage(s).role = 'member'));
+    await render(state);
+    const [mine, others] = await rows();
+    expect(within(mine as HTMLElement).getByRole('button', { name: 'More' })).toBeInTheDocument();
+    expect(within(others as HTMLElement).queryByRole('button', { name: 'More' })).toBeNull();
+  });
+
+  it('a viewer gets no actions on a fill', async () => {
+    await render(seeded((s) => (garage(s).role = 'viewer')));
+    for (const row of await rows())
+      expect(within(row).queryByRole('button', { name: 'More' })).toBeNull();
   });
 });

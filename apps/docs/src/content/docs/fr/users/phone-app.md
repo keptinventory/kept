@@ -37,7 +37,7 @@ La copie ne contient jamais de valeurs secrètes ni les coordonnées des personn
 Ce que vous faites hors ligne entre dans une file d’attente et est envoyé quand le téléphone est de nouveau en ligne. Une ligne sous l’en-tête n’apparaît que s’il y a quelque chose à dire :
 
 - **Hors ligne, 12 en attente de synchronisation**, ou **Hors ligne, d’après la dernière synchronisation, 14:02**.
-- Les nouveaux objets affichent **ID en attente** jusqu’à ce que le serveur leur attribue leur identifiant court ; leurs étiquettes peuvent être imprimées une fois celui-ci reçu (Étiquettes propose **Imprimer les étiquettes en attente**).
+- Les nouveaux objets affichent **ID en attente** jusqu’à ce que le serveur leur attribue leur identifiant court ; leurs étiquettes peuvent être imprimées une fois celui-ci reçu (Étiquettes propose **Imprimer les étiquettes en attente**). Un objet sur lequel vous collez plutôt une étiquette préimprimée quitte cette liste une fois son attribution synchronisée.
 - **Sur iPhone, la file n’avance que si Kept est ouvert** : la ligne indique **Ouvrir pour terminer la synchronisation (12)**. Laissez Kept ouvert à l’écran un instant quand vous êtes de nouveau en ligne.
 - **Mettez à jour Kept pour terminer la synchronisation** signifie que le serveur est plus récent que l’application : rechargez. La file est conservée.
 - **Ce navigateur peut effacer la copie hors ligne de Kept après des semaines sans utilisation** : le téléphone a refusé le stockage permanent à Kept. Ouvrez Kept de temps en temps pour qu’il synchronise.
@@ -53,6 +53,12 @@ Ce que vous faites hors ligne entre dans une file d’attente et est envoyé qua
 - **Capture** garde l’appareil photo ouvert pour une photo après l’autre. **Galerie** sélectionne plusieurs photos à la fois ; chacune devient un brouillon. Si l’appareil photo est bloqué, Kept indique comment l’autoriser, et en HTTP simple Capture se rabat sur le choix de fichiers.
 - Les photos iPhone en HEIC sont conservées comme originaux ; si l’une ne peut pas être prévisualisée, elle affiche **Aperçu indisponible** et n’est jamais refusée.
 - **Partager vers Kept** : sur Android et Chrome sur ordinateur, l’application installée apparaît dans la feuille de partage, donc un reçu ou un PDF d’une autre application arrive dans Capture. L’iPhone ne permet pas aux applications web d’apparaître dans la feuille de partage : enregistrez le fichier, puis utilisez **Galerie** dans Capture.
+- **Raccourcis** : appuyez longuement sur l'icône de l'application installée sous Android (ou
+  faites un clic droit dessus sur un ordinateur) pour **Scan** et **Scan session**, qui ouvrent le scanner
+  aussitôt. Sous Android, un raccourci peut être glissé sur l'écran d'accueil comme icône à part.
+  Déconnecté, vous vous connectez d'abord puis arrivez sur le scanner. Leurs noms restent en
+  anglais, quelle que soit votre langue. L'iPhone ne propose pas de raccourcis pour les
+  applications web.
 - **Scanner** lit les étiquettes Kept et les codes-barres produits, même hors ligne, depuis la copie du téléphone, ainsi que les codes Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 et Aztec ; un numéro de série ou une étiquette d’inventaire ouvre son objet quand vous êtes en ligne. La liste complète :
   [Identifiants courts et étiquettes](/fr/users/everyday-use/#id-courts-et-étiquettes).
 - **Suggérer où je suis**, un interrupteur dans le sélecteur d’emplacement de Capture, compare votre position avec les positions de vos lieux sur le téléphone lui-même et propose celui où vous êtes : à 150 m ou moins de sa position, le plus proche s’il y en a deux. Votre position n’est jamais envoyée ni conservée. Un propriétaire ou un administrateur définit la position d’un lieu dans **Paramètres du lieu → Général → Position** ([Sa position](/fr/users/locations/#sa-position)) ; un lieu sans position n’est jamais proposé.

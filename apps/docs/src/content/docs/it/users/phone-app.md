@@ -37,7 +37,7 @@ La copia non contiene mai valori segreti né i contatti delle persone. Denaro e 
 Ciò che fai offline va in coda e viene inviato quando il telefono torna online. Una riga sotto l’intestazione compare solo quando c’è qualcosa da dire:
 
 - **Offline, 12 in attesa di sincronizzazione**, oppure **Offline, ultimo sync alle 14:02**.
-- I nuovi oggetti mostrano **ID in attesa** finché il server non assegna il loro ID breve; le etichette per essi possono essere stampate quando arriva (Le etichette offrono **Stampa etichette in attesa**).
+- I nuovi oggetti mostrano **ID in attesa** finché il server non assegna il loro ID breve; le etichette per essi possono essere stampate quando arriva (Etichette offre **Stampa etichette in sospeso**). Un oggetto su cui attacchi invece un'etichetta prestampata esce da quell'elenco quando l'assegnazione si sincronizza.
 - **Su iPhone, la coda avanza solo mentre Kept è aperto**: la riga dice **Apri per completare la sincronizzazione (12)**. Lascia Kept aperto sullo schermo per un momento quando torni online.
 - **Aggiorna Kept per completare la sincronizzazione** significa che il server è più recente dell’app: ricarica. La coda viene conservata.
 - **Questo browser può cancellare la copia offline di Kept dopo settimane di inutilizzo**: il telefono ha rifiutato l’archiviazione permanente di Kept. Apri Kept ogni tanto così si sincronizza.
@@ -53,6 +53,11 @@ Ciò che fai offline va in coda e viene inviato quando il telefono torna online.
 - **Acquisisci** tiene la fotocamera aperta per uno scatto dopo l’altro. **Galleria** sceglie più foto alla volta; ciascuna diventa una bozza. Se la fotocamera è bloccata, Kept dice come consentirla, e su HTTP normale **Acquisisci** ripiega sulla scelta di file.
 - Le foto iPhone in HEIC restano originali; se una non può essere anteprata, dice **Anteprima non disponibile** e non viene mai rifiutata.
 - **Condividere in Kept**: su Android e Chrome desktop, l’app installata compare nel foglio di condivisione, così una ricevuta o un PDF da un’altra app arrivano in **Acquisisci**. iPhone non permette alle app web di comparire nel foglio Condividi: salva il file, poi usa **Galleria** in **Acquisisci**.
+- **Scorciatoie**: tieni premuta l'icona dell'app installata su Android (o fai clic destro su un
+  computer) per **Scan** e **Scan session**, che aprono subito lo scanner. Su Android una
+  scorciatoia si può trascinare sulla schermata Home come icona a sé. Senza accesso, prima accedi e
+  poi arrivi allo scanner. I nomi restano in inglese, qualunque sia la tua lingua. L'iPhone non
+  offre scorciatoie per le app web.
 - **Scansiona** legge le etichette di Kept e i codici a barre dei prodotti, anche offline, dalla copia del telefono, e i codici Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 e Aztec; un numero di serie o un asset tag apre il suo oggetto quando sei online. L’elenco completo: [ID brevi ed etichette](/it/users/everyday-use/#id-brevi-ed-etichette).
 - **Suggerisci dove sono**, un interruttore nel selettore del posto di **Acquisisci**, confronta la tua posizione con le posizioni dei tuoi luoghi sul telefono stesso e suggerisce quello in cui sei: entro 150 m dalla sua posizione, il più vicino se sono due. La tua posizione non viene mai inviata né conservata. Un proprietario o un amministratore imposta la posizione di un luogo in **Impostazioni del luogo → Generali → Posizione** ([La sua posizione](/it/users/locations/#la-sua-posizione)); un luogo senza posizione non viene mai suggerito.
 - **Detta** riempie il nome con la voce dove il browser lo supporta.

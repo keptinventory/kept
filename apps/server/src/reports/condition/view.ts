@@ -1,6 +1,6 @@
 import type { ConditionReportKind } from '@kept/shared';
 import type { ReportLocale } from '../labels.js';
-import { dirOf, intlLocaleOf, numberingOf, sepOf } from '../locale.js';
+import { dirOf, intlLocaleOf, numberingOf, numbersLocaleOf, sepOf } from '../locale.js';
 import { type ConditionWords, PDF_WORDS } from '../words/index.js';
 import type { ConditionReportOptions, GatheredCondition, GatheredRoom } from './gather.js';
 
@@ -81,9 +81,10 @@ export function buildConditionView(
 ): ConditionView {
   const w = PDF_WORDS[options.locale].condition;
   const sep = sepOf(options.locale);
-  const intl = intlLocaleOf(options.locale);
+  const intl = intlLocaleOf(options.locale, options.region);
+  const numbers = numbersLocaleOf(options.locale, options.region);
   const numberingSystem = numberingOf(options.locale, options.digits);
-  const nf = new Intl.NumberFormat(intl, { numberingSystem });
+  const nf = new Intl.NumberFormat(numbers, { numberingSystem });
   const dateF = new Intl.DateTimeFormat(intl, {
     dateStyle: 'medium',
     timeZone: 'UTC',

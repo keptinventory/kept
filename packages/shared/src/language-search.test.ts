@@ -11,6 +11,8 @@ const LANGUAGES = [
 ];
 /** One more language: its names come from Intl, so nothing here needs an entry for it. */
 const WITH_UKRAINIAN = [...LANGUAGES, { id: 'uk', name: 'Українська' }];
+const WITH_CHINESE = [...LANGUAGES, { id: 'zh', name: '简体中文' }];
+const WITH_POLISH = [...LANGUAGES, { id: 'pl', name: 'Polski' }];
 
 function find(query: string, interfaceTag = 'en', languages = LANGUAGES): string[] {
   return findLanguages(languageSearch(languages, interfaceTag), query).map((l) => l.id);
@@ -42,6 +44,7 @@ describe('findLanguages', () => {
     expect(find('allemand', 'fr')).toEqual(['de']);
     expect(find('tedesco', 'it')).toEqual(['de']);
     expect(find('الألمانية', 'ar')).toEqual(['de']);
+    expect(find('niemiecki', 'pl')).toEqual(['de']);
     // The interface's words only count in that interface.
     expect(find('allemand', 'de')).toEqual([]);
   });
@@ -49,6 +52,13 @@ describe('findLanguages', () => {
   it('finds by the start of a name, for a language the list did not have before', () => {
     expect(find('ukr', 'en', WITH_UKRAINIAN)).toEqual(['uk']);
     expect(find('укр', 'en', WITH_UKRAINIAN)).toEqual(['uk']);
+    expect(find('中文', 'en', WITH_CHINESE)).toEqual(['zh']);
+    expect(find('简体', 'en', WITH_CHINESE)).toEqual(['zh']);
+    expect(find('chinese', 'en', WITH_CHINESE)).toEqual(['zh']);
+    expect(find('simplified', 'en', WITH_CHINESE)).toEqual(['zh']);
+    expect(find('pol', 'en', WITH_POLISH)).toEqual(['pl']);
+    expect(find('polish', 'en', WITH_POLISH)).toEqual(['pl']);
+    expect(find('polski', 'de', WITH_POLISH)).toEqual(['pl']);
     expect(find('ger')).toEqual(['de']);
     expect(find('viet')).toEqual(['vi']);
   });

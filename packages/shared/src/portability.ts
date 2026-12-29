@@ -127,6 +127,10 @@ export const EXPORT_ENTITIES = [
   'handovers',
   'kits',
   'kit-parts',
+  // 1.14.9 (#389): the account's sheet templates and printer profiles. No version of its own: an
+  // older reader leaves the two files unread, and an older export simply has none.
+  'label-templates',
+  'printer-profiles',
   'history',
 ] as const;
 export type ExportEntity = (typeof EXPORT_ENTITIES)[number];
@@ -179,6 +183,9 @@ export type ExportOptions = {
   pdf: boolean;
   locale: string;
   digits: 'western' | 'eastern';
+  /** #500: the region the readable copy writes dates and numbers for, set by the server from the
+   * person's profile when the export starts. Never part of a request or a run's view. */
+  region?: string | null;
 };
 
 export const DEFAULT_EXPORT_OPTIONS: Readonly<ExportOptions> = Object.freeze({

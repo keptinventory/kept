@@ -373,9 +373,10 @@ type TrashRecord = {
   batch_size: number;
 };
 
-/** The trash event that stamped a batch (written in the same transaction, so at the same
- * instant as `deleted_at`), when a person made it: `column` of it. `from` is the event, and the
- * person's profile when the column needs it. */
+/** The trash event that stamped a batch (a trash, or a layout change that took compartments
+ * out; written in the same transaction, so at the same instant as `deleted_at`), when a person
+ * made it: `column` of it. `from` is the event, and the person's profile when the column needs
+ * it. */
 const trashEvent = (alias: string, column: string, from: string) => `(
   SELECT ${column}
     FROM ${from}
@@ -383,8 +384,12 @@ const trashEvent = (alias: string, column: string, from: string) => `(
      AND e.actor_type = 'user'
      AND e.at BETWEEN ${alias}.deleted_at - interval '1 second'
                   AND ${alias}.deleted_at + interval '1 second'
-     AND e.action IN ('thing.trash', 'place.trash')
-     AND e.diff->'trash_batch_id'->>'after' = ${alias}.trash_batch_id::text
+     AND ((e.action IN ('thing.trash', 'place.trash')
+           AND e.diff->'trash_batch_id'->>'after' = ${alias}.trash_batch_id::text)
+       -- #436: compartments a layout change (or the undo of Add compartments, a layout change or a
+       -- split) took out, by the batch it recorded.
+       OR (e.action IN ('place.change_layout', 'place.add_compartments', 'place.split')
+           AND e.diff->'removed_batch'->>'after' = ${alias}.trash_batch_id::text))
    ORDER BY e.at DESC LIMIT 1)`;
 
 /** Who trashed a batch: the name (null when their profile is out of sight), and the user id,

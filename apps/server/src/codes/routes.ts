@@ -4,6 +4,14 @@ import { requireIfMatch } from '../http/conventions.js';
 import type { InventoryDeps } from '../http/routes.js';
 import { scopedRead, scopedWrite } from '../http/write.js';
 import {
+  HomeboxCodesView,
+  homeboxCodeCounts,
+  RemoveHomeboxBody,
+  RemoveHomeboxResult,
+  registerHomeboxCodesUndo,
+  removeHomeboxCodes,
+} from './homebox.js';
+import {
   addCode,
   CodeBody,
   CodeResult,
@@ -31,10 +39,16 @@ import { registerCodeUndo } from './undo.js';
 // GET    /api/v1/locations/:locationId/own-codes    → the options, with the next number
 // PUT    /api/v1/locations/:locationId/own-codes    {numbering, rule} (If-Match) → the options
 // GET    /api/v1/locations/:locationId/own-codes/mismatches → own codes the rule refuses now
+// GET    /api/v1/locations/:locationId/homebox-codes         → {codes, things, places}
+// POST   /api/v1/locations/:locationId/homebox-codes/remove
+//        {all: true, expected} | {thingIds?, placeIds?, codes?} → {removed, things, places}
+//        (`codes` only with exactly one thing or place)
 //
 // Writes on codes are `things.edit` (a viewer: 403), audited `thing.codes` / `place.codes` and
 // undoable; the options are `location.settings` and audited `location.own_codes`. A duplicate in
 // the location (any source) is 409; a code breaking the rule is 400 with the owner's message.
+// Removing a Homebox import's codes (#507) is codes/homebox.ts: `things.edit`, one undoable
+// `location.homebox_codes` event.
 
 const Params = z.object({ id: z.uuid() });
 const CodeParams = z.object({ id: z.uuid(), code: z.string().min(1).max(200) });
@@ -43,6 +57,7 @@ const LocationParams = z.object({ locationId: z.uuid() });
 export async function codeRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;
   registerCodeUndo();
+  registerHomeboxCodesUndo();
 
   for (const kind of ['thing', 'place'] as const) {
     const base = `/api/v1/${kind}s/:id/codes`;
@@ -126,5 +141,34 @@ export async function codeRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
       scopedRead(pools, req, (_tx, client) =>
         mismatches(client, req.params.locationId.toLowerCase()),
       ),
+  );
+
+  app.get(
+    '/api/v1/locations/:locationId/homebox-codes',
+    { schema: { params: LocationParams, response: { 200: HomeboxCodesView } } },
+    (req) =>
+      scopedRead(pools, req, (_tx, client) =>
+        homeboxCodeCounts(client, req.params.locationId.toLowerCase()),
+      ),
+  );
+
+  app.post(
+    '/api/v1/locations/:locationId/homebox-codes/remove',
+    {
+      schema: {
+        params: LocationParams,
+        body: RemoveHomeboxBody,
+        response: { 200: RemoveHomeboxResult },
+      },
+    },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 200,
+        body: await removeHomeboxCodes(
+          { tx, client, scope, requestId: req.id },
+          req.params.locationId.toLowerCase(),
+          req.body,
+        ),
+      })),
   );
 }

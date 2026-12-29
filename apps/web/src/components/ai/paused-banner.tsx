@@ -1,5 +1,5 @@
 /**
- * The paused banner (D206): "AI paused until 1 Oct · Home's
+ * The paused banner (D206): "AI paused until 1 Oct, Home's
  * monthly cap reached", wherever AI would act. Captures still save and their naming waits.
  * Whoever may resume gets a way there; everyone else is told whom to ask. Waiting for the
  * provider (its rate limit) is not a pause and never shows a banner: progress lines say it.
@@ -21,8 +21,8 @@ import { ResumeSheet } from './resume-sheet';
 
 /** "14:05" in the reader's digits. */
 export function useClock(): (iso: string) => string {
-  const { locale, digits } = usePrefs();
-  const clock = new Intl.DateTimeFormat(formatLocale(locale, digits), {
+  const { locale, digits, region } = usePrefs();
+  const clock = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

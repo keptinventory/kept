@@ -34,8 +34,10 @@ einem Vorfall, durch einen Download-Link mit dem Versicherer geteilt. [Berichte]
 
 **Fach**: ein Platz in einem Möbelstück, das aus einer Ortsvorlage gemacht ist: ein Würfel, ein Regalbrett oder eine
 Schublade, mit eigenem Namen, Etikett und, wenn du magst, eigenem Code. Fächer nebeneinander können zu einem
-zusammengelegt und wieder geteilt werden.
-[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)
+zusammengelegt und wieder geteilt werden. Sie entstehen mit dem Möbel oder werden später einem Ort ohne Fächer
+hinzugefügt.
+[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern),
+[Fächer zu einem Ort hinzufügen](/de/users/locations/#fächer-zu-einem-ort-hinzufügen)
 
 **Zustandsprotokoll**: eine Aufzeichnung darüber, wie eine Mietwohnung beim Einzug und beim Auszug war, für einen Streit
 um die Kaution. [Zustandsprotokolle](/de/users/condition-reports/)
@@ -49,6 +51,10 @@ verschachteln, eine Kiste in einer Kiste auf einem Regal. Ein Behälter ist ein 
 **Zählen**: einen Ort zählen oder eine Kiste gegen das prüfen, was Kept dort erwartet. Jedes Zählen wird behalten, mit
 dem, was gefunden wurde, und was fehlte. Auch als Bestandsaufnahme bezeichnet.
 [Zählen und Bestandsaufnahmen](/de/users/counts/)
+
+## D
+
+**Entwurf**: ein Gegenstand, den Erfassen ohne Namen gespeichert hat und der noch nicht übernommen ist. Er wartet im Eingang, bis er übernommen oder verworfen wird. [Erfassen und der Eingang](/de/users/everyday-use/#erfassen-und-der-eingang)
 
 ## F
 
@@ -101,7 +107,7 @@ oder **Karte**. Kept merkt sich die Wahl pro Standort auf jedem Gerät.
 **Verleihen**: festhalten, dass ein Gegenstand oder ein Teil einer Menge bei jemandem ist, mit Fälligkeitsdatum, Zustand
 und Fotos.
 
-**Standort**: ein Zuhause, eine Garage, eine Lagerbox, ein Büro oder ein anderer Ort, an dem du Dinge aufbewahrst. Jeder
+**Standort**: ein Zuhause, eine Garage, eine Lagerbox, ein Büro oder ein anderer Ort, an dem du Gegenstände aufbewahrst. Jeder
 hat eigene Mitglieder, Rollen, Module, Zeitzone und Währung.
 
 ## M
@@ -146,10 +152,11 @@ Behälter, kein Ort.
 
 **Ortsvorlage**: Möbel und ihre Fächer als ein Rezept: das Layout (Würfel waagerecht und senkrecht, Regalbretter oder
 Schubladen), die Arten, die Namen und ein Code-Muster. Kept hat Würfelregale, ein Bücherregal, eine Kommode und ein
-Regalsystem; ein Konto fügt unter **Einstellungen → Konto → Vorlagen → Möbel** eigene hinzu.
+Regalsystem; ein Konto fügt unter **Einstellungen → Konto → Vorlagen → Möbel** eigene hinzu. Sie macht ein neues
+Möbel oder fügt einem vorhandenen Ort Fächer hinzu.
 [Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)
 
-**Voreinstellung**: die Menge der Module, mit der ein Standort startet: Essentials, Household oder Complete.
+**Voreinstellung**: die Menge der Module, mit der ein Standort startet: Basis, Haushalt oder Vollständig.
 [Module und Voreinstellungen](/de/users/modules/)
 
 ## R
@@ -187,7 +194,8 @@ ist Etikettenmaterial. [Kurz-IDs und Etiketten](/de/users/short-ids/)
 **Gegenstand**: alles, worüber du den Überblick behältst: eine Bohrmaschine, ein Auto, eine Kiste mit Kabeln.
 
 **Papierkorb**: wo weggelegte Gegenstände 30 Tage warten. Mitglieder und höher stellen sie wieder her; Admins löschen sie
-endgültig.
+endgültig. Die Codes eines weggelegten Orts sind sofort wieder frei; **Wiederherstellen** holt
+jeden zurück, außer etwas anderes hat ihn inzwischen.
 
 ## U
 
@@ -196,7 +204,7 @@ endgültig.
 ## V
 
 **Fahrzeug**: ein Gegenstand, dessen Typ Fahrzeug oder ein Typ darunter ist: ein Auto, ein Motorrad, ein Fahrrad, ein
-Generator. Fahrzeuge bekommen Zählerstände, Services und Zeitpläne sowie Kraftstoff bei Complete. Ein Boiler hat Zähler,
+Generator. Fahrzeuge bekommen Zählerstände, Services und Zeitpläne sowie Kraftstoff bei der Voreinstellung Vollständig. Ein Boiler hat Zähler,
 ist aber kein Fahrzeug. [Fahrzeuge und Maschinen](/de/users/vehicles/)
 
 **Betrachter**: eine Rolle in einem Standort. Kann nur schauen und suchen. Geld ist versteckt, es sei denn, der Standort
@@ -204,7 +212,7 @@ lässt Betrachter es sehen; der Assistent antwortet, kann aber nichts ändern.
 
 ## W
 
-**Was ist neu**: die Karte nach einer Aktualisierung von Kept, mit den Highlights dieser Version, einmal pro Person;
+**Was ist neu**: die Karte nach einer Aktualisierung von Kept, mit den Highlights dieser Version oder nur ihren Fehlerbehebungen, einmal pro Person;
 **Hilfe** zeigt sie wieder. [Eine Tour machen](/de/users/first-run/#7-eine-tour-machen)
 
 ## Verwandtes

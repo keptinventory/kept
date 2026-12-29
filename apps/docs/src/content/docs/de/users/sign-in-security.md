@@ -67,7 +67,7 @@ Das lehnt der Server ab, egal was der Bildschirm zeigt:
   und deine Adresse bestätigt ist).
 - **Zwei-Faktor dort ausschalten, wo ein Standort ihn braucht.** Während ein Standort, dem du angehörst, Zwei-Faktor verlangt und du keinen Passkey hast, bleibt die Authenticator-App eingeschaltet. Füge zuerst einen Passkey hinzu. Genauso bleibt dein letzter Passkey, solange sich ein solcher Standort darauf verlässt und die App ausgeschaltet ist.
 - **Einen Passkey oder die App hinzufügen, bevor deine Adresse bestätigt ist**, wenn dieses Kept E-Mails sendet.
-  Melde dich einmal mit einem Link an, der an die Adresse gesendet wird, und versuche es dann noch einmal.
+  Der Hinweis bietet **Anmeldelink per E-Mail senden** an. Öffne den Link im selben Browser, solange du dort noch angemeldet bist: Er bestätigt dann nur die Adresse, und dein Passwort, deine Passkeys und Sitzungen bleiben. Woanders geöffnet (in einem anderen Browser oder Gerät oder nach dem Abmelden) bestätigt er sie auch, entfernt aber zusätzlich Passwort, Passkeys und andere Sitzungen des Kontos, damit niemand, der sie vor dem Inhaber der Adresse eingerichtet hat, einen Zugang behält. Versuche es dann noch einmal.
 
 ## Die App-Sperre ist kein Passkey
 

@@ -15,7 +15,7 @@ sind Gegenstände); Orte, Dokumente und Personen nicht.
   der einem vorhandenen Schlagwort nahekommt, wird zuerst unter **Meintest du** aufgelistet, sodass *Campng* nicht zu einem zweiten *Camping* wird.
 - **Einen Gegenstand hinzufügen:** das Feld **Schlagwörter** in **Gegenstand hinzufügen**.
 - **Erfassen:** **Schlagwörter hinzufügen** unter dem Namen. Die Schlagwörter bleiben für die nächsten Fotos, wie auch der Ort.
-- **Viele auf einmal:** **Auswählen** im Inhalt eines Orts, auf der Seite eines Schlagworts oder im Posteingang, dann
+- **Viele auf einmal:** **Auswählen** im Inhalt eines Orts, auf der Seite eines Schlagworts oder im Eingang, dann
   **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**. Die anderen Schlagwörter bleiben wie sie sind.
 - **Tabellenansicht:** die Spalte **Schlagwörter** und **Schlagwörter…** für eine Auswahl.
 
@@ -41,6 +41,8 @@ Klicke auf ein Schlagwort auf der Seite eines Gegenstands oder auf eine Zeile in
 diesem Schlagwort über deine Orte hinweg, mit der Anzahl in jedem, sowie die übliche Suche, Filter und
 Gruppierung der Liste. Owner und Admins benennen es hier um, färben es neu ein, führen es zusammen oder löschen es.
 
+- **Anzeige → Raster** zeigt sie als Fotokacheln, **Klein**, **Mittel** oder **Groß**; eine große
+  Kachel sagt, wo jeder ist. **Auswählen** kehrt zur Liste zurück.
 - **Zusammenführen** legt ein Schlagwort in ein anderes: seine Gegenstände erhalten das andere Schlagwort.
 - **Löschen** funktioniert nur für ein Schlagwort, das kein Gegenstand hat, einschließlich Gegenständen im Papierkorb. Verwende stattdessen Zusammenführen.
 - Umbenennen, neu einfärben, zusammenführen und löschen können 7 Tage lang rückgängig gemacht werden.
@@ -58,7 +60,7 @@ oder entfernst, und die, die du erstellst, werden auf dem Telefon gespeichert un
 
 ## KI und MCP
 
-- **Erfassen:** wenn KI aktiv ist, schlägt ein Foto Schlagwörter aus deiner eigenen Liste vor, nie neue. Bestätige oder lehne sie im Posteingang ab.
+- **Erfassen:** wenn KI aktiv ist, schlägt ein Foto Schlagwörter aus deiner eigenen Liste vor, nie neue. Bestätige oder lehne sie im Eingang ab.
 - **MCP und der Assistent:** `get_thing` gibt Schlagwörter zurück; `list_tags` listet sie auf; `tag_things` fügt sie hinzu oder
   entfernt sie; `search_things` nimmt mehrere Schlagwörter, beliebige oder alle; `add_thing` und
   `update_thing` nehmen Schlagwortnamen entgegen.

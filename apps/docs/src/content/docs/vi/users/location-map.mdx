@@ -25,7 +25,7 @@ Bản đồ cần kết nối: nó không phải là một phần của bản sa
 
 | Trên bản đồ | Nơi nó đến từ |
 |---|---|
-| **Các tầng** | Các vị trí loại **Tầng** ở đầu địa điểm. Nếu không có, địa điểm chỉ có một cấp độ. |
+| **Các tầng** | Các vị trí loại **Tầng** ở đầu địa điểm. Nếu không có, địa điểm chỉ có một cấp độ. Chúng xếp chồng theo thứ tự của chúng, tầng đầu tiên ở dưới cùng: **Thứ tự các tầng** trên trang của địa điểm thay đổi thứ tự đó. |
 | **Các phòng** | Mỗi vị trí ngay trên một tầng (hoặc ở đầu, khi không có tầng), bất kể loại của nó. |
 | **Kệ, tủ, khu vực** | Các vị trí ngay trong một phòng. |
 | **Hộp và các chứa khác** | Các chứa ngay trong một phòng. |
@@ -107,6 +107,12 @@ Một phòng có thể có kích thước thực, đến centimet: một ban cô
 
 Kéo góc màu hổ phách vẫn đi từng 10 cm; kích thước bạn gõ ở nguyên cho đến khi bạn kéo góc xa hơn đó.
 
+### Kích thước thực của đồ vật
+
+Đồ vật có kích thước ([Đồ vật](/vi/users/things/#kích-thước)) được vẽ theo kích thước đó: hình vẽ giãn ra
+theo chiều rộng, sâu và cao, còn mô hình chi tiết được thu phóng đều tới mức lớn nhất vừa bên
+trong, để ghế sofa không bao giờ trông bị kéo giãn. Nó chiếm chỗ riêng trên sàn và xoay cùng nó.
+
 ## Đặt đồ vật lên bản đồ
 
 Kệ, tủ, khu vực và hộp đứng ngay trong một phòng đã trên bản đồ. Bất cứ thứ gì khác, như TV, bàn hoặc xe hơi, lên bản đồ khi bạn đặt nó đó. Chủ sở hữu, quản trị viên và thành viên làm được.
@@ -119,7 +125,7 @@ Kệ, tủ, khu vực và hộp đứng ngay trong một phòng đã trên bản
 4. Gõ một phần tên hoặc ID ngắn trong **Tìm đồ vật trong** phòng, rồi chạm vào đồ vật. Nó xuất hiện giữa phòng, được chọn.
 5. Thẻ nói hình dạng nó có và tại sao: **Hình dạng: TV, từ loại của nó** hoặc **từ tên của nó**. Khi Kept không chắc, thẻ nói **một đoán** và hiển thị **Chọn hình dạng**.
 6. **Thay đổi** (hoặc **Chọn hình dạng**) mở các hình dạng. **Được gợi ý** lên trước, rồi mọi hình dạng trong nhóm của nó (đồ gia dụng, chứa đồ, trên tường, điện tử, nhà bếp và giặt ủi, công cụ, cây và ngoài trời, phương tiện, cầu thang và khu vực), mỗi cái một ảnh. **Tìm hình dạng** tìm tên và từ khác của chúng trong mọi ngôn ngữ của Kept: "tủ lạnh", "Kühlschrank" và "ثلاجة" đều tìm tủ lạnh. Khi bạn gõ, chỉ kết quả khớp hiện, và hình dạng có tên hoặc từ bắt đầu bằng cái bạn gõ lên đầu: "xe" tìm Xe, Máy ảnh và Webcam trước Xe đẩy công cụ. Từ trong ngôn ngữ của bạn và tiếng Anh khớp từ đầu; từ trong ngôn ngữ khác khớp khi bạn gõ hết nó. Xóa tìm kiếm để thấy lại Được gợi ý và các nhóm. Trên điện thoại hình dạng ở trên bàn phím và cuộn. Chạm một hình dạng để dùng nó. Mọi hình dạng, với kích thước và từ của nó, trong [thư viện hình dạng](/vi/users/map-shapes/); **Thiếu hình dạng? Yêu cầu nó** dưới các hình dạng mở biểu mẫu GitHub để xin một cái.
-   Hai hình dạng lấy kích thước từ bạn: một kệ **Hộc lưu trữ** có **Số ô theo chiều ngang** và **Số ô theo chiều dọc** trên thẻ (2 × 2 ban đầu; **Xoay nằm nghiêng** đặt 1 × 4 nằm thành 4 × 1), và một **Tủ sách cao** có **Chiều rộng**, **Chiều sâu** và **Chiều cao** tính bằng centimet (inch ở hệ Anh) và **Số tầng** (80 × 28 × 202 cm với 6 ban đầu). Bản đồ vẽ từng ô và từng tầng.
+   Bốn hình dạng lấy kích thước từ bạn: một kệ **Hộc lưu trữ** có **Số ô theo chiều ngang** và **Số ô theo chiều dọc** trên thẻ (2 × 2 ban đầu; **Xoay nằm nghiêng** đặt 1 × 4 nằm thành 4 × 1), và một **Tủ sách cao** có **Chiều rộng**, **Chiều sâu** và **Chiều cao** tính bằng centimet (inch ở hệ Anh) và **Số tầng** (80 × 28 × 202 cm với 6 ban đầu). Bản đồ vẽ từng ô và từng tầng. Một **Tủ kệ** có ba kích thước đó và **Số tầng kệ**, ít nhất hai (90 × 50 × 180 cm với 4 ban đầu): bốn cột, kệ dưới cùng cách sàn và kệ trên cùng ngang đầu cột. Một **Đảo bếp** chỉ có ba kích thước đó (180 × 90 × 90 cm ban đầu): tủ bên dưới mặt bàn nhô ra phía sau để kê ghế cao khi đủ sâu, và đồ nhỏ đặt lên mặt trên ở mọi chiều cao.
 7. Kéo đồ vật đến chỗ nó đứng. Đồ vật nhỏ có thể đứng trên bàn, quầy, kệ hoặc hộp. **Xoay** xoay nó một góc vuông.
 8. Chạm **Xong**. Thông báo đề xuất **Hoàn tác**. **Hủy** trước Xong vứt cả phiên, sau khi hỏi.
 

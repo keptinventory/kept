@@ -365,7 +365,7 @@ export function ScanScreen({
                 });
                 if (moved.via === 'queue') onQueued?.();
                 const where = [
-                  ...d.path.map((s) => s.name ?? placeName({ name: '', isUnplaced: true })),
+                  ...d.path.map((s) => placeName({ name: s.name, isUnplaced: s.name === null })),
                   d.name ?? '',
                 ]
                   .filter(Boolean)
@@ -465,8 +465,8 @@ export function ScanScreen({
 }
 
 /**
- * Tray mode's answer: a place or a box → "Put the 3 things you're carrying here?"
- * · Move 3 here; a thing → Pick it up.
+ * Tray mode's answer: a place or a box → "Put the 3 things you're carrying here?",
+ * Move 3 here; a thing → Pick it up.
  */
 function TrayAnswer({
   answer,
@@ -503,15 +503,22 @@ function TrayAnswer({
   };
   const name =
     d?.name ?? (d?.kind === 'place' ? placeName({ name: '', isUnplaced: true }) : t`Unnamed`);
-  const where = d?.path.map((s) => s.name ?? placeName({ name: '', isUnplaced: true })).join(' › ');
+  const where = d?.path
+    .map((s) => placeName({ name: s.name, isUnplaced: s.name === null }))
+    .join(' › ');
   const inTray = carried.includes(res.target.id);
   const canHold = d?.kind === 'place' || d?.isContainer === true;
   const n = carried.length;
   return (
     <AnswerFrame label={t`Scan result`} onCamera>
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-sunken text-ink-2 [&_svg]:size-6">
-          <QrIcon />
+        <span className="grid grid-cols-1 grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-2 [&_svg]:size-6">
+          {/* Its photo, a place's cover (#435), else the label that was read. */}
+          {d?.thumbUrl ? (
+            <img src={d.thumbUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <QrIcon />
+          )}
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
           <div className="flex flex-wrap items-center gap-2">

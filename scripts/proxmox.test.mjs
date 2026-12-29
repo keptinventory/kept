@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,16 +54,28 @@ describe('the Proxmox scripts', () => {
   });
 
   it('trust PostgreSQL’s repository key the image trusts, and its server and pgvector versions', () => {
-    const key =
-      /ADD --checksum=sha256:([0-9a-f]{64}) \\\n\s+https:\/\/www\.postgresql\.org\/media\/keys\/ACCC4CF8\.asc/.exec(
-        dockerfile,
-      )?.[1];
+    // The image copies the key from the repository (docker/pgdg-ACCC4CF8.asc); here it is downloaded.
+    expect(dockerfile).toContain('docker/pgdg-ACCC4CF8.asc /usr/share/keyrings/pgdg.asc');
+    const key = createHash('sha256').update(read('docker/pgdg-ACCC4CF8.asc')).digest('hex');
     expect(value(inside, 'PGDG_KEY_SHA256')).toBe(key);
     // The same upstream versions as the Home Assistant image (bookworm's builds there, trixie's here).
     const upstream = (pkg, text) => new RegExp(`${pkg}=([0-9.]+-\\d+)\\.pgdg`).exec(text)?.[1];
     for (const pkg of ['postgresql-18', 'postgresql-18-pgvector']) {
       expect(upstream(pkg, inside), pkg).toBe(upstream(pkg, dockerfile));
     }
+  });
+
+  it('leave Kept’s own backups ready to set up in Admin → Backups, and never switch one on', () => {
+    const env = /cat >"\$tmp" <<EOF\n([\s\S]*?)\nEOF/.exec(inside)?.[1] ?? '';
+    expect(env).toContain('KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept');
+    expect(env).toContain('KEPT_DB_OWNER_PASSWORD_FILE=$CONFIG/database/kept_owner');
+    expect(env).not.toMatch(/^KEPT_BACKUP_/m);
+    // Beside Kept's files, never inside them: Kept refuses a backup folder in its data folder.
+    const data = value(inside, 'DATA');
+    const backups = value(inside, 'BACKUPS');
+    expect(backups).toMatch(/^\/var\/lib\//);
+    expect(`${backups}/`.startsWith(`${data}/`)).toBe(false);
+    expect(inside).toMatch(/^ReadWritePaths=.*\$BACKUPS$/m);
   });
 
   it('create only an unprivileged container with nesting, and change nothing else on the host', () => {

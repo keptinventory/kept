@@ -9,7 +9,7 @@
  * id list, and the place as a MoveTarget. A value staged back to what the row holds unstages it.
  */
 import type { Condition, MoveTarget, SheetRow, SheetSet, SheetSort } from '@/api/inventory/types';
-import { parseNumber } from '@/components/things/form-model';
+import { numberText, parseNumber } from '@/components/things/form-model';
 
 // ---------------------------------------------------------------------------------------------
 // Columns
@@ -179,7 +179,8 @@ export function originalOf(row: SheetRow, key: DraftKey): Draft[DraftKey] {
     case 'name':
       return row.name ?? '';
     case 'quantity':
-      return String(row.quantity);
+      // As the reader types it, so parseNumber reads it back (1,5 in German).
+      return numberText(row.quantity);
     case 'typeId':
       return row.type?.id ?? null;
     case 'brandId':

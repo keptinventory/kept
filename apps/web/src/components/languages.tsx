@@ -8,17 +8,19 @@
 
 import { findLanguages, languageSearch } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
+import CN from 'country-flag-icons/react/3x2/CN';
 import DE from 'country-flag-icons/react/3x2/DE';
 import EG from 'country-flag-icons/react/3x2/EG';
 import ES from 'country-flag-icons/react/3x2/ES';
 import FR from 'country-flag-icons/react/3x2/FR';
 import GB from 'country-flag-icons/react/3x2/GB';
 import IT from 'country-flag-icons/react/3x2/IT';
+import PL from 'country-flag-icons/react/3x2/PL';
 import UA from 'country-flag-icons/react/3x2/UA';
 import VN from 'country-flag-icons/react/3x2/VN';
 import { useMemo, useState } from 'react';
 import type { Key } from 'react-aria-components';
-import { directionOf, LOCALES, type Locale, localeOfTag } from '@/lib/prefs';
+import { directionOf, LOCALES, type Locale, langTag, localeOfTag } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { Combobox, ComboboxItem } from './ui/combobox';
 
@@ -35,8 +37,10 @@ export const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = {
   es: 'Español',
   fr: 'Français',
   it: 'Italiano',
+  pl: 'Polski',
   uk: 'Українська',
   vi: 'Tiếng Việt',
+  zh: '简体中文',
 };
 
 const FLAGS: Readonly<Record<Locale, Flag>> = {
@@ -46,8 +50,10 @@ const FLAGS: Readonly<Record<Locale, Flag>> = {
   es: ES,
   fr: FR,
   it: IT,
+  pl: PL,
   uk: UA,
   vi: VN,
+  zh: CN,
 };
 
 export const LANGUAGES: readonly Language[] = LOCALES.map((id) => ({
@@ -73,7 +79,7 @@ export function LanguageName({ locale }: { locale: Locale }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LanguageFlag locale={locale} />
-      <span lang={locale} dir={directionOf(locale)}>
+      <span lang={langTag(locale)} dir={directionOf(locale)}>
         {LANGUAGE_NAMES[locale]}
       </span>
     </span>

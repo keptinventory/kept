@@ -90,9 +90,9 @@ export function UsageText({
 }
 
 /**
- * What's due next on a vehicle: "Oil & filter · estimated ~14 Nov", "Brake fluid · due 18 Dec",
- * "Oil & filter · at 55,000 km" (no date to estimate). With the reading too old (`unknown`), an
- * estimated date isn't shown: "Oil & filter · at 55,000 km · reading needed" (D188).
+ * What's due next on a vehicle: "Oil & filter, estimated ~14 Nov", "Brake fluid, due 18 Dec",
+ * "Oil & filter, at 55,000 km" (no date to estimate). With the reading too old (`unknown`), an
+ * estimated date isn't shown: "Oil & filter, at 55,000 km, reading needed" (D188).
  */
 export function NextDueText({
   next,
@@ -110,26 +110,26 @@ export function NextDueText({
   if (next.estimated && advice === 'unknown')
     return at ? (
       <Trans>
-        {name} · at {at} · reading needed
+        {name}, at {at}, reading needed
       </Trans>
     ) : (
-      <Trans>{name} · reading needed</Trans>
+      <Trans>{name}, reading needed</Trans>
     );
   if (next.dueOn) {
     const day = fmt.day(next.dueOn);
     return next.estimated ? (
       <Trans>
-        {name} · estimated ~{day}
+        {name}, estimated ~{day}
       </Trans>
     ) : (
       <Trans>
-        {name} · due {day}
+        {name}, due {day}
       </Trans>
     );
   }
   return at ? (
     <Trans>
-      {name} · at {at}
+      {name}, at {at}
     </Trans>
   ) : (
     name

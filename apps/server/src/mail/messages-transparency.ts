@@ -211,6 +211,37 @@ const WORDS: Record<MailLocale, Words> = {
     },
     providers: { ...NAMES, openai_compatible: 'un server compatibile con OpenAI' },
   },
+  // The provider stands where Polish keeps it as written („na Groq”, „przetwarza teraz Groq”), so
+  // „serwer zgodny z OpenAI” reads right in the same places.
+  pl: {
+    oidcOn: {
+      subject: (name) => `Zmieniono logowanie przez ${name} w Kept`,
+      body: (name) =>
+        `Osoba zarządzająca tym serwerem Kept zmieniła logowanie przez ${name}. Twoje hasło, klucze dostępu i linki do logowania wysyłane e-mailem działają bez zmian.`,
+    },
+    oidcOff: {
+      subject: 'Logowanie przez konto zewnętrzne jest wyłączone w Kept',
+      body: 'Osoba zarządzająca tym serwerem Kept wyłączyła logowanie przez konto zewnętrzne. Zaloguj się hasłem, kluczem dostępu albo linkiem do logowania wysłanym e-mailem.',
+    },
+    oidcFootnote:
+      'Każdy, kto ma tu konto, dostaje wiadomość, gdy zmienia się sposób logowania. Jeśli ta zmiana Cię zaskoczyła, zapytaj osobę zarządzającą tym serwerem Kept.',
+    smtp: {
+      subject: (sender) => `Kept wysyła teraz e-maile z adresu ${sender}`,
+      body: (sender) =>
+        `Osoba zarządzająca tym serwerem Kept zmieniła sposób wysyłania e-maili. Wiadomości z Kept przychodzą teraz z adresu ${sender}, tak jak ta.`,
+      footnote:
+        'Każdy, kto ma tu konto, dostaje wiadomość o takiej zmianie. Jeśli wiadomość rzekomo od Kept przyjdzie z innego adresu, nie klikaj zawartych w niej linków.',
+    },
+    ai: {
+      subject: (provider) => `Domyślny dostawca AI w Kept to teraz ${provider}`,
+      body: (provider) =>
+        `Osoba zarządzająca tym serwerem Kept zmieniła domyślnego dostawcę AI na ${provider}. Tam, gdzie Twoje lokalizacje korzystają z AI tego serwera, to, co wysyłasz do AI (zdjęcia, paragony i pytania), przetwarza teraz ${provider}.`,
+      action: 'Otwórz ustawienia AI',
+      footnote:
+        'W ustawieniach AI widać, z którego dostawcy korzysta każda z Twoich lokalizacji. Właściciel lokalizacji może tam wybrać innego.',
+    },
+    providers: { ...NAMES, openai_compatible: 'serwer zgodny z OpenAI' },
+  },
   uk: {
     oidcOn: {
       subject: (name) => `Вхід через ${name} змінено в Kept`,
@@ -269,6 +300,34 @@ const WORDS: Record<MailLocale, Words> = {
     },
     providers: { ...NAMES, openai_compatible: 'máy chủ tương thích với OpenAI' },
   },
+  zh: {
+    oidcOn: {
+      subject: (name) => `Kept 上的 ${name} 登录配置已变更`,
+      body: (name) =>
+        `运行此 Kept 的管理员更改了通过 ${name} 登录的配置。你的密码、通行密钥及邮件登录链接仍可照常使用。`,
+    },
+    oidcOff: {
+      subject: 'Kept 已关闭外部账号登录',
+      body: '运行此 Kept 的管理员已关闭外部账号登录。请使用密码、通行密钥或邮件登录链接进行登录。',
+    },
+    oidcFootnote:
+      '每当登录方式发生变更时，所有在此拥有账号的成员都会收到通知。如果出乎你的意料，请向运行此 Kept 的管理员确认。',
+    smtp: {
+      subject: (sender) => `Kept 现通过 ${sender} 发送邮件`,
+      body: (sender) =>
+        `运行此 Kept 的管理员更改了发信配置。正如本封邮件一样，今后系统邮件将由 ${sender} 发出。`,
+      footnote:
+        '每当发信地址发生变更时，所有在此拥有账号的成员都会收到通知。如果收到自称来自 Kept 但发件人不同的邮件，请勿点击其中的链接。',
+    },
+    ai: {
+      subject: (provider) => `Kept 的默认 AI 服务商现已改为 ${provider}`,
+      body: (provider) =>
+        `运行此 Kept 的管理员已将默认 AI 服务商更改为 ${provider}。凡使用此服务器默认 AI 的空间，你发送给 AI 的内容（照片、收据和提问）现将发往 ${provider}。`,
+      action: '打开 AI 设置',
+      footnote: 'AI 设置中列出了你每个空间所使用的服务商，空间所有者也可单独改选其他服务商。',
+    },
+    providers: { ...NAMES, openai_compatible: 'OpenAI 兼容服务端' },
+  },
 };
 
 function table(locale: MailLocale): TransparencyTable {
@@ -306,6 +365,8 @@ export const TRANSPARENCY_MESSAGES: Record<MailLocale, TransparencyTable> = {
   es: table('es'),
   fr: table('fr'),
   it: table('it'),
+  pl: table('pl'),
   uk: table('uk'),
   vi: table('vi'),
+  zh: table('zh'),
 };

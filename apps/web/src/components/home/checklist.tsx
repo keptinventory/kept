@@ -1,5 +1,5 @@
 /**
- * The Get-started checklist (D138, frame 01 · Home): computed by the
+ * The Get-started checklist (D138, frame 01, Home): computed by the
  * server from real state (`GET /home`), shown by Home outside the first-run state.
  *
  * - Over plain HTTP an instance admin's first step is "Put Kept on HTTPS" (D193). The server

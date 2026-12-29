@@ -1,10 +1,11 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { CSV_BOM, newId, RECOMMENDED, RECOMMENDED_PRICE, safeCsvCell } from '@kept/shared';
 import type { LightMyRequestResponse } from 'fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
+import { ownerTx } from '../../test/tenancy.js';
 import { createLocation, type Json, type Loc, ok, own, setDisplayName } from '../../test/things.js';
 import { fixedSecretKeys, keyringOf } from '../crypto/keyring.js';
 import type { Mail } from '../mail/mailer.js';
@@ -34,7 +35,8 @@ const keys = fixedSecretKeys(keyringOf({ version: 1, key: master.key, retired: n
 
 /** A marker in every key, searched for in every table afterwards: it must be nowhere. */
 const KEY_MARKER = 'KEYMARKER7f3a';
-const groqKey = (tail = 'Ab12') => `gsk_${KEY_MARKER}${randomBytes(6).toString('hex')}${tail}`;
+/** Digits only: random hex spells `bad` now and then, which the provider below refuses. */
+const groqKey = (tail = 'Ab12') => `gsk_${KEY_MARKER}${randomInt(1e11, 1e12)}${tail}`;
 
 /** The provider's list-models endpoint, as recorded shapes (models.ts's Groq and compatible
  * branches); a key containing `bad` is refused. Fixture values, not provider prices. */
@@ -59,12 +61,39 @@ const listing = {
   ],
 };
 const fetched: string[] = [];
+/** The next model listing waits here until released (holdListing). */
+let listingHold: { reached: () => void; release: Promise<void>; answer: object } | null = null;
+
+/** Holds the next model listing open: `reached` settles once the provider is being asked, and
+ * the listing answers (`answer`, else the fixture's) after `release()`. */
+function holdListing(answer: object = listing): { reached: Promise<void>; release: () => void } {
+  let reached = () => {};
+  let release = () => {};
+  const at = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  listingHold = {
+    reached,
+    release: new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+    answer,
+  };
+  return { reached: at, release };
+}
+
 const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = String(input instanceof Request ? input.url : input);
   fetched.push(url);
+  const hold = url.endsWith('/models') ? listingHold : null;
+  if (hold) {
+    listingHold = null;
+    hold.reached();
+    await hold.release;
+  }
   const auth = new Headers(init?.headers).get('authorization') ?? '';
   if (auth.includes('bad')) return new Response('{}', { status: 401 });
-  return new Response(JSON.stringify(listing), {
+  return new Response(JSON.stringify(hold?.answer ?? listing), {
     status: 200,
     headers: { 'content-type': 'application/json' },
   });
@@ -416,6 +445,44 @@ describe('keys: PUT /api/v1/ai/providers/:scope', () => {
     ok(await put(ibrahim, 'account', { models: { chat: 'openai/gpt-oss-120b' } }, now));
   });
 
+  it('waits as long as the provider is set to (#610): 80 s until changed, 10 s to 4 minutes, audited', async () => {
+    const current = await accountKey();
+    expect(current.waitSeconds).toBe(80);
+    for (const waitSeconds of [9, 241, 80.5, '120', null]) {
+      const res = await put(ibrahim, 'account', { waitSeconds }, current.rowVersion as number);
+      expect(res.statusCode, String(waitSeconds)).toBe(400);
+    }
+    const saved = ok(
+      await put(ibrahim, 'account', { waitSeconds: 200 }, current.rowVersion as number),
+    );
+    expect(saved).toMatchObject({ id: current.id, waitSeconds: 200, models: current.models });
+    expect((await accountKey()).waitSeconds).toBe(200);
+    expect((await auditRows('ai.provider_set')).at(-1)?.diff.wait_seconds).toMatchObject({
+      before: 80,
+      after: 200,
+    });
+    // Louis's photo in Home is paid by the account's key, which he can't read: the wait still
+    // reaches his call, through the resolve door.
+    const rt = await aiDeps().runtime({ userId: louis.userId, mfa: false });
+    const resolved = await rt.keys.resolve({
+      locationId: home.id,
+      userId: louis.userId,
+      task: 'extraction',
+    });
+    expect(resolved?.provider).toMatchObject({ id: current.id, waitSeconds: 200 });
+    // "Test connection" is the provider's manager's: the same wait.
+    const admin = await aiDeps().runtime({ userId: ibrahim.userId, mfa: false });
+    expect(
+      (await admin.keys.forProvider(current.id as string, 'extraction'))?.provider.waitSeconds,
+    ).toBe(200);
+    // Saving something else keeps it.
+    const kept = ok(
+      await put(ibrahim, 'account', { reasoning: 'low' }, saved.rowVersion as number),
+    );
+    expect(kept.waitSeconds).toBe(200);
+    ok(await put(ibrahim, 'account', { waitSeconds: 80 }, kept.rowVersion as number));
+  });
+
   it('checks a typed base URL against private addresses, unless the instance allows them', async () => {
     const body = {
       kind: 'openai_compatible',
@@ -442,6 +509,47 @@ describe('keys: PUT /api/v1/ai/providers/:scope', () => {
     } finally {
       await own(db, `DELETE FROM public.instance_settings WHERE key = 'ssrf_allow_private'`);
     }
+  });
+
+  it('never sends the saved key to another address or provider: it asks for it again (SEC-1c)', async () => {
+    const first = ok(
+      await put(alfred, 'me', {
+        kind: 'openai_compatible',
+        baseUrl: 'https://one.example/v1',
+        apiKey: 'a-compatible-key',
+      }),
+    );
+    const version = first.rowVersion as number;
+    const asked = fetched.length;
+    for (const body of [
+      { baseUrl: 'https://two.example/v1' },
+      { kind: 'groq' },
+      { kind: 'openai_compatible', baseUrl: 'https://two.example/v1' },
+    ]) {
+      const moved = await put(alfred, 'me', body, version);
+      expect(moved.statusCode).toBe(400);
+      expect(moved.json()).toMatchObject({
+        code: 'validation',
+        hint: expect.stringMatching(/key/),
+      });
+    }
+    expect(fetched).toHaveLength(asked);
+
+    // The same address, however it is typed, keeps the key; another one takes the key with it.
+    const same = ok(
+      await put(alfred, 'me', { baseUrl: 'https://one.example/v1/', label: 'Mine' }, version),
+    );
+    expect(same).toMatchObject({ baseUrl: 'https://one.example/v1', keyHint: '-key' });
+    const moved = ok(
+      await put(
+        alfred,
+        'me',
+        { baseUrl: 'https://two.example/v1', apiKey: 'a-compatible-two2' },
+        same.rowVersion as number,
+      ),
+    );
+    expect(moved).toMatchObject({ baseUrl: 'https://two.example/v1', keyHint: 'two2' });
+    gone(await call(t, `/api/v1/ai/providers/${moved.id}`, { as: alfred, method: 'DELETE' }));
   });
 
   // catalogue: DELETE /api/v1/ai/providers/:ref
@@ -581,6 +689,289 @@ describe('"Test connection" and the model list', () => {
       `UPDATE public.ai_providers SET models = jsonb_build_object('vision', $2::text, 'chat', 'openai/gpt-oss-120b') WHERE id = $1`,
       [key.id, RECOMMENDED.model],
     );
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// What the provider told us about itself is not an edit of the provider (#651)
+// ---------------------------------------------------------------------------------------------
+
+describe('a model listing or a connection test is not an edit of the provider (#651)', () => {
+  // The form opens with the provider's rowVersion and saves with it as If-Match. Listing the
+  // models and "Test connection" write model_list, model_list_at and capabilities meanwhile;
+  // that must leave the version alone (migration 0187), or Save answers 412.
+  let id: string;
+  const mine = async () =>
+    (ok(await call(t, '/api/v1/ai/providers', { as: talia })).providers as Json[]).find(
+      (p) => p.id === id,
+    ) as Json;
+
+  beforeAll(async () => {
+    await acknowledgeKit();
+    id = ok(await put(talia, 'me', { apiKey: groqKey('Vr51') })).id as string;
+  });
+
+  afterAll(async () => {
+    gone(await call(t, `/api/v1/ai/providers/${id}`, { as: talia, method: 'DELETE' }));
+  });
+
+  it("fetching the model list leaves the provider's version alone, so the open form still saves", async () => {
+    const v = (await mine()).rowVersion as number;
+    // The save emptied the short cache: this listing is live, and written to model_list.
+    const before = fetched.length;
+    ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(fetched.length).toBe(before + 1);
+    const listed = await mine();
+    const saved = ok(await put(talia, 'me', { reasoning: 'medium' }, v));
+    expect(listed.rowVersion).toBe(v);
+    expect(saved.rowVersion).toBe(v + 1);
+  });
+
+  it("testing the connection leaves the provider's version alone", async () => {
+    const v = (await mine()).rowVersion as number;
+    ok(await call(t, `/api/v1/ai/providers/${id}/test`, { as: talia, method: 'POST' }));
+    const tested = await mine();
+    // The test did write: the capabilities it settled are there.
+    expect(tested.capabilities).toEqual({ vision: true, structured: true });
+    const saved = ok(await put(talia, 'me', { reasoning: 'high' }, v));
+    expect(tested.rowVersion).toBe(v);
+    expect(saved.rowVersion).toBe(v + 1);
+  });
+
+  it('a real edit still bumps the version by one, and a stale If-Match is refused', async () => {
+    const v = (await mine()).rowVersion as number;
+    const edited = ok(await put(talia, 'me', { reasoning: 'low' }, v));
+    expect(edited.rowVersion).toBe(v + 1);
+    expect((await mine()).rowVersion).toBe(v + 1);
+    const stale = await put(talia, 'me', { reasoning: 'medium' }, v);
+    expect(stale.statusCode).toBe(412);
+    expect(stale.json()).toMatchObject({ code: 'precondition_failed' });
+  });
+
+  it('a save naming an unlisted model keeps the list a refresh wrote while it was saving', async () => {
+    const v = (await mine()).rowVersion as number;
+    // A refresh commits between the save's first read and its write: held open here, it writes
+    // model_list and model_list_at as GET .../models does, and the save waits on its row lock.
+    let commit = () => {};
+    const held = new Promise<void>((resolve) => {
+      commit = resolve;
+    });
+    let locked = (_pid: number) => {};
+    const holder = new Promise<number>((resolve) => {
+      locked = resolve;
+    });
+    const refreshed = {
+      id: 'vendor/refreshed-vision',
+      vision: true,
+      text: true,
+      embeddings: false,
+      visionSource: 'listing',
+    };
+    const refresh = ownerTx(db, async (c) => {
+      await c.query(
+        `UPDATE public.ai_providers SET model_list = model_list || $2::jsonb, model_list_at = now()
+          WHERE id = $1`,
+        [id, JSON.stringify([refreshed])],
+      );
+      locked((await c.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]?.pid ?? 0);
+      await held;
+    });
+    // If the refresh fails before it holds the lock, fail now with its error, not at the timeout.
+    const pid = await Promise.race([holder, refresh.then(() => Number.NaN)]);
+    // The form, opened at v, saves a model the listing doesn't name.
+    const saving = put(talia, 'me', { models: { chat: 'vendor/typed-chat' } }, v);
+    try {
+      await vi.waitFor(
+        async () => {
+          const [waiting] = await own<{ n: number }>(
+            db,
+            'SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1::int = ANY (pg_blocking_pids(pid))',
+            [pid],
+          );
+          expect(waiting?.n).toBe(1);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+    } finally {
+      commit();
+      await refresh;
+    }
+    const saved = ok(await saving);
+    expect(saved.rowVersion).toBe(v + 1);
+    const [row] = await own(db, 'SELECT model_list FROM public.ai_providers WHERE id = $1', [id]);
+    const stored = (row?.model_list ?? []) as Json[];
+    expect(stored.map((m) => m.id)).toEqual([
+      RECOMMENDED.model,
+      'openai/gpt-oss-120b',
+      'vendor/refreshed-vision',
+      'vendor/typed-chat',
+    ]);
+    expect(stored).toContainEqual(refreshed);
+    expect(stored).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-chat', typed: true }),
+    );
+  });
+
+  it("a model list fetched while a save and a Test commit keeps the typed model and the Test's vision", async () => {
+    // The picker's refresh asks the provider; the answer is held until the save and the Test
+    // below have committed, as a slow provider would.
+    const held = holdListing();
+    const listing = call(t, `/api/v1/ai/providers/${id}/models?refresh=1`, { as: talia });
+    await Promise.race([held.reached, listing.then((r) => expect.fail(r.body))]);
+    try {
+      // Meanwhile the form saves a photo model the provider doesn't list, and Test reads with it.
+      const v = (await mine()).rowVersion as number;
+      ok(await put(talia, 'me', { models: { vision: 'vendor/typed-vision' } }, v));
+      const tested = ok(
+        await call(t, `/api/v1/ai/providers/${id}/test`, { as: talia, method: 'POST' }),
+      );
+      expect(tested.model).toBe('vendor/typed-vision');
+    } finally {
+      held.release();
+    }
+    const out = ok(await listing);
+    const typed = {
+      id: 'vendor/typed-vision',
+      vision: true,
+      text: true,
+      embeddings: false,
+      visionSource: 'test',
+      typed: true,
+    };
+    const [row] = await own(db, 'SELECT model_list FROM public.ai_providers WHERE id = $1', [id]);
+    const stored = (row?.model_list ?? []) as Json[];
+    expect(stored.map((m) => m.id)).toEqual([
+      RECOMMENDED.model,
+      'openai/gpt-oss-120b',
+      'vendor/typed-chat',
+      'vendor/typed-vision',
+    ]);
+    expect(stored).toContainEqual(typed);
+    // The picker shows what was stored, and the chosen photo model is not "no longer offered".
+    expect(out.models).toContainEqual(expect.objectContaining({ ...typed, free: false }));
+    expect(out.chosenMissing).toEqual([]);
+  });
+
+  it('a Test clears the cached list, so the picker shows the vision it settled', async () => {
+    const v = (await mine()).rowVersion as number;
+    ok(await put(talia, 'me', { models: { vision: 'vendor/typed-vision-2' } }, v));
+    const first = ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(first.models).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-vision-2', vision: null }),
+    );
+    ok(await call(t, `/api/v1/ai/providers/${id}/test`, { as: talia, method: 'POST' }));
+    // Opened again within ten minutes: not the list cached before the Test.
+    const again = ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(again.models).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-vision-2', vision: true, visionSource: 'test' }),
+    );
+  });
+
+  it("a save that commits behind a model list's write leaves no cached list without its model", async () => {
+    const v = (await mine()).rowVersion as number;
+    // Audit rows wait on this lock: the listing's write holds the provider row while it waits,
+    // and the save, having started after the listing, queues behind that row lock.
+    let commit = () => {};
+    const held = new Promise<void>((resolve) => {
+      commit = resolve;
+    });
+    let locked = () => {};
+    const holder = new Promise<void>((resolve) => {
+      locked = resolve;
+    });
+    const blocker = ownerTx(db, async (c) => {
+      await c.query('LOCK TABLE public.audit_events IN SHARE MODE');
+      locked();
+      await held;
+    });
+    await Promise.race([holder, blocker]);
+    const waiting = (n: number) =>
+      vi.waitFor(
+        async () => {
+          const [w] = await own<{ n: number }>(
+            db,
+            'SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0',
+          );
+          expect(w?.n).toBe(n);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+    let listed: Promise<LightMyRequestResponse> | undefined;
+    let saving: Promise<LightMyRequestResponse> | undefined;
+    try {
+      listed = call(t, `/api/v1/ai/providers/${id}/models?refresh=1`, { as: talia });
+      await waiting(1);
+      saving = put(talia, 'me', { models: { chat: 'vendor/typed-behind' } }, v);
+      await waiting(2);
+    } finally {
+      commit();
+      await blocker;
+    }
+    ok(await listed);
+    ok(await saving);
+    // Opened again within ten minutes: the list shows the model the save typed.
+    const again = ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(again.models).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-behind', typed: true }),
+    );
+    expect(again.chosenMissing).toEqual([]);
+  });
+
+  /** Fetches the model list, held open while `change` commits; the held listing answers with
+   * a model only the old address or key would list. */
+  async function listedWhile(as: Person, providerId: string, change: () => Promise<unknown>) {
+    const held = holdListing({
+      object: 'list',
+      data: [{ ...listing.data[1], id: 'vendor/only-before-the-change' }],
+    });
+    const listed = call(t, `/api/v1/ai/providers/${providerId}/models?refresh=1`, { as });
+    await Promise.race([held.reached, listed.then((r) => expect.fail(r.body))]);
+    try {
+      await change();
+    } finally {
+      held.release();
+    }
+    const out = ok(await listed);
+    const [row] = await own<{ model_list: Json[]; model_list_at: Date }>(
+      db,
+      'SELECT model_list, model_list_at FROM public.ai_providers WHERE id = $1',
+      [providerId],
+    );
+    const ids = (row?.model_list ?? []).map((m) => m.id);
+    expect(ids).not.toContain('vendor/only-before-the-change');
+    // The picker is answered with the list the change stored, and when that was fetched.
+    expect((out.models as Json[]).map((m) => m.id)).toEqual(ids);
+    expect(out.fetchedAt).toBe(row?.model_list_at.toISOString());
+  }
+
+  it("a model list fetched while the key changes is not stored over the new key's list", async () => {
+    const v = (await mine()).rowVersion as number;
+    await listedWhile(talia, id, async () => ok(await put(talia, 'me', { apiKey: groqKey() }, v)));
+  });
+
+  it("a model list fetched while the base URL changes is not stored over the new address's list", async () => {
+    const bruces = (ok(await call(t, '/api/v1/ai/providers', { as: bruce })).providers as Json[])
+      .filter((p) => p.kind === 'openai_compatible')
+      .at(0) as Json;
+    expect(bruces.baseUrl).toBe('http://10.0.0.5:11434/v1');
+    await own(
+      db,
+      `INSERT INTO public.instance_settings (key, value) VALUES ('ssrf_allow_private', 'true')`,
+    );
+    try {
+      await listedWhile(bruce, bruces.id as string, async () =>
+        ok(
+          await put(
+            bruce,
+            'me',
+            { baseUrl: 'http://10.0.0.6:11434/v1', apiKey: 'ollama-local-key' },
+            bruces.rowVersion as number,
+          ),
+        ),
+      );
+    } finally {
+      await own(db, `DELETE FROM public.instance_settings WHERE key = 'ssrf_allow_private'`);
+    }
   });
 });
 
@@ -947,6 +1338,51 @@ describe('the price table', () => {
     );
     expect(costed?.cost_source).toBe('price_table_later');
     expect(costed?.cost_amount).not.toBeNull();
+  });
+
+  it('a save that types a model keeps when the list was fetched, so the prefill still proposes prices', async () => {
+    const mine = ok(await put(ibrahim, 'me', { apiKey: groqKey('Pf27') }));
+    const listedAt = async () =>
+      (
+        await own<{ model_list: Json[] | null; model_list_at: Date | null }>(
+          db,
+          'SELECT model_list, model_list_at FROM public.ai_providers WHERE id = $1',
+          [mine.id],
+        )
+      )[0];
+    const fetchedAt = (await listedAt())?.model_list_at;
+    expect(fetchedAt).toBeInstanceOf(Date);
+    const before = fetched.length;
+    // A chat model the listing doesn't name, typed in the form: no new listing is asked for.
+    ok(
+      await put(
+        ibrahim,
+        'me',
+        { models: { chat: 'vendor/typed-chat' } },
+        mine.rowVersion as number,
+      ),
+    );
+    expect(fetched.length).toBe(before);
+    const after = await listedAt();
+    expect(after?.model_list).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-chat', typed: true }),
+    );
+    expect(after?.model_list_at).toEqual(fetchedAt);
+    const out = ok(
+      await call(t, '/api/v1/admin/ai/prices/prefill', {
+        as: ibrahim,
+        body: { providerId: mine.id },
+      }),
+    );
+    expect(out.prices).toEqual([
+      expect.objectContaining({
+        model: RECOMMENDED.model,
+        inputPerMtok: '0.1',
+        outputPerMtok: '0.3',
+        listingFetchedAt: fetchedAt?.toISOString(),
+      }),
+    ]);
+    gone(await call(t, `/api/v1/ai/providers/${mine.id}`, { as: ibrahim, method: 'DELETE' }));
   });
 });
 

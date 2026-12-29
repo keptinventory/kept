@@ -167,7 +167,8 @@ test('an edit that meets another person’s edit opens the conflict sheet', asyn
   expect(patched.ok()).toBe(true);
   await alfred.close();
 
-  await form.getByRole('button', { name: 'Save' }).click();
+  // Exact: the form also has Save and next when the place holds another thing (#550).
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: /Alfred changed this since you opened it/ });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText('IBRAHIM-2M')).toBeVisible();

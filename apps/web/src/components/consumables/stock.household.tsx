@@ -15,10 +15,10 @@
  *
  * Offline, Adjust is disabled with "Needs a connection".
  */
-import { STOCK_MIN_MAX } from '@kept/shared';
+import { AmountError, STOCK_MIN_MAX } from '@kept/shared';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { inventoryKeys, useThing, useType } from '@/api/inventory/queries';
 import type { ThingRow } from '@/api/inventory/types';
 import { portabilityApi, portabilityKeys, useStockRule } from '@/api/portability/queries';
@@ -27,19 +27,31 @@ import { AlertIcon } from '@/components/icons';
 import { LoadingRows, Notice, Pill, Section, useErrorText } from '@/components/page';
 import { Sheet } from '@/components/places/sheet';
 import { useThingCtx } from '@/components/things/context';
-import { westernNumber } from '@/components/things/form-model';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { TextField } from '@/components/ui/text-field';
+import { readAmount } from '@/lib/amount';
 import { isolate } from '@/lib/bidi';
 import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 
-/** A count or a minimum as typed: Western or Eastern digits, `.` or `٫`, at most 3 decimals. */
-export function parseAmount(s: string): number | null {
-  const w = westernNumber(s);
-  if (!/^\d+(\.\d{1,3})?$/.test(w)) return null;
-  return Number(w);
+/**
+ * A count or a minimum as typed, read the way the reader's language and region write numbers (as
+ * every amount field is, #474): Western or Eastern digits, `.`, `٫` or the region's decimal comma,
+ * at most 3 decimals, 0 or more. Where the comma is the decimal mark, "1,125" is one and a bit,
+ * never 1125. `locale` is the reader's `numberLocale`; left out, this device's.
+ */
+export function parseAmount(s: string, locale?: string): number | null {
+  let canonical: string;
+  try {
+    canonical = readAmount(s, locale);
+  } catch (e) {
+    if (e instanceof AmountError) return null;
+    throw e;
+  }
+  if (!/^\d+(\.\d{1,3})?$/.test(canonical)) return null;
+  return Number(canonical);
 }
 
 /** Every list and count a stock write can change. */
@@ -132,19 +144,25 @@ function AdjustFields({
   onDone: () => void;
 }) {
   const { t } = useLingui();
-  const fmt = useFormat();
+  const { locale, digits, region } = usePrefs();
   const online = useOnline();
   const errorText = useErrorText();
   const offerUndo = useOfferUndo();
   const invalidate = useInvalidateStock();
-  // Shown in the reader's digits; parsed from either (D172). No grouping: it's typed over.
-  const show = (n: number) => fmt.num(n).replace(/[,٬\s]/g, '');
+  // Shown as `fmt.num` shows it, in the reader's digits and decimal mark, and read back by the
+  // same locale (D172, #474). No grouping: it's typed over. Stripping the grouping marks from
+  // `fmt.num` dropped a decimal comma too, so 2,5 showed and saved as 25; and a reading that
+  // guesses at the comma took 1,125 for 1125.
+  const numbers = numberLocale(locale, digits, region);
+  const typed = useMemo(() => new Intl.NumberFormat(numbers, { useGrouping: false }), [numbers]);
+  const show = (n: number) => typed.format(n);
+  const parse = (text: string) => parseAmount(text, numbers);
   const [count, setCount] = useState(show(quantity));
   const [min, setMin] = useState(rule ? show(rule.minQuantity) : '');
   const [errors, setErrors] = useState<{ count?: string; min?: string }>({});
   const [busy, setBusy] = useState(false);
 
-  const parsedCount = parseAmount(count);
+  const parsedCount = parse(count);
   const step = (by: number) => {
     const next = Math.max(0, (parsedCount ?? quantity) + by);
     setCount(show(next));
@@ -152,9 +170,9 @@ function AdjustFields({
   };
 
   const save = async () => {
-    const nextCount = parseAmount(count);
+    const nextCount = parse(count);
     const minText = min.trim();
-    const nextMin = minText === '' ? null : parseAmount(minText);
+    const nextMin = minText === '' ? null : parse(minText);
     const next: typeof errors = {};
     if (nextCount === null) next.count = t`A number, 0 or more.`;
     if (minText !== '' && (nextMin === null || nextMin <= 0 || nextMin > STOCK_MIN_MAX))
@@ -258,7 +276,7 @@ function AdjustFields({
   );
 }
 
-/** "12 left · keep at least 16", in the reader's digits. */
+/** "12 left, keep at least 16", in the reader's digits. */
 export function StockLine({ quantity, min }: { quantity: number; min: number | null }) {
   const fmt = useFormat();
   const minText = min === null ? null : fmt.num(min);

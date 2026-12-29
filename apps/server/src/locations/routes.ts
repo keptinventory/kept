@@ -48,6 +48,11 @@ const Position = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
 });
+/** #393: an icon reference from the set types use (the CHECK on locations.icon agrees). */
+const Icon = z
+  .string()
+  .max(80)
+  .regex(/^(lucide|tabler|kept):[a-z0-9-]+$/);
 const CreatableKind = z.enum(
   LOCATION_KINDS.filter((k) => k !== 'personal') as [string, ...string[]],
 );
@@ -68,6 +73,8 @@ const PatchBody = z
   .object({
     name: Name,
     kind: CreatableKind,
+    /** #393: an icon from the set types use; null goes back to the kind's icon. */
+    icon: Icon.nullable(),
     timezone: TimeZone,
     currency: Currency,
     languages: z.array(z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/)).max(10),
@@ -96,6 +103,7 @@ const DeletedView = z.object({
   id: z.uuid(),
   name: z.string(),
   kind: LocationKind,
+  icon: z.string().nullable(),
   deletedAt: Iso,
   purgeAfter: Iso,
 });
@@ -194,6 +202,7 @@ export async function locationRoutes(
           id: string;
           name: string;
           kind: z.infer<typeof LocationKind>;
+          icon: string | null;
           deleted_at: Date;
           purge_after: Date;
           deleted_at_text: string;
@@ -213,6 +222,7 @@ export async function locationRoutes(
           id: r.id,
           name: r.name,
           kind: r.kind,
+          icon: r.icon,
           deletedAt: r.deleted_at.toISOString(),
           purgeAfter: r.purge_after.toISOString(),
         })),
@@ -267,6 +277,7 @@ export async function locationRoutes(
         const columns: Record<string, string> = {
           name: 'name',
           kind: 'kind',
+          icon: 'icon',
           timezone: 'timezone',
           currency: 'currency',
           languages: 'languages',

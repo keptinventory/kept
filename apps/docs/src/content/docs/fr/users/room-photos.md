@@ -1,9 +1,9 @@
 ---
 title: Photos de pièce
-description: Photographiez une pièce, un placard ou une étagère, et Kept répertorie ce qu'il contient en tant que brouillons dans la Boîte de réception, chacun avec sa propre image, en ignorant ce que Kept possède déjà.
+description: Photographiez une pièce, un placard ou une étagère, et Kept répertorie ce qu'il contient en tant que brouillons dans la Réception, chacun avec sa propre image, en ignorant ce que Kept possède déjà.
 ---
 
-**Pièce** est un mode de capture permettant de remplir Kept rapidement : prenez jusqu'à cinq photos d'une pièce, d'un placard ou d'une étagère, et l'IA liste chaque objet qu'elle voit. Kept fusionne le même objet vu sur deux photos, omet ce qui est déjà présent dans Kept, et place le reste dans la Boîte de réception sous forme de brouillons déjà associés à cette pièce, chacun avec son propre découpage issu de la photo.
+**Pièce** est un mode de capture permettant de remplir Kept rapidement : prenez jusqu'à cinq photos d'une pièce, d'un placard ou d'une étagère, et l'IA liste chaque objet qu'elle voit. Kept fusionne le même objet vu sur deux photos, omet ce qui est déjà présent dans Kept, et place le reste dans la Réception sous forme de brouillons déjà associés à cette pièce, chacun avec son propre découpage issu de la photo.
 
 ## Avant de commencer
 
@@ -25,7 +25,7 @@ Kept lit les étiquettes présentes sur les photos sur le téléphone avant leur
 
 ## Examinez la pièce
 
-La Boîte de réception affiche une seule carte **Pièce** en tête du lot de captures, avec les brouillons qu'elle a créés dessous :
+La Réception affiche une seule carte **Pièce** en tête du lot de captures, avec les brouillons qu'elle a créés dessous :
 
 - **Nouveaux objets** : chacun sous forme de brouillon dans la pièce, avec sa propre image, nom, marque, modèle et couleur remplis là où la photo les montrait. Acceptez, modifiez ou rejetez-les comme tout autre brouillon, ou utilisez **Accepter les noms** pour l'ensemble du lot. Un brouillon ressemblant à un objet déjà possédé est signalé comme doublon probable.
 - **Meubles de rangement** (étagères, bibliothèques, armoires, penderies, commodes) : **Ajouter comme lieu** transforme chacun en emplacement intérieur à la pièce, permettant d'y placer des objets. Les autres meubles (un canapé, un lit, une table) restent des brouillons comme tout autre objet.
@@ -34,7 +34,7 @@ La Boîte de réception affiche une seule carte **Pièce** en tête du lot de ca
 
 Les personnes, les animaux et la pièce elle-même (murs, sols, fenêtres, portes, équipements) ne sont jamais listés, et aucune image n'est jamais découpée d'une personne.
 
-**Terminé** ferme la carte. **Rejeter** supprime les photos. Lorsqu'aucune photo ne peut être lue, **Réessayer** les relit.
+**Terminé** ferme la carte. **Rejeter** supprime les photos. Lorsqu'aucune photo ne peut être lue, **Réessayer** les relit. Avant **Terminé**, **Garder en couverture** sur une photo la garde sur la pièce (ou la boîte) comme couverture, même là où les photos complètes sont supprimées. Là où le lieu supprime les photos de pièce, seuls les propriétaires et administrateurs peuvent en garder une.
 
 ### Sur la carte
 
@@ -42,14 +42,14 @@ Lorsque la pièce est dessinée sur la [carte du lieu](/fr/users/location-map/),
 
 ## Quel est le coût
 
-Chaque photo correspond à une lecture IA, et une capture de plusieurs photos ajoute un appel texte court supplémentaire qui fusionne ce que les photos ont en commun. Avant d'envoyer, le plateau montre une borne supérieure, telle que *« Environ 3 photos, jusqu'à ~31 000 jetons, Groq »* : la photo, les instructions et la plus longue réponse autorisée par Kept, pour chaque photo ; une réponse plus courte coûte moins cher. Un modèle qui réfléchit avant de répondre facture sa réflexion en supplément.
+Chaque photo correspond à une lecture IA, et une capture de plusieurs photos ajoute un appel texte court supplémentaire qui fusionne ce que les photos ont en commun. Avant d'envoyer, le plateau montre une borne supérieure, telle que *« Environ 3 photos, jusqu'à ~38 000 jetons, Groq »* : la photo, les instructions et la plus longue réponse autorisée par Kept, pour chaque photo ; une réponse plus courte coûte moins cher. Un modèle qui réfléchit avant de répondre facture sa réflexion en supplément.
 
 La lecture des pièces compte dans les mêmes budgets et plafonds que les autres lectures de photos. Lorsque le plafond est atteint, la carte indique *« En attente du budget IA »*, et les photos sont lues lorsque l'IA reprend. Chaque appel apparaît dans **Utilisation de l’IA** sous **Photo de pièce** ou **Photos de pièce fusionnées**.
 
 ## Confidentialité
 
-- Ce que reçoit le fournisseur est identique à toute capture : une copie de chaque photo avec les données de localisation et d'appareil supprimées, ainsi que les instructions fixes.
-- **Les photos complètes de la pièce sont supprimées lorsque vous fermez la carte de la pièce** (Terminé ou Rejeter). Chaque brouillon ne conserve que son propre découpage.
+- Ce que reçoit le fournisseur est identique à toute capture : une copie de chaque photo avec les données de localisation et d'appareil supprimées, les instructions fixes, les langues de votre lieu et les noms de vos types.
+- **Les photos complètes de la pièce sont supprimées lorsque vous fermez la carte de la pièce** (Terminé ou Rejeter), sauf celle gardée en couverture. Chaque brouillon ne conserve que son propre découpage.
 - **Pendant que la carte de la pièce est ouverte, ses photos sont privées aux personnes qui l'examinent** : propriétaires, administrateurs et membres du lieu. Les spectateurs ne les voient pas sur la page de la pièce ou de la boîte, dans la recherche ou sur leur téléphone, et ni un jeton API en lecture seule, une connexion MCP en lecture seule ni un lien de partage ne peuvent y accéder. Tant qu'elle est en cours d'examen, une photo de pièce ne devient jamais la photo de couverture d'une boîte.
 - Pour conserver les photos complètes à la place, un propriétaire ou un administrateur active **Garder les photos de pièce après la revue** dans **Paramètres du lieu → Général**. Après **Terminé**, elles restent sur la page de la pièce comme des photos ordinaires, visibles par tous ceux qui voient le lieu.
 

@@ -70,6 +70,9 @@ export type MapNodeView = {
   compartments?: MapCompartment[];
   /** A rack (#373): its units and the gear mounted in it. Missing from a server before 1.14.7. */
   rack?: MapRack | null;
+  /** #484: a thing's real outside in millimetres, drawn at that size; null for a place or a thing
+   * with none, missing from a server before 1.14.9. */
+  size?: { w: number; d: number; h: number } | null;
 };
 
 /** A rack on the map (#373): each piece of gear at its unit, counted from the bottom. */

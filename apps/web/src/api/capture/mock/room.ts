@@ -230,7 +230,14 @@ export function roomRoutes(state: MockState): MockRoute[] {
       }
       return {};
     }),
-    act(p.inboxRoomDone, (item) => {
+    act(p.inboxRoomDone, (item, body) => {
+      // #435: a cover must be one of the card's photos, as on the server.
+      if (body.cover !== undefined && !item.room.photos.some((x) => x.attachmentId === body.cover))
+        return err(400, 'validation', 'Check cover: choose one of the photos on this card.');
+      // D396: where room photos are deleted, only owners and admins keep one as the cover.
+      const role = state.locations.find((l) => l.id === item.locationId)?.role;
+      if (body.cover !== undefined && !item.room.keepPhotos && role !== 'owner' && role !== 'admin')
+        return forbidden();
       item.resolvedAt = now();
       item.resolution = 'accepted';
       return { photosKept: item.room.keepPhotos };

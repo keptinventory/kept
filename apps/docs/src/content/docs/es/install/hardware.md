@@ -66,7 +66,7 @@ puede encajar como las filas de 1 GB; espérala más lenta. Ningún lanzamiento 
 - **IA local con Ollama.** Un modelo en la misma máquina comparte su memoria con Kept y necesita mucho más
   de lo que necesita Kept; consulta [Ollama](/es/admin/ollama/).
 - **Disco.** La base de datos es pequeña; los archivos son lo que crece. Deja espacio para copias de seguridad en otro disco, y
-  Administración → Estado avisa, y se alerta a los administradores, cuando un disco supera el 85 % de llenado.
+  Administrador → Estado avisa, y se alerta a los administradores, cuando un disco supera el 85 % de llenado.
 
 ## Postgres
 

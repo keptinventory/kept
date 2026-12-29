@@ -4,7 +4,7 @@
  * says where a piece sits. Against the mock server, which runs the same rules (packages/shared
  * racks.ts).
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { StoredPlace, StoredThing } from '@/api/inventory/mock/db';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
@@ -43,6 +43,7 @@ function withRack(numbering: 'bottom' | 'top' = 'bottom') {
     trashBatchId: null,
     deletedBy: null,
     rackLayout: { kind: 'rack', units: 12, width: 19, numbering, mount: 'wall' },
+    ownCodes: ['WALL1'],
   });
   const base = state.inventory.things.find((x) => x.id === INV_IDS.thing.tv) as StoredThing;
   const gear = (over: Partial<StoredThing>): StoredThing => ({
@@ -65,10 +66,18 @@ function withRack(numbering: 'bottom' | 'top' = 'bottom') {
   return state;
 }
 
+/** Each row of the elevation: its units and what is there (not its buttons). */
 const rows = () =>
   within(screen.getByRole('list', { name: 'Rack' }))
     .getAllByRole('listitem')
-    .map((li) => plainText(li.textContent ?? ''));
+    .map((li) =>
+      plainText(
+        Array.from(li.firstElementChild?.children ?? [])
+          .slice(0, 2)
+          .map((c) => c.textContent)
+          .join(''),
+      ),
+    );
 
 describe('making a rack', () => {
   it('makes a rack from Furniture with compartments, in units, with no compartments', async () => {
@@ -109,7 +118,7 @@ describe('a rack', () => {
     await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
     await findHeading('Wall rack');
     expect(await screen.findByText('12 units, U1 at the bottom')).toBeVisible();
-    expect(rows()).toEqual(['U12Empty', 'U11SwitchChange', 'U1–U10Empty']);
+    expect(rows()).toEqual(['U12Empty', 'U11Switch', 'U1–U10Empty']);
     expect(screen.getByText('Not placed yet')).toBeVisible();
   });
 
@@ -149,9 +158,9 @@ describe('a rack', () => {
     await waitFor(() =>
       expect(rows()).toEqual([
         'U12Empty',
-        'U11SwitchChange',
+        'U11Switch',
         'U7–U10Empty',
-        'U5–U6Mini PCHalf depthChange',
+        'U5–U6Mini PCHalf depth',
         'U1–U4Empty',
       ]),
     );
@@ -271,5 +280,268 @@ describe('a rack numbered from the top', () => {
     expect(mock.lastCall('PATCH', p.thing(MINI_PC))?.body).toMatchObject({
       rackAt: { u: 5 },
     });
+  });
+});
+
+/** The row of the elevation whose text includes `text`. */
+const rowWith = (text: string) =>
+  within(screen.getByRole('list', { name: 'Rack' }))
+    .getAllByRole('listitem')
+    .find((li) => plainText(li.textContent ?? '').includes(text)) as HTMLElement;
+
+const stored = (mock: { state: { inventory: { things: StoredThing[] } } }, id: string) =>
+  mock.state.inventory.things.find((x) => x.id === id) as StoredThing;
+
+describe('moving gear (#484)', () => {
+  it('moves a piece with the keyboard, saying each step, and puts it down on Enter', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    const move = await screen.findByRole('button', { name: 'Move Switch' });
+    move.focus();
+    await user.keyboard('{Enter}');
+    const status = () =>
+      screen.getByText(
+        (_, el) => el?.getAttribute('role') === 'status' && !!el.textContent?.startsWith('U'),
+      );
+    const picked = screen.getByRole('button', { name: 'Put Switch down here' });
+    expect(picked).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(plainText(status().textContent ?? '')).toBe('U9, full depth');
+    // Nothing is saved while it is moved.
+    expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeUndefined();
+    expect(rows()).toEqual(['U10–U12Empty', 'U9Switch', 'U1–U8Empty']);
+    await user.keyboard('{Enter}');
+    expect(await within(region()).findByText(said('Moved Switch to U9'))).toBeVisible();
+    expect(mock.lastCall('PATCH', p.thing(SWITCH))?.body).toEqual({
+      rackAt: { u: 9, face: 'front', full: true },
+    });
+    expect(stored(mock, SWITCH).rackAt?.u).toBe(9);
+  });
+
+  it('puts it back on Escape, and stops at the top', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    (await screen.findByRole('button', { name: 'Move Switch' })).focus();
+    await user.keyboard('{Enter}{ArrowUp}{ArrowUp}');
+    expect(screen.getByText('It is as high as it goes.')).toBeInTheDocument();
+    expect(rows()).toEqual(['U12Switch', 'U1–U11Empty']);
+    await user.keyboard('{Escape}');
+    expect(screen.getByText('Put back at U11.')).toBeInTheDocument();
+    expect(rows()).toEqual(['U12Empty', 'U11Switch', 'U1–U10Empty']);
+    expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeUndefined();
+  });
+
+  it('puts a picked-up piece back when the focus leaves it, and says so', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    (await screen.findByRole('button', { name: 'Move Switch' })).focus();
+    await user.keyboard('{Enter}{ArrowDown}');
+    expect(rows()).toEqual(['U11–U12Empty', 'U10Switch', 'U1–U9Empty']);
+    // The row moved, and the piece kept the focus.
+    expect(screen.getByRole('button', { name: 'Put Switch down here' })).toHaveFocus();
+    await user.tab();
+    expect(await screen.findByText('Put back at U11.')).toBeInTheDocument();
+    expect(rows()).toEqual(['U12Empty', 'U11Switch', 'U1–U10Empty']);
+    expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeUndefined();
+  });
+
+  it('steps past other gear to the next spot it fits', async () => {
+    const state = withRack();
+    const pc = state.inventory.things.find((x) => x.id === MINI_PC) as StoredThing;
+    pc.rackAt = { rackId: RACK, u: 9, face: 'front', full: true };
+    const { user } = await renderApp(`/p/${RACK}`, { state, digits: 'western' });
+    await findHeading('Wall rack');
+    (await screen.findByRole('button', { name: 'Move Switch' })).focus();
+    await user.keyboard('{Enter}{ArrowDown}');
+    // The mini PC takes U9–U10: the switch goes to U8.
+    expect(rows()).toEqual(['U11–U12Empty', 'U9–U10Mini PC', 'U8Switch', 'U1–U7Empty']);
+  });
+
+  it('drags a piece onto free units, and refuses a drop on other gear', async () => {
+    const state = withRack();
+    const pc = state.inventory.things.find((x) => x.id === MINI_PC) as StoredThing;
+    pc.rackAt = { rackId: RACK, u: 1, face: 'front', full: true };
+    const { mock } = await renderApp(`/p/${RACK}`, { state, digits: 'western' });
+    await findHeading('Wall rack');
+    await screen.findByRole('button', { name: 'Move Switch' });
+    const data = { setData: () => {}, getData: () => SWITCH };
+    fireEvent.dragStart(rowWith('Switch'), { dataTransfer: data });
+    fireEvent.dragOver(rowWith('Mini PC'), { dataTransfer: data });
+    fireEvent.drop(rowWith('Mini PC'), { dataTransfer: data });
+    // Said under the row, and aloud.
+    expect(
+      await within(rowWith('Mini PC')).findByText(
+        (t) => plainText(t) === 'U1 is taken by Mini PC at the front.',
+      ),
+    ).toBeVisible();
+    expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeUndefined();
+    // The run U3–U10: dropped at its top edge, the switch goes to U10.
+    fireEvent.dragStart(rowWith('Switch'), { dataTransfer: data });
+    fireEvent.dragOver(rowWith('U3–U10'), { dataTransfer: data });
+    fireEvent.drop(rowWith('U3–U10'), { dataTransfer: data });
+    await waitFor(() => expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeDefined());
+    expect(await within(region()).findByText(said('Moved Switch to U10'))).toBeVisible();
+    expect(stored(mock, SWITCH).rackAt?.u).toBe(10);
+  });
+
+  it('offers no moving to a viewer', async () => {
+    const state = withRack();
+    const loc = state.locations.find(
+      (l) => l.id === state.inventory.places.find((x) => x.id === RACK)?.locationId,
+    );
+    if (loc) loc.role = 'viewer';
+    await renderApp(`/p/${RACK}`, { state, digits: 'western' });
+    await findHeading('Wall rack');
+    await screen.findByText('12 units, U1 at the bottom');
+    expect(screen.queryByRole('button', { name: /Move|Put something|Change rack/ })).toBeNull();
+  });
+});
+
+describe('putting something on free units (#484)', () => {
+  it('places a thing already in the rack at the units asked on', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    await user.click(await screen.findByRole('button', { name: 'Put something in U1–U10' }));
+    const put = await screen.findByRole('dialog', { name: 'Put something in U1–U10' });
+    await user.type(within(put).getByRole('searchbox', { name: 'Find a thing' }), 'Mini');
+    await user.click(await within(put).findByRole('button', { name: /Mini PC/ }));
+    const sheet = await screen.findByRole('dialog', { name: /Mini PC.*in.*Wall rack/ });
+    // 2U, its top at the top of the run.
+    expect(within(sheet).getByRole('textbox', { name: 'Starts at' })).toHaveValue('9');
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    expect(await within(region()).findByText(said('Placed Mini PC'))).toBeVisible();
+    expect(stored(mock, MINI_PC).rackAt).toMatchObject({ u: 9, face: 'front' });
+    expect(mock.lastCall('POST', p.move)).toBeUndefined();
+  });
+
+  it('moves a thing from elsewhere in when its position is saved, one Undo for both', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    const tv = stored(mock, INV_IDS.thing.tv);
+    await user.click(await screen.findByRole('button', { name: 'Put something in U12' }));
+    const put = await screen.findByRole('dialog', { name: 'Put something in U12' });
+    await user.type(within(put).getByRole('searchbox', { name: 'Find a thing' }), tv.name ?? '');
+    await user.click(await within(put).findByRole('button', { name: new RegExp(tv.name ?? '') }));
+    const sheet = await screen.findByRole('dialog', { name: /in.*Wall rack/ });
+    expect(within(sheet).getByRole('textbox', { name: 'Starts at' })).toHaveValue('12');
+    // Nothing moves until Save.
+    expect(stored(mock, tv.id).placeId).not.toBe(RACK);
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await within(region()).findByText(said(`Placed ${tv.name}`));
+    expect(mock.lastCall('POST', p.move)?.body).toEqual({
+      thingIds: [tv.id],
+      to: { placeId: RACK },
+    });
+    expect(stored(mock, tv.id)).toMatchObject({
+      placeId: RACK,
+      rackAt: { rackId: RACK, u: 12 },
+    });
+  });
+
+  it('takes the move back when the unit is refused after a thing moved in', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    const tv = stored(mock, INV_IDS.thing.tv);
+    const was = tv.placeId;
+    await user.click(await screen.findByRole('button', { name: 'Put something in U12' }));
+    const put = await screen.findByRole('dialog', { name: 'Put something in U12' });
+    await user.type(within(put).getByRole('searchbox', { name: 'Find a thing' }), tv.name ?? '');
+    await user.click(await within(put).findByRole('button', { name: new RegExp(tv.name ?? '') }));
+    const sheet = await screen.findByRole('dialog', { name: /in.*Wall rack/ });
+    // Someone puts the switch at U12 before this sheet saves.
+    stored(mock, SWITCH).rackAt = { rackId: RACK, u: 12, face: 'front', full: true };
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(sheet).findByText(
+        (t) => plainText(t) === 'U12 is taken by Switch at the front.',
+      ),
+    ).toBeVisible();
+    await waitFor(() => expect(stored(mock, tv.id).placeId).toBe(was));
+    expect(stored(mock, tv.id).rackAt ?? null).toBeNull();
+  });
+
+  it('adds a new thing at the units asked on', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    await user.click(await screen.findByRole('button', { name: 'Put something in U12' }));
+    const put = await screen.findByRole('dialog', { name: 'Put something in U12' });
+    await user.type(
+      within(put).getByRole('textbox', { name: 'Or add a new thing' }),
+      'Patch panel',
+    );
+    await user.click(within(put).getByRole('button', { name: 'Add it here' }));
+    const sheet = await screen.findByRole('dialog', { name: /Patch panel.*in.*Wall rack/ });
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await within(region()).findByText(said('Placed Patch panel'));
+    const made = mock.state.inventory.things.find((x) => x.name === 'Patch panel');
+    expect(made).toMatchObject({ placeId: RACK, rackAt: { u: 12 } });
+  });
+});
+
+describe('changing a rack after it is made (#484)', () => {
+  it('refuses fewer units below its gear, then renumbers it, gear left where it is', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    await user.click(await screen.findByRole('button', { name: 'Change rack' }));
+    const sheet = await screen.findByRole('dialog', { name: /Change.*Wall rack/ });
+    const units = within(sheet).getByRole('textbox', { name: 'Units' });
+    await user.clear(units);
+    await user.type(units, '10');
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(sheet).findByText(
+        (t) => plainText(t) === 'Switch is above U10: move it lower first.',
+      ),
+    ).toBeVisible();
+    await user.clear(units);
+    await user.type(units, '20');
+    await user.click(within(sheet).getByRole('radio', { name: 'The top' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    expect(await within(region()).findByText(said('Changed Wall rack'))).toBeVisible();
+    expect(await screen.findByText('20 units, U1 at the top')).toBeVisible();
+    const rack = mock.state.inventory.places.find((x) => x.id === RACK) as StoredPlace;
+    expect(rack.rackLayout).toMatchObject({ units: 20, numbering: 'top' });
+    // Stored from the bottom, U11 of 20 is U10 from the top.
+    expect(stored(mock, SWITCH).rackAt?.u).toBe(11);
+    await waitFor(() => expect(rows()).toContain('U10Switch'));
+  });
+
+  it('sets up a place drawn as a rack shape as a rack', async () => {
+    const state = withRack();
+    const rack = state.inventory.places.find((x) => x.id === RACK) as StoredPlace;
+    delete rack.rackLayout;
+    rack.mapModel = 'rack_wall_6u';
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state, digits: 'western' });
+    await findHeading('Wall rack');
+    await user.click(await screen.findByRole('button', { name: 'Set up as a rack' }));
+    const sheet = await screen.findByRole('dialog', { name: /Set up.*Wall rack.*as a rack/ });
+    expect(within(sheet).getByRole('textbox', { name: 'Units' })).toHaveValue('6');
+    await user.click(within(sheet).getByRole('button', { name: 'Set up' }));
+    expect(await screen.findByText('6 units, U1 at the bottom')).toBeVisible();
+    expect(mock.lastCall('PATCH', p.place(RACK))?.body).toEqual({
+      rack: { units: 6, numbering: 'bottom' },
+    });
+    expect(
+      (mock.state.inventory.places.find((x) => x.id === RACK) as StoredPlace).rackLayout,
+    ).toMatchObject({ units: 6, mount: 'wall' });
+  });
+});
+
+describe('unit addresses (#484)', () => {
+  it('opens the gear in a unit from its address', async () => {
+    await renderApp('/l/WALL1-U11', { state: withRack(), digits: 'western' });
+    await findHeading('Switch');
+  });
+
+  it('opens the rack at a free unit, marked', async () => {
+    await renderApp('/l/wall1-u3', { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    await waitFor(() => expect(rowWith('U1–U10')).toHaveAttribute('aria-current', 'location'));
+  });
+
+  it('finds the rack at that unit in a search', async () => {
+    await renderApp('/search?q=WALL1-U3', { state: withRack(), digits: 'western' });
+    const link = await screen.findByRole('link', { name: /Wall rack.*U3/ });
+    expect(link.getAttribute('href')).toMatch(new RegExp(`/p/${RACK}\\?u=3$`));
   });
 });

@@ -30,7 +30,8 @@ import { registerFuelUndo } from './undo.js';
 //                                         → 201 {entry, reading?: {id, state, reason?}, undo};
 //        400 `fuel_needs_meter`; 409 `conflict` with `reason` and the neighbour when the odometer
 //        runs backwards, nothing written                                  fuel.create, undoable
-// PATCH  /api/v1/fuel/:id (If-Match) the POST's fields but `id` → FuelRow  fuel.update, undoable
+// PATCH  /api/v1/fuel/:id (If-Match) the POST's fields but `id`; `cost`, `vendor` and `note` may
+//        be null, to clear them            → FuelRow                      fuel.update, undoable
 // DELETE /api/v1/fuel/:id (If-Match)       → {undo}; its reading goes with it
 //                                                                          fuel.delete, undoable
 // GET    /api/v1/things/:id/fuel/summary?window=5&months=6 → FuelSummary
@@ -80,7 +81,7 @@ const UpdateBody = z.strictObject({
   currency: Currency.optional(),
   isFull: z.boolean().optional(),
   missedBefore: z.boolean().optional(),
-  vendor: Station.optional(),
+  vendor: Station.nullable().optional(),
   reading: Reading.optional(),
   receiptFileId: Id.optional(),
   note: Note.nullable().optional(),
@@ -117,6 +118,7 @@ export const FuelRowSchema = z.object({
   vendor: z.object({ id: Id, name: z.string() }).optional(),
   reading: z.object({ id: Id, value: z.string(), state: ReadingState }).optional(),
   receipt: z.object({ attachmentId: Id, fileId: Id, thumbUrl: z.string().nullable() }).optional(),
+  note: z.string().optional(),
   loggedBy: z.object({ displayName: z.string() }),
   rowVersion: z.number().int(),
 });

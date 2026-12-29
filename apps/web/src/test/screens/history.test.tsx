@@ -69,6 +69,22 @@ describe('trash', () => {
     );
   });
 
+  it('restoring a place says which of its codes stayed on something else (#436)', async () => {
+    const { user, mock } = await renderApp('/trash');
+    mock.on('POST', inventoryPaths.placeRestore(':id'), ({ params }) => ({
+      restored: [params.id],
+      codesNotTakenBack: ['KS-01'],
+    }));
+    const list = await trashList();
+    await user.click(within(list).getByRole('button', { name: 'Restore Old shelf' }));
+    expect(await screen.findByText('Restored Old shelf')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /^The code \u2068KS-01\u2069 is on something else now, so it stays there\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('deletes permanently only after confirming (admins and above)', async () => {
     const { user, mock } = await renderApp('/trash');
     const list = await trashList();
@@ -325,6 +341,35 @@ describe('activity', () => {
     ).toBeInTheDocument();
   });
 
+  it('#436: compartments added to a place read as such, and offer Undo until undone', async () => {
+    const state = ownerScenario();
+    const row = (n: number, undone: boolean) => ({
+      id: `01926f00-0000-7000-8000-0000000e436${n}`,
+      at: new Date(Date.now() - 60_000 * n).toISOString(),
+      location_id: INV_IDS.loc.garage,
+      action: 'place.add_compartments',
+      actor: { type: 'user' as const, id: state.me.user.id, displayName: 'Ibrahim' },
+      entity: { type: 'place', id: T.pump },
+      root_thing_id: null,
+      diff: {},
+      undo_of: null,
+      undoable_until: new Date(Date.now() + 86_400_000).toISOString(),
+      summaryKey: 'place.add_compartments',
+      summaryParams: { name: `Shelf ${n}` },
+      summary: 'English, never shown',
+      ...(undone ? { undone: true } : {}),
+    });
+    state.inventory.events.push(row(1, true), row(2, false));
+    await renderApp('/activity', { state });
+    const list = await feed();
+    const undone = within(list).getByRole('article', { name: 'Added compartments to Shelf 1' });
+    expect(within(undone).queryByRole('button', { name: /^Undo/ })).toBeNull();
+    const open = within(list).getByRole('article', { name: 'Added compartments to Shelf 2' });
+    expect(
+      within(open).getByRole('button', { name: 'Undo: Added compartments to Shelf 2' }),
+    ).toBeInTheDocument();
+  });
+
   it('#319: a converted or merged row links to what it is now, and says how many things moved', async () => {
     const state = ownerScenario();
     const gone = '01926f00-0000-7000-8000-0000000e3199';
@@ -411,6 +456,7 @@ describe('activity', () => {
         derivative_state: 'ready',
       }),
       event(3, 'thing.label', { short_code: '3CB8WN' }),
+      event(4, 'place_kind.create', { icon: 'lucide:warehouse' }),
     );
     await renderApp('/activity', { state });
     const list = await feed();
@@ -422,6 +468,44 @@ describe('activity', () => {
     expect(file.textContent).not.toMatch(/Kind of file|evidence|Has gps|Derivative state|ready/);
     const label = within(list).getByRole('article', { name: 'Label assigned' });
     expect(label.textContent).toContain('3CB\u20118WN');
+    // An icon is shown, named for a screen reader, not spelled out as it is stored.
+    const kind = within(list).getByRole('article', { name: 'Place kind added' });
+    expect(within(kind).getByRole('img', { name: 'warehouse' })).toBeInTheDocument();
+    expect(kind.textContent).not.toMatch(/lucide:/);
+  });
+
+  it('reads a real size in the reader’s units (#484)', async () => {
+    const state = ownerScenario();
+    state.inventory.events.push({
+      id: '01926f00-0000-7000-8000-0000000efa90',
+      at: new Date(Date.now() - 3_600_000).toISOString(),
+      location_id: INV_IDS.loc.garage,
+      action: 'thing.update',
+      actor: { type: 'user' as const, id: null, displayName: 'Ibrahim' },
+      entity: { type: 'thing', id: T.pump },
+      root_thing_id: T.pump,
+      diff: {
+        size: {
+          before: null,
+          after: { outside: { w: 330, d: 390, h: 330 }, inside: { w: 310, d: 360, h: 280 } },
+          class: 'plain' as const,
+        },
+      },
+      undo_of: null,
+      undoable_until: null,
+      summaryKey: 'thing.update',
+      summaryParams: { name: 'Storage box' },
+      summary: 'English, never shown',
+    });
+    await renderApp('/activity', { state, digits: 'western' });
+    const list = await feed();
+    const row = within(list)
+      .getAllByRole('article')
+      .find((a) => a.textContent?.includes('Storage box')) as HTMLElement;
+    expect(row.textContent).toContain('Size');
+    expect(row.textContent).toContain('33 × 39 × 33 cm');
+    expect(row.textContent).toContain('Inside 31 × 36 × 28 cm');
+    expect(row.textContent).not.toMatch(/"w"|outside/);
   });
 
   it('the household records read in words: their event, their fields and their codes', async () => {

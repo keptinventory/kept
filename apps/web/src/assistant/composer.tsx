@@ -3,7 +3,7 @@
  * Send. Enter sends, Shift+Enter starts a new line.
  *
  * - Disabled with the reason: offline ("Needs a connection"), paused ("AI paused
- *   until 1 Oct · Home's monthly cap reached"), no provider ("Connect AI in Settings" for whoever
+ *   until 1 Oct, Home's monthly cap reached"), no provider ("Connect AI in Settings" for whoever
  *   manages AI, "AI isn't set up here" for everyone else), or the module off in the context's
  *   location ("Off in this location"). The reason is the caller's (./conversation.tsx).
  * - While a turn is live, Send waits (one at a time); typing the next question still works.
@@ -39,7 +39,7 @@ export function Composer({
   waiting: boolean;
   /** Bumped to take focus (opening, a hand-off from ⌘K). */
   focusSignal: number;
-  /** A line under the field ("Enter to send · this thread is private to you", the viewer's). */
+  /** A line under the field ("Enter to send, this thread is private to you", the viewer's). */
   note?: ReactNode;
 }) {
   const { t, i18n } = useLingui();

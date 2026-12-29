@@ -19,6 +19,7 @@ import type { LocationSummary } from '@/api/types';
 import { dateBounds, filterParams } from '@/components/filters/params';
 import { useFilterRegistry } from '@/components/filters/registry';
 import type { FilterDef } from '@/components/filters/types';
+import { codesNotTakenBackText } from '@/components/history/undo';
 import { BoxIcon, ClockIcon, TrashIcon } from '@/components/icons';
 import { ListSurface } from '@/components/list-surface';
 import { TrashRouteError } from '@/components/on-demand-route-error';
@@ -115,15 +116,15 @@ function TrashRow({ item, location }: { item: TrashItem; location?: LocationSumm
       item.kind === 'thing' ? trashApi.restoreThing(item.id) : trashApi.restorePlace(item.id),
     onSuccess: async (result) => {
       await invalidate();
-      toast({
-        title: t`Restored ${name}`,
-        tone: 'ok',
-        ...(result?.hint
-          ? {
-              description: t`Where it was is still in the trash, so it's in the Unplaced area now.`,
-            }
-          : {}),
-      });
+      const description = [
+        result?.hint
+          ? t`Where it was is still in the trash, so it's in the Unplaced area now.`
+          : undefined,
+        codesNotTakenBackText(result?.codesNotTakenBack),
+      ]
+        .filter(Boolean)
+        .join(' ');
+      toast({ title: t`Restored ${name}`, tone: 'ok', ...(description ? { description } : {}) });
     },
     onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
   });

@@ -3,22 +3,13 @@
  * typed, and the names of the values already chosen (a chip's "Alfred, Bruce").
  */
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useDebounced } from '@/lib/use-debounced';
 import { fuzzyFilter } from './fuzzy';
 import type { FilterDef, FilterOption } from './types';
 
 const STALE_MS = 60_000;
 const SERVER_DEBOUNCE_MS = 200;
-
-/** `value` after it has stopped changing for `ms`. */
-function useDebounced<T>(value: T, ms: number): T {
-  const [out, setOut] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setOut(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return out;
-}
 
 const textOf = (o: FilterOption) => `${o.label} ${o.description ?? ''}`;
 

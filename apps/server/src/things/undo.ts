@@ -42,6 +42,9 @@ import { holdsThings, requireRole } from './service.js';
 // - `thing.trash` (T21 writes it): the diff holds `deleted_at` (null → a time) and
 //   `trash_batch_id`. Undo restores the batch if the thing is still in the trash with that batch;
 //   anything whose place or container is gone meanwhile lands in the Unplaced area.
+// - `thing.link`, `thing.unlink` (#631): the link goes while nothing touched it since, or comes
+//   back with its id while both things are live in the location and the same link wasn't made
+//   again.
 //
 // The event T15 and T21 write must carry those diff fields (audited() with before/after images
 // holding them), `entity: {type: 'thing', id}` and `undoableUntil: undoableUntil()`.
@@ -59,7 +62,7 @@ async function refuseIfChanged(args: UndoArgs, conflicts: string[]): Promise<voi
 }
 
 const COLUMNS = new Set<string>(IMAGE_COLUMNS);
-const JSON_COLUMNS = new Set<ImageColumn>(['aliases', 'rack_at']);
+const JSON_COLUMNS = new Set<ImageColumn>(['aliases', 'rack_at', 'size']);
 
 /** Writes `image`'s values for `fields` back to the thing. */
 async function writeFields(
@@ -77,7 +80,14 @@ async function writeFields(
   let tags: string[] | null = null;
   for (const [field, value] of Object.entries(fields)) {
     if (COLUMNS.has(field)) {
-      values.push(JSON_COLUMNS.has(field as ImageColumn) ? JSON.stringify(value ?? {}) : value);
+      values.push(
+        // A size or a rack position undone to none is none (#484, #547), not an empty object.
+        (field === 'size' || field === 'rack_at') && (value === null || value === undefined)
+          ? null
+          : JSON_COLUMNS.has(field as ImageColumn)
+            ? JSON.stringify(value ?? {})
+            : value,
+      );
       sets.push(`${field} = $${values.length}`);
     } else if (field.startsWith('custom.') || field.startsWith('archived_custom.')) {
       const into = field.startsWith('custom.') ? custom : archived;
@@ -336,6 +346,121 @@ async function undoTrash(args: UndoArgs): Promise<void> {
   await enqueueReindex(args.deps.jobs, client, event.locationId);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Links (#631)
+// ---------------------------------------------------------------------------------------------
+
+type LinkImage = { from_thing_id: string; to_thing_id: string; kind: string };
+
+/** The link an event names, as it was made or as it was before its removal. */
+function linkImageOf(args: UndoArgs, side: 'before' | 'after'): LinkImage {
+  const d = args.event.diff;
+  const value = (f: keyof LinkImage) => d[f]?.[side];
+  const image = {
+    from_thing_id: value('from_thing_id'),
+    to_thing_id: value('to_thing_id'),
+    kind: value('kind'),
+  };
+  if (Object.values(image).some((v) => typeof v !== 'string')) throw notUndoable();
+  return image as LinkImage;
+}
+
+/** `thing.link`: the link goes, while it is still there and nothing touched it since. */
+async function undoLink(args: UndoArgs): Promise<void> {
+  const { event, client } = args;
+  const id = event.entityId;
+  if (event.entityType !== 'thing_link' || !id) throw notUndoable();
+  const made = linkImageOf(args, 'after');
+  const { rows } = await client.query<LinkImage & { location_id: string }>(
+    // No FOR UPDATE: kept_app has no UPDATE on links (0016). The undo route's advisory lock
+    // keeps a second undo of this event out; the DELETE below checks it removed the row.
+    `SELECT location_id, from_thing_id, to_thing_id, kind FROM public.thing_links WHERE id = $1`,
+    [id],
+  );
+  const row = rows[0];
+  if (!row || row.location_id !== event.locationId) {
+    throw conflict("Can't undo: that link is gone already.");
+  }
+  // The same row may link other things now: kept.merge_things() re-points a merged thing's links
+  // in place, keeping their ids and writing no event of theirs (0042).
+  if (
+    row.from_thing_id !== made.from_thing_id ||
+    row.to_thing_id !== made.to_thing_id ||
+    row.kind !== made.kind
+  ) {
+    throw undoConflict(['link']);
+  }
+  // Removed and put back is still a change since.
+  const { rows: later } = await client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public.audit_events
+      WHERE location_id = $1 AND entity_type = 'thing_link' AND entity_id = $2 AND at > $3`,
+    [event.locationId, id, event.at],
+  );
+  if ((later[0]?.n ?? 0) > 0) {
+    const who = await lastChangedBy(client, event.locationId, { type: 'thing_link', id }, event.at);
+    throw undoConflict(['link'], who);
+  }
+  await requireRole(client, event.locationId, 'things.edit');
+  // The read above took no lock, so a removal in between leaves nothing to delete: say so, and
+  // record no undo of a link this didn't remove.
+  const { rowCount: removed } = await client.query(
+    'DELETE FROM public.thing_links WHERE id = $1 RETURNING id',
+    [id],
+  );
+  if (!removed) throw conflict("Can't undo: that link is gone already.");
+  await args.audit({
+    action: 'thing.link',
+    entity: { type: 'thing_link', id },
+    before: made,
+    after: null,
+    rootThingId: made.from_thing_id,
+    subjects: [made.from_thing_id, made.to_thing_id],
+  });
+}
+
+/** `thing.unlink`: the link comes back with its id, while both things are live here and the
+ * same link wasn't made again. */
+async function undoUnlink(args: UndoArgs): Promise<void> {
+  const { event, client } = args;
+  const id = event.entityId;
+  if (event.entityType !== 'thing_link' || !id) throw notUndoable();
+  const was = linkImageOf(args, 'before');
+  await requireRole(client, event.locationId, 'things.edit');
+  const { rowCount: live } = await client.query(
+    `SELECT 1 FROM public.things
+      WHERE id = ANY ($1::uuid[]) AND location_id = $2 AND deleted_at IS NULL`,
+    [[was.from_thing_id, was.to_thing_id], event.locationId],
+  );
+  if (live !== 2) throw conflict("Can't undo: one of the two things is gone or elsewhere now.");
+  const { rows: same } = await client.query<{ id: string }>(
+    `SELECT id FROM public.thing_links
+      WHERE id = $1 OR (from_thing_id = $2 AND to_thing_id = $3 AND kind = $4) LIMIT 1`,
+    [id, was.from_thing_id, was.to_thing_id, was.kind],
+  );
+  if (same[0]) {
+    const who = await lastChangedBy(
+      client,
+      event.locationId,
+      { type: 'thing_link', id: same[0].id },
+      event.at,
+    );
+    throw undoConflict(['link'], who);
+  }
+  await client.query(
+    `INSERT INTO public.thing_links (id, location_id, from_thing_id, to_thing_id, kind)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [id, event.locationId, was.from_thing_id, was.to_thing_id, was.kind],
+  );
+  await args.audit({
+    action: 'thing.unlink',
+    entity: { type: 'thing_link', id },
+    before: null,
+    after: was,
+    rootThingId: was.from_thing_id,
+    subjects: [was.from_thing_id, was.to_thing_id],
+  });
+}
+
 let registered = false;
 
 /** Registers the things' undo handlers (idempotent; things/routes.ts calls it). */
@@ -347,4 +472,6 @@ export function registerThingUndo(): void {
   registerUndo('thing.lifecycle', undoFields);
   registerUndo('thing.move', undoMove);
   registerUndo('thing.trash', undoTrash);
+  registerUndo('thing.link', undoLink);
+  registerUndo('thing.unlink', undoUnlink);
 }

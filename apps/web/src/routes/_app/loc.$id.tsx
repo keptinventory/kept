@@ -1,15 +1,20 @@
 /**
- * A location's page (frames 02 · 1–2): what it is, "Add here" (Thing · Box /
- * container · Room or spot), the Unplaced area with Sort them, then its places and every thing in
+ * A location's page (frames 02, 1–2): what it is, "Add here" (Thing, Box /
+ * container, Room or spot), the Unplaced area with Sort them, then its places and every thing in
  * it under the list standard, its Paperwork (D155), and the settings links and Leave (D180). Personal has no Members,
  * Invite or Leave (D114). "Print inventory" (D201) sits under the location's name, with the
  * insurance report where money shows, Incidents for owners and admins (D158), and Condition
  * reports in any location but Personal (D235).
  *
+ * "Order of the floors" (#694) sits there too, for anyone who edits, once there are two floors at
+ * the top: the order the map stacks them in.
+ *
  * Controls follow the role rules: what the role can't do is hidden (a viewer browses only).
  */
+import { isTopFloor } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { ApiError } from '@/api/client';
 import { useAllLocations, useLocation } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
@@ -17,6 +22,7 @@ import { PeopleCount, ThingCount } from '@/components/counts';
 import { SubjectPaperwork } from '@/components/documents/subject-paperwork';
 import {
   AlertIcon,
+  ArrowUpDownIcon,
   ChevronEndIcon,
   ClockIcon,
   DocumentIcon,
@@ -40,10 +46,12 @@ import {
   Row,
   Section,
 } from '@/components/page';
+import { usePlaceTreeBeside } from '@/components/page-aside';
 import { AddHere } from '@/components/places/add-here-sheet';
 import { usePlaceTree } from '@/components/places/api';
 import { ContentsList } from '@/components/places/contents-list';
 import { locationSearch } from '@/components/places/contents-search';
+import { FloorOrderSheet } from '@/components/places/sub-places-lazy';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { UnplacedCard } from '@/components/places/unplaced-sort';
 import { PrintInventory } from '@/components/reports/print-sheet';
@@ -54,12 +62,12 @@ import {
   TwoFactorHiddenNotice,
   useTwoFactorHidden,
 } from '@/components/two-factor-hidden';
-import { buttonClass } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { LocationGraphLazy } from '@/graph/lazy';
 import { locationAddress, locationIdOf, useCanonicalLocationAddress } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { useKindLabels, useLocationName, usePresetCopy, useRoleLabels } from '@/lib/labels';
-import { DOCKED, SHEET, useMediaQuery } from '@/lib/media';
+import { SHEET, useMediaQuery } from '@/lib/media';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -121,10 +129,14 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const until = location.membershipExpiresAt ? f.day(location.membershipExpiresAt) : null;
   const preset = presets[location.preset].name;
   const name = nameOf(location);
-  // 1.1: from 1280 px the location's places stay open beside the page.
-  const panel = useMediaQuery(DOCKED);
+  // 1.1: from 1280 px the location's places stay open beside the page; narrower too, when the
+  // person chose Always beside (#505, usePlaceTreeBeside).
+  const panel = usePlaceTreeBeside();
   const places = tree.data?.places ?? [];
   const unplaced = places.find((pl) => pl.isUnplaced) ?? null;
+  // #694: the floors at the top have an order you set; the rest of the top level is A to Z.
+  const floorCount = places.filter(isTopFloor).length;
+  const [floorOrder, setFloorOrder] = useState(false);
   const access = accessOf(location);
   // 1.x (D237, M11): List, Grid, Graph, Table or Map, remembered per person and location; List by default.
   // 1.x (D250): Table, the spreadsheet view, from 1024 px; narrower, the list shows instead.
@@ -148,7 +160,7 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const header = (
     <div className="flex items-start gap-3">
       <IconTile className="size-12 [&_svg]:size-6">
-        <KindIcon kind={location.kind} />
+        <KindIcon kind={location.kind} icon={location.icon} />
       </IconTile>
       <div className="grid gap-1.5">
         <div className="text-ink-2">{meta}</div>
@@ -202,15 +214,23 @@ function LocationBody({ location }: { location: LocationDetail }) {
               <Trans>Incidents</Trans>
             </Link>
           ) : null}
-          {/* 1.14 (#172): every count and box check of the location, everyone's to read. */}
+          {/* 1.14 (#172): every count and box check of the location, everyone's to read. With
+              Counts off here (#506) the same list holds the box checks, which need no module. */}
           <Link
             to="/counts"
             search={{ 'f.location': location.id }}
             className={buttonClass('secondary', 'small')}
           >
             <QrIcon className="size-4" />
-            <Trans>Counts</Trans>
+            {access.moduleOn('counts') ? <Trans>Counts</Trans> : <Trans>Box checks</Trans>}
           </Link>
+          {/* #694: the order of the floors, the one the map stacks them in. */}
+          {canEdit && floorCount > 1 ? (
+            <Button size="small" variant="secondary" onPress={() => setFloorOrder(true)}>
+              <ArrowUpDownIcon className="size-4" />
+              <Trans>Order of the floors</Trans>
+            </Button>
+          ) : null}
           {/* 1.x (D235): move-in and move-out condition reports, everyone's to read. */}
           {location.kind === 'personal' ? null : (
             <Link
@@ -291,6 +311,7 @@ function LocationBody({ location }: { location: LocationDetail }) {
             <LocationGraphLazy
               locationId={location.id}
               name={name}
+              icon={location.icon}
               address={locationAddress(location)}
             />
           )}
@@ -385,6 +406,12 @@ function LocationBody({ location }: { location: LocationDetail }) {
         </Section>
       ) : null}
 
+      <FloorOrderSheet
+        locationId={location.id}
+        name={name}
+        isOpen={floorOrder}
+        onClose={() => setFloorOrder(false)}
+      />
       {!personal && location.role !== 'owner' ? <LeaveLocation location={location} /> : null}
       {personal ? (
         <Notice tone="info">

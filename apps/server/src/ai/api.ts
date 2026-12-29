@@ -4,7 +4,7 @@
  *
  * GET    /api/v1/ai/status?locationId                   → AiStatus (viewers too)
  * GET    /api/v1/ai/providers                           → {providers} the caller manages; never a key
- * PUT    /api/v1/ai/providers/:scope  (If-Match)        → the provider (instance · account · me)
+ * PUT    /api/v1/ai/providers/:scope  (If-Match)        → the provider (instance, account, me)
  * DELETE /api/v1/ai/providers/:id                       → 204
  * POST   /api/v1/ai/providers/:id/test                  → AiTestResult: two real calls, ledgered
  * GET    /api/v1/ai/providers/:id/models?refresh=1      → AiModelListing (not a model call)
@@ -73,6 +73,7 @@ import {
   suggestion,
 } from './caps.js';
 import type { Price } from './cost.js';
+import type { ListedModel } from './models.js';
 import { resolveCapAlerts, resolveKeyRejected } from './notices.js';
 import {
   currentPrice,
@@ -364,9 +365,16 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
     return deps.secretKeys;
   };
   /** The picker's live listings, per provider, for a short while: opening the picker again
-   * within LISTING_TTL_MS asks the provider nothing. A save or removal of the provider clears
-   * its entry. */
+   * within LISTING_TTL_MS asks the provider nothing. A save, a Test or a removal of the provider
+   * clears its entry once committed. */
   const listings = new Map<string, { at: number; list: StoredModel[]; fetchedAt: string }>();
+  /** Bumped by every clear: a listing whose write read the row before a clear doesn't cache
+   * its answer after it (the clear may land between that write's commit and its caching). */
+  const listingClears = new Map<string, number>();
+  const forgetListing = (id: string) => {
+    listings.delete(id);
+    listingClears.set(id, (listingClears.get(id) ?? 0) + 1);
+  };
   const listingFetchFor = async (scope: Scope): Promise<typeof fetch> =>
     deps.ai ? (await deps.ai.runtime(scope)).fetch : listingFetch(pools);
   const mock = deps.ai?.mock ?? false;
@@ -424,7 +432,7 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
       const keys = needKeys();
       const scope = requireScope(req);
 
-      // 1. Who, what is there, and the key a new kind or listing needs, in a short read.
+      // 1. Who, what is there, and the saved key a listing needs, in a short read.
       const pre = await scopedRead(pools, req, async (_tx, client) => {
         const who = await whoAmI(client);
         const existing = await providerAt(client, who, target);
@@ -445,6 +453,11 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         if (!raw) throw invalid('An OpenAI-compatible provider needs a base URL.');
         baseUrl = await checkBaseUrl(raw, await allowPrivateAddresses(pools));
       }
+      // SEC-1c: the saved key goes only to the provider and address it was saved for. Checked
+      // before the listing below, which sends it.
+      if (pre.storedKey && (!sameKind || baseUrl !== (existing?.base_url ?? null))) {
+        throw invalid('The provider or its address changed. Paste the API key again.');
+      }
       const apiKey = body.apiKey ?? pre.storedKey;
       if (kind !== 'openai_compatible' && !apiKey) throw invalid('Paste the API key.');
 
@@ -455,35 +468,33 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         !sameKind ||
         baseUrl !== (existing?.base_url ?? null) ||
         !existing?.model_list;
-      let list: StoredModel[] | null | undefined;
+      // undefined: no listing, or one that failed for the same kind (the stored list stays).
+      let listed: ListedModel[] | null | undefined;
       let listedAt: Date | null = null;
       if (relist) {
         try {
-          const listed = await lister({ mock, fetch: await listingFetchFor(scope) })(
+          listed = await lister({ mock, fetch: await listingFetchFor(scope) })(
             { kind, baseUrl },
             apiKey,
           );
-          list = storedModels(listed, sameKind ? (existing?.model_list ?? null) : null);
           listedAt = new Date();
         } catch (e) {
           if (e instanceof AppError) throw e;
           req.log.warn({ ai: { kind, code: (e as { code?: string }).code } }, 'model list failed');
-          list = sameKind ? undefined : null;
+          listed = sameKind ? undefined : null;
         }
       }
+      /** The list to store over the row's own (`stored`): this listing with the row's tested and
+       * typed entries carried, or undefined to keep the row's. */
+      const relisted = (stored: StoredModel[] | null) =>
+        listed ? storedModels(listed, sameKind ? stored : null) : listed;
+      const chosenFrom = relisted(existing?.model_list ?? null);
       const models = chooseModels({
         kind,
-        list: list === undefined ? (existing?.model_list ?? null) : list,
+        list: chosenFrom === undefined ? (existing?.model_list ?? null) : chosenFrom,
         requested: body.models,
         existing: sameKind && existing?.models.vision ? existing.models : null,
       });
-      // A model typed that the listing doesn't name joins the stored list, marked typed.
-      if (body.models) {
-        const current = list === undefined ? (existing?.model_list ?? null) : list;
-        const typed = withTyped(current, models);
-        if (typed !== current) list = typed;
-      }
-      listings.delete(existing?.id ?? '');
 
       // 4. The write, the audit, and work held for a rejected key sent again.
       return scopedWrite(pools, req, reply, async (tx, client) => {
@@ -494,6 +505,16 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         ) {
           throw new AppError('precondition_failed', 412, 'Reload to see the latest version.');
         }
+        // The stored list is built from the locked row, not step 1's read: a model list fetch or
+        // a connection test that committed since writes model_list without moving row_version
+        // (0187), and is kept rather than written back over.
+        let list = relisted(now?.model_list ?? null);
+        // A model typed that the listing doesn't name joins the stored list, marked typed.
+        if (body.models) {
+          const current = list === undefined ? (now?.model_list ?? null) : list;
+          const typed = withTyped(current, models);
+          if (typed !== current) list = typed;
+        }
         const { row, keyReplaced } = await saveProvider(client, {
           who,
           scope: target,
@@ -502,9 +523,11 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
           kind,
           baseUrl,
           models,
-          apiKey: body.apiKey ?? (sameKind ? null : pre.storedKey),
+          apiKey: body.apiKey ?? null,
           list,
-          listedAt,
+          // A typed model joining the stored list is no new listing: the list keeps the time it
+          // was last fetched, which the price prefill needs (prices.ts prefillRows).
+          listedAt: listed === undefined ? (now?.model_list_at ?? null) : listedAt,
           keys,
         });
         if (keyReplaced && sameKind && now) {
@@ -516,6 +539,7 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
             base_url: p.base_url,
             models: p.models,
             reasoning: p.reasoning,
+            wait_seconds: p.wait_seconds,
             label: p.label,
             key_hint: p.key_hint,
           };
@@ -540,9 +564,13 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         return {
           status: 200,
           body: providerView(row),
-          ...(keyReplaced && target === 'instance'
-            ? { afterCommit: async () => void (await resolveKeyRejected(pools)) }
-            : {}),
+          afterCommit: async () => {
+            // Cleared once committed: a listing that wrote before this save can't leave a
+            // cached list without what the save stored.
+            forgetListing(row.id);
+            if (now) forgetListing(now.id);
+            if (keyReplaced && target === 'instance') await resolveKeyRejected(pools);
+          },
         };
       });
     },
@@ -558,7 +586,7 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         const who = await whoAmI(client);
         const row = await managedProvider(client, id.data.toLowerCase(), true);
         await retireProvider(client, row.id);
-        listings.delete(row.id);
+        forgetListing(row.id);
         await audited(tx, {
           ...auditHome(who, row.scope === 'instance'),
           actor: { type: 'user', id: who.userId },
@@ -680,6 +708,8 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
             tokens: result.tokens,
             ...(result.cost ? { cost: result.cost } : {}),
           },
+          // The vision it settled is in model_list now: the picker's cached list is not.
+          afterCommit: async () => forgetListing(row.id),
         };
       });
     },
@@ -708,51 +738,85 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         const key = fresh ? null : await providerKey(client, needKeys(), row.id);
         return { row, key, fresh };
       });
-      const row = pre.row;
+      let models = pre.row.models;
       let cached = pre.fresh;
       if (!cached) {
         if (refresh) await limit(deps, req, reply, 'models', TESTS_PER_MINUTE, 60);
-        let list: StoredModel[];
+        let listed: ListedModel[];
         try {
-          list = storedModels(
-            await lister({ mock, fetch: await listingFetchFor(scope) })(
-              { kind: row.kind, baseUrl: row.base_url },
-              pre.key,
-            ),
-            row.model_list,
+          listed = await lister({ mock, fetch: await listingFetchFor(scope) })(
+            { kind: pre.row.kind, baseUrl: pre.row.base_url },
+            pre.key,
           );
         } catch (e) {
           throw listingError(e);
         }
         // Not a model call: no ledger row; audited as a settings action.
-        const fetchedAt = await scopedRead(pools, req, async (tx, client) => {
+        const written = await scopedRead(pools, req, async (tx, client) => {
           const who = await whoAmI(client);
-          const { rows } = await client.query<{ scope: ProviderRow['scope']; model_list_at: Date }>(
+          // The stored list is built from the locked row, not the read before the listing: a
+          // save's typed model or a Test's vision marks that committed while the provider was
+          // being asked are carried, not written back over (as the PUT does since #660).
+          const now = await managedProvider(client, id, true);
+          const clears = listingClears.get(now.id) ?? 0;
+          // A save that changed where the list comes from (the base URL or the key) while the
+          // provider was being asked stored its own listing: this one is not written over it,
+          // and the picker gets what is stored.
+          const moved =
+            now.kind !== pre.row.kind ||
+            now.base_url !== pre.row.base_url ||
+            (await providerKey(client, needKeys(), now.id)) !== pre.key;
+          if (moved) {
+            return {
+              stored: false as const,
+              list: now.model_list ?? [],
+              models: now.models,
+              fetchedAt: now.model_list_at ? new Date(now.model_list_at).toISOString() : null,
+            };
+          }
+          const list = storedModels(listed, now.model_list);
+          const { rows } = await client.query<{ model_list_at: Date }>(
             `UPDATE public.ai_providers SET model_list = $2, model_list_at = now()
-              WHERE id = $1 AND disabled_at IS NULL
-              RETURNING scope, model_list_at`,
-            [id, JSON.stringify(list)],
+              WHERE id = $1 RETURNING model_list_at`,
+            [now.id, JSON.stringify(list)],
           );
           const updated = rows[0];
           if (!updated) throw notFound();
           await audited(tx, {
-            ...auditHome(who, updated.scope === 'instance'),
+            ...auditHome(who, now.scope === 'instance'),
             actor: { type: 'user', id: who.userId },
             action: 'ai.provider_models',
-            entity: { type: 'ai_provider', id },
+            entity: { type: 'ai_provider', id: now.id },
             before: null,
             after: { models_listed: list.length },
             requestId: req.id,
           });
-          return new Date(updated.model_list_at).toISOString();
+          return {
+            stored: true as const,
+            clears,
+            list,
+            models: now.models,
+            fetchedAt: new Date(updated.model_list_at).toISOString(),
+          };
         });
-        cached = { at: Date.now(), list, fetchedAt };
-        listings.set(row.id, cached);
+        if (!written.stored) {
+          return {
+            models: written.list.map(listingModel),
+            fetchedAt: written.fetchedAt,
+            chosenMissing: chosenMissing(written.models, written.list),
+          };
+        }
+        models = written.models;
+        cached = { at: Date.now(), list: written.list, fetchedAt: written.fetchedAt };
+        // Cached only if no save or Test cleared the entry since this write read the row.
+        if ((listingClears.get(pre.row.id) ?? 0) === written.clears) {
+          listings.set(pre.row.id, cached);
+        }
       }
       return {
         models: cached.list.map(listingModel),
         fetchedAt: cached.fetchedAt,
-        chosenMissing: chosenMissing(row.models, cached.list),
+        chosenMissing: chosenMissing(models, cached.list),
       };
     },
   );

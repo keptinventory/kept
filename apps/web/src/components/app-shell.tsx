@@ -1,5 +1,5 @@
 /**
- * The signed-in frame. Phone: bottom tabs Home · Search · Capture · Inbox · More.
+ * The signed-in frame. Phone: bottom tabs Home, Search, Capture, Inbox, More.
  * 768 px and up: a sidebar with the entries, the locations list and the footer (version and
  * the Source code link, D147). The sidebar folds to an icon rail (D198): a button at its foot or
  * ⌘\ / Ctrl+\, remembered per device; tablets start on the rail. Entries whose step isn't built
@@ -147,8 +147,8 @@ export type NavEntry = {
  * The navigation entries, in order and grouped (D78, as D256 restored it: Locations third, after
  * Home and Inbox): Home and Inbox; then the locations (the sidebar's own list); Tracking
  * (Schedules, Lending, Paperwork, Consumables, Vehicles, Moving, Insights); Tools (Labels,
- * Counts); then Activity, Trash, Notifications, Settings and Help. Those without `to` arrive in
- * later steps. An entry that belongs to a module shows only when the module is on in at least one
+ * Counts, or Box checks while Counts is off everywhere); then Activity, Trash, Notifications,
+ * Settings and Help. Those without `to` arrive in later steps. An entry that belongs to a module shows only when the module is on in at least one
  * of your locations: Vehicles, Labels, Schedules, Lending, Paperwork, Consumables, Insights with
  * Money (1.x, D234), and Moving (1.x, D251). Notifications is core: everyone has it. The Inbox is
  * for members and above: a viewer everywhere has no entry for it.
@@ -231,7 +231,16 @@ export function useNavEntries(): NavEntry[] {
       to: '/labels',
       group: 'tools',
     }),
-    { key: 'counts', label: t`Counts`, icon: <QrIcon />, to: '/counts', group: 'tools' },
+    // A module since #506: Counts while it is on in one of your locations. Off everywhere, the
+    // same list holds the box checks, and a box check needs no module (any location can have
+    // one), so the entry stays, named for what it lists.
+    {
+      key: 'counts',
+      label: modulesOn.has('counts') ? t`Counts` : t`Box checks`,
+      icon: <QrIcon />,
+      to: '/counts',
+      group: 'tools',
+    },
     {
       key: 'activity',
       label: t`Activity`,
@@ -622,7 +631,7 @@ function Sidebar({ locations, counts }: { locations: LocationSummary[]; counts: 
                         'data-[status=active]:font-normal data-inside:bg-sunken data-inside:text-ink',
                       )}
                     >
-                      <KindIcon kind={l.kind} />
+                      <KindIcon kind={l.kind} icon={l.icon} />
                       <NavLabel rail={rail}>{nameOf(l)}</NavLabel>
                     </Link>
                   </RailTip>

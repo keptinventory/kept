@@ -20,7 +20,7 @@ import {
 //
 // POST   /api/v1/things/:id/trash    {contents?: 'move'|'trash', moveTo?} → TrashResult, or 409
 //                                    contents_choice_required with {counts} (members and above)
-// POST   /api/v1/things/:id/restore  → {restored, hint?} (members and above; the whole batch)
+// POST   /api/v1/things/:id/restore  → {restored, hint?, codesNotTakenBack?} (members and above; the whole batch)
 // DELETE /api/v1/things/:id          → 204 (owners and admins; trashed things only)
 // GET    /api/v1/trash?locationId*&kind*&deletedById*&not*&from&to&q&limit&cursor
 //                                    → {items: TrashItem[], next_cursor}; `*`: repeatable, "is
@@ -35,7 +35,12 @@ const TrashResultSchema = z.object({
   moved: z.array(z.uuid()),
   trashBatchId: z.uuid(),
 });
-const RestoreResultSchema = z.object({ restored: z.array(z.uuid()), hint: z.string().optional() });
+const RestoreResultSchema = z.object({
+  restored: z.array(z.uuid()),
+  hint: z.string().optional(),
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack: z.array(z.string()).optional(),
+});
 
 export async function trashRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools, jobs } = deps;

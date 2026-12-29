@@ -15,7 +15,7 @@ Kept restaure **uniquement dans une nouvelle base de données vide**, la vérifi
    docker compose run --rm --no-deps --entrypoint kept kept admin backup --list
    ```
 
-   Cela exécute la CLI dans un conteneur `kept` jetable, qui contient le volume de données, les clés, l'identifiant propriétaire issu de votre `compose.override.yaml`, ainsi que les réglages de sauvegarde (ceux de `.env`, ou ceux enregistrés dans Administration → Sauvegardes ; voir [sauvegardes](/fr/admin/backups/#lactiver)).
+   Cela exécute la CLI dans un conteneur `kept` jetable, qui contient le volume de données, les clés, l'identifiant propriétaire (`compose.yaml` le donne à partir de la 1.14.9), ainsi que les réglages de sauvegarde (ceux de `.env`, ou ceux enregistrés dans Administration → Sauvegardes ; voir [sauvegardes](/fr/admin/backups/#lactiver)).
 
 2. **Créer une base de données vide** à côté de celle en service, en tant que super-utilisateur de la base de données :
 

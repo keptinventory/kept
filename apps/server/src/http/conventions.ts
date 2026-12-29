@@ -150,6 +150,30 @@ export function hashRequest(method: string, path: string, body: unknown): string
 const KEY = /^[\x21-\x7e]{1,255}$/;
 
 /**
+ * The response an earlier request with this (user, key) stored, or null when there is none yet:
+ * for a route that must not do its side effect twice (a label sent to a webhook) and so asks
+ * BEFORE acting, then writes the key with its own write through withIdempotency(). A repeat with
+ * a different request hash is 409 `idempotency_mismatch`, as there.
+ */
+export async function storedResponse(
+  tx: Tx,
+  userId: string,
+  key: string,
+  requestHash: string,
+): Promise<StoredResponse | null> {
+  if (!KEY.test(key)) throw invalid('Idempotency-Key is 1 to 255 visible ASCII characters.');
+  const [existing] = await tx
+    .select({ requestHash: idempotencyKeys.requestHash, response: idempotencyKeys.response })
+    .from(idempotencyKeys)
+    .where(and(eq(idempotencyKeys.userId, userId), eq(idempotencyKeys.key, key)));
+  if (!existing) return null;
+  if (existing.requestHash !== requestHash) {
+    throw new AppError('idempotency_mismatch', 409, 'Use a new Idempotency-Key for a new request.');
+  }
+  return existing.response as StoredResponse;
+}
+
+/**
  * Runs `fn` once per (user, key). The key row is written first, in the caller's transaction:
  * a concurrent repeat waits on it and then sees the committed response; if this transaction
  * rolls back, the key goes with it and a retry runs afresh. A repeat returns the stored response

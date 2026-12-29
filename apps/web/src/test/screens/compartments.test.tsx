@@ -230,6 +230,7 @@ describe('a furniture place’s compartments', () => {
       await findHeading('Cube shelf 01');
       expect(await screen.findByRole('button', { name: 'Turn it…' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Merge or split…' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Change layout…' })).toBeDisabled();
       // Back online with compartments picked, then offline again: Merge and Split wait.
       Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
       window.dispatchEvent(new Event('online'));
@@ -247,6 +248,194 @@ describe('a furniture place’s compartments', () => {
       // Online again for the tests after this one: the last event said offline.
       window.dispatchEvent(new Event('online'));
     }
+  });
+});
+
+describe('changing the layout (#436)', () => {
+  const openSheet = async (user: Awaited<ReturnType<typeof renderApp>>['user']) => {
+    await user.click(await screen.findByRole('button', { name: 'Change layout…' }));
+    return screen.findByRole('dialog', { name: /^Change the layout of/ });
+  };
+  const thingIn = (state: ReturnType<typeof withShelf>['state'], placeId: string, name: string) => {
+    const base = state.inventory.things.find((x) => x.id === INV_IDS.thing.tv);
+    if (!base) throw new Error('fixture');
+    state.inventory.things.push({
+      ...base,
+      id: `01970000-0000-7000-8000-00000000f3${String(state.inventory.things.length).padStart(2, '0')}`,
+      shortCode: null,
+      name,
+      placeId,
+      containerId: null,
+    });
+  };
+
+  it('adds a row at the bottom, keeping the codes, previews it, then one Undo', async () => {
+    const { state, id } = withShelf();
+    const { user, mock } = await renderApp(`/p/${id}`, { state, digits: 'western' });
+    await findHeading('Cube shelf 01');
+    const sheet = await openSheet(user);
+    const apply = within(sheet).getByRole('button', { name: 'Apply' });
+    expect(within(sheet).getByRole('radio', { name: 'Cubes' })).toBeChecked();
+    // Nothing changed yet, and Renumber or Keep the codes is asked every time.
+    expect(apply).toBeDisabled();
+    const up = within(sheet).getByRole('textbox', { name: 'Up' });
+    await user.clear(up);
+    await user.type(up, '5');
+    expect(apply).toBeDisabled();
+    await user.click(within(sheet).getByRole('radio', { name: /^Keep the codes/ }));
+    expect(apply).toBeEnabled();
+    // The preview: two new compartments at the bottom, numbered after the others.
+    expect(
+      within(sheet).getByText('2 across, 5 up, counted from the top left, row by row'),
+    ).toBeVisible();
+    const preview = within(sheet).getByRole('list', { name: 'Compartments after the change' });
+    expect(within(preview).getAllByRole('listitem')).toHaveLength(10);
+    expect(within(preview).getAllByText('New')).toHaveLength(2);
+    expect(within(sheet).queryByText(/^Taken out/)).toBeNull();
+    await user.click(apply);
+
+    expect(
+      await within(region()).findByText(said('Changed the layout of Cube shelf 01')),
+    ).toBeVisible();
+    expect(mock.lastCall('POST', p.placeChangeLayout(id))?.body).toEqual({
+      from: { columns: 2, rows: 4 },
+      kind: 'grid',
+      rows: [1, 2, 3, 4, null],
+      cols: [1, 2],
+      renumber: false,
+    });
+    await waitFor(() => expect(grid()).toHaveLength(10));
+    expect(grid()[8]).toBe('9KX01-F0105@5,1');
+
+    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(grid()).toHaveLength(8));
+  });
+
+  it('numbers a new one after one in the trash, in the preview and once applied', async () => {
+    const { state, id } = withShelf();
+    const last = state.inventory.places.find((x) => x.id.endsWith('f108')) as StoredPlace;
+    last.deletedAt = new Date().toISOString();
+    const { user } = await renderApp(`/p/${id}`, { state, digits: 'western' });
+    await findHeading('Cube shelf 01');
+    const sheet = await openSheet(user);
+    const up = within(sheet).getByRole('textbox', { name: 'Up' });
+    await user.clear(up);
+    await user.type(up, '5');
+    await user.click(within(sheet).getByRole('radio', { name: 'At the top' }));
+    await user.click(within(sheet).getByRole('radio', { name: /^Keep the codes/ }));
+    const after = within(sheet).getByRole('list', { name: 'Compartments after the change' });
+    expect(
+      within(after)
+        .getAllByText('New')
+        .map((x) => x.parentElement?.textContent),
+    ).toEqual(['9New', '10New']);
+    await user.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(grid()).toHaveLength(9));
+    expect(grid().some((x) => x.startsWith('8KX01'))).toBe(false);
+    // Its hole went down with its row.
+    const now = state.inventory.places.find((x) => x.id === last.id);
+    expect(now?.cell).toMatchObject({ row: 5, col: 2 });
+  });
+
+  it('takes the top row out: says what each holds, and where it goes', async () => {
+    const { state, id } = withShelf();
+    thingIn(state, '01970000-0000-7000-8000-00000000f101', 'Board games');
+    const { user, mock } = await renderApp(`/p/${id}`, { state, digits: 'western' });
+    await findHeading('Cube shelf 01');
+    const sheet = await openSheet(user);
+    const up = within(sheet).getByRole('textbox', { name: 'Up' });
+    await user.clear(up);
+    await user.type(up, '3');
+    await user.click(within(sheet).getByRole('radio', { name: 'At the top' }));
+    await user.click(within(sheet).getByRole('radio', { name: /^Renumber/ }));
+    const out = within(sheet).getByRole('list', { name: 'Taken out' });
+    expect(
+      within(out)
+        .getAllByRole('listitem')
+        .map((li) => plainText(li.textContent ?? '')),
+    ).toEqual(['Cube 1: 1 thing', 'Cube 2: empty']);
+    expect(
+      within(sheet).getByText('Nothing is put in the trash but the empty compartments.'),
+    ).toBeVisible();
+    await user.click(within(sheet).getByRole('button', { name: /What is in them goes to/ }));
+    await user.click(await screen.findByRole('option', { name: 'Cube 3' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.placeChangeLayout(id))?.body).toEqual({
+        from: { columns: 2, rows: 4 },
+        kind: 'grid',
+        rows: [2, 3, 4],
+        cols: [1, 2],
+        renumber: true,
+        contentsTo: '01970000-0000-7000-8000-00000000f103',
+      }),
+    );
+    const games = mock.state.inventory.things.find((x) => x.name === 'Board games');
+    expect(games?.placeId).toBe('01970000-0000-7000-8000-00000000f103');
+  });
+
+  it('turns cubes into drawers, one column, named in its own words', async () => {
+    const { state, id } = withShelf();
+    const { user, mock } = await renderApp(`/p/${id}`, { state, digits: 'western' });
+    await findHeading('Cube shelf 01');
+    const sheet = await openSheet(user);
+    await user.click(within(sheet).getByRole('radio', { name: 'Drawers' }));
+    expect(within(sheet).getByRole('textbox', { name: 'Drawers' })).toHaveValue('4');
+    await user.click(within(sheet).getByRole('radio', { name: 'At the left' }));
+    await user.click(within(sheet).getByRole('radio', { name: /^Keep the codes/ }));
+    // The right column stays; the left one is taken out.
+    const out = within(sheet).getByRole('list', { name: 'Taken out' });
+    expect(within(out).getAllByRole('listitem')).toHaveLength(4);
+    await user.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.placeChangeLayout(id))?.body).toEqual({
+        from: { columns: 2, rows: 4 },
+        kind: 'drawers',
+        rows: [1, 2, 3, 4],
+        cols: [2],
+        renumber: false,
+        compartmentName: 'Drawer {n}',
+      }),
+    );
+    const two = mock.state.inventory.places.find((x) => x.id.endsWith('f102'));
+    expect(two).toMatchObject({ name: 'Drawer 2', kindKey: 'drawer' });
+  });
+
+  it('won’t cut through a merged compartment, and says how', async () => {
+    const { state, id } = withShelf();
+    const one = state.inventory.places.find((x) => x.id.endsWith('f101')) as StoredPlace;
+    one.cell = {
+      row: 1,
+      col: 1,
+      rows: 2,
+      n: 1,
+      parts: [
+        {
+          row: 2,
+          col: 1,
+          n: 3,
+          placeId: '01970000-0000-7000-8000-00000000f103',
+          name: 'Cube 3',
+          codes: [],
+          shortIds: [],
+        },
+      ],
+    };
+    const three = state.inventory.places.find((x) => x.id.endsWith('f103')) as StoredPlace;
+    three.deletedAt = '2026-12-01T10:00:00.000Z';
+    three.cell = undefined;
+    const { user } = await renderApp(`/p/${id}`, { state, digits: 'western' });
+    await findHeading('Cube shelf 01');
+    const sheet = await openSheet(user);
+    const up = within(sheet).getByRole('textbox', { name: 'Up' });
+    await user.clear(up);
+    await user.type(up, '3');
+    await user.click(within(sheet).getByRole('radio', { name: 'At the top' }));
+    await user.click(within(sheet).getByRole('radio', { name: /^Keep the codes/ }));
+    expect(
+      within(sheet).getByText(said('Split Cube 1 first, or keep all its rows and columns.')),
+    ).toBeVisible();
+    expect(within(sheet).getByRole('button', { name: 'Apply' })).toBeDisabled();
   });
 });
 

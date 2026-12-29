@@ -1,5 +1,5 @@
 /**
- * A grid's tile size, remembered (1.x, #139): Small · Medium · Large is the address's `size`, and
+ * A grid's tile size, remembered (1.x, #139): Small, Medium, Large is the address's `size`, and
  * Kept remembers the last one per person on this device, the way a location's layout is
  * remembered (map/remembered.tsx), so someone who likes small tiles gets them on every location
  * and place. Medium stays the default and is never stored.

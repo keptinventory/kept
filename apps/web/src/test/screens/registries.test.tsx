@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { householdPaths as hp } from '@/api/household/paths';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
+import { inventoryKeys } from '@/api/inventory/queries';
 import type { TypeDetail } from '@/api/inventory/types';
 import { type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
@@ -100,7 +101,7 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     // Read-only until customised: no field or save controls, and the group shown as built in.
     expect(within(tv).queryByRole('button', { name: 'Add a field' })).toBeNull();
     expect(
-      within(tv).getByText(/Built in, read-only, its fields are listed above/),
+      within(tv).getByText(/Built in, read-only\. Its fields are listed above/),
     ).toBeInTheDocument();
     expect(within(tv).getByRole('button', { name: 'Customise' })).toBeInTheDocument();
     // Inherited capabilities show on, from Electronics.
@@ -410,7 +411,7 @@ describe('place kinds', { timeout: 20_000 }, () => {
   });
 
   it('a built-in kind is read-only until customised, which makes the account its own', async () => {
-    const { user, mock } = await renderApp('/settings/account/place-kinds');
+    const { user, mock, queryClient } = await renderApp('/settings/account/place-kinds');
     const list = await screen.findByRole('list', { name: 'Place kinds' }, { timeout: 3000 });
     await user.click(within(list).getByRole('link', { name: /Room/ }));
     const room = await editor('Room');
@@ -424,6 +425,14 @@ describe('place kinds', { timeout: 20_000 }, () => {
     const copy = await editor('Room');
     expect(await within(copy).findByRole('button', { name: 'Add a field' })).toBeInTheDocument();
     expect(within(copy).getByText("Your account's own kind")).toBeInTheDocument();
+    // Places show their kind's name and icon, so a change of either reads them again.
+    const tree = inventoryKeys.places.tree('any');
+    queryClient.setQueryData(tree, { places: [] });
+    const name = within(copy).getByRole('textbox', { name: 'Name' });
+    await user.clear(name);
+    await user.type(name, 'Chamber');
+    await user.click(within(copy).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(queryClient.getQueryState(tree)?.isInvalidated).toBe(true));
   });
 
   it("the account's own copy of a built-in has no Customise; the built-ins keep it", async () => {

@@ -15,7 +15,8 @@ import { ImageLimiter } from '../storage/derivatives.js';
 // Brand logos (D157, D172: uploads only):
 //
 // PUT    /api/v1/brands/:id/logo  (the image as the body) → 200 BrandLogo
-// GET    /api/v1/brands/:id/logo  → image/png
+// GET    /api/v1/brands/:id/logo  → image/png; `?v=<sha256>` as the screens ask (#556): a day's
+//                                   private cache, or no-store when v is not the current logo
 // DELETE /api/v1/brands/:id/logo  → 204
 //
 // A brand is its account's, so its logo is too: a brand_logos row (0057, 0058), never a `files`
@@ -32,6 +33,8 @@ import { ImageLimiter } from '../storage/derivatives.js';
 // account's writers audit its brands).
 
 const Id = z.object({ id: z.uuid() });
+/** `?v=`: the version the address was made for (#556): the screens put the logo's sha256 there. */
+const Version = z.object({ v: z.string().max(128).optional() });
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const LOGO_SIDE = 256;
 const ACCEPTED = new Set(['png', 'jpeg', 'webp', 'svg']);
@@ -100,23 +103,32 @@ export async function logoRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
   const { pools } = deps;
   const limiter = new ImageLimiter(1);
 
-  app.get('/api/v1/brands/:id/logo', { schema: { params: Id } }, async (req, reply) => {
-    const brandId = req.params.id.toLowerCase();
-    const logo = await scopedRead(pools, req, async (_tx, client) => {
-      await brandAccount(client, brandId, false);
-      const { rows } = await client.query<{ png: Buffer; sha256: string }>(
-        'SELECT png, sha256 FROM public.brand_logos WHERE brand_id = $1',
-        [brandId],
-      );
-      return rows[0] ?? null;
-    });
-    if (!logo) throw notFound('This brand has no logo.');
-    const etag = `"${logo.sha256}"`;
-    reply.header('etag', etag).header('cache-control', 'private, max-age=86400, must-revalidate');
-    reply.header('x-content-type-options', 'nosniff');
-    if (req.headers['if-none-match'] === etag) return reply.code(304).send();
-    return reply.type('image/png').send(logo.png);
-  });
+  app.get(
+    '/api/v1/brands/:id/logo',
+    { schema: { params: Id, querystring: Version } },
+    async (req, reply) => {
+      const brandId = req.params.id.toLowerCase();
+      const logo = await scopedRead(pools, req, async (_tx, client) => {
+        await brandAccount(client, brandId, false);
+        const { rows } = await client.query<{ png: Buffer; sha256: string }>(
+          'SELECT png, sha256 FROM public.brand_logos WHERE brand_id = $1',
+          [brandId],
+        );
+        return rows[0] ?? null;
+      });
+      if (!logo) throw notFound('This brand has no logo.');
+      const etag = `"${logo.sha256}"`;
+      // An address made for another version (a page still holding a replaced logo's ?v=) gets the
+      // current image but never keeps it under that address: cached, ?v=A would show B for a day.
+      const stale = req.query.v !== undefined && req.query.v !== logo.sha256;
+      reply
+        .header('etag', etag)
+        .header('cache-control', stale ? 'no-store' : 'private, max-age=86400, must-revalidate');
+      reply.header('x-content-type-options', 'nosniff');
+      if (req.headers['if-none-match'] === etag) return reply.code(304).send();
+      return reply.type('image/png').send(logo.png);
+    },
+  );
 
   app.delete('/api/v1/brands/:id/logo', { schema: { params: Id } }, (req, reply) =>
     scopedWrite(pools, req, reply, async (tx, client, scope) => {

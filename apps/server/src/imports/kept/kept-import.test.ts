@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../../test/app.js';
 import { type TestDb, testDb } from '../../../test/db.js';
 import { type TestFiles, testFiles, uniqueJpeg, upload } from '../../../test/files.js';
+import { act, draft, draftPurchase, type InboxPageJson, inbox } from '../../../test/inbox.js';
 import { forgeKeptExport, stageKeptRun } from '../../../test/kept-export.js';
 import { auditOf, call, join, type Person, peopleApp, person } from '../../../test/people.js';
 import {
@@ -735,6 +736,418 @@ describe('templates', () => {
   });
 });
 
+describe('a furniture template’s picture, link and size (#432)', () => {
+  it('come along: the product link, the outer size, and the picture on the template', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Study');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: {
+        name: 'Alex, 9 drawers',
+        layout: { kind: 'drawers', count: 9 },
+        kindKey: 'furniture',
+        compartmentKindKey: 'drawer',
+        compartmentName: 'S{n:02}',
+        productUrl: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+        outerSize: { widthCm: 36, depthCm: 58, heightCm: 70 },
+        pictureFileId: fileId,
+        locationIds: [source.id],
+      },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Study, imported');
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const [tpl] = await own<{ id: string; product_url: string; outer_size: unknown }>(
+        db,
+        `SELECT id, product_url, outer_size FROM public.templates
+          WHERE owner_account_id = $1 AND name = 'Alex, 9 drawers'`,
+        [target.accountId],
+      );
+      expect(tpl).toMatchObject({
+        product_url: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+        outer_size: { widthCm: 36, depthCm: 58, heightCm: 70 },
+      });
+      const pictures = await own<{ sha256: string; location_id: string }>(
+        db,
+        `SELECT f.sha256, a.location_id FROM public.attachments a
+           JOIN public.files f ON f.id = a.file_id
+          WHERE a.place_template_id = $1`,
+        [tpl?.id],
+      );
+      const [original] = await own<{ sha256: string }>(
+        db,
+        'SELECT sha256 FROM public.files WHERE id = $1',
+        [fileId],
+      );
+      expect(pictures).toEqual([{ sha256: original?.sha256, location_id: target.id }]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
+
+  it('leave a template already in the target alone: its picture is not replaced', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Den');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const body = {
+      name: 'Kallax, matched',
+      layout: { kind: 'grid', across: 2, up: 2 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'cube',
+      compartmentName: 'Cube {n}',
+    };
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: { ...body, pictureFileId: fileId, locationIds: [source.id] },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Den, imported');
+    const theirs = ok(
+      await call(t, `/api/v1/accounts/${target.accountId}/place-templates`, {
+        as: alfred,
+        body: { ...body, locationIds: [target.id] },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      expect(
+        await own(db, 'SELECT 1 FROM public.attachments WHERE place_template_id = $1', [theirs.id]),
+      ).toEqual([]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
+});
+
+describe('furniture made from an own template, and sizes', () => {
+  const alex = {
+    name: 'Alex, office',
+    layout: { kind: 'drawers', count: 5 },
+    kindKey: 'furniture',
+    compartmentKindKey: 'drawer',
+    compartmentName: 'D{n}',
+  };
+
+  /** A location with a piece of furniture made from its account's own template, with a picture. */
+  async function officeWithFurniture(name: string, template = alex) {
+    const source = await createLocation(t, db, ibrahim, 'complete', name);
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const made = ok(
+      await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+        as: ibrahim,
+        body: {
+          ...template,
+          pictureFileId: (up.json() as { id: string }).id,
+          locationIds: [source.id],
+        },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const room = ok(
+      await call(t, `/api/v1/locations/${source.id}/places`, {
+        as: ibrahim,
+        body: { parentId: null, name: 'Office room', kindKey: 'room' },
+      }),
+      201,
+    ).id as string;
+    const furniture = ok(
+      await call(t, `/api/v1/locations/${source.id}/places/from-template`, {
+        as: ibrahim,
+        body: { parentId: room, template: { id: made.id }, name: 'Alex 01' },
+      }),
+      201,
+    ) as unknown as { place: { id: string } };
+    const before = ok(await call(t, `/api/v1/places/${furniture.place.id}`, { as: ibrahim }));
+    expect(before.templatePicture).toMatchObject({ templateId: made.id });
+    return { source, templateId: made.id };
+  }
+
+  /** The source imported into `target` by Alfred: the imported furniture's layout and view. */
+  async function importedFurniture(source: Loc, target: Loc) {
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+    } finally {
+      await forged.cleanup();
+    }
+    const [copy] = await own<{ id: string; layout: { templateId?: string } }>(
+      db,
+      `SELECT id, layout FROM public.places WHERE location_id = $1 AND name = 'Alex 01'`,
+      [target.id],
+    );
+    const view = ok(await call(t, `/api/v1/places/${copy?.id}`, { as: alfred }));
+    return { layout: copy?.layout, templatePicture: view.templatePicture };
+  }
+
+  it('the imported furniture names the imported template, so its picture comes along', async () => {
+    const { source, templateId } = await officeWithFurniture('Office');
+    const target = await newTarget('Office, imported');
+    const copy = await importedFurniture(source, target);
+    const [tpl] = await own<{ id: string }>(
+      db,
+      `SELECT id FROM public.templates WHERE owner_account_id = $1 AND name = 'Alex, office'`,
+      [target.accountId],
+    );
+    expect(tpl?.id).toBeDefined();
+    expect(tpl?.id).not.toBe(templateId);
+    expect(copy.layout?.templateId).toBe(tpl?.id);
+    expect(copy.templatePicture).toMatchObject({ templateId: tpl?.id });
+  });
+
+  it('names the target’s template when one of that name was matched', async () => {
+    // A name of its own: every target is in Alfred's account, where the test above made one.
+    const matched = { ...alex, name: 'Alex, matched' };
+    const { source } = await officeWithFurniture('Office 2', matched);
+    const target = await newTarget('Office 2, imported');
+    const theirs = ok(
+      await call(t, `/api/v1/accounts/${target.accountId}/place-templates`, {
+        as: alfred,
+        body: { ...matched, locationIds: [target.id] },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const copy = await importedFurniture(source, target);
+    expect(copy.layout?.templateId).toBe(theirs.id);
+  });
+
+  it('a thing’s and a place’s size survive export and import', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Pantry');
+    const box = (w: number, d: number, h: number) => ({ w, d, h });
+    const thingSize = { outside: box(330, 380, 300), inside: box(310, 360, 280) };
+    const cupboardSize = { inside: box(900, 550, 2000) };
+    const cupboard = ok(
+      await call(t, `/api/v1/locations/${source.id}/places`, {
+        as: ibrahim,
+        body: { parentId: null, name: 'Tall cupboard', kindKey: 'closet' },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const now = ok(await call(t, `/api/v1/places/${cupboard.id}`, { as: ibrahim })) as unknown as {
+      rowVersion: number;
+    };
+    ok(
+      await call(t, `/api/v1/places/${cupboard.id}`, {
+        as: ibrahim,
+        method: 'PATCH',
+        headers: { 'if-match': String(now.rowVersion) },
+        body: { size: cupboardSize },
+      }),
+    );
+    await createThing(t, ibrahim, source, { name: 'Cool box', size: thingSize });
+    const target = await newTarget('Pantry, imported');
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+    } finally {
+      await forged.cleanup();
+    }
+    const [thing] = await own<{ id: string }>(
+      db,
+      `SELECT id FROM public.things WHERE location_id = $1 AND name = 'Cool box'`,
+      [target.id],
+    );
+    const [place] = await own<{ id: string }>(
+      db,
+      `SELECT id FROM public.places WHERE location_id = $1 AND name = 'Tall cupboard'`,
+      [target.id],
+    );
+    expect(ok(await call(t, `/api/v1/things/${thing?.id}`, { as: alfred })).size).toEqual(
+      thingSize,
+    );
+    expect(ok(await call(t, `/api/v1/places/${place?.id}`, { as: alfred })).size).toEqual(
+      cupboardSize,
+    );
+  });
+});
+
+describe('label sheets and printers (#389)', () => {
+  it("come with the export, a printer of the same name keeping the target's own calibration", async () => {
+    const target = await newTarget('Home, with a printer');
+    const sheet = newId();
+    const printer = newId();
+    const theirs = newId();
+    await own(
+      db,
+      `INSERT INTO public.label_templates (id, owner_account_id, created_by, name, page_w, page_h,
+                                           cols, rows, cell_w, cell_h, gap_x, margin_top,
+                                           margin_bottom, margin_left, margin_right)
+       VALUES ($1, $2, $3, 'Hall cupboard sheet', 210, 297, 4, 12, 45.7, 21.2, 2.5, 21.3, 21.3,
+               9.85, 9.85)`,
+      [sheet, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name, offset_x,
+                                            scale_y)
+       VALUES ($1, $2, $3, 'Hall laser printer', -1.25, 99.5)`,
+      [printer, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name, offset_y)
+       VALUES ($1, $2, $3, 'Hall laser printer', 2)`,
+      [theirs, target.accountId, alfred.userId],
+    );
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const sheets = await own<Record<string, unknown>>(
+        db,
+        `SELECT name, page_w, cols, rows, cell_w, cell_h, gap_x, margin_left, margin_right,
+                created_by
+           FROM public.label_templates WHERE owner_account_id = $1`,
+        [target.accountId],
+      );
+      expect(sheets).toEqual([
+        {
+          name: 'Hall cupboard sheet',
+          page_w: 210,
+          cols: 4,
+          rows: 12,
+          cell_w: 45.7,
+          cell_h: 21.2,
+          gap_x: 2.5,
+          margin_left: 9.85,
+          margin_right: 9.85,
+          created_by: alfred.userId,
+        },
+      ]);
+      const printers = await own<{ id: string; offset_x: number; offset_y: number }>(
+        db,
+        'SELECT id, offset_x, offset_y FROM public.printer_profiles WHERE owner_account_id = $1',
+        [target.accountId],
+      );
+      expect(printers).toEqual([{ id: theirs, offset_x: 0, offset_y: 2 }]);
+    } finally {
+      await forged.cleanup();
+      await own(db, 'DELETE FROM public.label_templates WHERE id = $1', [sheet]);
+      await own(db, 'DELETE FROM public.printer_profiles WHERE id = $1', [printer]);
+    }
+  });
+});
+
+describe('label sheets and printers the routes would refuse (#389)', () => {
+  it('skips a sheet whose figures do not add up, and a printer past the account cap', async () => {
+    const target = await newTarget('Home, full of printers');
+    const bad = newId();
+    const printer = newId();
+    // Written past the routes (an export from elsewhere could hold it): 4 × 45.7 mm of labels
+    // with 20 mm margins each side make 222.8 mm on a 210 mm page.
+    await own(
+      db,
+      `INSERT INTO public.label_templates (id, owner_account_id, created_by, name, page_w, page_h,
+                                           cols, rows, cell_w, cell_h, margin_top, margin_bottom,
+                                           margin_left, margin_right)
+       VALUES ($1, $2, $3, 'Too wide sheet', 210, 297, 4, 12, 45.7, 21.2, 21.3, 21.3, 20, 20)`,
+      [bad, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name)
+       VALUES ($1, $2, $3, 'One printer too many')`,
+      [printer, home.accountId, ibrahim.userId],
+    );
+    // The target account already keeps the most printers it may (other tests here may have left
+    // one in Alfred's account: fill it up to the cap).
+    const printersOf = () =>
+      count('SELECT count(*) AS n FROM public.printer_profiles WHERE owner_account_id = $1', [
+        target.accountId,
+      ]);
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (owner_account_id, created_by, name)
+       SELECT $1, $2, 'Printer ' || n FROM generate_series(1, $3::int) n`,
+      [target.accountId, alfred.userId, 100 - (await printersOf())],
+    );
+    expect(await printersOf()).toBe(100);
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      expect(
+        await count(
+          `SELECT count(*) AS n FROM public.label_templates
+            WHERE owner_account_id = $1 AND name = 'Too wide sheet'`,
+          [target.accountId],
+        ),
+      ).toBe(0);
+      expect(await printersOf()).toBe(100);
+      expect(
+        await count(
+          `SELECT count(*) AS n FROM public.printer_profiles
+            WHERE owner_account_id = $1 AND name = 'One printer too many'`,
+          [target.accountId],
+        ),
+      ).toBe(0);
+    } finally {
+      await forged.cleanup();
+      await own(db, 'DELETE FROM public.label_templates WHERE id = $1', [bad]);
+      await own(db, 'DELETE FROM public.printer_profiles WHERE id = $1', [printer]);
+    }
+  });
+});
+
 describe('merged compartments (#425)', () => {
   type Cell = { cols?: number; parts?: { placeId: string; name: string; codes: string[] }[] };
 
@@ -845,5 +1258,342 @@ describe('merged compartments (#425)', () => {
       [part?.placeId],
     );
     expect(back?.deleted).toBe(false);
+  });
+});
+
+describe('modules (#506)', () => {
+  const countsOn = async (locationId: string) =>
+    (await own<{ on: boolean }>(db, `SELECT kept.module_on($1, 'counts') AS on`, [locationId]))[0]
+      ?.on;
+  const setCounts = (locationId: string, enabled: boolean) =>
+    own(
+      db,
+      `INSERT INTO public.location_modules (location_id, module, enabled, enabled_at)
+       VALUES ($1, 'counts', $2, CASE WHEN $2 THEN now() END)
+       ON CONFLICT (location_id, module) DO UPDATE SET enabled = excluded.enabled`,
+      [locationId, enabled],
+    );
+  const importInto = async (forged: Awaited<ReturnType<typeof forgeKeptExport>>, name: string) => {
+    const target = await newTarget(name);
+    return { target, run: () => runInto(forged, target) };
+  };
+  async function runInto(forged: Awaited<ReturnType<typeof forgeKeptExport>>, target: Loc) {
+    const runId = await stageKeptRun(db, files, forged, {
+      userId: alfred.userId,
+      locationId: target.id,
+    });
+    await runKeptImport(deps(), scopeOf(alfred), runId);
+    expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+  }
+
+  it('carries Counts off, and Counts on, to the location it is imported into', async () => {
+    await setCounts(home.id, false);
+    try {
+      const off = await forgeKeptExport(db, { userId: ibrahim.userId, locationId: home.id, files });
+      try {
+        const { target, run } = await importInto(off, 'Home, counts off');
+        expect(await countsOn(target.id)).toBe(true);
+        await run();
+        expect(await countsOn(target.id)).toBe(false);
+      } finally {
+        await off.cleanup();
+      }
+    } finally {
+      await setCounts(home.id, true);
+    }
+    const on = await forgeKeptExport(db, { userId: ibrahim.userId, locationId: home.id, files });
+    try {
+      const { target, run } = await importInto(on, 'Home, counts on');
+      await setCounts(target.id, false);
+      await run();
+      expect(await countsOn(target.id)).toBe(true);
+    } finally {
+      await on.cleanup();
+    }
+  });
+
+  it('leaves Counts as the target has it when the export was made before Counts was a module', async () => {
+    // As Kept before #506 wrote it: the modules on, with no `counts` and no `modulesKnown`.
+    const older = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+      mutate: (m, entries) => {
+        m.location.modules = m.location.modules.filter((x) => x !== 'counts');
+        const name = EXPORT_PATHS.data('location');
+        const lines = (entries.get(name)?.toString('utf8') ?? '').split('\n').filter(Boolean);
+        const out = lines.map((l) => {
+          const row = JSON.parse(l) as { modules?: string[]; modulesKnown?: string[] };
+          row.modules = (row.modules ?? []).filter((x) => x !== 'counts');
+          delete row.modulesKnown;
+          return `${JSON.stringify(row)}\n`;
+        });
+        entries.set(name, Buffer.from(out.join('')));
+      },
+    });
+    try {
+      const kept = await importInto(older, 'Home, before counts');
+      await kept.run();
+      expect(await countsOn(kept.target.id)).toBe(true);
+
+      const off = await importInto(older, 'Home, before counts, off');
+      await setCounts(off.target.id, false);
+      await off.run();
+      expect(await countsOn(off.target.id)).toBe(false);
+      // The modules it did know about still come across: Money is on in the export.
+      expect(
+        (
+          await own<{ on: boolean }>(db, `SELECT kept.module_on($1, 'money') AS on`, [
+            kept.target.id,
+          ])
+        )[0]?.on,
+      ).toBe(true);
+    } finally {
+      await older.cleanup();
+    }
+  });
+});
+
+// #393: a location's icon travels with its export, and importing it brings the icon back.
+describe('the location icon (#393)', () => {
+  const iconOf = async (locationId: string) =>
+    (
+      await own<{ icon: string | null }>(db, 'SELECT icon FROM public.locations WHERE id = $1', [
+        locationId,
+      ])
+    )[0]?.icon;
+  async function importInto(forged: Awaited<ReturnType<typeof forgeKeptExport>>, name: string) {
+    const target = await newTarget(name);
+    const runId = await stageKeptRun(db, files, forged, {
+      userId: alfred.userId,
+      locationId: target.id,
+    });
+    await runKeptImport(deps(), scopeOf(alfred), runId);
+    expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+    return target;
+  }
+
+  it('carries the icon to the location it is imported into', async () => {
+    await own(db, `UPDATE public.locations SET icon = 'lucide:warehouse' WHERE id = $1`, [home.id]);
+    try {
+      let written = '';
+      const forged = await forgeKeptExport(db, {
+        userId: ibrahim.userId,
+        locationId: home.id,
+        files,
+        mutate: (_m, entries) => {
+          written = entries.get(EXPORT_PATHS.data('location'))?.toString('utf8') ?? '';
+        },
+      });
+      try {
+        expect(JSON.parse(written.trim())).toMatchObject({ icon: 'lucide:warehouse' });
+        const target = await importInto(forged, 'Home, with its icon');
+        expect(await iconOf(target.id)).toBe('lucide:warehouse');
+      } finally {
+        await forged.cleanup();
+      }
+    } finally {
+      await own(db, 'UPDATE public.locations SET icon = NULL WHERE id = $1', [home.id]);
+    }
+  });
+
+  it('leaves out an icon that is not one, and imports the rest', async () => {
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+      mutate: (_m, entries) => {
+        const name = EXPORT_PATHS.data('location');
+        const lines = (entries.get(name)?.toString('utf8') ?? '').split('\n').filter(Boolean);
+        const out = lines.map(
+          (l) => `${JSON.stringify({ ...JSON.parse(l), icon: 'emoji:house' })}\n`,
+        );
+        entries.set(name, Buffer.from(out.join('')));
+      },
+    });
+    try {
+      const target = await importInto(forged, 'Home, odd icon');
+      expect(await iconOf(target.id)).toBeNull();
+    } finally {
+      await forged.cleanup();
+    }
+  });
+});
+
+// #730: a draft waits in the Inbox, and its Inbox item doesn't travel (this server's open
+// decisions); the importer opens it again, so the draft can still be accepted.
+describe('drafts waiting in the Inbox (#730)', () => {
+  it('arrive with a draft Inbox item each (its draft purchase named), and a draft receipt with a receipt item', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Drafts at home');
+    // A connection's draft (#691): its purchase a draft too.
+    const lamp = await draft(t, db, ibrahim, source, {
+      name: 'Lamp',
+      body: { purchase: { purchasedOn: '2026-11-02', currency: 'EGP', price: '900' } },
+      payload: { source: { kind: 'connection', tokenId: newId() } },
+    });
+    const [line] = await own<{ purchase_id: string }>(
+      db,
+      `SELECT pl.purchase_id FROM public.things t
+         JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id WHERE t.id = $1`,
+      [lamp.thingId],
+    );
+    await own(db, `UPDATE public.purchases SET review_state = 'draft' WHERE id = $1`, [
+      line?.purchase_id,
+    ]);
+    // A capture's draft, with no purchase; a thing already accepted; a draft receipt.
+    const kettle = await draft(t, db, ibrahim, source, { name: 'Kettle' });
+    const mixer = await createThing(t, ibrahim, source, { name: 'Mixer' });
+    const receipt = await draftPurchase(db, source, [{ description: 'Batteries' }]);
+
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const target = await newTarget('Drafts, moved');
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const map = new Map(
+        (
+          await own<{ source_id: string; entity_id: string }>(
+            db,
+            `SELECT source_id, entity_id FROM public.import_source_ids
+              WHERE run_id = $1 AND entity_type IN ('thing', 'purchase')`,
+            [runId],
+          )
+        ).map((r) => [r.source_id, r.entity_id]),
+      );
+      const items = await own<{
+        id: string;
+        kind: string;
+        thing_id: string | null;
+        purchase_id: string | null;
+        created_by: string;
+        resolved_at: Date | null;
+      }>(
+        db,
+        `SELECT id, kind, thing_id, purchase_id, created_by, resolved_at FROM public.inbox_items
+          WHERE location_id = $1 ORDER BY kind, thing_id`,
+        [target.id],
+      );
+      const newLamp = map.get(lamp.thingId);
+      const newKettle = map.get(kettle.thingId);
+      expect(newLamp && newKettle && map.get(mixer.id)).toBeTruthy();
+      expect(
+        items.map((i) => ({ kind: i.kind, thing: i.thing_id, purchase: i.purchase_id })),
+      ).toEqual(
+        expect.arrayContaining([
+          { kind: 'draft', thing: newLamp, purchase: map.get(line?.purchase_id as string) },
+          { kind: 'draft', thing: newKettle, purchase: null },
+          { kind: 'receipt', thing: null, purchase: map.get(receipt) },
+        ]),
+      );
+      expect(items).toHaveLength(3);
+      expect(items.every((i) => i.created_by === alfred.userId && i.resolved_at === null)).toBe(
+        true,
+      );
+
+      // A resumed run opens nothing twice.
+      await files.blobs.put(importArchiveKey(runId), forged.file, {
+        contentType: 'application/zip',
+        bytes: forged.bytes,
+      });
+      await running(runId, 2);
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect((await runOf(runId))?.status).toBe('done');
+      expect(
+        await count('SELECT count(*) AS n FROM public.inbox_items WHERE location_id = $1', [
+          target.id,
+        ]),
+      ).toBe(3);
+
+      // Accepted, the draft joins the inventory and its purchase is confirmed.
+      const lampItem = items.find((i) => i.thing_id === newLamp);
+      const res = await act(t, alfred, lampItem?.id as string, 'accept', {});
+      expect(res.statusCode, res.body).toBe(200);
+      const [after] = await own<{ thing: string; purchase: string }>(
+        db,
+        `SELECT t.review_state AS thing, p.review_state AS purchase FROM public.things t
+           JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id
+           JOIN public.purchases p ON p.id = pl.purchase_id WHERE t.id = $1`,
+        [newLamp],
+      );
+      expect(after).toEqual({ thing: 'confirmed', purchase: 'confirmed' });
+    } finally {
+      await forged.cleanup();
+    }
+  });
+
+  it('a discarded draft exported with the trash keeps its item, hidden until it is restored, and its purchase opens no receipt', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Discarded at home');
+    const lamp = await draft(t, db, ibrahim, source, {
+      name: 'Desk lamp',
+      body: { purchase: { purchasedOn: '2026-11-03', currency: 'EGP', price: '450' } },
+      payload: { source: { kind: 'connection', tokenId: newId() } },
+    });
+    const [line] = await own<{ purchase_id: string }>(
+      db,
+      `SELECT pl.purchase_id FROM public.things t
+         JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id WHERE t.id = $1`,
+      [lamp.thingId],
+    );
+    await own(db, `UPDATE public.purchases SET review_state = 'draft' WHERE id = $1`, [
+      line?.purchase_id,
+    ]);
+    // Discarded: the draft goes to the trash, its item stays open behind it.
+    const discarded = await act(t, ibrahim, lamp.itemId, 'discard', {});
+    expect(discarded.statusCode, discarded.body).toBe(200);
+
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+      trashed: true,
+    });
+    try {
+      const target = await newTarget('Discarded, moved');
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const [moved] = await own<{ entity_id: string }>(
+        db,
+        `SELECT entity_id FROM public.import_source_ids
+          WHERE run_id = $1 AND entity_type = 'thing' AND source_id = $2`,
+        [runId, lamp.thingId],
+      );
+      const newLamp = moved?.entity_id as string;
+      const [row] = await own<{ review_state: string; trashed: boolean }>(
+        db,
+        `SELECT review_state, deleted_at IS NOT NULL AS trashed FROM public.things WHERE id = $1`,
+        [newLamp],
+      );
+      expect(row).toEqual({ review_state: 'draft', trashed: true });
+      const items = await own<{ kind: string; thing_id: string | null }>(
+        db,
+        'SELECT kind, thing_id FROM public.inbox_items WHERE location_id = $1',
+        [target.id],
+      );
+      // One draft item, none for its purchase.
+      expect(items).toEqual([{ kind: 'draft', thing_id: newLamp }]);
+      const listed = async () =>
+        ((await inbox(t, alfred, `locationId=${target.id}`)).json() as InboxPageJson).items.map(
+          (i) => i.thing?.id,
+        );
+      expect(await listed()).not.toContain(newLamp);
+      // Restored, its card is back.
+      const restored = await call(t, `/api/v1/things/${newLamp}/restore`, { as: alfred, body: {} });
+      expect(restored.statusCode, restored.body).toBe(200);
+      expect(await listed()).toContain(newLamp);
+    } finally {
+      await forged.cleanup();
+    }
   });
 });

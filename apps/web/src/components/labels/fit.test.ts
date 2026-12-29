@@ -181,6 +181,23 @@ describe('fitLabel', () => {
     expect(fit.name?.lines.join(' ')).toBe(name);
   });
 
+  it('with "Print the place" off, leaves the place out and gives the name its room (#695)', () => {
+    const name = 'Document scanner, duplex, sheet-fed, A4 size';
+    const path = 'Study › Desk › Left drawer';
+    const on = fitLabel(thermal, { name, path }, measure);
+    const off = fitLabel(thermal, { name, path }, measure, false);
+    expect(off.path).toBeNull();
+    expect(off.fits).toBe(true);
+    expect(off.name?.lines.join(' ')).toBe(name);
+    // The lines the place took are the name's now: it steps down less, or not at all.
+    expect(off.name?.size).toBeGreaterThan(on.name?.size ?? 0);
+    expect(off).toEqual(fitLabel(thermal, { name }, measure));
+    expectInColumn(off.name?.lines ?? [], off.name?.size ?? 0, cellMetrics(thermal).text);
+    expect(heightOf(thermal, off)).toBeLessThanOrEqual(
+      thermal.cell.h - 2 * cellMetrics(thermal).pad + 1e-9,
+    );
+  });
+
   it('a label with no name or place fits', () => {
     expect(fitLabel(a4, {}, measure)).toMatchObject({ name: null, path: null, fits: true });
   });
@@ -199,6 +216,18 @@ describe('labelsTooLong', () => {
       'CCC333',
     ]);
     expect(labelsTooLong(a4, labels, measure)).toEqual([]);
+  });
+});
+
+describe('labelsTooLong without the place', () => {
+  it('lists a label only for its name, when the place is left out (#695)', () => {
+    const name = 'Very long name for a tiny label '.repeat(2).trim();
+    const path = 'Garage › Shelf A › Top box › Left side by the window';
+    const labels: LabelCellContent[] = [
+      { code: 'DDD444', url: '/l/DDD444', kind: 'thing', name, path, targetId: 't4' },
+    ];
+    expect(labelsTooLong(thermal, labels, measure).map((l) => l.code)).toEqual(['DDD444']);
+    expect(labelsTooLong(thermal, labels, measure, false)).toEqual([]);
   });
 });
 

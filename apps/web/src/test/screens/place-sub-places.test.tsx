@@ -1,10 +1,11 @@
 /**
  * A place's Manage section and the places inside it: "Turn places into boxes…" (Select all, one
  * step, one Undo that sends every event together) and "Order of the places here" (A to Z or Custom
- * order, Move up / Move down from the keyboard), against the mock server.
+ * order, Move up / Move down from the keyboard, a drag by the handle), and a location's "Order of
+ * the floors" (#694), against the mock server.
  */
 import { newId } from '@kept/shared';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
@@ -146,5 +147,176 @@ describe('Order of the places here', () => {
     within(dialog).getByRole('radio', { name: 'A to Z' }).focus();
     await user.keyboard('{ArrowRight}');
     await waitFor(() => expect(order()).toEqual(['Bin 2', 'Bin 10', 'Bin 1', 'Rack']));
+  });
+});
+
+/** A drag's data as the browser carries it: what the handle set, readable on the drop. */
+function dragData() {
+  const data = new Map<string, string>();
+  return {
+    get types() {
+      return [...data.keys()];
+    },
+    setData: (type: string, value: string) => void data.set(type, value),
+    getData: (type: string) => data.get(type) ?? '',
+    setDragImage: () => {},
+    effectAllowed: 'all',
+    dropEffect: 'none',
+  };
+}
+
+/** Drags the row of `from` by its handle onto the row of `onto`. */
+function drag(list: HTMLElement, from: string, onto: string) {
+  const rowOf = (name: string) => {
+    const li = within(list)
+      .getAllByRole('listitem')
+      .find((x) => x.querySelector('bdi')?.textContent === name);
+    if (!li) throw new Error(`no row ${name}`);
+    return li;
+  };
+  const handle = rowOf(from).querySelector('[data-drag-handle]');
+  if (!handle) throw new Error(`no handle on ${from}`);
+  const data = dragData();
+  fireEvent.dragStart(handle, { dataTransfer: data });
+  fireEvent.dragOver(rowOf(onto), { dataTransfer: data });
+  fireEvent.drop(rowOf(onto), { dataTransfer: data });
+  fireEvent.dragEnd(handle, { dataTransfer: data });
+}
+
+describe('Dragging in Custom order (#694)', () => {
+  it('drags a place by its handle onto another, with Move up and Move down still there', async () => {
+    const { state, ids } = scenario();
+    const wall = state.inventory.places.find((x) => x.id === P.toolWall);
+    if (wall) wall.childOrder = 'custom';
+    const { user, mock } = await renderApp(`/p/${P.toolWall}`, { state });
+    await findHeading('Tool wall');
+    await user.click(
+      screen.getByRole('button', { name: /^Order of the places here\s*Custom order/ }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: /^Order of the places in \W?Tool wall\W?$/,
+    });
+    const list = within(dialog).getByRole('list', { name: /^Places inside \W?Tool wall\W?$/ });
+    const order = () =>
+      within(list)
+        .getAllByRole('listitem')
+        .map((li) => li.querySelector('bdi')?.textContent);
+    expect(order()).toEqual(['Bin 1', 'Bin 2', 'Bin 10', 'Rack']);
+    expect(within(dialog).getByText(/^Drag a place, or move it up or down/)).toBeVisible();
+
+    drag(list, 'Bin 10', 'Bin 1');
+    await waitFor(() => expect(order()).toEqual(['Bin 10', 'Bin 1', 'Bin 2', 'Rack']));
+    expect(mock.lastCall('POST', p.placeReorder(P.toolWall))?.body).toEqual({
+      placeId: ids['Bin 10'],
+      to: ids['Bin 1'],
+    });
+    expect(within(dialog).getByRole('status')).toHaveTextContent(/Bin 10\W? moved to 1 of 4/);
+    // The buttons stay beside the handle (WCAG 2.5.7), and the focus lands on the one that moved.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByRole('button', { name: moveName('Bin 10', 'down') }),
+      ),
+    );
+    expect(within(dialog).getByRole('button', { name: moveName('Rack', 'up') })).toBeVisible();
+    // Onto itself: nothing is sent.
+    const sent = mock.calls.length;
+    drag(list, 'Bin 2', 'Bin 2');
+    expect(mock.calls.length).toBe(sent);
+  });
+
+  it('offers no handle in A to Z', async () => {
+    const { state } = scenario();
+    const { user } = await renderApp(`/p/${P.toolWall}`, { state });
+    await findHeading('Tool wall');
+    await user.click(screen.getByRole('button', { name: /^Order of the places here\s*A to Z/ }));
+    const dialog = await screen.findByRole('dialog', {
+      name: /^Order of the places in \W?Tool wall\W?$/,
+    });
+    expect(dialog.querySelector('[data-drag-handle]')).toBeNull();
+    expect(
+      within(dialog).getByText('A to Z, numbers in order. Floors come first, in their own order.'),
+    ).toBeVisible();
+  });
+});
+
+describe('Order of the floors, on the location page (#694)', () => {
+  const HOME = INV_IDS.loc.home;
+
+  /** Floors at the top of Home, in the order they were made: Attic, then First, then Ground. */
+  function withFloors(names = ['Attic', 'First floor', 'Ground floor']) {
+    const state = ownerScenario();
+    const base = state.inventory.places.find((x) => x.id === P.livingRoom);
+    if (!base) throw new Error('fixture');
+    const ids: Record<string, string> = {};
+    names.forEach((name, n) => {
+      const id = newId();
+      ids[name] = id;
+      state.inventory.places.push({
+        ...base,
+        id,
+        name,
+        kindKey: 'floor',
+        parentId: null,
+        shortCode: null,
+        sort: n,
+      });
+    });
+    return { state, ids };
+  }
+
+  it('lists only the floors, steps one from the keyboard and drags another', async () => {
+    const { state, ids } = withFloors();
+    const { user, mock } = await renderApp(`/loc/${HOME}`, { state });
+    await user.click(await screen.findByRole('button', { name: 'Order of the floors' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: /^Order of the floors in \W?Home\W?$/,
+    });
+    const list = within(dialog).getByRole('list', { name: /^Floors of \W?Home\W?$/ });
+    const order = () =>
+      within(list)
+        .getAllByRole('listitem')
+        .map((li) => li.querySelector('bdi')?.textContent);
+    // The rooms at the top stay A to Z, so they aren't here.
+    expect(order()).toEqual(['Attic', 'First floor', 'Ground floor']);
+    expect(within(dialog).getByText(/The first is the ground floor on the map/)).toBeVisible();
+
+    within(dialog)
+      .getByRole('button', { name: moveName('Ground floor', 'up') })
+      .focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(order()).toEqual(['Attic', 'Ground floor', 'First floor']));
+    expect(mock.lastCall('POST', p.floorReorder(HOME))?.body).toEqual({
+      placeId: ids['Ground floor'],
+      direction: 'up',
+    });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByRole('button', { name: moveName('Ground floor', 'up') }),
+      ),
+    );
+
+    drag(list, 'Ground floor', 'Attic');
+    await waitFor(() => expect(order()).toEqual(['Ground floor', 'Attic', 'First floor']));
+    expect(mock.lastCall('POST', p.floorReorder(HOME))?.body).toEqual({
+      placeId: ids['Ground floor'],
+      to: ids.Attic,
+    });
+    const sortOf = (n: string) => mock.state.inventory.places.find((x) => x.id === ids[n])?.sort;
+    expect([sortOf('Ground floor'), sortOf('Attic'), sortOf('First floor')]).toEqual([0, 1, 2]);
+  });
+
+  it('is not offered with one floor, nor to a viewer', async () => {
+    const one = withFloors(['Ground floor']);
+    const first = await renderApp(`/loc/${HOME}`, { state: one.state });
+    await findHeading('Home');
+    expect(screen.queryByRole('button', { name: 'Order of the floors' })).toBeNull();
+    first.unmount();
+
+    const { state } = withFloors();
+    const home = state.locations.find((l) => l.id === HOME);
+    if (home) home.role = 'viewer';
+    await renderApp(`/loc/${HOME}`, { state });
+    await findHeading('Home');
+    expect(screen.queryByRole('button', { name: 'Order of the floors' })).toBeNull();
   });
 });

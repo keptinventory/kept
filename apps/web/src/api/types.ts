@@ -140,6 +140,9 @@ export type Me = {
     units: 'metric' | 'imperial';
     theme: 'system' | 'light' | 'dark';
     digits: 'western' | 'eastern';
+    /** #500: the region dates, numbers and money are written for (`DE`); null: the language's
+     * usual one. Optional only for older servers. */
+    region?: string | null;
     /** "Suggest where I am" (D153): the person's choice, on every device. */
     suggestLocation?: boolean;
     /** "Hide Personal" as they set it; `personalHidden` is whether it applies right now. */
@@ -196,6 +199,9 @@ export type LocationSummary = {
   id: string;
   name: string;
   kind: LocationKind;
+  /** Its icon (#393): `lucide:<name>`, `tabler:<name>` or `kept:<name>`; null (or absent in an
+   * older fixture) shows the kind's icon. */
+  icon?: string | null;
   /** The account that owns the location (T25 decision 1): which registries apply here. */
   ownerAccountId: string;
   /** The caller's role here. */
@@ -271,6 +277,8 @@ export type UpdateLocationBody = {
   currency?: string;
   /** Room photos stay on their place after review (#194); deleted then by default. */
   keepRoomPhotos?: boolean;
+  /** An icon from the set types use (#393); null goes back to the kind's icon. */
+  icon?: string | null;
   /** Where it is (#375); null clears it. An owner or admin; never on Personal (409). */
   position?: LocationPosition | null;
   /** Members need two-factor or a passkey to open the location. The owner only; turning it on
@@ -337,6 +345,8 @@ export type DeletedLocation = {
   id: string;
   name: string;
   kind: LocationKind;
+  /** Its icon (#393), or null for the kind's. */
+  icon?: string | null;
   deletedAt: string;
   purgeAfter: string;
 };

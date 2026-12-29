@@ -51,7 +51,7 @@ Non testé sur un. L'image arm64 est celle utilisée pour ces tests, donc un Pi 
 - **La carte et le graphe d'un lieu très volumineux.** Le serveur lit l'intégralité du lieu pour chaque chargement : environ 670 Ko pour 3 000 objets.
 - **Pas sur le serveur :** la carte, le graphe et la grille sont dessinés par votre navigateur et n'ajoutent aucune mémoire serveur au repos ; la carte et le graphe sont téléchargés uniquement lorsqu'ils sont ouverts.
 - **IA locale avec Ollama.** Un modèle sur la même machine partage sa mémoire avec Kept et nécessite bien plus que Kept ne fait ; voir [Ollama](/fr/admin/ollama/).
-- **Disque.** La base de données est petite ; ce sont les fichiers qui augmentent. Laissez de la place pour les sauvegardes sur un autre disque, et Administration → État avertit, et les administrateurs sont alertés, lorsque le disque dépasse 85 % plein.
+- **Disque.** La base de données est petite ; ce sont les fichiers qui augmentent. Laissez de la place pour les sauvegardes sur un autre disque, et Administration → Statut avertit, et les administrateurs sont alertés, lorsque le disque dépasse 85 % plein.
 
 ## Postgres
 

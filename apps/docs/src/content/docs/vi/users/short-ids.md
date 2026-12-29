@@ -29,11 +29,54 @@ Các loại giấy nhãn (khi **Đơn vị đo** là **Hệ Anh** trong Cài đ�
 
 Cuộn và dây in một nhãn mỗi trang, ở kích thước của nhãn: trong hộp thoại in, chọn máy in nhãn của bạn và kích thước đó. Với ứng dụng máy dán nhãn nhận hình ảnh, **Chia sẻ dưới dạng hình ảnh** tạo một PNG cho mỗi nhãn. Dây hẹp không có chỗ cho mã QR quét được, nên nó mang ID ngắn to thay vào đó: bộ quét đọc nó từ văn bản ([Quét mã không có mã QR](#quét-mã-không-có-mã-qr)).
 
+Một địa điểm có thể gửi từng nhãn đến một dịch vụ riêng thay cho hộp thoại in của trình duyệt: xem [Webhook nhãn](/vi/users/label-webhook/).
+
+**Mã QR chứa**, bên dưới loại nhãn, với các loại nhãn có mã QR: **Liên kết** (mặc định), mà camera của bất kỳ điện thoại nào cũng mở được, hoặc **Chỉ mã**: chỉ riêng ID ngắn, một mã QR nhỏ hơn nhiều, dễ in và dễ quét hơn trên nhãn nhỏ. Chỉ máy quét của Kept đọc được nhãn chỉ có mã; camera điện thoại chỉ hiện chữ. Nhãn của cả hai kiểu vẫn hoạt động, và lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn.
+
+**In vị trí**, bật theo mặc định: vị trí dưới tên trên mỗi nhãn, như "Ga-ra › Kệ 2". Bỏ chọn cho đồ vật hay di chuyển, để không nhãn nào hiện vị trí cũ: tên được dùng chỗ trống đó, và quét nhãn sẽ thấy đồ vật đang ở đâu. Lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn, và trang in cũng có ô chọn này, nên bạn có thể đổi khi in lại một đợt hoặc mở nó trên trình duyệt khác. Nhãn đã in không thay đổi. [Webhook nhãn](/vi/users/label-webhook/) luôn gửi vị trí, dù **In vị trí** đang bật hay tắt; mẫu của bên nhận quyết định có in nó hay không.
+
+### Tờ nhãn của riêng bạn
+
+Một tờ không có trong danh sách sẽ có mẫu riêng: Cài đặt → Tài khoản → **Nhãn** → **Mẫu tờ nhãn
+mới** (hoặc **Tờ nhãn và máy in của bạn** bên dưới loại nhãn). Nhập khổ trang, số cột và hàng,
+chiều rộng và chiều cao nhãn, khoảng cách ngang và dọc, và bốn lề, theo bao bì hoặc mẫu của nhà
+sản xuất; **Bắt đầu từ** điền sẵn số đo của một tờ có sẵn để chỉnh. Trái và phải là hai cạnh của
+chính tờ giấy, dù ngôn ngữ nào. Số đo theo cài đặt **Đơn vị đo**: mm hoặc inch.
+
+Các số đo nói nhiều hơn mức bố cục cần (lề trái + nhãn + khoảng cách + lề phải là chiều rộng
+trang), nên Kept kiểm tra ngay khi bạn gõ rằng chúng khớp, và cho biết lệch bao nhiêu, theo ngang
+hoặc dọc. Kept không bao giờ tự đổi một số đo cho vừa. Nhà sản xuất làm tròn số đo, nên nửa
+milimét mỗi chiều vẫn được chấp nhận. **Xem trước** bên cạnh biểu mẫu vẽ trang và các nhãn từ
+cùng số đo. Một tờ có tối đa 200 nhãn.
+
+Các mẫu đã lưu hiện trong danh sách loại nhãn bên cạnh các loại có sẵn, ở mọi địa điểm của tài
+khoản. **Sao chép** bắt đầu một mẫu mới từ mẫu có sẵn. Nội dung in trên nhãn theo cỡ nhãn: cạnh
+dưới 15 mm thì chỉ in ID ngắn, như băng hẹp, vì mã QR nhỏ như vậy sẽ không quét được; cao dưới
+25 mm hoặc rộng dưới 45 mm thì in mã QR và ID ngắn; lớn hơn thì in thêm tên và vị trí. Chủ sở
+hữu, quản trị viên và thành viên tạo và sửa mẫu; chủ sở hữu và quản trị viên xoá mẫu. Một lô làm
+trên mẫu đã bị xoá sau đó sẽ in lại trên tờ mặc định, và trang in sẽ báo điều đó.
+
+### Hiệu chỉnh máy in
+
+Một số máy in kéo giấy hơi lệch, nên nhãn nào cũng rơi cách ô của nó một hai milimét. Một **máy
+in** (Cài đặt → Tài khoản → **Nhãn** → **Máy in mới**) giữ phần hiệu chỉnh: **Dời ngang** và
+**Dời dọc** tính bằng mm (số lớn hơn dời sang phải hoặc xuống dưới) và, chỉ khi cần, **Tỉ lệ
+ngang** và **Tỉ lệ dọc** tính bằng phần trăm. Hiệu chỉnh thuộc về máy in, không thuộc về tờ nhãn:
+chọn máy in ở mục **Máy in** trên trang in, và nó dời mọi tờ in bằng máy đó. Lựa chọn được nhớ
+trên trình duyệt này.
+
+Để tìm số đo, **In trang thử** trên giấy thường ở tỉ lệ 100 %: trang vẽ viền mỗi ô và một dấu chữ
+thập ở tâm, cùng một thước 100 mm theo ngang và một theo dọc. Đặt nó lên tờ nhãn trước nguồn sáng
+và xem dấu chữ thập lệch bao xa so với tâm nhãn: nếu in lệch sang phải 1 mm, nhập −1 mm theo
+ngang. Nếu thước 100 mm đo được 99 mm, nhập 101 %. In lại trang thử để kiểm tra.
+
+### Sau khi in
+
 Sau đó, **Đã in xong?** hỏi về lô bạn vừa in và ghi nhận nó; từ đó các đồ vật và vị trí đó hiển thị dây nhãn màu hổ phách. **Các lô gần đây** cho thấy mỗi lô chứa gì, khi và nơi nó được tạo và đã in hay chưa; lô chưa được xác nhận có thể đánh dấu **Đã in tốt** hoặc **Chưa in** đó, và in lại với cùng mã. In lại cùng đồ vật trong khi trang của chúng chưa được xác nhận đưa ra trang đó thay vì một trang mới. Đồ vật có ID vẫn đang chờ không thể in ngay.
 
 ## Quét
 
-**Quét** trên Trang chủ và Tìm kiếm mở camera.
+**Quét** trên Trang chủ và Tìm kiếm mở camera. Trên điện thoại có nhiều camera sau, **Đổi máy ảnh** (nút máy ảnh ở cạnh khung hình) chuyển sang camera tiếp theo: nếu một nhãn nhỏ không lấy nét được, hãy thử camera khác. Điện thoại ghi nhớ lựa chọn của bạn, và [phiên quét](/vi/users/scanning-sessions/) cũng dùng camera đó.
 
 | Bạn quét | Kept |
 |---|---|

@@ -4,7 +4,7 @@ description: Configura la posta in uscita e il push web per un server Kept, e ci
 ---
 
 Kept raggiunge le persone fuori dall'app tramite **email**, **push web** verso un browser o l'app installata,
-**ntfy**, **Telegram** e **Apprise**, e un **feed del calendario** a cui si iscrive l'app calendario. Tutto arriva anche nel
+**ntfy**, **Telegram**, **Discord**, **Slack** e **Apprise**, e un **feed del calendario** a cui si iscrive l'app calendario. Tutto arriva anche nel
 centro notifiche in-app, che non richiede configurazione. Le persone scelgono cosa ricevere in
 **Impostazioni → Notifiche** (Promemoria e avvisi → **Apri**). Questa pagina è il lato degli operatori.
 Ogni variabile è elencata nel [riferimento della configurazione](/it/reference/configuration/).
@@ -24,7 +24,7 @@ passano attraverso l'URL.
 ### Quando `KEPT_SMTP_URL` non è impostato
 
 La posta è solo registrata come dovuta: un avviso per email, `mail not sent: no mail transport is
-configured`, che indica il tipo di email e mai l'indirizzo, il link o il token. **Amministrazione → Stato**
+configured`, che indica il tipo di email e mai l'indirizzo, il link o il token. **Admin → Stato**
 mostra **Posta: non configurata** e il messaggio **La posta non è configurata**. Senza posta non ci sono
 link di accesso, recupero password, inviti via email, avvisi inviati per email o report inviati per email. I
 link di invito e le password funzionano senza, e i promemoria arrivano comunque alle persone via push e nell'app.
@@ -102,11 +102,13 @@ ripristino o uno [spostamento](/it/admin/move-server/).
 Le persone aggiungono questi da sole in Impostazioni → Profilo → Notifiche; non c'è nulla da configurare sul
 server. Kept pubblica sull'endpoint JSON di un server ntfy e sulla Bot API di Telegram
 (`api.telegram.org`), entrambi insieme e attraverso la stessa protezione dei webhook: un server ntfy su un
-indirizzo privato funziona solo quando **Consenti gli indirizzi privati** è attivo (Amministrazione → Impostazioni), e
+indirizzo privato funziona solo quando **Consenti gli indirizzi privati** è attivo (Admin → Impostazioni), e
 i redirect sono rifiutati. Le loro impostazioni (un topic e un token ntfy, un token bot Telegram) sono
 cifrate come il segreto di un webhook e coperte dalla [rotazione delle chiavi](/it/admin/recovery-kit/). Un invio
 fallito viene riprovato con il promemoria e segna il canale "In errore da"; il prossimo invio che passa
-lo cancella. Gli avvisi amministrativi non vanno a loro.
+lo cancella. Gli avvisi amministrativi vanno a loro quando un amministratore dell'istanza li attiva (vedi Avvisi di amministrazione più sotto).
+
+Dalla 1.14.15 le persone possono aggiungere anche canali **Discord** e **Slack**, quindi qualsiasi utente può far inviare al server richieste POST a `discord.com` e `hooks.slack.com`, come a `api.telegram.org` per Telegram. Se il traffico in uscita è limitato da una allowlist, consenti questi host.
 
 ## Apprise
 
@@ -132,9 +134,32 @@ KEPT_APPRISE_URL: http://apprise:8000
   rifiutati.
 - Gli URL generici di Apprise `json://`, `xml://` e `form://` (e le loro forme `s`) possono puntare a qualsiasi
   host, comprese le macchine della tua rete, quindi Kept li rifiuta a meno che **Consenti gli indirizzi privati**
-  sia attivo (Amministrazione → Impostazioni).
+  sia attivo (Admin → Impostazioni).
 - Un invio fallito (Apprise risponde 424 quando un servizio rifiuta) viene riprovato con il promemoria e segna
-  il canale "In errore da". Gli avvisi amministrativi non vanno ad Apprise.
+  il canale "In errore da". Gli avvisi amministrativi vanno ad Apprise quando un amministratore dell'istanza lo attiva.
+
+## Avvisi di amministrazione
+
+Gli avvisi di amministrazione (un backup non riuscito, job in background che falliscono e simili) sono
+elencati in **Admin → Avvisi** e raggiungono ogni amministratore dell'istanza al massimo una volta al
+giorno per avviso, sui canali che quell'amministratore ha scelto per **Avvisi di amministrazione** in
+Impostazioni → Profilo → Notifiche. Non c'è nulla da configurare sul server.
+
+- **Email e push** finché l'amministratore non lo cambia, come prima. L'email si può disattivare.
+- **ntfy, Telegram, Apprise, Discord e Slack** quando l'amministratore li attiva. I webhook non
+  portano mai avvisi di amministrazione.
+- Il messaggio non dice più dell'email: oggetto, prima riga e link via push, ntfy, Telegram e
+  Apprise; il testo senza la nota a piè di pagina su Discord e Slack.
+- Il nome di un account, la sua spesa di IA e il testo grezzo di un errore non vanno mai in un push
+  o in una stanza di chat che altri potrebbero leggere: quei messaggi li omettono, e l'email e Admin
+  → Avvisi li conservano.
+- Quando nessun amministratore dell'istanza verrebbe a sapere di un avviso (tutti i canali spenti, o
+  nessuno arriva), Admin → Avvisi lo dice.
+- Un canale che non riesce viene segnato "In errore da". Se nessuno ha ricevuto l'avviso, il
+  controllo successivo riprova.
+- Un amministratore che disattiva tutti i canali non riceve nulla, e le sue impostazioni lo dicono.
+  L'avviso resta elencato in Admin → Avvisi.
+- Li ricevono solo gli amministratori dell'istanza; chi smette di esserlo smette di riceverli.
 
 ## Il feed del calendario
 

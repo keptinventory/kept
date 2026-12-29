@@ -5,7 +5,7 @@
  * - multi: search over its values (Arabic-aware; the server's for people, brands and tags),
  *   checkboxes, "Only this", and "is any of / is none of".
  * - single: pick one.
- * - date-range: Today · Last 7 days · Last 30 days · This year · Custom range, on Kept's own
+ * - date-range: Today, Last 7 days, Last 30 days, This year, Custom range, on Kept's own
  *   calendar (never the OS picker); only the calendar where the list looks ahead (`presets: false`).
  * - number-range: a lowest and a highest value (and their currency); amounts accept Arabic
  *   digits and `٫` (D172).
@@ -472,7 +472,7 @@ function DateEditor({ def, list, commit, onDone }: EditorProps) {
       )}
       {custom ? (
         // The reader's digits (D204: Eastern Arabic unless they chose Western).
-        <I18nProvider locale={formatLocale(prefs.locale, prefs.digits)}>
+        <I18nProvider locale={formatLocale(prefs.locale, prefs.digits, prefs.region)}>
           <RangeCalendar
             aria-label={onlyCustom ? def.label : t`Custom range`}
             autoFocus={onlyCustom}

@@ -333,11 +333,14 @@ export function warrantiesRoutes(state: MockState): MockRoute[] {
       if (!admin) return err(403, 'forbidden', "You don't have permission.");
       const url = `/f/mock-logo-${brand.id}.png`;
       h().brandLogos[brand.id] = url;
+      const sha256 = brand.id.replaceAll('-', '').padEnd(64, '0');
+      // The brand says so from now on, on its list and its things (#556).
+      Object.assign(brand, { hasLogo: true, logoVersion: sha256 });
       return {
         brandId: brand.id,
         width: 256,
         height: 256,
-        sha256: brand.id.replaceAll('-', '').padEnd(64, '0'),
+        sha256,
         updatedAt: new Date().toISOString(),
       };
     }),
@@ -345,6 +348,7 @@ export function warrantiesRoutes(state: MockState): MockRoute[] {
       const brand = state.inventory.brands.find((b) => b.id === params.id);
       if (!brand) return notFound();
       delete h().brandLogos[brand.id];
+      Object.assign(brand, { hasLogo: false, logoVersion: null });
       return reply(204);
     }),
   ];

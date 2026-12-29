@@ -9,6 +9,7 @@ export function ActionRow({
   subtitle,
   onPress,
   danger = false,
+  muted = false,
   trailing,
 }: {
   icon: ReactNode;
@@ -16,6 +17,8 @@ export function ActionRow({
   subtitle?: ReactNode;
   onPress?: () => void;
   danger?: boolean;
+  /** Greyed out: it can't be done here, and the line under it says what to do first. */
+  muted?: boolean;
   trailing?: ReactNode;
 }) {
   const row = (
@@ -23,12 +26,14 @@ export function ActionRow({
       leading={
         <span
           aria-hidden="true"
-          className={`grid size-10 shrink-0 place-items-center rounded-[10px] bg-sunken [&_svg]:size-5 ${danger ? 'text-danger' : 'text-ink-2'}`}
+          className={`grid size-10 shrink-0 place-items-center rounded-[10px] bg-sunken [&_svg]:size-5 ${danger ? 'text-danger' : muted ? 'text-ink-3' : 'text-ink-2'}`}
         >
           {icon}
         </span>
       }
-      title={<span className={danger ? 'text-danger' : undefined}>{title}</span>}
+      title={
+        <span className={danger ? 'text-danger' : muted ? 'text-ink-3' : undefined}>{title}</span>
+      }
       subtitle={subtitle}
       trailing={trailing}
     />

@@ -52,7 +52,7 @@ describe('search', () => {
     expect(within(cable).getByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();
     // The matched word is marked.
     expect(within(cable).getByText('HDMI').tagName).toBe('MARK');
-    // Things from two locations: each gets its heading ("Home · 1", "بيت العائلة · 1").
+    // Things from two locations: each gets its heading ("Home, 1", "بيت العائلة، 1").
     expect([...list.querySelectorAll('[role="presentation"]')].map((h) => h.textContent)).toEqual([
       'Home, 1',
       'بيت العائلة, 1',
@@ -385,6 +385,21 @@ describe('the ⌘K palette', () => {
     await user.keyboard('{Enter}');
     await waitFor(() => expect(pathOf(router)).toBe('/t/7KQ4MZ'));
     expect(screen.queryByRole('dialog', { name: 'Search or jump to' })).toBeNull();
+  });
+
+  it("shows a place's kind icon where its own can't be drawn", async () => {
+    const state = ownerScenario();
+    const bedroom = state.inventory.places.find((p) => p.name === 'Bedroom');
+    if (!bedroom) throw new Error('no Bedroom in the fixtures');
+    bedroom.icon = 'lucide:no-such-icon-anywhere';
+    const { user } = await renderApp(`/loc/${IDS.home}`, { state });
+    await findHeading('Home');
+    await user.keyboard('{Control>}k{/Control}');
+    const dialog = await screen.findByRole('dialog', { name: 'Search or jump to' });
+    await user.type(within(dialog).getByRole('combobox'), 'bedroom');
+    const hit = await within(dialog).findByRole('option', { name: /^Bedroom/ });
+    expect(hit.querySelector('[data-icon="lucide:door-open"]')).not.toBeNull();
+    expect(hit.querySelector('.lucide-box')).toBeNull();
   });
 
   it('⌘K from the top bar button too, jumps to a place, and Escape closes it', async () => {

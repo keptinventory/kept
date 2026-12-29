@@ -1,6 +1,6 @@
 /**
- * The notification centre's body (D39, frame "7 ·
- * Notification centre · phone · light"): everything Kept told you, grouped by kind (due and coming
+ * The notification centre's body (D39, frame "7,
+ * Notification centre, phone, light"): everything Kept told you, grouped by kind (due and coming
  * up, lending, expiring, then members, AI and downloads), newest first in each group, each with
  * its next step inline (./notification-row.tsx). Mark all read; the unread count beside it.
  *
@@ -100,7 +100,7 @@ export function NotificationCentre() {
   );
   const ordered = useOrderedQuery(query, keep, compare);
 
-  // Counts beside each kind, from what's loaded (the frame's "Due · 2").
+  // Counts beside each kind, from what's loaded (the frame's "Due, 2").
   const loaded = query.data?.pages.flatMap((p) => p.items) ?? [];
   const counts = new Map<NotificationGroup, number>();
   for (const n of loaded) counts.set(groupOf(n), (counts.get(groupOf(n)) ?? 0) + 1);

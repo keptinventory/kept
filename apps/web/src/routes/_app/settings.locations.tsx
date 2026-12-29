@@ -64,7 +64,7 @@ function LocationsSettings() {
                   <Row
                     leading={
                       <IconTile>
-                        <KindIcon kind={l.kind} />
+                        <KindIcon kind={l.kind} icon={l.icon} />
                       </IconTile>
                     }
                     title={nameOf(l)}
@@ -160,7 +160,7 @@ function DeletedRow({ location }: { location: DeletedLocation }) {
     <Row
       leading={
         <IconTile>
-          <KindIcon kind={location.kind} />
+          <KindIcon kind={location.kind} icon={location.icon} />
         </IconTile>
       }
       title={name}
@@ -169,7 +169,7 @@ function DeletedRow({ location }: { location: DeletedLocation }) {
           {kinds[location.kind] ?? null}
           {sep()}
           <Trans>
-            Deleted {deletedOn} · gone for good on {purgeOn}
+            Deleted {deletedOn}, gone for good on {purgeOn}
           </Trans>
         </>
       }

@@ -1,5 +1,5 @@
 /**
- * The type tree (frame 06 · 5): an account's types, parents before
+ * The type tree (frame 06, 5): an account's types, parents before
  * children, indented by depth; the field groups (D192) after them. A built-in the account has
  * customised shows as its copy. The search box narrows the tree to matching types and
  * their ancestors, and lives in the URL (`q`, the list standard). Each row is a link, so the

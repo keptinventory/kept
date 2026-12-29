@@ -129,6 +129,32 @@ describe('The public page', () => {
     expectLogicalOnly();
   });
 
+  it('renders the box’s notes in Markdown, and each thing’s as its words (#613)', async () => {
+    const state = ownerScenario();
+    state.signedIn = false;
+    const box = state.inventory.things.find((t) => t.id === BOX);
+    const scarves = state.inventory.things.find((t) => t.id === INV_IDS.thing.scarves);
+    if (!box || !scarves) throw new Error('fixture');
+    box.notes =
+      '## Winter box\n\n- **Fragile**\n- [Packing list](https://example.com/list) <script>x</script>';
+    scarves.notes = '**Wool**, *hand wash*\n\n- red\n- blue';
+    seedShareLink(state, link(), TOKEN);
+    await renderApp(`/s/${TOKEN}`, { state });
+    await findHeading('Box 3');
+    expect(await screen.findByRole('heading', { name: 'Winter box' })).toBeInTheDocument();
+    expect(screen.getByText('Fragile').tagName).toBe('STRONG');
+    expect(screen.getByRole('link', { name: 'Packing list' })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer nofollow',
+    );
+    expect(document.querySelector('script')).toBeNull();
+    expect(screen.getByText(/<script>x<\/script>/)).toBeInTheDocument();
+    // A row of the list: the words, without the marks.
+    const row = screen.getByText(/Wool, hand wash/);
+    expect(row.textContent).not.toMatch(/\*/);
+    expectLogicalOnly();
+  });
+
   it('says "This link has expired" for a link that no longer opens', async () => {
     const state = ownerScenario();
     state.signedIn = false;

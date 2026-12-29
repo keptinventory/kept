@@ -17,7 +17,7 @@ import {
   type ExtractionMode,
   RoomMerge,
   ServiceInvoiceExtraction,
-  ThingManyExtraction,
+  ThingManyRequest,
 } from '@kept/shared';
 import type { JSONSchema7 } from 'ai';
 import { z } from 'zod';
@@ -151,13 +151,14 @@ export function ledgerPromptVersion(
 export const wireName = (mode: ExtractionMode) => `kept_${mode}` as const;
 
 /** THING with several things in the photo (1.4, D230): each object with its box, sent under
- * THING's name (`kept_thing`), as the ledger task is THING's. */
+ * THING's name (`kept_thing`), as the ledger task is THING's. The box is asked for even though
+ * the parse keeps a lone thing whose box failed (`ThingManyExtraction`, D409). */
 export function thingManyWire(): JSONSchema7 {
   const id = 'thing-many:simple';
   let s = cache.get(id);
   if (!s) {
     s = simplify(
-      z.toJSONSchema(ThingManyExtraction, { target: 'draft-07', io: 'output' }),
+      z.toJSONSchema(ThingManyRequest, { target: 'draft-07', io: 'output' }),
     ) as JSONSchema7;
     cache.set(id, s);
   }

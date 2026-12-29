@@ -35,9 +35,11 @@ import {
   CHILD_ORDERS,
   CLAIM_STATUSES,
   CONDITIONS,
+  COUNT_EVERY_MONTHS,
   DERIVED_STATES,
   isShortCode,
   LIFECYCLES,
+  LINK_KINDS,
   MAP_LIMITS,
   MAX_BOX_PREFIX,
   MAX_MOVE_NAME,
@@ -45,11 +47,15 @@ import {
   MOVE_STATUSES,
   type ModuleId,
   normaliseInputCode,
+  OUTER_SIZE_MAX_CM,
+  PLACE_LAYOUT_KINDS,
   PLACE_LAYOUT_LIMITS,
   PLACE_ORIENTATIONS,
   RACK_FACES,
+  RACK_MOUNTS,
   RACK_NUMBERINGS,
   ROLES,
+  SCHEDULE_KINDS,
   SEMANTIC_STATES,
   TURN_DIRECTIONS,
   WARRANTY_KINDS,
@@ -202,6 +208,94 @@ const writeResult = z.object({
 
 const list = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item) });
 
+// --- Schedules (#620) ----------------------------------------------------------------------
+
+/** A meter interval, lead or reading: 0 or more, at most 3 decimals, as numeric(14,3) holds. */
+const meterAmount = z
+  .number()
+  .nonnegative()
+  .max(99_999_999_999)
+  .refine((n) => /^\d{1,11}(\.\d{1,3})?$/.test(String(n)), {
+    message: 'at most 3 decimals, e.g. 10000 or 2.5',
+  });
+
+/** A schedule's rule and reminder, as the app's schedule sheet sets them (POST /schedules). */
+const scheduleFields = {
+  name: shortText(120).describe('What is done, e.g. Oil change'),
+  every_months: z
+    .number()
+    .int()
+    .min(1)
+    .max(600)
+    .describe(
+      `Repeats every so many months. A planned count: ${COUNT_EVERY_MONTHS.min} to ${COUNT_EVERY_MONTHS.max}`,
+    ),
+  every_units: meterAmount
+    .refine((n) => n > 0, { message: 'more than 0' })
+    .describe('Repeats every so many units of a meter (km, hours); whichever comes first'),
+  meter_id: uuid.describe(
+    'The thing’s meter every_units counts on (get_thing lists them); its only meter when left out',
+  ),
+  due_on: isoDate.describe('A one-off: the day it is due, with no interval'),
+  lead_days: z
+    .number()
+    .int()
+    .min(0)
+    .max(365)
+    .describe('Remind this many days before; 14 unless set'),
+  lead_units: meterAmount.describe('Remind this many units before'),
+  anchor_on: isoDate.describe('When it was last done (today unless set), not in the future'),
+  anchor_value: meterAmount.describe('The meter’s reading when it was last done'),
+};
+
+/** A schedule as the schedule tools answer it. Its name and its subject's are people's words. */
+const scheduleItem = z.object({
+  id: uuid,
+  location_id: uuid,
+  kind: z.enum(SCHEDULE_KINDS),
+  subject: z.object({
+    type: z.enum(['thing', 'place']),
+    id: uuid,
+    short_code: z.string().nullable(),
+    untrusted: z.object({ name: z.string() }),
+  }),
+  every_months: z.number().int().nullable(),
+  every_units: z.number().nullable(),
+  meter_id: uuid.nullable(),
+  due_on: z.string().nullable(),
+  lead_days: z.number().int(),
+  lead_units: z.number().nullable(),
+  anchor_on: z.string(),
+  anchor_value: z.number().nullable(),
+  active: z.boolean(),
+  next: z.object({
+    state: z.enum(['upcoming', 'due', 'overdue', 'done']),
+    due_on: z.string().nullable(),
+    due_value: z.number().nullable(),
+  }),
+  untrusted: z.object({ name: z.string() }),
+});
+
+// --- Thing links (#631) ----------------------------------------------------------------------
+
+const linkKind = z
+  .enum(LINK_KINDS)
+  .describe(
+    'How thing_id relates to to_thing_id: `accessory_of`, `spare_part_for`, `consumable_for` (thing_id is that for to_thing_id), `bundled_with`, `replaces` (thing_id replaces to_thing_id), `related`',
+  );
+
+/** A link as get_thing and link_things cite it: the other thing's name is people's words. */
+const thingLink = z.object({
+  id: uuid,
+  kind: z.enum(LINK_KINDS),
+  direction: z
+    .enum(['from', 'to'])
+    .describe('`from`: this thing is `kind` the other; `to`: the other is `kind` this one'),
+  thing_id: uuid,
+  short_code: z.string().nullable(),
+  untrusted: z.object({ name: z.string() }),
+});
+
 // ---------------------------------------------------------------------------------------------
 
 export type ToolAnnotations = {
@@ -299,6 +393,21 @@ const moveBox = z.object({
 const moveId = uuid.describe('The move (list_moves lists them)');
 const boxId = idOrCode.describe('The box: its id, or the short ID on its label');
 
+/** A real size (#484): `[width, depth, height]` in whole millimetres (the service checks them);
+ * flat fields, as short as the assistant's tool budget allows. */
+const mmBox = z.array(z.number().int()).length(3);
+
+/** Whether a thing fits a space (#484): as it stands, or turned a quarter; else how many mm too
+ * big on each side that is. */
+const fit = z.object({
+  fits: z.boolean(),
+  turned: z.boolean(),
+  over: z
+    .object({ w: z.number().optional(), d: z.number().optional(), h: z.number().optional() })
+    .optional()
+    .describe('mm too wide, deep or high'),
+});
+
 /** A thing's own fields, as add_thing sets them and update_thing changes them: every field the
  * app's create and edit forms set (fields-parity.test.ts in apps/server checks the two stay
  * together). Each detail goes in its own field, never in `notes`. */
@@ -311,7 +420,10 @@ const thingFields = {
   barcode: z.string().max(64),
   colour: z.string().max(60),
   condition: z.enum(CONDITIONS),
-  notes: z.string().max(2000).describe('Only what no other field holds'),
+  // "Markdown works" (#613): the app renders a thing's notes; the description is short, as every
+  // character of it is sent to the assistant's model (assistant/prompt.test.ts). As long as the
+  // app takes (things/validate.ts); the model never sees the length.
+  notes: z.string().max(5000).describe('Only what no other field holds; Markdown works'),
   aliases: z.array(shortText(200)).max(20).describe('Other names for it'),
   tags: z
     .array(shortText(60))
@@ -323,6 +435,8 @@ const thingFields = {
   expiry_lead_days: z.number().int().min(0).max(3650).describe('Days before expiry to remind'),
   keep_at_least: z.number().min(0).max(999_999).describe('A consumable’s minimum stock'),
   custom: z.record(z.string().max(64), z.unknown()).describe('Its type’s own fields, by key'),
+  size: mmBox.describe('mm [W, D, H], as it stands'),
+  inside: mmBox,
 };
 
 /** Each field of a shape, nullable (update_thing: null clears it). */
@@ -368,6 +482,31 @@ export const addThingItem = z
   })
   .extend(z.object(thingFields).partial().shape);
 
+/** One item of `draft_thing` (#501): add_thing's. A draft makes no place, tag or person before a
+ * person has checked it (it waits in an existing place, a container or Unplaced), so `new_place`
+ * is read only to report in `not_set` that it was left out (D412), and a tag or a `belongs_to`
+ * name Kept hasn't got is reported there too. */
+export const draftThingItem = addThingItem.extend({
+  new_place: addThingItem.shape.new_place.describe(
+    'Not made for a draft: left out and reported in not_set. Use place_id or leave it Unplaced',
+  ),
+  tags: addThingItem.shape.tags.describe(
+    'Tag names; a name no tag has is not made for a draft, it comes back in not_set',
+  ),
+  belongs_to: addThingItem.shape.belongs_to.describe(
+    'Whose it is: a person’s name; a name no person has is not made for a draft, it comes back in not_set',
+  ),
+});
+
+/** Gear in a rack (#373): its height and its unit, as the thing page's position sheet sets them;
+ * update_thing changes them, move_thing sets them on the way in (#547). */
+const rackFields = {
+  rack_units: z.number().describe('Height in U; 0: beside the rails'),
+  rack_at: z
+    .object({ u: z.number(), face: z.enum(RACK_FACES), full: z.boolean() })
+    .describe('u: lowest unit, as the rack numbers them'),
+};
+
 /** update_thing's fields: each of a thing's fields; `null` clears one. */
 const updateFields = z
   .object({
@@ -378,14 +517,11 @@ const updateFields = z
     custom,
     ...nullable(clearable),
     acquired_from: z.string().max(200).nullable().describe('Where it came from'),
-    provenance_notes: z.string().max(2000).nullable(),
+    provenance_notes: z.string().max(5000).nullable(),
     // #373: gear in a rack, as the thing page's position sheet sets it (the service checks the
     // ranges: the assistant's tools have a size budget).
-    rack_units: z.number().nullable().describe('Height in U; 0: beside the rails'),
-    rack_at: z
-      .object({ u: z.number(), face: z.enum(RACK_FACES), full: z.boolean() })
-      .nullable()
-      .describe('u: lowest unit, as the rack numbers them'),
+    rack_units: rackFields.rack_units.nullable(),
+    rack_at: rackFields.rack_at.nullable(),
     // #348, #215: the purchase as the thing page edits it; changes it or records one.
     // Plain strings in the schema the model reads (the service checks the date, the amount and
     // the currency, as the purchase routes do): the assistant's tools have a size budget.
@@ -396,12 +532,89 @@ const updateFields = z
         on_receipt: shortText(300),
         price: z.string().max(40).nullable(),
         currency: z.string().max(8),
-        notes: z.string().max(2000).nullable(),
+        notes: z.string().max(5000).nullable(),
       })
       .partial(),
   })
   .partial()
   .refine((f) => Object.keys(f).length > 0, { message: 'at least one field' });
+
+// #432: a furniture template, as Settings → Account → Templates → Furniture shows it. Built-in
+// templates are listed by key, the account's own by id; create_place takes either, or the name.
+const templateLayout = z.union([
+  z.object({
+    kind: z.literal('grid'),
+    across: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side),
+    up: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side),
+  }),
+  z.object({
+    kind: z.enum(['levels', 'drawers']),
+    count: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count),
+  }),
+  // #484: a rack; its ranges are the service's, as create_place's.
+  z.object({
+    kind: z.literal('rack'),
+    units: z.number().int(),
+    width: z.number().int(),
+    numbering: z.enum(RACK_NUMBERINGS),
+    mount: z.enum(RACK_MOUNTS),
+  }),
+]);
+const side = z.number().int().min(1).max(OUTER_SIZE_MAX_CM);
+const outerSize = z
+  .object({ width_cm: side.optional(), depth_cm: side.optional(), height_cm: side.optional() })
+  .refine((o) => Object.values(o).some((v) => v !== undefined), {
+    message: 'width_cm, depth_cm or height_cm',
+  })
+  .describe('The outside in whole centimetres');
+/** The form's fields (Settings → Account → Templates → Furniture), as create and update take them. */
+const templateFields = {
+  name: shortText(80),
+  layout: templateLayout.describe(
+    '`grid`: cubes, across × up as it stands upright; `levels`: shelves; `drawers`; `rack` (no compartments)',
+  ),
+  kind: z.string().max(40).describe('The furniture’s place kind (furniture unless set)'),
+  compartment_kind: z
+    .string()
+    .max(40)
+    .describe('Each compartment’s place kind: cube, shelf, drawer or the account’s own'),
+  compartment_name: z
+    .string()
+    .max(120)
+    .describe('With {n}, {row}, {col}, {parent} (the furniture’s code), {parent_name}'),
+  code_pattern: z
+    .string()
+    .max(100)
+    .nullable()
+    .describe('Each compartment’s code, e.g. {parent}-S{n:02}'),
+  shared_with: z.array(uuid).min(1).max(100).describe('Location ids; this location unless set'),
+  product_url: z.string().max(2000).nullable().describe('The product’s web page'),
+  outer_size: outerSize.nullable(),
+};
+const placeTemplateItem = z.object({
+  id: z.string().describe('The template’s id, or a built-in key'),
+  builtin: z.boolean(),
+  layout: templateLayout,
+  kind: z.string(),
+  compartment_kind: z.string().nullable(),
+  outer_size: z
+    .object({
+      width_cm: z.number().int().optional(),
+      depth_cm: z.number().int().optional(),
+      height_cm: z.number().int().optional(),
+    })
+    .nullable(),
+  has_picture: z.boolean(),
+  /** The account's own: where it is shared, and whether the caller may change it. */
+  shared_with: z.array(uuid),
+  can_edit: z.boolean(),
+  untrusted: z.object({
+    name: z.string(),
+    compartment_name: z.string().nullable(),
+    code_pattern: z.string().nullable(),
+    product_url: z.string().nullable(),
+  }),
+});
 
 export const TOOL_DEFS = Object.freeze({
   // --- read, core ----------------------------------------------------------------------------
@@ -534,6 +747,14 @@ export const TOOL_DEFS = Object.freeze({
           )
           .optional()
           .describe('Receipts, manuals and other documents linked from Paperless-ngx'),
+        // #631: its links to other things (the thing page's Links), each with its id for
+        // unlink_things.
+        links: z.array(thingLink).optional().describe('Accessories, spare parts and other links'),
+        links_total: z
+          .number()
+          .int()
+          .optional()
+          .describe('How many links it has, when `links` lists only the first ones'),
         // 1.14 (#170): who has it (its open hand-over line), and a kit's parts.
         with: z
           .object({
@@ -566,8 +787,13 @@ export const TOOL_DEFS = Object.freeze({
             u: z.number().nullable().describe('Lowest unit, as the rack numbers them'),
             face: z.enum(RACK_FACES).nullable(),
             full: z.boolean().nullable(),
+            // #484: its width and depth against the rack's.
+            fit: fit.nullable(),
           })
           .optional(),
+        // #484: its real size, as add_thing and update_thing take it.
+        size: mmBox.optional(),
+        inside: mmBox.optional(),
         url: z.string().describe('The thing’s page in Kept'),
       }),
     }),
@@ -597,6 +823,16 @@ export const TOOL_DEFS = Object.freeze({
           thing: thingSummary.optional(),
         }),
       ),
+      // #436: a piece of furniture's size as it stands (first page only), for update_place's
+      // `layout`; its compartments are among the items.
+      furniture: z
+        .object({
+          kind: z.enum(PLACE_LAYOUT_KINDS),
+          columns: z.number().int(),
+          rows: z.number().int(),
+        })
+        .optional()
+        .describe('Furniture with compartments: its size as it stands'),
     }),
   }),
   thing_history: tool({
@@ -769,6 +1005,49 @@ export const TOOL_DEFS = Object.freeze({
         .optional(),
     }),
   }),
+  // 1.x (#501): the same things as add_thing, saved as drafts that wait in the Inbox for a person
+  // to Accept or Discard, as a Capture or an Email-in receipt does. MCP only: the assistant's
+  // card is already the person's check (D213).
+  draft_thing: tool({
+    name: 'draft_thing',
+    title: 'Add things as drafts for review',
+    description:
+      'Save things as drafts in the Inbox: a person checks each one, then accepts or discards it. For things read from emails or receipts. Same fields as add_thing; no new places.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    input: z.object({ location_id: locationId, items: z.array(draftThingItem).min(1).max(20) }),
+    output: writeResult.extend({
+      /** One undoable event per draft, in write order. */
+      audit_event_ids: z.array(uuid),
+      /** The drafts, in `items` order. */
+      things: z.array(thingRef),
+      inbox_url: z.string().describe('The Inbox in Kept, where a person accepts or discards them'),
+      /** Per item, where it waits: an existing place, a container, or Unplaced. */
+      placed: z.array(
+        z.object({
+          item: z.number().int().min(0),
+          status: z.enum(['found', 'unplaced']),
+          place: z.number().int().min(0).nullable(),
+          container_id: uuid.optional(),
+        }),
+      ),
+      places: z.array(placeRef),
+      /** A type, tag or person named for an item that Kept doesn't have, or a new place: the
+       * draft was saved without it (a draft makes no tag, person or place). `item` is the index
+       * in `items`. */
+      not_set: z
+        .array(
+          z.object({
+            item: z.number().int().min(0),
+            field: z.enum(['type', 'tag', 'new_place', 'belongs_to']),
+            untrusted: z.object({ value: z.string() }),
+          }),
+        )
+        .optional(),
+    }),
+  }),
   update_thing: tool({
     name: 'update_thing',
     title: 'Change a thing',
@@ -789,7 +1068,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'move_thing',
     title: 'Move a thing',
     description:
-      'Move a thing to another place or container. Give a quantity to move only some of them (the rest stay).',
+      'Move a thing to another place or container. Give a quantity to move only some of them (the rest stay). rack_at: its unit in a rack.',
     scope: 'write',
     module: null,
     since: 6,
@@ -799,8 +1078,16 @@ export const TOOL_DEFS = Object.freeze({
       to_place_id: idOrCode.optional(),
       to_container_id: idOrCode.optional(),
       quantity: z.number().int().min(1).optional(),
+      // #547: where it goes in a rack, as update_thing takes it; left out, it has no unit yet.
+      rack_units: rackFields.rack_units.optional(),
+      rack_at: rackFields.rack_at.optional(),
     }),
-    output: writeResult.extend({ thing: thingRef, split_from: uuid.optional() }),
+    output: writeResult.extend({
+      thing: thingRef,
+      split_from: uuid.optional(),
+      /** #547: the move's event and the rack position's, when it set one (one Undo undoes both). */
+      audit_event_ids: z.array(uuid).optional(),
+    }),
   }),
   // 1.x: a thing's lifecycle, as the thing page's Change lifecycle sheet and Archive set it
   // (POST /things/:id/lifecycle): in use, or any of the ways a thing ends. Sold, given away, lost
@@ -867,7 +1154,7 @@ export const TOOL_DEFS = Object.freeze({
         .max(80)
         .optional()
         .describe(
-          `${[...BUILTIN_PLACE_TEMPLATE_KEYS, ...BUILTIN_RACK_TEMPLATE_KEYS].join(', ')} or a template id`,
+          `${[...BUILTIN_PLACE_TEMPLATE_KEYS, ...BUILTIN_RACK_TEMPLATE_KEYS].join(', ')}, or a template's id or name (list_place_templates)`,
         ),
       orientation: z.enum(PLACE_ORIENTATIONS).optional(),
       // #373: a rack's height in units, and where U1 is.
@@ -891,7 +1178,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields or the order inside it. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
+      'Change a place: name, kind, icon, parent, fields, rack, order. `move` steps it. Furniture: `turn`, `layout` (only adds), `renumber` with them; `template` (key, id, name) adds compartments.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -906,32 +1193,93 @@ export const TOOL_DEFS = Object.freeze({
               .string()
               .max(40)
               .describe(`A place kind: ${BUILTIN_PLACE_KINDS.join(', ')} or the account’s own`),
+            // Checked here, so the assistant hears of a bad one before it shows a card; as a
+            // refinement, its pattern isn't sent to the model.
+            icon: z
+              .string()
+              .max(60)
+              .refine((v) => /^(lucide|tabler|kept):[a-z0-9-]+$/.test(v), {
+                error: '`lucide:` and an icon’s name, like lucide:bed-double, or null.',
+              })
+              .nullable()
+              .describe('`lucide:<name>`; null: its kind’s'),
             parent_id: idOrCode.nullable().describe('null: the top of the location'),
             child_order: z.enum(CHILD_ORDERS).describe('`name`: A to Z; `custom`: their own order'),
             custom: z
               .record(z.string().max(64), z.unknown())
               .describe('Its kind’s own fields, by key; null clears one'),
+            // #484: its inside, and furniture's or a rack's outside, mm [W, D, H].
+            inside: mmBox.nullable(),
+            outside: mmBox.nullable().describe('Furniture, mm [W, D, H]'),
+            // #484: a rack set up or changed; ranges left to the service, as create_place's.
+            rack: z
+              .object({
+                units: z.number().int(),
+                numbering: z.enum(RACK_NUMBERINGS),
+                width: z.number().int(),
+                mount: z.enum(RACK_MOUNTS),
+              })
+              .partial(),
           })
           .partial()
           .optional(),
         move: z
           .enum(['up', 'down'])
           .optional()
-          .describe('One step up or down; its parent must be in Custom order'),
+          .describe('One step up or down: its parent in Custom order, or a floor at the top'),
         // #238 (1.14.4): the app's "Turn it" on furniture made from a template.
         turn: z.enum(TURN_DIRECTIONS).optional(),
+        // #436: the app's "Change layout", as the furniture stands (list_contents shows its grid).
+        layout: z
+          .object({
+            kind: z.enum(PLACE_LAYOUT_KINDS).optional().describe('`levels`, `drawers`: one column'),
+            // Counts: ranges left to the service (the assistant's size budget). Only more, or as
+            // many: taking compartments out puts them in the Trash, which no tool does.
+            rows: z.number().int().optional(),
+            columns: z.number().int().optional(),
+            add_at: z
+              .enum(['end', 'start'])
+              .optional()
+              .describe('Where new ones go: `end` (bottom, right), `start`'),
+            compartment_name: shortText(120).optional(),
+          })
+          .refine((l) => l.kind !== undefined || l.rows !== undefined || l.columns !== undefined, {
+            message: 'a kind or a count',
+          })
+          .optional(),
+        // #436: the app's "Add compartments…" on a plain place, from a template as create_place
+        // takes it, with its `orientation`, `count` and `code_pattern` beside it. The compartments'
+        // names are the template's own.
+        template: z.string().min(1).max(80).optional(),
+        orientation: z.enum(PLACE_ORIENTATIONS).optional(),
+        count: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count).optional(),
+        code_pattern: z.string().max(100).nullable().optional(),
         renumber: z.boolean().optional(),
       })
       .refine(
         (i) =>
-          Object.keys(i.fields ?? {}).length > 0 || i.move !== undefined || i.turn !== undefined,
-        { message: 'a field, a move or a turn', path: ['fields'] },
+          Object.keys(i.fields ?? {}).length > 0 ||
+          i.move !== undefined ||
+          i.turn !== undefined ||
+          i.layout !== undefined ||
+          i.template !== undefined,
+        { message: 'a field, a move, a turn, a layout or a template', path: ['fields'] },
       )
-      // Renumbering is asked every time furniture turns, as in the app.
-      .refine((i) => (i.turn === undefined) === (i.renumber === undefined), {
-        message: '`turn` and `renumber` together',
-        path: ['renumber'],
-      }),
+      // `orientation`, `count` and `code_pattern` belong to `template`, and only to it.
+      .refine(
+        (i) =>
+          i.template !== undefined ||
+          (i.orientation === undefined && i.count === undefined && i.code_pattern === undefined),
+        {
+          message: '`orientation`, `count` and `code_pattern` go with `template`, and only then',
+          path: ['template'],
+        },
+      )
+      // Renumbering is asked every time furniture turns or changes its layout, as in the app.
+      .refine(
+        (i) => (i.turn === undefined && i.layout === undefined) === (i.renumber === undefined),
+        { message: '`renumber` with `turn` or `layout`, and only then', path: ['renumber'] },
+      ),
     output: writeResult.extend({
       place: placeRef,
       changed_fields: z.array(z.string()),
@@ -967,6 +1315,77 @@ export const TOOL_DEFS = Object.freeze({
             ),
         }),
       ),
+    }),
+  }),
+  // 1.x (#432): the account's furniture templates, as Settings → Account → Templates → Furniture
+  // lists, makes, copies and changes them, with the same fields and rules (owners and admins of
+  // every location a template is shared with). Listing is offered at both doors; making and
+  // changing one is MCP's only (the assistant's card has no rows for a template). No tool deletes
+  // one or uploads its picture: `attach_link` in the answer opens Kept where the person adds it.
+  list_place_templates: tool({
+    name: 'list_place_templates',
+    title: 'Furniture templates',
+    description:
+      'Which furniture templates are there? Built-in ones and the account’s own usable here, with layout and patterns.',
+    scope: 'read',
+    module: null,
+    since: '1.x',
+    input: z.object({
+      location_id: locationId,
+      query: z.string().trim().max(80).optional().describe('Words from a template’s name'),
+    }),
+    output: list(placeTemplateItem),
+  }),
+  create_place_template: tool({
+    name: 'create_place_template',
+    title: 'Add a furniture template',
+    description:
+      'Add a furniture template, as Settings → Templates → Furniture does. `from` copies one (built-in or own); give only what differs.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    input: z
+      .object({
+        location_id: locationId,
+        from: z
+          .string()
+          .max(80)
+          .optional()
+          .describe('A template to copy: its id, built-in key or name. Its picture comes too'),
+        ...z.object(templateFields).partial().shape,
+      })
+      .refine((i) => i.from !== undefined || (i.name !== undefined && i.layout !== undefined), {
+        message: 'a name and a layout, or `from`',
+        path: ['layout'],
+      }),
+    output: writeResult.extend({
+      template: placeTemplateItem,
+      attach_link: z.string().describe('Opens Kept where the person adds the template’s picture'),
+    }),
+  }),
+  update_place_template: tool({
+    name: 'update_place_template',
+    title: 'Change a furniture template',
+    description:
+      'Change one of the account’s furniture templates, as its form does. Furniture already made from it stays as it is.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    idempotent: true,
+    input: z.object({
+      location_id: locationId,
+      template: z.string().min(1).max(80).describe('Its id or name'),
+      fields: z
+        .object({ ...templateFields, remove_picture: z.literal(true) })
+        .partial()
+        .refine((f) => Object.keys(f).length > 0, { message: 'at least one field' }),
+    }),
+    output: writeResult.extend({
+      template: placeTemplateItem,
+      changed_fields: z.array(z.string()),
+      attach_link: z.string().describe('Opens Kept where the person adds or changes its picture'),
     }),
   }),
   attach_link: tool({
@@ -1011,6 +1430,52 @@ export const TOOL_DEFS = Object.freeze({
       }),
       to_inbox: z.boolean().describe('True when the reading needs a look and went to the Inbox'),
     }),
+  }),
+
+  // #631: the thing page's Links (POST /things/:id/links, DELETE /thing-links/:linkId), MCP only.
+  // Undoable for 7 days, both. Paperless links stay with the app (D248).
+  link_things: tool({
+    name: 'link_things',
+    title: 'Link two things',
+    description:
+      'Link a thing to another of the same location, as its Links do: an accessory, a spare part or a consumable for it, bundled with it, replacing it, or related.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    input: z.object({
+      location_id: locationId,
+      thing_id: idOrCode,
+      to_thing_id: idOrCode,
+      kind: linkKind,
+    }),
+    output: writeResult.extend({ link: thingLink.extend({ from_thing_id: uuid }) }),
+  }),
+  unlink_things: tool({
+    name: 'unlink_things',
+    title: 'Unlink two things',
+    description:
+      'Remove a link between two things: its id (get_thing lists them), or the two things and the kind in the direction it was made (`bundled_with` and `related` either way). The things stay.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    idempotent: false,
+    input: z
+      .object({
+        location_id: locationId,
+        link_id: uuid.optional(),
+        thing_id: idOrCode.optional(),
+        to_thing_id: idOrCode.optional(),
+        kind: linkKind.optional(),
+      })
+      .refine(
+        (i) =>
+          i.link_id !== undefined ||
+          (i.thing_id !== undefined && i.to_thing_id !== undefined && i.kind !== undefined),
+        { message: 'link_id, or thing_id, to_thing_id and kind', path: ['link_id'] },
+      ),
+    output: writeResult.extend({ link_id: uuid }),
   }),
 
   // --- write, lending ------------------------------------------------------------------------
@@ -1126,6 +1591,75 @@ export const TOOL_DEFS = Object.freeze({
     output: writeResult.extend({ schedule_id: uuid }),
   }),
 
+  // #620: a schedule's sheet, Add and Edit (POST /schedules, PATCH /schedules/:id), MCP only like
+  // the other forms the assistant's card has no rows for. Nothing deletes one: `active: false`
+  // turns it off. Undoable for 7 days, both.
+  create_schedule: tool({
+    name: 'create_schedule',
+    title: 'Add a schedule',
+    description:
+      'Add a schedule to a thing or a place, as New schedule does: every so many months and/or units of a meter (whichever first), or once on a date.',
+    scope: 'write',
+    module: 'schedules',
+    since: '1.x',
+    doors: ['mcp'],
+    input: z
+      .object({
+        location_id: locationId,
+        thing_id: idOrCode.optional(),
+        place_id: idOrCode.optional(),
+        kind: z
+          .enum(SCHEDULE_KINDS)
+          .optional()
+          .describe('`task` unless set; `count`: a planned count of a place, every 1 to 24 months'),
+        ...scheduleFields,
+        every_months: scheduleFields.every_months.optional(),
+        every_units: scheduleFields.every_units.optional(),
+        meter_id: scheduleFields.meter_id.optional(),
+        due_on: scheduleFields.due_on.optional(),
+        lead_days: scheduleFields.lead_days.optional(),
+        lead_units: scheduleFields.lead_units.optional(),
+        anchor_on: scheduleFields.anchor_on.optional(),
+        anchor_value: scheduleFields.anchor_value.optional(),
+      })
+      .refine((i) => (i.thing_id === undefined) !== (i.place_id === undefined), {
+        message: 'thing_id or place_id, one of them',
+        path: ['thing_id'],
+      }),
+    output: writeResult.extend({ schedule: scheduleItem }),
+  }),
+  update_schedule: tool({
+    name: 'update_schedule',
+    title: 'Change a schedule',
+    description:
+      'Change a schedule, as its Edit sheet does; null clears a field. `active: false` turns it off, `true` back on. Nothing deletes one.',
+    scope: 'write',
+    module: 'schedules',
+    since: '1.x',
+    doors: ['mcp'],
+    idempotent: true,
+    input: z.object({
+      location_id: locationId,
+      schedule_id: uuid,
+      fields: z
+        .object({
+          name: scheduleFields.name,
+          every_months: scheduleFields.every_months.nullable(),
+          every_units: scheduleFields.every_units.nullable(),
+          meter_id: scheduleFields.meter_id.nullable(),
+          due_on: scheduleFields.due_on.nullable(),
+          lead_days: scheduleFields.lead_days,
+          lead_units: scheduleFields.lead_units.nullable(),
+          anchor_on: scheduleFields.anchor_on,
+          anchor_value: scheduleFields.anchor_value.nullable(),
+          active: z.boolean().describe('false turns it off, true back on'),
+        })
+        .partial()
+        .refine((f) => Object.keys(f).length > 0, { message: 'at least one field' }),
+    }),
+    output: writeResult.extend({ schedule: scheduleItem, changed_fields: z.array(z.string()) }),
+  }),
+
   // --- write, warranties ---------------------------------------------------------------------
   add_warranty: tool({
     name: 'add_warranty',
@@ -1229,10 +1763,12 @@ export const TOOL_DEFS = Object.freeze({
     name: 'log_fuel',
     title: 'Log fuel',
     description:
-      'Record a fill-up: the amount, its unit, the cost, whether it was full, and the odometer.',
+      'Record a fill-up: the amount, its unit, the cost, whether it was full, the odometer, the station, when, whether a fill before it was missed, and a note.',
     scope: 'write',
     module: 'fuel',
     since: 5,
+    // #745, #746: the fill form's station, time, "I missed a fill-up before this one" and note,
+    // with the route's limits (fuel/routes.ts Station and Note: trimmed, then 120 and 500).
     input: z.object({
       location_id: locationId,
       thing_id: idOrCode,
@@ -1241,6 +1777,10 @@ export const TOOL_DEFS = Object.freeze({
       cost: money.optional(),
       full: z.boolean().optional(),
       reading: z.number().finite().nonnegative().optional(),
+      vendor: z.string().trim().max(120).optional(),
+      taken_at: isoDateTime.optional(),
+      missed_before: z.boolean().optional(),
+      note: z.string().trim().max(500).optional(),
     }),
     output: writeResult.extend({ fill_id: uuid }),
   }),

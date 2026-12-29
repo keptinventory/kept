@@ -106,6 +106,15 @@ const ES_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Elige una contraseña nueva y vuelve a configurar la autenticación de dos factores si la usas, en la configuración de tu cuenta.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Tu dirección de correo electrónico está confirmada',
+    paragraphs: [
+      'Abriste un enlace de inicio de sesión enviado a este buzón en un navegador que ya tenía la sesión iniciada en tu cuenta de Kept, lo que confirma que la dirección de correo de la cuenta es tuya.',
+      'Como se abrió allí, se conservaron la contraseña, las llaves de acceso, la configuración de autenticación de dos factores y los dispositivos con sesión iniciada de la cuenta.',
+    ],
+    footnote:
+      'Si no configuraste tú la contraseña, las llaves de acceso o los dispositivos de esta cuenta, restablece tu contraseña ahora desde la página de inicio de sesión y revisa Configuración → Iniciar sesión y seguridad.',
+  }),
 };
 
 const ES_ADMIN: Record<AdminAction, (locationName: string) => Message> = {
@@ -189,10 +198,10 @@ function esCapOf(c: AiCapFacts): string {
         : 'la asignación en la clave de IA de este servidor';
   }
 }
-const esUsed = (c: AiCapFacts) =>
+const esUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.currency} ${c.used} de ${c.currency} ${c.limit}`
-    : `${tokens('es', c.used)} de ${tokens('es', c.limit)} tokens`;
+    : `${tokens('es', c.used, region)} de ${tokens('es', c.limit, region)} tokens`;
 
 function esCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = esCapOf(c);
@@ -200,7 +209,7 @@ function esCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept: ${cap} va por el 80 % este mes`,
       paragraphs: [
-        `${capitalise(cap)} está en ${esUsed(c)} hasta ahora este mes.`,
+        `${capitalise(cap)} está en ${esUsed(c, ctx.region)} hasta ahora este mes.`,
         'Cuando se alcanza el límite, la IA se pausa hasta el día 1 del próximo mes. Las capturas siguen guardándose y sus fotos se leen cuando la IA se reanude.',
       ],
       action: { label: 'Abrir configuración de IA', url: aiPage(ctx, c.scope) },
@@ -210,7 +219,7 @@ function esCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: IA pausada hasta ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${capitalise(cap)} se alcanzó: ${esUsed(c)} este mes.`,
+      `${capitalise(cap)} se alcanzó: ${esUsed(c, ctx.region)} este mes.`,
       `La IA está pausada hasta ${day(c.pausedUntil)}. Las capturas siguen guardándose y sus fotos se leen cuando se reanude. Para reanudar antes, aumenta o quita el límite.`,
     ],
     action: { label: 'Reanudar ahora', url: aiPage(ctx, c.scope) },
@@ -258,8 +267,8 @@ export const ES: CoreTable = {
     ],
     footnote: 'Si no hiciste este cambio, ponte en contacto con la persona que administra tu Kept.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('es', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('es', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `Tu cuenta de Kept se eliminará el ${day}`,
       paragraphs: [
@@ -310,8 +319,8 @@ export const ES: CoreTable = {
     footnote: 'Si no fuiste tú, no tienes que hacer nada.',
   }),
   'security-notice': (m, ctx) => ES_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('es', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('es', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} en ${os}`);
     return {
       subject: 'Se usó un código de respaldo para iniciar sesión en tu cuenta de Kept',

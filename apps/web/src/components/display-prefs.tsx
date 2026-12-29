@@ -1,16 +1,19 @@
 /**
- * Language, theme, digits, region, date format and content width: device preferences kept in
- * localStorage (lib/prefs.ts), applied before first paint by index.html (region and date format
- * when React draws dates, #362). Used on Settings → Me → Display (D203, D204), the sign-in pages
+ * Language, theme, digits, region, date format, content width and where the place tree goes
+ * (#505): device preferences kept in localStorage (lib/prefs.ts), applied before first paint by
+ * index.html (region and date format when React draws dates, #362; the place tree when React
+ * draws the page). Used on Settings → Me → Display (D203, D204), the sign-in pages
  * (language only) and the gallery. Signed in, Units too (#385): metric or imperial, kept on the
- * account rather than the device, so every device and the PDFs follow it.
+ * account rather than the device, so every device and the PDFs follow it; and the region (#500),
+ * on the device and the account, so mail, reminders and PDFs write dates and numbers its way.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { setAccountLocale, setUnits } from '@/api/account';
+import { setAccountLocale, setAccountRegion, setUnits } from '@/api/account';
 import { keys, useMe } from '@/api/queries';
 import type { Me } from '@/api/types';
 import { LANGUAGE_NAMES, LanguageSelect } from '@/components/languages';
+import { AUTOMATIC, type RegionChoice, RegionSelect } from '@/components/regions';
 import { Segmented } from '@/components/ui/segmented';
 import { toast } from '@/components/ui/toast';
 import { activateLocale } from '@/i18n/i18n';
@@ -19,16 +22,20 @@ import {
   DATE_FORMATS,
   type DateFormatPref,
   type Digits,
-  type EnglishRegion,
   formatLocale,
+  isRegion,
   type Locale,
   markLocaleSent,
+  numberLocale,
+  type PlaceTreeBesidePref,
   setDateFormat,
   setDigits,
   setLocale,
+  setPlaceTreeBeside,
   setRegion,
   setThemePref,
   setWidthPref,
+  showAccountRegion,
   type ThemePref,
   usePrefs,
   type WidthPref,
@@ -72,7 +79,8 @@ export function LanguageToggle() {
 /** `signedIn`: a language chosen here is also kept on the account, which mail goes by. */
 export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   const { t } = useLingui();
-  const { theme, locale, digits, region, dateFormat, width } = usePrefs();
+  const { theme, locale, digits, region, regionChoice, dateFormat, width, placeTreeBeside } =
+    usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
   const choose = async (next: Locale) => {
@@ -85,10 +93,35 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
       })
       .catch(() => undefined);
   };
+  // #500: signed in, the account's (in memory and on the account, never this device's storage),
+  // shown at once and put back if it can't be saved; signed out, this device's.
+  const chooseRegion = async (choice: RegionChoice) => {
+    const next = choice === AUTOMATIC ? null : choice;
+    if (!signedIn) {
+      setRegion(next);
+      return;
+    }
+    const was = qc.getQueryData<Me>(keys.me)?.profile.region ?? null;
+    const put = (region: string | null) =>
+      qc.setQueryData<Me>(keys.me, (m) => (m ? { ...m, profile: { ...m.profile, region } } : m));
+    showAccountRegion(next);
+    put(next);
+    try {
+      await setAccountRegion(next);
+      await qc.invalidateQueries({ queryKey: keys.me });
+    } catch {
+      put(was);
+      showAccountRegion(isRegion(was) ? was : null);
+      toast({ title: t`Couldn't change the region`, tone: 'danger' });
+    }
+  };
   // Each format shown as today's date written that way (#362).
   const today = new Date().toISOString();
-  const tag = formatLocale(locale, digits, region);
-  const sample = (f: DateFormatPref) => makeFormatter(tag, f).date(today);
+  const tags = {
+    words: formatLocale(locale, digits, region),
+    numbers: numberLocale(locale, digits, region),
+  };
+  const sample = (f: DateFormatPref) => makeFormatter(tags, f).date(today);
   return (
     <div className="grid gap-4">
       <LanguageSelect
@@ -115,19 +148,16 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
           ]}
         />
       ) : null}
-      {/* #362: only English is written two ways, US and UK. */}
-      {locale === 'en' ? (
-        <Segmented<EnglishRegion>
-          label={t`Region`}
-          value={region}
-          onChange={setRegion}
-          description={<Trans>How dates and times are written in English.</Trans>}
-          options={[
-            { id: 'us', label: t`United States` },
-            { id: 'gb', label: t`United Kingdom` },
-          ]}
-        />
-      ) : null}
+      {/* #500: every language, apart from it: dates, numbers and money; words stay the language's. */}
+      <RegionSelect
+        label={t`Region`}
+        description={t`How dates, numbers and money are written. The words stay in your language.`}
+        locale={locale}
+        digits={digits}
+        value={regionChoice ?? AUTOMATIC}
+        onChange={chooseRegion}
+        className="md:max-w-sm"
+      />
       <Segmented<DateFormatPref>
         label={t`Date format`}
         value={dateFormat}
@@ -176,6 +206,23 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
           { id: 'full', label: t`Full width` },
         ]}
       />
+      {/* #505: from tablets up, as Content width: a phone keeps the tree inside the page. */}
+      <Segmented<PlaceTreeBesidePref>
+        label={t`Place tree`}
+        value={placeTreeBeside}
+        onChange={setPlaceTreeBeside}
+        className="max-md:hidden"
+        description={
+          <Trans>
+            Beside the page from 1280 px, inside it on a narrower window. Phones always show it
+            inside the page.
+          </Trans>
+        }
+        options={[
+          { id: 'wide', label: t`On wide screens` },
+          { id: 'always', label: t`Always beside` },
+        ]}
+      />
     </div>
   );
 }
@@ -203,7 +250,7 @@ function UnitsChoice() {
   };
   return (
     <Segmented<Units>
-      label={t`Units`}
+      label={t({ message: 'Units', context: 'measurement' })}
       value={units}
       onChange={choose}
       description={

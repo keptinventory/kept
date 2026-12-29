@@ -16,7 +16,7 @@ import { CalendarIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { ActionRow } from '@/components/places/action-row';
 import { useInvalidateHousehold } from '@/components/schedules/access';
-import { decimalOf } from '@/components/services/fields';
+import { decimalOf } from '@/components/things/form-model';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
@@ -130,7 +130,7 @@ function CountRegularlyForm({
         );
         offerUndo({ title: t`Saved` }, auditEvents);
       } else {
-        await householdApi.createSchedule({
+        const { auditEvents } = await householdApi.createSchedule({
           id: newId(),
           subject: { placeId },
           kind: 'count',
@@ -138,7 +138,7 @@ function CountRegularlyForm({
           everyMonths: m,
           leadDays: 7,
         });
-        toast({ title: t`Planned: count ${name} regularly`, tone: 'ok' });
+        offerUndo({ title: t`Planned: count ${name} regularly` }, auditEvents);
       }
       await invalidate();
       onClose();

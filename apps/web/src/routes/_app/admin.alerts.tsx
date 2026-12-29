@@ -168,15 +168,24 @@ function AlertsPage() {
   if (alerts.isPending) return <LoadingRows rows={2} />;
   if (alerts.error)
     return <ErrorState error={alerts.error} onRetry={() => void alerts.refetch()} />;
-  const open = alerts.data.filter((a) => !a.resolvedAt);
-  const resolved = alerts.data.filter((a) => a.resolvedAt);
+  const open = alerts.data.alerts.filter((a) => !a.resolvedAt);
+  const resolved = alerts.data.alerts.filter((a) => a.resolvedAt);
   return (
     <div className="grid gap-5">
+      {alerts.data.nobodyTold ? (
+        <p className="text-small text-warn">
+          <Trans>
+            No admin is told about alerts: every instance admin has them all off, or nothing they
+            chose gets through. They show only here.
+          </Trans>
+        </p>
+      ) : null}
       {open.length === 0 ? (
         <EmptyState icon={<CheckCircleIcon />} title={<Trans>Nothing needs you</Trans>}>
           <Trans>
-            Kept raises an alert here, and emails the instance admins at most once a day, when
-            something on the server needs a person.
+            Kept raises an alert here when something on the server needs a person, and tells each
+            instance admin at most once a day, on the channels they chose in their notification
+            settings.
           </Trans>
         </EmptyState>
       ) : (
@@ -220,7 +229,7 @@ function AlertRow({ alert }: { alert: AdminAlert }) {
         <div className="font-semibold text-[15px]">{title(alert.kind)}</div>
         <div className="text-small text-ink-2">
           <Trans>
-            First {first} · last {last}
+            First {first}, last {last}
           </Trans>
           {sep()}
           <Plural value={alert.count} one="raised once" other="raised # times" />

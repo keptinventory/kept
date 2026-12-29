@@ -30,7 +30,7 @@ Ogni voce è un sintomo, la sua causa e la soluzione. I comandi presuppongono Do
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | Imposta entrambe oppure non impostarne nessuna per usare la coppia generata nel volume di configurazione |
 | `<path>/secrets.json exists but …; fix or restore it` | Il file delle chiavi generate è danneggiato: rimetti le chiavi dal [kit di ripristino](/it/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | Punta il backup su un altro disco |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Dai al worker `KEPT_OWNER_DATABASE_URL` ([i backup](/it/admin/backups/#come-attivarlo)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Dai al worker `KEPT_OWNER_DATABASE_URL` ([il login del proprietario](/it/admin/backups/#come-attivarlo)) |
 | `set one backup target, not …` | Mantieni solo una tra `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_BUCKET`, `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | Aggiungi le impostazioni S3 che nomina ([archiviazione](/it/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | Aggiungi il client id, oppure non impostare l'issuer |
@@ -114,7 +114,7 @@ docker compose exec db psql -U postgres -c "ALTER ROLE kept_app PASSWORD '<the n
 
 ## I backup non partono o si attiva l'allarme "Backup obsoleto"
 
-**Causa:** di solito una di queste: nessuna destinazione o nessuna password (non esiste un backup non cifrato), il worker senza `KEPT_OWNER_DATABASE_URL`, una destinazione directory non montata nel container, oppure non di proprietà dell'utente di Kept (uid 10001).
+**Causa:** di solito una di queste: nessuna destinazione o nessuna password (non esiste un backup non cifrato), il worker senza `KEPT_OWNER_DATABASE_URL` (Admin → Backup dice "I backup non possono ancora essere eseguiti"; un `compose.yaml` più vecchio), una destinazione directory non montata nel container, oppure non di proprietà dell'utente di Kept (uid 10001).
 
 **Soluzione:** segui [i backup](/it/admin/backups/#come-attivarlo), poi eseguine uno a mano e leggi quello che dice:
 
@@ -147,9 +147,9 @@ Dopo un crash, un lock restic obsoleto può bloccare ogni esecuzione: `kept admi
 
 ## `kept admin` dice che `KEPT_OWNER_DATABASE_URL … is required`
 
-**Causa:** la maggior parte dei comandi admin ha bisogno del login del proprietario del database, che solo il servizio `migrate` detiene.
+**Causa:** la maggior parte dei comandi admin ha bisogno del login del proprietario del database, che il servizio `migrate` detiene, e anche il servizio `kept` dal `compose.yaml` della 1.14.9.
 
-**Soluzione:** eseguili come `docker compose run --rm migrate admin <command>`, oppure, per `rotate-key`, `backup`, `restore` ed `export`, dai al servizio `kept` il login del proprietario in `compose.override.yaml` ([la CLI](/it/admin/cli/#eseguirlo-sotto-compose)).
+**Soluzione:** eseguili come `docker compose run --rm migrate admin <command>`, oppure scarica il `compose.yaml` di questa versione, che dà al servizio `kept` il login del proprietario per `rotate-key`, `backup`, `restore` ed `export` ([la CLI](/it/admin/cli/#eseguirlo-sotto-compose)).
 
 ## Un container solo worker non è in salute
 

@@ -50,7 +50,7 @@ Máy chủ từ chối các điều này, bất kể màn hình hiển thị gì
 
 - **Xóa cách vào cuối cùng của bạn.** Một khóa truy cập không thể xóa, và Google hoặc đăng nhập OIDC của bạn không thể hủy liên kết, khi không có gì khác có thể đăng nhập bạn: một mật khẩu, một khóa truy cập khác, Google hoặc đăng nhập OIDC (trong khi Kept này vẫn cung cấp), hoặc một liên kết email (khi Kept này gửi email và địa chỉ của bạn đã được xác nhận).
 - **Tắt hai yếu tố ở nơi một địa điểm cần nó.** Trong khi một địa điểm bạn thuộc về yêu cầu hai yếu tố và bạn không có khóa truy cập, ứng dụng xác thực vẫn bật. Hãy thêm khóa truy cập trước. Tương tự, khóa truy cập cuối cùng của bạn vẫn còn khi địa điểm như vậy dựa vào nó và ứng dụng tắt.
-- **Thêm khóa truy cập hoặc ứng dụng trước khi địa chỉ của bạn được xác nhận**, khi Kept này gửi email. Đăng nhập một lần với liên kết gửi đến địa chỉ, rồi thử lại.
+- **Thêm khóa truy cập hoặc ứng dụng trước khi địa chỉ của bạn được xác nhận**, khi Kept này gửi email. Thông báo có nút **Gửi cho tôi liên kết đăng nhập qua email**. Hãy mở liên kết trong chính trình duyệt đó, khi bạn vẫn đang đăng nhập ở đó: nó chỉ xác nhận địa chỉ, còn mật khẩu, khóa truy cập và các phiên của bạn vẫn giữ nguyên. Liên kết mở ở nơi khác (trình duyệt hoặc thiết bị khác, hoặc sau khi đăng xuất) cũng xác nhận địa chỉ, nhưng đồng thời xóa mật khẩu, khóa truy cập và các phiên khác của tài khoản, để không ai từng thiết lập chúng trước chủ của địa chỉ còn đường vào. Rồi thử lại.
 
 ## Khóa ứng dụng không phải là khóa truy cập
 

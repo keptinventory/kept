@@ -13,7 +13,8 @@
 #      18 with pgvector in a UTF-8 cluster on 127.0.0.1 (its pins set to a build PGDG no longer
 #      has, so the newest one above them is taken), Kept as uid 10001 under systemd, /readyz and
 #      /version, the setup page, /root/kept.creds (root's only, with the setup code), `kept admin
-#      recovery-kit`, Kept's user unable to read the owner login's password;
+#      recovery-kit`, the owner login ready for Kept's own backups (Admin → Backups) and a folder
+#      for them Kept can write, Kept's user unable to read root's copy of the owner's password;
 #   2. Postgres and Kept restarted: healthy again, no second setup code;
 #   3. `update <same version> --yes`: installed again beside the first copy, healthy;
 #   4. `update <next version> --yes`: the next release's own kept-install.sh, checked against its
@@ -154,7 +155,7 @@ retar() { # <version> <out> [<command>]
 # The first release pins Postgres to a build trixie-pgdg no longer has (18.5 was gone on
 # 2026-11-12): the install takes the newest one above it.
 release "$version" /root/kept.tar.gz \
-  's/^  postgresql-client-18=.*/  postgresql-client-18=18.5-1.pgdg13+1/; s/^  postgresql-18=.*/  postgresql-18=18.5-1.pgdg13+1/'
+  's/^  postgresql-client-18=.*/  postgresql-client-18=18.5-1.pgdg13+1/; s/^  postgresql-18=.*/  postgresql-18=18.5-1.pgdg13+1/; s/^  postgresql-18-pgvector=.*/  postgresql-18-pgvector=0.8.7-1.pgdg13+1/'
 retar "$next" /root/next.tar.gz
 release "$next" /root/next.tar.gz
 # Its server throws at start, and its script writes a unit the rollback must take back.
@@ -173,6 +174,9 @@ eval "$(sed -n '/^pg_pick() {/,/^}/p' /root/kept-install.orig.sh)"
 [[ $(pg_pick 18.6-1.pgdg13+2 18.6-1.pgdg13+2 18.4-1.pgdg13+1) == 18.6-1.pgdg13+2 ]]
 [[ $(pg_pick 18.5-1.pgdg13+1 18.6-1.pgdg13+2 18.4-1.pgdg13+1 18.3-1.pgdg13+1) == 18.6-1.pgdg13+2 ]]
 [[ $(pg_pick 18.5-1.pgdg13+1 18.6-1.pgdg13+2 18.7-1.pgdg13+1) == 18.7-1.pgdg13+1 ]]
+# The same version's newer build before a newer version.
+[[ $(pg_pick 0.8.7-1.pgdg13+1 1.0.0-1.pgdg13+1 0.8.7-2.pgdg13+1 0.8.7-1.pgdg13+2) == 0.8.7-2.pgdg13+1 ]]
+[[ $(pg_pick 0.8.7-1.pgdg13+1 1.0.0-1.pgdg13+1 0.8.6-1.pgdg13+1) == 1.0.0-1.pgdg13+1 ]]
 if pg_pick 18.7-1.pgdg13+1 18.6-1.pgdg13+2 18.4-1.pgdg13+1 >/dev/null; then
   echo "pg_pick went below the pin" >&2
   exit 1
@@ -268,12 +272,25 @@ code=$(in_ct "sed -n 's/^Setup code: *\([0-9A-Z-]*\).*/\1/p' /root/kept.creds")
 ok "/root/kept.creds (0600) holds the setup code"
 in_ct "kept admin recovery-kit | head -n1" | grep -qx 'KEPT RECOVERY KIT' || fail "kept admin recovery-kit failed"
 ok "kept admin recovery-kit"
+in_ct "grep -qx 'KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept' /etc/kept/kept.env &&
+  grep -qx 'KEPT_DB_OWNER_PASSWORD_FILE=/etc/kept/config/database/kept_owner' /etc/kept/kept.env" ||
+  fail "kept.env doesn't give Kept the owner login for its backups"
+[[ $(in_ct "stat -c '%a %U:%G' /etc/kept/config/database/kept_owner") == "400 kept:kept" ]] ||
+  fail "Kept's copy of the owner's password is $(in_ct "stat -c '%a %U:%G' /etc/kept/config/database/kept_owner")"
+in_ct "cmp -s /etc/kept/owner/kept_owner /etc/kept/config/database/kept_owner" ||
+  fail "Kept's copy of the owner's password differs from root's"
+[[ $(in_ct "stat -c '%a %U:%G' /var/lib/kept-backups") == "700 kept:kept" ]] || fail "no backup folder of Kept's own"
+# As the running service sees it: its mount namespace, where only ReadWritePaths can be written.
+# shellcheck disable=SC2016 # expanded inside the container
+in_ct 'nsenter -t "$(systemctl show -p MainPID --value kept)" -m setpriv --reuid=kept --regid=kept --init-groups sh -c "touch /var/lib/kept-backups/.try && rm /var/lib/kept-backups/.try"' ||
+  fail "Kept's service can't write its backup folder"
+ok "Kept's own backups are ready to set up: the owner login and /var/lib/kept-backups"
 if in_ct "setpriv --reuid=kept --regid=kept --init-groups cat /etc/kept/owner/kept_owner" >/dev/null 2>&1; then
-  fail "Kept's user can read the owner login's password"
+  fail "Kept's user can read root's copy of the owner's password"
 fi
 in_ct "! setpriv --reuid=kept --regid=kept --init-groups touch /etc/kept/kept.env 2>/dev/null" ||
   fail "Kept's user can write its settings"
-ok "Kept's user can't read the owner's password or change its settings"
+ok "Kept's user can't read root's copy of the owner's password or change its settings"
 
 step "2. restart Postgres and Kept"
 in_ct "systemctl restart postgresql@18-main && systemctl restart kept-bootstrap kept"

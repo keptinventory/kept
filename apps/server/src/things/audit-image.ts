@@ -45,6 +45,7 @@ export const IMAGE_COLUMNS = [
   'provenance_notes',
   'rack_units',
   'rack_at',
+  'size',
   'location_uncertain',
   'review_state',
   'deleted_at',

@@ -203,9 +203,11 @@ export async function audited(tx: Tx, event: AuditEventInput): Promise<AuditResu
     undoableUntil: windowOf(event, diff),
   });
 
-  if (subjects.length > 0) {
+  // In slices, as auditedMany() does: one INSERT takes at most 65,535 parameters, three a row
+  // here, so an event naming more than ~21,000 things (a location's Homebox codes) needs several.
+  for (let i = 0; i < subjects.length; i += BATCH_ROWS * 2) {
     await tx.insert(auditEventSubjects).values(
-      subjects.map((thingId) => ({
+      subjects.slice(i, i + BATCH_ROWS * 2).map((thingId) => ({
         eventId: id,
         eventAt: AT as unknown as Date,
         locationId: event.locationId as string,

@@ -29,6 +29,7 @@ le même appel.
   Consumables pour `lowStock`). Les `totals` additionnent les lieux où cela s'applique, donc ce sont
   toujours des nombres.
 - Pas de noms d'objets, pas d'argent.
+- Tous les compteurs laissent de côté les brouillons jusqu'à ce qu'ils soient acceptés.
 
 Conservez le jeton dans les secrets du tableau de bord, pas dans un fichier que vous partagez. Chaque exemple utilise
 `https://kept.example.org` : indiquez l'adresse de votre Kept.

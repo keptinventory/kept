@@ -257,7 +257,7 @@ function RemindersTile({ reminders }: { reminders: Reminders | null }) {
     <Tile label={<Trans>Reminders</Trans>} ok={!scanStopped(reminders)}>
       {at ? (
         <Trans>
-          Checked {at} · {n} new
+          Checked {at}, {n} new
         </Trans>
       ) : (
         <Trans>Not checked yet</Trans>

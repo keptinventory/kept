@@ -2,6 +2,8 @@
  * The PWA shell: the manifest, the worker's routing, the update prompt's gates,
  * the share target's hand-over and the diagnostics report.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -21,6 +23,7 @@ import { PROBE_KEYS, type ProbeKey, type ProbeResult, reportText } from './probe
 import { addUpdateGate, Updates, uploadIdle } from './register';
 import { claimShare, SHARE_MAX_FILES, shareFromForm } from './share-target';
 import {
+  cataloguesToKeep,
   isAuthenticatedPath,
   isHouseholdChunk,
   isIconChunk,
@@ -57,6 +60,30 @@ describe('manifest.webmanifest', () => {
     for (const icon of manifest.icons as { src: string }[]) expect(publicFiles).toContain(icon.src);
   });
 
+  it('offers Scan and Scan session on the app icon (#577), each with a 96 px PNG that exists', () => {
+    expect(manifest.shortcuts).toEqual([
+      {
+        name: 'Scan',
+        short_name: 'Scan',
+        url: '/scan',
+        icons: [{ src: '/shortcut-scan-96.png', sizes: '96x96', type: 'image/png' }],
+      },
+      {
+        name: 'Scan session',
+        short_name: 'Scan session',
+        url: '/scan-session',
+        icons: [{ src: '/shortcut-scan-session-96.png', sizes: '96x96', type: 'image/png' }],
+      },
+    ]);
+    for (const s of manifest.shortcuts as { icons: { src: string }[] }[])
+      for (const icon of s.icons) {
+        expect(publicFiles).toContain(icon.src);
+        // The PNG's own header says 96 × 96 (width and height at bytes 16 and 20).
+        const png = readFileSync(join(import.meta.dirname, '../../public', icon.src));
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([96, 96]);
+      }
+  });
+
   it('is a share target for images and PDFs, POSTed as multipart to /share', () => {
     expect(manifest.share_target).toEqual({
       action: '/share',
@@ -84,13 +111,36 @@ describe('the service worker routes', () => {
     expect(isIconChunk('/assets/icons/drill-abc.js')).toBe(true);
     expect(isIconChunk('/assets/icons/DynamicIcon-abc.js')).toBe(true);
     expect(isIconChunk('/assets/index-abc.js')).toBe(false);
-    expect(isLocaleChunk('/assets/locales/messages-abc.js')).toBe(true);
-    expect(isLocaleChunk('/assets/messages-abc.js')).toBe(false);
+    expect(isLocaleChunk('/assets/locales/en-abc.js')).toBe(true);
+    expect(isLocaleChunk('/assets/en-abc.js')).toBe(false);
     expect(isHouseholdChunk('/assets/household/household-sections-abc.js')).toBe(true);
     expect(isHouseholdChunk('/assets/household-sections-abc.js')).toBe(false);
     const denied = (p: string) => NAVIGATE_FALLBACK_DENYLIST.some((r) => r.test(p));
     expect(['/api/v1/me', '/f/abc', '/share'].every(denied)).toBe(true);
     expect(['/', '/things/1', '/capture'].some(denied)).toBe(false);
+  });
+
+  it('keeps a new build’s catalogue in the languages in use, before the server drops it', () => {
+    const build = [
+      '/assets/locales/ar-new.js',
+      '/assets/locales/de-new.js',
+      '/assets/locales/en-new.js',
+    ];
+    expect(cataloguesToKeep(['/assets/locales/ar-old.js'], build)).toEqual([
+      '/assets/locales/ar-new.js',
+    ]);
+    expect(
+      cataloguesToKeep(
+        ['/assets/locales/en-old.js', '/assets/locales/de-old.js', '/assets/locales/en-older.js'],
+        build,
+      ),
+    ).toEqual(['/assets/locales/de-new.js', '/assets/locales/en-new.js']);
+    // The first visit: the page loads its own.
+    expect(cataloguesToKeep([], build)).toEqual([]);
+    // Kept by a release whose files didn't say their language.
+    expect(cataloguesToKeep(['/assets/locales/messages-old.js'], build)).toEqual([
+      '/assets/locales/en-new.js',
+    ]);
   });
 });
 

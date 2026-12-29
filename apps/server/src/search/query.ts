@@ -13,7 +13,10 @@ import { PAGE_MAX } from '../http/conventions.js';
 import { type Many, manyOf, matchOf, notOf } from '../http/list-filters.js';
 import { legacyCodeOf } from '../imports/csv.js';
 import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
+import { placeCoverFileSql, placeTemplateIdSql } from '../places/cover-sql.js';
+import { kindIconSql } from '../places/kind-icon-sql.js';
 import { tagMatchSql, tagsSql } from '../things/tag-sql.js';
+import { typeKeySql } from '../types/graph.js';
 
 // The search SQL (D42). Everything here runs on the
 // request's kept_app transaction, so row-level security decides what exists: a thing, place,
@@ -110,6 +113,10 @@ export type Terms = {
   code: string | null;
   /** The query as a legacy or own code is stored (`upper(btrim())`, D146, D208), or null. */
   legacy: string | null;
+  /** #484: the query read as a unit's address (`RACK1-U12`, templates/rack-address.ts): the gear
+   * in that unit and the rack, of every rack with that code, each found as a code is. Set by the
+   * search, absent otherwise. */
+  address?: { thingIds: string[]; placeIds: string[] } | null;
 };
 
 export function termsOf(q: string | undefined): Terms {
@@ -144,7 +151,9 @@ export function termsCte(p: Params, t: Terms): string {
                            LATERAL kept.strip_prefixes(l) s) x) AS ptsq,
            kept.normalize(${raw}::text) AS nq,
            ${p.add(t.code)}::text AS code,
-           ${p.add(t.legacy)}::text AS legacy
+           ${p.add(t.legacy)}::text AS legacy,
+           ${p.add(t.address?.thingIds ?? [])}::uuid[] AS address_things,
+           ${p.add(t.address?.placeIds ?? [])}::uuid[] AS address_places
   )`;
 }
 
@@ -394,7 +403,8 @@ export async function searchThings(
   const codeHit = `(t.id IN (SELECT s.thing_id FROM public.short_ids s
                               WHERE s.code = terms.code AND s.state = 'assigned')
                     OR t.id IN (SELECT g.thing_id FROM public.legacy_codes g
-                                 WHERE g.code = terms.legacy))`;
+                                 WHERE g.code = terms.legacy)
+                    OR t.id = ANY (terms.address_things))`;
   let score: string;
   if (withQ) {
     // The text match through the index door (see the header), and the code match: one IN, so
@@ -411,7 +421,9 @@ export async function searchThings(
                    WHERE s.code = (SELECT code FROM terms) AND s.state = 'assigned'
                   UNION ALL
                   SELECT g.thing_id FROM public.legacy_codes g
-                   WHERE g.code = (SELECT legacy FROM terms) AND g.thing_id IS NOT NULL)`);
+                   WHERE g.code = (SELECT legacy FROM terms) AND g.thing_id IS NOT NULL
+                  UNION ALL
+                  SELECT unnest(address_things) FROM terms)`);
     score = `(CASE WHEN (terms.code IS NOT NULL OR terms.legacy IS NOT NULL) AND ${codeHit}
                    THEN 100 ELSE 0 END
               + ${docRank('t.search_tsv')}
@@ -440,7 +452,7 @@ export async function searchThings(
            ${shownCodeSql('thing_id', 't.id')} AS short_code,
            ${labelPrintedSql('thing_id', 't.id')} AS label_printed,
            ty.id AS type_id, ty.icon AS type_icon, ty.name AS type_name,
-           ty.builtin_key AS type_builtin_key,
+           ${typeKeySql('ty')} AS type_builtin_key,
            ${firstThumb('t.id')} AS thumb_file_id,
            CASE WHEN t.container_id IS NULL THEN NULL ELSE ${firstThumb('t.container_id')} END
              AS container_thumb_file_id,
@@ -466,7 +478,13 @@ export type PlaceHit = {
   name: string;
   kind_key: string;
   icon: string | null;
+  /** Its kind's icon where the kind is the account's own (places/kind-icon-sql.ts). */
+  kind_icon: string | null;
   path: ThingHit['path'];
+  /** #435: its cover's file (places/cover-sql.ts). */
+  cover_file_id: string | null;
+  /** #432: the template it was made from, for its picture while it has no cover. */
+  template_id: string | null;
 };
 
 /** Places whose name matches (never the Unplaced area), best first. */
@@ -485,11 +503,15 @@ export async function searchPlaces(
   const codeHit = `(pl.id IN (SELECT s.place_id FROM public.short_ids s
                                WHERE s.code = terms.code AND s.state = 'assigned')
                      OR pl.id IN (SELECT g.place_id FROM public.legacy_codes g
-                                   WHERE g.code = terms.legacy))`;
+                                   WHERE g.code = terms.legacy)
+                     OR pl.id = ANY (terms.address_places))`;
   const { rows } = await client.query<PlaceHit>(
     `WITH ${cte}
      SELECT pl.id, pl.location_id, pl.name, pl.kind_key, pl.icon,
-            ${pathSql('pl.parent_id', 'NULL::uuid')} AS path
+            ${kindIconSql('pl')} AS kind_icon,
+            ${pathSql('pl.parent_id', 'NULL::uuid')} AS path,
+            ${placeCoverFileSql('pl.id')} AS cover_file_id,
+            ${placeTemplateIdSql('pl')} AS template_id
        FROM public.places pl, terms
       WHERE pl.deleted_at IS NULL AND NOT pl.is_unplaced ${loc}
         AND (${docMatches(doc)} OR kept.normalize(pl.name) % terms.nq

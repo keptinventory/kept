@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { BoxIcon, HomeIcon, PinIcon } from '@/components/icons';
+import { TypeIcon } from '@/components/type-icon';
 import type { GNode } from './tree';
 
 export function useSize(ref: RefObject<HTMLElement | null>): { w: number; h: number } {
@@ -162,7 +163,9 @@ export function Glyph({
   small?: boolean;
 }) {
   if (small) return null;
-  if (node.kind === 'location') return <HomeIcon />;
+  if (node.kind === 'location') {
+    return node.icon ? <TypeIcon icon={node.icon} fallback={<HomeIcon />} /> : <HomeIcon />;
+  }
   if (node.kind === 'floor') return <span>{short}</span>;
   if (node.kind === 'room') return <DoorGlyph />;
   if (node.kind === 'spot') return <PinIcon />;

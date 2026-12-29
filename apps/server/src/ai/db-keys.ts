@@ -3,6 +3,8 @@
  * call's cascade, plan Q5) and `kept.ai_provider_secret` (one provider its manager tests, T9):
  * kept_app holds no SELECT on `ai_providers.key_ciphertext`. The key is opened with the keyring
  * here and lives only in the returned `Resolved`, in the caller's frame; it is never logged.
+ * The provider's wait for an answer (#610) comes beside it from `kept.ai_provider_wait`: the
+ * payer's provider row is often one the caller can't read (a member's photo, the account's key).
  */
 import type { AiTask, ProviderKind } from '@kept/shared';
 import type pg from 'pg';
@@ -32,6 +34,7 @@ type ProviderForRow = {
   paying_user_id: string | null;
   fell_back: boolean;
   owner_account_id: string | null;
+  wait_seconds: number | null;
 };
 
 function openKey(keyring: Keyring, providerId: string, sealed: Sealed | null): string | null {
@@ -50,7 +53,8 @@ export async function resolveFor(
   task: AiTask,
 ): Promise<Resolved | null> {
   const { rows } = await client.query<ProviderForRow>(
-    'SELECT * FROM kept.ai_provider_for($1, $2)',
+    `SELECT p.*, kept.ai_provider_wait(p.provider_id) AS wait_seconds
+       FROM kept.ai_provider_for($1, $2) p`,
     [locationId, task],
   );
   const r = rows[0];
@@ -64,6 +68,7 @@ export async function resolveFor(
       model: r.model,
       reasoning: r.reasoning,
       structured: r.structured,
+      ...waitOf(r.wait_seconds),
     },
     apiKey: openKey(keyring, r.provider_id, r.key_ciphertext),
     payer: {
@@ -86,7 +91,11 @@ type SecretRow = {
   user_id: string | null;
   reasoning: Reasoning;
   structured: boolean;
+  wait_seconds: number | null;
 };
+
+/** The wait as `Resolved` carries it: left out when the door gave none. */
+const waitOf = (s: number | null) => (s === null ? {} : { waitSeconds: s });
 
 export class DbKeyStore implements KeyStore {
   constructor(
@@ -101,7 +110,8 @@ export class DbKeyStore implements KeyStore {
   async forProvider(providerId: string, task: AiTask): Promise<Resolved | null> {
     const r = await this.run(async (client) => {
       const { rows } = await client.query<SecretRow>(
-        'SELECT * FROM kept.ai_provider_secret($1, $2)',
+        `SELECT s.*, kept.ai_provider_wait($1) AS wait_seconds
+           FROM kept.ai_provider_secret($1, $2) s`,
         [providerId, task],
       );
       return rows[0];
@@ -116,6 +126,7 @@ export class DbKeyStore implements KeyStore {
         model: r.model,
         reasoning: r.reasoning,
         structured: r.structured,
+        ...waitOf(r.wait_seconds),
       },
       apiKey: openKey(this.keyring, providerId, r.key_ciphertext),
       payer: {
@@ -129,7 +140,8 @@ export class DbKeyStore implements KeyStore {
   }
 }
 
-type SystemProviderRow = ProviderForRow & { tripped_until: Date | null };
+// Embeddings only, which keep their own 80 s (call.ts CALL_TIMEOUT_MS): no wait read here.
+type SystemProviderRow = Omit<ProviderForRow, 'wait_seconds'> & { tripped_until: Date | null };
 
 /**
  * The provider that pays for a location's background embeddings (step-6 T14, D206: "Kept

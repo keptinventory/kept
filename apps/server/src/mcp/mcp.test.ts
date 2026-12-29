@@ -464,6 +464,80 @@ describe('/mcp names a new shop or person over a token', () => {
     expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
   });
 
+  it('log_fuel with a new station makes it, audited as the token, with the fill’s time and missed fill (#745, #746)', async () => {
+    const w = await writer();
+    const car = await createThing(t, louis, home, { name: 'Token car' });
+    const fill = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 38.5,
+      unit: 'L',
+      vendor: 'Misr Petroleum Nasr City',
+      taken_at: '2026-12-09T19:40:00+02:00',
+      missed_before: true,
+    });
+    const vendor = await vendorNamed('Misr Petroleum Nasr City');
+    expect(vendor).toBeDefined();
+    expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
+    const [row] = await own<{ vendor_id: string; taken_at: Date; missed_before: boolean }>(
+      db,
+      'SELECT vendor_id, taken_at, missed_before FROM public.fuel_entries WHERE id = $1',
+      [fill.fill_id],
+    );
+    expect(row?.vendor_id).toBe(vendor);
+    expect(row?.taken_at.toISOString()).toBe('2026-12-09T17:40:00.000Z');
+    expect(row?.missed_before).toBe(true);
+  });
+
+  it('log_fuel names a station Kept has under another spelling: the same vendor, no second vendor.create', async () => {
+    const w = await writer();
+    const car = await createThing(t, louis, home, { name: 'Second fill car' });
+    const first = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 30,
+      unit: 'L',
+      vendor: 'Total Energies Maadi',
+    });
+    const second = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 25,
+      unit: 'L',
+      vendor: '  total energies maadi ',
+    });
+    const vendor = await vendorNamed('Total Energies Maadi');
+    expect(vendor).toBeDefined();
+    expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
+    const rows = await own<{ vendor_id: string }>(
+      db,
+      'SELECT vendor_id FROM public.fuel_entries WHERE id = ANY($1::uuid[]) ORDER BY taken_at',
+      [[first.fill_id, second.fill_id]],
+    );
+    expect(rows).toEqual([{ vendor_id: vendor }, { vendor_id: vendor }]);
+  });
+
+  it('log_fuel is not offered to a viewer’s read token, and refused to it with the new fields', async () => {
+    const read = await connect((await token(talia, 'read', [home.id])).secret);
+    expect((await read.listTools()).tools.map((x) => x.name)).not.toContain('log_fuel');
+    const car = await createThing(t, louis, home, { name: 'Viewer token car' });
+    // A tool the token isn't offered is no tool at all to it.
+    await expect(
+      read.callTool({
+        name: 'log_fuel',
+        arguments: {
+          thing_id: car.id,
+          amount: 5,
+          unit: 'L',
+          vendor: 'Viewer Token Station',
+          taken_at: '2026-12-01T10:00:00Z',
+          missed_before: true,
+        },
+      }),
+    ).rejects.toThrow(/log_fuel not found/);
+    expect(await vendorNamed('Viewer Token Station')).toBeUndefined();
+    expect(
+      await own(db, 'SELECT 1 FROM public.fuel_entries WHERE thing_id = $1', [car.id]),
+    ).toEqual([]);
+  });
+
   it('add_thing for someone Kept has no person for makes the person, audited as the token', async () => {
     const w = await writer();
     await w.run('add_thing', { items: [{ name: 'Scarf', belongs_to: 'Murdock' }] });
@@ -544,5 +618,138 @@ describe('/mcp names a brand over a token', () => {
     const ids = await brandNamed('Sinaibrand');
     expect(ids).toHaveLength(1);
     expect(await brandCreates(w.id)).toEqual([{ entity_id: ids[0] }]);
+  });
+});
+
+// #432: furniture templates over a real write token scoped to Home only. Ibrahim also
+// administers Office, but the token can't reach it: it can't share a template there, and a
+// template shared only with Office is never listed. The template's account-level audit row names
+// the token.
+describe('/mcp furniture templates over a token scoped to one location', () => {
+  it('stays inside the token’s locations, and the audit names the token', async () => {
+    const officeOnly = ok(
+      await call(t, `/api/v1/accounts/${home.accountId}/place-templates`, {
+        as: ibrahim,
+        body: {
+          name: 'Office pigeonholes',
+          layout: { kind: 'grid', across: 3, up: 3 },
+          kindKey: 'furniture',
+          compartmentKindKey: 'cube',
+          compartmentName: 'Cube {n}',
+          locationIds: [office.id],
+        },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const { token: made, secret } = await token(ibrahim, 'write', [home.id]);
+    const client = await connect(secret);
+    const run = async (name: string, args: Record<string, unknown>) => {
+      const res = await client.callTool({ name, arguments: args });
+      return { error: res.isError === true, body: answer(res) };
+    };
+
+    const both = await run('create_place_template', {
+      location_id: home.id,
+      name: 'Alex everywhere',
+      layout: { kind: 'drawers', count: 9 },
+      shared_with: [home.id, office.id],
+    });
+    expect(both.error).toBe(true);
+    expect(await own(db, `SELECT 1 FROM public.templates WHERE name = 'Alex everywhere'`)).toEqual(
+      [],
+    );
+
+    const here = await run('create_place_template', {
+      location_id: home.id,
+      name: 'Alex at home',
+      layout: { kind: 'drawers', count: 9 },
+    });
+    expect(here.error, JSON.stringify(here.body)).toBe(false);
+    const id = (here.body.data as Json).template as Json;
+    const [event] = await own<{ action: string; actor_type: string; actor_id: string }>(
+      db,
+      `SELECT action, actor_type, actor_id FROM public.audit_events
+        WHERE entity_type = 'template' AND entity_id = $1`,
+      [id.id],
+    );
+    expect(event).toEqual({ action: 'template.create', actor_type: 'token', actor_id: made.id });
+
+    const listed = await run('list_place_templates', { location_id: home.id });
+    const ids = ((listed.body.data as Json).items as Json[]).map((i) => i.id);
+    expect(ids).toContain(id.id);
+    expect(ids).not.toContain(officeOnly.id);
+  });
+});
+
+// #631: links between things over a real write token: offered to it, not to a viewer's read
+// token; each change audited as the token and undoable.
+describe('/mcp thing links over a token', () => {
+  it('links and unlinks as the token; a read token is not offered either tool', async () => {
+    const read = await connect((await token(talia, 'read', [home.id])).secret);
+    const offered = (await read.listTools()).tools.map((x) => x.name);
+    expect(offered).not.toContain('link_things');
+    expect(offered).not.toContain('unlink_things');
+
+    const { token: made, secret } = await token(louis, 'write', [home.id]);
+    const client = await connect(secret);
+    const mower = await createThing(t, louis, home, { name: 'Robot mower' });
+    const module = await createThing(t, louis, home, { name: 'Robonect module' });
+    const link = await client.callTool({
+      name: 'link_things',
+      arguments: { thing_id: module.id, to_thing_id: mower.id, kind: 'accessory_of' },
+    });
+    const linked = answer(link);
+    expect(link.isError, JSON.stringify(linked)).toBeFalsy();
+    const id = ((linked.data as Json).link as Json).id;
+    const unlink = await client.callTool({ name: 'unlink_things', arguments: { link_id: id } });
+    expect(unlink.isError, JSON.stringify(answer(unlink))).toBeFalsy();
+    const events = await own<{ action: string; undoable: boolean }>(
+      db,
+      `SELECT action, undoable_until IS NOT NULL AS undoable FROM public.audit_events
+        WHERE actor_type = 'token' AND actor_id = $1 AND entity_id = $2 ORDER BY at, id`,
+      [made.id, id],
+    );
+    expect(events).toEqual([
+      { action: 'thing.link', undoable: true },
+      { action: 'thing.unlink', undoable: true },
+    ]);
+  });
+});
+
+// #620: schedules made and changed over a real write token: offered to it, not to a viewer's read
+// token; each change audited as the token and undoable.
+describe('/mcp schedules over a token', () => {
+  it('adds and changes a schedule as the token; a read token is not offered either tool', async () => {
+    const read = await connect((await token(talia, 'read', [home.id])).secret);
+    const offered = (await read.listTools()).tools.map((x) => x.name);
+    expect(offered).not.toContain('create_schedule');
+    expect(offered).not.toContain('update_schedule');
+
+    const { token: made, secret } = await token(louis, 'write', [home.id]);
+    const client = await connect(secret);
+    const boiler = await createThing(t, louis, home, { name: 'Boiler' });
+    const add = await client.callTool({
+      name: 'create_schedule',
+      arguments: { thing_id: boiler.id, name: 'Service the boiler', every_months: 12 },
+    });
+    const added = answer(add);
+    expect(add.isError, JSON.stringify(added)).toBeFalsy();
+    const schedule = (added.data as Json).schedule as Json;
+    expect((added.data as Json).undo_until).toBeTruthy();
+    const off = await client.callTool({
+      name: 'update_schedule',
+      arguments: { schedule_id: schedule.id, fields: { active: false } },
+    });
+    expect(off.isError, JSON.stringify(answer(off))).toBeFalsy();
+    const events = await own<{ action: string; undoable: boolean }>(
+      db,
+      `SELECT action, undoable_until IS NOT NULL AS undoable FROM public.audit_events
+        WHERE actor_type = 'token' AND actor_id = $1 AND entity_id = $2 ORDER BY at, id`,
+      [made.id, schedule.id],
+    );
+    expect(events).toEqual([
+      { action: 'schedule.create', undoable: true },
+      { action: 'schedule.update', undoable: true },
+    ]);
   });
 });

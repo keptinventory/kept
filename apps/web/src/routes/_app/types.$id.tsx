@@ -31,7 +31,7 @@ function TypePage() {
     <Page
       title={<bdi>{title}</bdi>}
       back="/settings/account/types"
-      eyebrow={t`Account settings · Types`}
+      eyebrow={t`Account settings, Types`}
     >
       {scope.isPending || types.isPending ? (
         <LoadingRows rows={4} />

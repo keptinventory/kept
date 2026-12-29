@@ -38,6 +38,7 @@ Mỗi thẻ có một màu từ một bộ cố định mười hai màu, đư�
 
 Nhấn vào một thẻ trên trang của đồ vật, hoặc một hàng trong **Cài đặt → Tài khoản → Thẻ**. Nó liệt kê mọi thứ có thẻ đó trên các địa điểm của bạn, kèm số lượng ở mỗi nơi, cùng tìm kiếm, bộ lọc và nhóm như thường lệ. Chủ sở hữu và quản trị viên đổi tên, đổi màu, gộp và xóa ở đây.
 
+- **Hiển thị → Lưới** hiện chúng dưới dạng ô ảnh, **Nhỏ**, **Trung bình** hoặc **Lớn**; ô lớn cho biết mỗi món ở đâu. **Chọn** quay lại danh sách.
 - **Gộp** gom một thẻ vào thẻ khác: các đồ vật của nó nhận thẻ kia.
 - **Xóa** chỉ hoạt động cho thẻ mà không đồ vật nào có, kể cả đồ vật trong Thùng rác. Hãy gộp thay vào đó.
 - Đổi tên, đổi màu, gộp và xóa có thể hoàn tác trong 7 ngày.

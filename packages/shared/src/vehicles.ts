@@ -18,7 +18,7 @@ import { milli, milliOut } from './fuel.js';
  */
 export const VEHICLE_TYPE_KEY = 'vehicle';
 
-/** A vehicle's running costs by category (the designs' Fuel · Service & parts · Fees & insurance;
+/** A vehicle's running costs by category (the designs' Fuel, Service & parts, Fees & insurance;
  * D26): fills' costs, confirmed services' totals, and documents' costs by their issue date. */
 export const COST_CATEGORIES = ['fuel', 'service', 'fees'] as const;
 export type CostCategory = (typeof COST_CATEGORIES)[number];

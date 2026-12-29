@@ -6,6 +6,10 @@ import { scopedRead, scopedWrite } from '../http/write.js';
 import { PlaceViewSchema, placeView } from '../places/view.js';
 import { writeCtx } from '../registries/routes.js';
 import {
+  AddCompartmentsBody,
+  addCompartments,
+  ChangeLayoutBody,
+  changeFurnitureLayout,
   MergeCompartmentsBody,
   mergeFurnitureCompartments,
   SplitCompartmentBody,
@@ -24,6 +28,7 @@ import {
   listAccount as listAccountPlaceTemplates,
   listUsable as listUsablePlaceTemplates,
   PlaceTemplateSchema,
+  registerPlaceTemplateUndo,
   UpdatePlaceTemplateBody,
   updatePlaceTemplate,
 } from './place-templates.js';
@@ -54,7 +59,9 @@ import {
 // POST   /api/v1/things/:id/save-as-template           → 201 AccountTemplate
 //
 // Place templates (#238, place-templates.ts; web contract apps/web/src/api/inventory/types.ts
-// "place templates"), under the same rules:
+// "place templates"), under the same rules. #432: a template's body also takes `productUrl`,
+// `outerSize` and `pictureFileId` (a photo uploaded to one of its locations; null removes it);
+// its create and update are undoable by the account's owners and admins:
 // GET    /api/v1/place-templates?locationId            → {items: PlaceTemplate[]}
 // GET    /api/v1/accounts/:accountId/place-templates   → {items: AccountPlaceTemplate[]}
 // POST   /api/v1/accounts/:accountId/place-templates   → 201 AccountPlaceTemplate
@@ -70,6 +77,12 @@ import {
 // POST   /api/v1/places/:id/turn {direction: 'right' | 'left', renumber}     → `place.turn`
 // POST   /api/v1/places/:id/merge-compartments {compartmentIds}             → `place.merge_compartments`
 // POST   /api/v1/places/:id/split-compartment {compartmentId}               → `place.split`
+// POST   /api/v1/places/:id/change-layout {from: {columns, rows}, kind, rows, cols, renumber,
+//        compartmentName?, compartmentKind?, contentsTo?}                    → `place.change_layout`
+//        (#436: each row and column after is the one it was, or null for a new one)
+// POST   /api/v1/places/:id/add-compartments {template, orientation?, count?, compartmentName?,
+//        codePattern?}                                                      → `place.add_compartments`
+//        (#436: a plain place becomes furniture; 409 when it can't take compartments)
 
 const Id = z.object({ id: z.uuid() });
 const AccountParams = z.object({ accountId: z.uuid() });
@@ -78,6 +91,7 @@ const LocationParams = z.object({ locationId: z.uuid() });
 
 export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;
+  registerPlaceTemplateUndo();
 
   app.get(
     '/api/v1/templates',
@@ -177,7 +191,11 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
     },
     (req) =>
       scopedRead(pools, req, async (_tx, client) => ({
-        items: await listUsablePlaceTemplates(client, req.query.locationId.toLowerCase()),
+        items: await listUsablePlaceTemplates(
+          client,
+          deps.files,
+          req.query.locationId.toLowerCase(),
+        ),
       })),
   );
 
@@ -191,7 +209,11 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
     },
     (req) =>
       scopedRead(pools, req, async (_tx, client) => ({
-        items: await listAccountPlaceTemplates(client, req.params.accountId.toLowerCase()),
+        items: await listAccountPlaceTemplates(
+          client,
+          deps.files,
+          req.params.accountId.toLowerCase(),
+        ),
       })),
   );
 
@@ -209,6 +231,7 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
         status: 201,
         body: await createPlaceTemplate(
           writeCtx(deps, req, tx, client, scope),
+          deps.files,
           req.params.accountId.toLowerCase(),
           req.body,
         ),
@@ -230,6 +253,7 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
         status: 200,
         body: await updatePlaceTemplate(
           writeCtx(deps, req, tx, client, scope),
+          deps.files,
           req.params.id.toLowerCase(),
           expected,
           req.body,
@@ -310,6 +334,36 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
       scopedWrite(pools, req, reply, async (tx, client, scope) => {
         const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
         const place = await splitFurnitureCompartment(c, req.params.id.toLowerCase(), req.body);
+        return {
+          status: 200,
+          body: { place: await placeView(tx, client, scope, deps.files, place) },
+        };
+      }),
+  );
+
+  app.post(
+    '/api/v1/places/:id/change-layout',
+    { schema: { params: Id, body: ChangeLayoutBody, response: { 200: Furnished } } },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => {
+        const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
+        const place = await changeFurnitureLayout(c, req.params.id.toLowerCase(), req.body, {
+          allowRemoval: true,
+        });
+        return {
+          status: 200,
+          body: { place: await placeView(tx, client, scope, deps.files, place) },
+        };
+      }),
+  );
+
+  app.post(
+    '/api/v1/places/:id/add-compartments',
+    { schema: { params: Id, body: AddCompartmentsBody, response: { 200: Furnished } } },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => {
+        const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
+        const place = await addCompartments(c, req.params.id.toLowerCase(), req.body);
         return {
           status: 200,
           body: { place: await placeView(tx, client, scope, deps.files, place) },

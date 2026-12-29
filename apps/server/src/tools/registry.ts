@@ -4,13 +4,16 @@ import {
   addWarranty,
   borrowThing,
   completeScheduleTool,
+  createScheduleTool,
   lendThing,
   openClaim,
   returnThing,
   snoozeScheduleTool,
   upcoming,
   updateClaimTool,
+  updateScheduleTool,
 } from './handlers/household.js';
+import { linkThingsTool, unlinkThingsTool } from './handlers/links.js';
 import {
   addBoxTool,
   getMoveTool,
@@ -20,6 +23,11 @@ import {
   startMoveTool,
   unpackBoxTool,
 } from './handlers/moving.js';
+import {
+  createPlaceTemplateTool,
+  listPlaceTemplatesTool,
+  updatePlaceTemplateTool,
+} from './handlers/place-templates.js';
 import { turnIntoBoxesTool, updatePlaceTool } from './handlers/places.js';
 import {
   capabilities,
@@ -39,6 +47,7 @@ import {
   attachLink,
   changeLifecycleTool,
   createPlaceTool,
+  draftThing,
   logReading,
   markSeenTool,
   moveThing,
@@ -62,6 +71,8 @@ const HANDLERS: HandlerTable = {
   thing_history: thingHistoryTool,
   find_documents: findDocuments,
   add_thing: addThing,
+  // 1.x (#501): add_thing's items as drafts for the Inbox, MCP only.
+  draft_thing: draftThing,
   update_thing: updateThingTool,
   move_thing: moveThing,
   mark_seen: markSeenTool,
@@ -71,8 +82,15 @@ const HANDLERS: HandlerTable = {
   // 1.x (#313): the place form and Turn places into boxes.
   update_place: updatePlaceTool,
   turn_into_boxes: turnIntoBoxesTool,
+  // 1.x (#432): the account's furniture templates; making and changing one is MCP's only.
+  list_place_templates: listPlaceTemplatesTool,
+  create_place_template: createPlaceTemplateTool,
+  update_place_template: updatePlaceTemplateTool,
   attach_link: attachLink,
   log_reading: logReading,
+  // 1.x (#631): a thing's links to other things, MCP only.
+  link_things: linkThingsTool,
+  unlink_things: unlinkThingsTool,
   // Step 4's services (lending, schedules, warranties and claims, the agenda).
   upcoming,
   lend_thing: lendThing,
@@ -80,6 +98,9 @@ const HANDLERS: HandlerTable = {
   borrow_thing: borrowThing,
   complete_schedule: completeScheduleTool,
   snooze_schedule: snoozeScheduleTool,
+  // 1.x (#620): the schedule sheet's Add and Edit, MCP only.
+  create_schedule: createScheduleTool,
+  update_schedule: updateScheduleTool,
   add_warranty: addWarranty,
   open_claim: openClaim,
   update_claim: updateClaimTool,

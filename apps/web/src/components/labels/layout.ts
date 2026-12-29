@@ -121,6 +121,7 @@ const floor2 = (n: number) => Math.floor(n * 100 + 1e-6) / 100;
  */
 export function cellMetrics(stock: LabelStock): CellMetrics {
   if (isTape(stock)) return tapeMetrics(stock);
+  if (stock.content === 'code') return codeOnlyMetrics(stock);
   const { w, h } = stock.cell;
   const pad = Math.max(1.5, h * 0.06);
   const qr = Math.min(h - 2 * pad, w * 0.48);
@@ -183,6 +184,29 @@ function tapeMetrics(stock: LabelStock): CellMetrics {
     name,
     path: PATH_MIN,
     compact: false,
+    place: false,
+  };
+}
+
+/**
+ * A label too small for a QR to scan (#389: a 10 mm high cell): the short ID alone, as large as
+ * the cell allows, in a column of its own like narrow tape's, so the HTML label and the PNG draw
+ * it the same way. No name and no place.
+ */
+function codeOnlyMetrics(stock: LabelStock): CellMetrics {
+  const { w, h } = stock.cell;
+  const pad = Math.max(0.8, Math.min(w, h) * 0.1);
+  const codeColumn = Math.max(0, w - 3 * pad);
+  const code = Math.min((h - 2 * pad) * 0.75, codeColumn / CODE_EM);
+  return {
+    pad,
+    qr: 0,
+    codeColumn,
+    text: 0,
+    code,
+    name: NAME_MIN,
+    path: PATH_MIN,
+    compact: true,
     place: false,
   };
 }

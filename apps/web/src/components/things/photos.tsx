@@ -4,16 +4,21 @@
  * In Arabic the buttons and the swipe mirror. Tapping the photo opens it full screen on the same
  * photo (./photo-viewer, #295). Without photos it shows the type's icon, and a writer gets
  * "Add photo". A HEIC photo has no preview yet (D36): it says so, never an error.
+ * "Edit photos" (#503, ./photo-edit) chooses the cover, the order and removes a photo; it is
+ * there for whoever may edit the thing or remove one of its photos.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { lazy, Suspense, type TouchEvent, useRef, useState } from 'react';
 import type { AttachmentView } from '@/api/inventory/types';
 import { ChevronEndIcon, ChevronStartIcon } from '@/components/icons';
+import { mayChangeAttachment } from '@/components/paperwork/rename-sheet';
 import { TypeIcon } from '@/components/type-icon';
+import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { useThingCtx } from './context';
+import { PhotoEditSheet } from './photo-edit-lazy';
 import { UploadButton } from './upload';
 
 const PhotoViewer = lazy(() => import('./photo-viewer'));
@@ -49,13 +54,17 @@ export function useSteps(go: (delta: number) => void, rtl: boolean) {
 }
 
 export function PhotoCarousel({ className }: { className?: string }) {
-  const { thing, can, refresh } = useThingCtx();
+  const { thing, can, role, me, refresh } = useThingCtx();
   const { t } = useLingui();
   const fmt = useFormat();
   const { locale } = usePrefs();
   const photos = thing.photos;
   const [index, setIndex] = useState(0);
   const [fullScreen, setFullScreen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const canEdit =
+    photos.length > 0 &&
+    (can('things.edit') || photos.some((ph) => mayChangeAttachment(ph, role, me)));
   const i = Math.min(index, Math.max(0, photos.length - 1));
   const go = (delta: number) =>
     setIndex((n) => Math.max(0, Math.min(photos.length - 1, n + delta)));
@@ -71,8 +80,10 @@ export function PhotoCarousel({ className }: { className?: string }) {
         onKeyDown={steps.onKey}
         onTouchStart={steps.onTouchStart}
         onTouchEnd={steps.onTouchEnd}
+        // One definite cell (minmax(0, 1fr)): an implicit auto row grew to a tall photo's height,
+        // so only its top showed; held to the box, object-cover crops around the centre (#628).
         className={cn(
-          'relative grid place-items-center overflow-hidden rounded-[10px] bg-sunken outline-none focus-visible:outline-2 focus-visible:outline-info',
+          'relative grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-[10px] bg-sunken outline-none focus-visible:outline-2 focus-visible:outline-info',
           photos.length ? 'aspect-[4/3] max-h-80 md:aspect-square md:max-h-none' : 'h-32 md:h-40',
         )}
       >
@@ -108,16 +119,25 @@ export function PhotoCarousel({ className }: { className?: string }) {
           />
         </Suspense>
       ) : null}
-      {can('attachments.add') ? (
-        <UploadButton
-          locationId={thing.locationId}
-          subject={{ thingId: thing.id }}
-          attachAs="photo"
-          accept={['image/*']}
-          label={photos.length ? t`Add a photo` : t`Add the first photo`}
-          onUploaded={() => void refresh()}
-        />
-      ) : null}
+      <div className="flex flex-wrap items-start gap-2">
+        {can('attachments.add') ? (
+          <UploadButton
+            locationId={thing.locationId}
+            subject={{ thingId: thing.id }}
+            attachAs="photo"
+            accept={['image/*']}
+            camera
+            label={photos.length ? t`Add a photo` : t`Add the first photo`}
+            onUploaded={() => void refresh()}
+          />
+        ) : null}
+        {canEdit ? (
+          <Button size="small" variant="secondary" onPress={() => setEditing(true)}>
+            <Trans>Edit photos</Trans>
+          </Button>
+        ) : null}
+      </div>
+      <PhotoEditSheet isOpen={editing} onClose={() => setEditing(false)} />
     </div>
   );
 }

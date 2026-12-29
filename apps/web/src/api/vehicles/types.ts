@@ -253,6 +253,7 @@ export type FuelRow = {
   reading?: { id: string; value: string; state: ReadingState };
   /** The pump receipt photo. */
   receipt?: ProofRef;
+  note?: string;
   loggedBy: ActorRef;
   rowVersion: number;
 };
@@ -294,8 +295,12 @@ export type CreateFuelResult = {
   undo: Undo;
 };
 /** PATCH /api/v1/fuel/:id (If-Match): the POST's fields but `id` (a changed odometer re-places
- * its reading) → FuelRow. */
-export type UpdateFuelBody = Partial<Omit<CreateFuelBody, 'id'>>;
+ * its reading); `cost`, `vendor` and `note` may be null, to clear them → FuelRow. */
+export type UpdateFuelBody = Partial<Omit<CreateFuelBody, 'id' | 'cost' | 'vendor' | 'note'>> & {
+  cost?: string | null;
+  vendor?: CreateFuelBody['vendor'] | null;
+  note?: string | null;
+};
 /** DELETE /api/v1/fuel/:id (If-Match): its reading goes with it. */
 export type DeleteFuelResult = { undo: Undo };
 
@@ -398,7 +403,7 @@ export type VehiclesParams = {
 };
 export type VehiclesPage = Page<VehicleRow>;
 
-/** One month's costs in one currency, by category (fuel · service and parts · fees and
+/** One month's costs in one currency, by category (fuel, service and parts, fees and
  * insurance, `COST_CATEGORIES`), and the month's total. */
 export type CostAmounts = Record<CostCategory, string> & { total: string };
 
@@ -462,7 +467,7 @@ export type VehicleHistoryReportBody = {
   from?: string;
   to?: string;
   include?: { costs?: boolean; proofPhotos?: boolean; fuel?: boolean; documents?: boolean };
-  locale?: 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'uk' | 'vi';
+  locale?: 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
   digits?: 'western' | 'eastern';
 };
 export type VehicleHistoryReportCreated = ReportCreated;

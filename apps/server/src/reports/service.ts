@@ -1,6 +1,13 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { can, MAX_SHEET_BOXES, newId, REPORT_MAIL_MAX_BYTES } from '@kept/shared';
+import {
+  can,
+  MAX_SHEET_BOXES,
+  newId,
+  profileRegion,
+  REGIONS,
+  REPORT_MAIL_MAX_BYTES,
+} from '@kept/shared';
 import type pg from 'pg';
 import sharp from 'sharp';
 import { renderSVG } from 'uqr';
@@ -137,6 +144,8 @@ export const InventoryReportBody = z
     locale: z.enum(REPORT_LOCALES).optional(),
     /** Omitted: the requester's own setting (D143). Applies to Arabic only. */
     digits: z.enum(['western', 'eastern']).optional(),
+    /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
+    region: z.enum(REGIONS).nullable().optional(),
     /** 1.3 (D228): mail the PDF to the requester when it is done. */
     email: z.boolean().optional(),
   })
@@ -201,8 +210,12 @@ const scopeOf = (r: Pick<RunRow, 'location_id' | 'owner_account_id'>): RunScope 
 // ---------------------------------------------------------------------------------------------
 
 async function optionsOf(client: pg.ClientBase, body: InventoryReportBody): Promise<ReportOptions> {
-  const { rows } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const profile = rows[0];
   const locale = body.locale ?? reportLocaleOf(profile?.locale);
@@ -225,6 +238,8 @@ async function optionsOf(client: pg.ClientBase, body: InventoryReportBody): Prom
     },
     locale,
     digits: body.digits ?? profile?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
+    region:
+      body.region !== undefined ? body.region : profileRegion(profile?.region, profile?.locale),
   };
 }
 
@@ -361,6 +376,8 @@ export const InsuranceReportBody = z
     /** The report's language (#465: every language Kept speaks). Omitted: the requester's own. */
     locale: z.enum(REPORT_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
+    /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
+    region: z.enum(REGIONS).nullable().optional(),
     /** 1.3 (D228): mail the PDF to the requester when it is done. */
     email: z.boolean().optional(),
   })
@@ -420,10 +437,17 @@ export async function todayFor(client: pg.ClientBase): Promise<string> {
 export async function insuranceOptionsOf(
   client: pg.ClientBase,
   at: { locationId: string; incidentId: string | null },
-  body: Pick<InsuranceReportBody, 'asOf' | 'reportCurrency' | 'include' | 'locale' | 'digits'>,
+  body: Pick<
+    InsuranceReportBody,
+    'asOf' | 'reportCurrency' | 'include' | 'locale' | 'digits' | 'region'
+  >,
 ): Promise<InsuranceOptions> {
-  const { rows } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const profile = rows[0];
   const locale = reportLocaleOf(body.locale ?? profile?.locale);
@@ -439,6 +463,8 @@ export async function insuranceOptionsOf(
     include: { photos: body.include?.photos ?? true },
     locale,
     digits: body.digits ?? profile?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
+    region:
+      body.region !== undefined ? body.region : profileRegion(profile?.region, profile?.locale),
   };
 }
 
@@ -518,6 +544,8 @@ export const VehicleHistoryReportBody = z
       .optional(),
     locale: z.enum(REPORT_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
+    /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
+    region: z.enum(REGIONS).nullable().optional(),
   })
   .strict()
   .refine((b) => !b.from || !b.to || b.from <= b.to, {
@@ -544,8 +572,12 @@ export async function createVehicleRun(
   if (!locationId) throw notFound();
   await requireMembership(client, locationId);
   await checkRate(client);
-  const { rows: me } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: me } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const locale = body.locale ?? reportLocaleOf(me[0]?.locale);
   const options: VehicleReportOptions = {
@@ -561,6 +593,7 @@ export async function createVehicleRun(
     },
     locale,
     digits: body.digits ?? me[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
+    region: body.region !== undefined ? body.region : profileRegion(me[0]?.region, me[0]?.locale),
   };
   const id = newId();
   const { rows } = await client.query<{ expires_at: Date }>(
@@ -606,6 +639,8 @@ export const ConditionReportBody = z
     include: z.object({ photos: z.boolean().optional() }).strict().optional(),
     locale: z.enum(REPORT_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
+    /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
+    region: z.enum(REGIONS).nullable().optional(),
   })
   .strict()
   .refine((b) => b.compareWith === undefined || b.compareWith !== b.reportId, {
@@ -635,8 +670,12 @@ export async function createConditionRun(
   }
   await requireMembership(client, locationId);
   await checkRate(client);
-  const { rows: me } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: me } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const locale = body.locale ?? reportLocaleOf(me[0]?.locale);
   const options: ConditionReportOptions = {
@@ -646,6 +685,7 @@ export async function createConditionRun(
     include: { photos: body.include?.photos ?? true },
     locale,
     digits: body.digits ?? me[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
+    region: body.region !== undefined ? body.region : profileRegion(me[0]?.region, me[0]?.locale),
   };
   const id = newId();
   const { rows } = await client.query<{ expires_at: Date }>(
@@ -687,6 +727,8 @@ export const MoveReportBody = z
     containerIds: z.array(z.uuid()).min(1).max(MAX_SHEET_BOXES).optional(),
     locale: z.enum(REPORT_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
+    /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
+    region: z.enum(REGIONS).nullable().optional(),
   })
   .strict();
 export type MoveReportBody = z.infer<typeof MoveReportBody>;
@@ -708,8 +750,12 @@ export async function createMoveRun(
   if (!locationId) throw notFound();
   await requireMembership(client, locationId);
   await checkRate(client);
-  const { rows: me } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: me } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const locale = body.locale ?? reportLocaleOf(me[0]?.locale);
   const containerIds = body.containerIds
@@ -721,6 +767,7 @@ export async function createMoveRun(
     containerIds,
     locale,
     digits: body.digits ?? me[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
+    region: body.region !== undefined ? body.region : profileRegion(me[0]?.region, me[0]?.locale),
   };
   const id = newId();
   const { rows } = await client.query<{ expires_at: Date }>(

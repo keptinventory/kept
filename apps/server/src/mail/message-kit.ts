@@ -1,3 +1,4 @@
+import { regionTags } from '@kept/shared';
 import type { AiCapFacts, MailBody, MailKind } from './mailer.js';
 
 // The shapes and helpers every language's mail table shares (messages.ts and messages-<locale>.ts).
@@ -26,6 +27,8 @@ export type Chrome = {
 export type MessageContext = {
   /** KEPT_PUBLIC_URL: the pages a mail points at (never a token; those come in the mail). */
   publicUrl: string;
+  /** The recipient's region for dates and numbers (#500); none: the language's usual one. */
+  region?: string | null | undefined;
 };
 
 export type Of<K extends MailKind> = Extract<MailBody, { kind: K }>;
@@ -48,10 +51,34 @@ export type CoreTable = Omit<Table, NotifyMailKind | TransparencyMailKind>;
 
 export const page = (ctx: MessageContext, path: string) => new URL(path, ctx.publicUrl).toString();
 
-/** A date as YYYY-MM-DD, from an ISO string or a Date; '' for anything else. */
+/** The language and region the message being built is written in: set by `messageFor` around
+ * each (synchronous) build, so `day` writes the reader's way without every table passing it. */
+let writing: { tag: string; region: string | null | undefined } = { tag: 'en', region: null };
+
+/**
+ * Runs `build` writing in `tag` for `region` (#500). `writing` is module-level state, restored
+ * when `build` returns: every renderer must stay synchronous (no await inside a mail table), or
+ * a mail built meanwhile would write another reader's dates.
+ */
+export function writingIn<T>(tag: string, region: string | null | undefined, build: () => T): T {
+  const was = writing;
+  writing = { tag, region };
+  try {
+    return build();
+  } finally {
+    writing = was;
+  }
+}
+
+/**
+ * A day from an ISO string or a Date, written out in the message's language for the reader's
+ * region (#500: "February 1, 2031", "1 February 2031" for Germany), as a UTC calendar day; '' for
+ * anything else.
+ */
 export function day(value: unknown): string {
   const d = value instanceof Date ? value : typeof value === 'string' ? new Date(value) : null;
-  return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return mailDay(writing.tag, d.toISOString(), 'UTC', writing.region);
 }
 export const num = (value: unknown) =>
   typeof value === 'number' ? value : Number(value ?? 0) || 0;
@@ -88,15 +115,29 @@ export function capFactsOf(details: Record<string, unknown>): AiCapFacts | null 
   };
 }
 
-/** A token count grouped for a language (Arabic mail keeps Western digits). */
-export const tokens = (tag: string, value: string) =>
-  new Intl.NumberFormat(tag === 'ar' ? 'en' : tag).format(Number(value) || 0);
+/**
+ * The Intl tags a mail in `tag` writes its dates and numbers in, for the recipient's `region`
+ * (#500; none: the language's usual one). Arabic mail keeps Western digits.
+ */
+const mailTags = (tag: string, region: string | null | undefined) =>
+  regionTags(tag, region, 'western');
 
-/** "14 November 2026" in `tag`, on the person's own calendar (Arabic mail keeps Western digits). */
-export function mailDay(tag: string, iso: string, timeZone: string): string {
+/** A token count grouped for a language and region (Arabic mail keeps Western digits). */
+export const tokens = (tag: string, value: string, region?: string | null) =>
+  new Intl.NumberFormat(tag === 'ar' && !region ? 'en' : mailTags(tag, region).numbers).format(
+    Number(value) || 0,
+  );
+
+/** "November 14, 2026" in `tag`, written for `region`, on the person's own calendar. */
+export function mailDay(
+  tag: string,
+  iso: string,
+  timeZone: string,
+  region?: string | null,
+): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const locale = tag === 'ar' ? 'ar-u-nu-latn' : tag === 'en' ? 'en-GB' : tag;
+  const locale = mailTags(tag, region).words;
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone }).format(d);
   } catch {
@@ -104,12 +145,18 @@ export function mailDay(tag: string, iso: string, timeZone: string): string {
   }
 }
 
-/** "8 November 2026 at 16:05 EET" in `tag`: the date and time in `timeZone`, the zone named
- * (an unknown zone falls back to UTC; Arabic mail keeps Western digits). */
-export function mailTime(tag: string, iso: string, timeZone: string): string {
+/** "November 8, 2026 at 16:05 EET" in `tag`, written for `region`: the date and time in
+ * `timeZone`, the zone named (an unknown zone falls back to UTC; Arabic mail keeps Western
+ * digits). */
+export function mailTime(
+  tag: string,
+  iso: string,
+  timeZone: string,
+  region?: string | null,
+): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const locale = tag === 'ar' ? 'ar-u-nu-latn' : tag === 'en' ? 'en-GB' : tag;
+  const locale = mailTags(tag, region).words;
   const parts = {
     day: 'numeric',
     month: 'long',

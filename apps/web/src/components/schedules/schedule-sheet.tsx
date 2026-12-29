@@ -23,7 +23,8 @@ import { inventoryApi, inventoryKeys, nextCursor } from '@/api/inventory/queries
 import { useAllLocations } from '@/api/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { useErrorText } from '@/components/page';
-import { decimalOf } from '@/components/services/fields';
+import { usePlaceName } from '@/components/places/labels';
+import { decimalOf } from '@/components/things/form-model';
 import { useMeterName } from '@/components/things/meters-section';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';
@@ -191,8 +192,8 @@ function ScheduleForm({
           ...(leadValue !== undefined ? { leadDays: leadValue } : {}),
           ...(kind === 'repeat' && anchorOn ? { anchorOn } : {}),
         };
-        await householdApi.createSchedule(body);
-        toast({ title: t`Added ${name.trim()}`, tone: 'ok' });
+        const { auditEvents } = await householdApi.createSchedule(body);
+        offerUndo({ title: t`Added ${name.trim()}` }, auditEvents);
       }
       await invalidate();
       onClose();
@@ -378,6 +379,7 @@ function SubjectPicker({
   error?: string | undefined;
 }) {
   const { t } = useLingui();
+  const nameOf = usePlaceName();
   const locationName = useLocationName();
   const locations = useAllLocations();
   const atOpen = useChosenAtOpen([locationId]);
@@ -429,7 +431,7 @@ function SubjectPicker({
       .map((th) => ({
         id: `t:${th.id}`,
         label: th.name ?? '',
-        description: th.path.map((s) => (s.isUnplaced ? t`Unplaced` : s.name)).join(' › '),
+        description: th.path.map(nameOf).join(' › '),
       })),
   ];
   const key = subject

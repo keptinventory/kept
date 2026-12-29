@@ -1,6 +1,6 @@
-// The sidebar groups' names in every language but English (the English name is the key), for
-// astro.config.mjs. The pages in a group are named by their own titles. A group without a name in
-// a language shows its English one.
+// The sidebar groups' names in every language but English (the English name is the key), by the
+// site's code for the language (i18n.ts), for astro.config.mjs. The pages in a group are named by
+// their own titles. A group without a name in a language shows its English one.
 export const sidebarLabels = {
   'Use Kept': {
     ar: 'استخدام Kept',
@@ -8,8 +8,10 @@ export const sidebarLabels = {
     es: 'Usar Kept',
     fr: 'Utiliser Kept',
     it: 'Usare Kept',
+    pl: 'Korzystanie z Kept',
     uk: 'Користування Kept',
     vi: 'Dùng Kept',
+    zh: '使用 Kept',
   },
   Install: {
     ar: 'التثبيت',
@@ -17,8 +19,10 @@ export const sidebarLabels = {
     es: 'Instalación',
     fr: 'Installation',
     it: 'Installazione',
+    pl: 'Instalacja',
     uk: 'Встановлення',
     vi: 'Cài đặt',
+    zh: '安装',
   },
   'Backups and restore': {
     ar: 'النسخ الاحتياطي والاستعادة',
@@ -26,8 +30,10 @@ export const sidebarLabels = {
     es: 'Copias de seguridad y restauración',
     fr: 'Sauvegardes et restauration',
     it: 'Backup e ripristino',
+    pl: 'Kopie zapasowe i przywracanie',
     uk: 'Резервні копії та відновлення',
     vi: 'Sao lưu và khôi phục',
+    zh: '备份与恢复',
   },
   'Run Kept': {
     ar: 'تشغيل Kept',
@@ -35,8 +41,10 @@ export const sidebarLabels = {
     es: 'Ejecutar Kept',
     fr: 'Faire tourner Kept',
     it: 'Gestire Kept',
+    pl: 'Administrowanie Kept',
     uk: 'Запуск Kept',
     vi: 'Vận hành Kept',
+    zh: '运行 Kept',
   },
   'Build on Kept': {
     ar: 'التطوير',
@@ -44,8 +52,10 @@ export const sidebarLabels = {
     es: 'Desarrollar sobre Kept',
     fr: 'Développer avec Kept',
     it: 'Costruire su Kept',
+    pl: 'Dla programistów',
     uk: 'Розробка на Kept',
     vi: 'Xây dựng trên Kept',
+    zh: '基于 Kept 开发',
   },
   'Maintain Kept': {
     ar: 'صيانة المشروع',
@@ -53,8 +63,10 @@ export const sidebarLabels = {
     es: 'Mantener Kept',
     fr: 'Maintenir Kept',
     it: 'Mantenere Kept',
+    pl: 'Dla opiekunów projektu',
     uk: 'Підтримка Kept',
     vi: 'Bảo trì Kept',
+    zh: '维护 Kept',
   },
   // The group starlight-openapi writes: src/route-data.ts renames it, astro.config.mjs can't.
   'API reference': {
@@ -63,7 +75,9 @@ export const sidebarLabels = {
     es: 'Referencia de la API',
     fr: 'Référence API',
     it: 'Riferimento API',
+    pl: 'Dokumentacja API',
     uk: 'Довідник API',
     vi: 'Tham chiếu API',
+    zh: 'API 参考',
   },
 };

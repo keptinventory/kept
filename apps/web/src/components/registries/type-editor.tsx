@@ -1,5 +1,5 @@
 /**
- * The type editor (frame 06 · 5; D12, D92, D123, D154, D172, D177, D192),
+ * The type editor (frame 06, 5; D12, D92, D123, D154, D172, D177, D192),
  * the right-hand side of Account → Types and the whole of /types/<id>. In order:
  *
  * 1. Identity: name and icon (the picker is lazy, ./icon-choice), and where it sits in the tree.
@@ -160,7 +160,7 @@ function Editor({
   const body = changes(type, name, draft);
   const dirty = Object.keys(body).length > 0;
 
-  // A group's users, for "Device group · shared by TV / display, Phone and Tablet".
+  // A group's users, for "Device group, shared by TV / display, Phone and Tablet".
   const groupSharedBy = (groupId: string) =>
     types.filter((x) => x.fieldGroups.includes(groupId)).map((x) => typeName(x));
 
@@ -293,9 +293,9 @@ function Editor({
           </h2>
           <p className="m-0 text-small text-ink-2">
             {type.isFieldGroup ? (
-              <Trans>Built-in field group · read-only</Trans>
+              <Trans>Built-in field group, read-only</Trans>
             ) : builtin ? (
-              <Trans>Built in · read-only until you customise it</Trans>
+              <Trans>Built in, read-only until you customise it</Trans>
             ) : type.copiedFromId ? (
               <Trans>Customised from the built-in type</Trans>
             ) : (
@@ -434,12 +434,15 @@ function Editor({
                   )}
                 >
                   {on ? <CheckIcon /> : null}
-                  {capLabels[c]}
-                  {inherited ? (
-                    <span className="font-normal text-ink-3">
-                      <Trans>· inherited</Trans>
-                    </span>
-                  ) : null}
+                  {/* One run of text, so the flex gap doesn't open before the comma. */}
+                  <span>
+                    {label}
+                    {inherited ? (
+                      <span className="font-normal text-ink-3">
+                        <Trans>, inherited</Trans>
+                      </span>
+                    ) : null}
+                  </span>
                 </button>
               );
             })}
@@ -519,7 +522,7 @@ function Editor({
                       </span>
                       <span className="inline-flex items-center gap-1 text-small text-ink-2">
                         <LockIcon className="size-3" aria-hidden="true" />
-                        <Trans>Built in · read-only · its fields are listed above</Trans>
+                        <Trans>Built in, read-only. Its fields are listed above</Trans>
                       </span>
                     </span>
                     {editable ? (

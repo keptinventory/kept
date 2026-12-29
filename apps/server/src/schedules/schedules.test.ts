@@ -1,8 +1,9 @@
-import { addDays, addMonthsClamped } from '@kept/shared';
+import { addDays, addMonthsClamped, newId } from '@kept/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
+import { op, sent } from '../../test/sync-ops.js';
 import {
   builtinType,
   createLocation,
@@ -158,7 +159,36 @@ describe('POST /api/v1/schedules', () => {
       name: { after: 'Oil change' },
       every_months: { after: 12 },
     });
-    expect(event?.undoable_until).toBeNull();
+    // #620: an add is undoable for 7 days, as a token's or a connection's is.
+    expect(event?.undoable_until).not.toBeNull();
+  });
+
+  it('undoing an add removes the schedule; refused once a service completed it (#620)', async () => {
+    const car = await newCar('Undone');
+    const s = await schedule(louis, {
+      subject: { thingId: car.thing.id },
+      name: 'Wash',
+      everyMonths: 1,
+    });
+    const [add] = await eventsOf(db, home.id, s.id);
+    ok(await undo(louis, add?.id as string));
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [s.id])).toHaveLength(0);
+    const after = await eventsOf(db, home.id, s.id);
+    expect(after.at(-1)).toMatchObject({ action: 'schedule.create', undo_of: add?.id });
+
+    const kept = await schedule(louis, {
+      subject: { thingId: car.thing.id },
+      name: 'Wax',
+      everyMonths: 3,
+    });
+    ok(await post(louis, `/api/v1/schedules/${kept.id}/complete`, {}, 1));
+    const [made] = await eventsOf(db, home.id, kept.id);
+    const refused = await undo(louis, made?.id as string);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ code: 'undo_refused', reason: 'changed_since' });
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [kept.id])).toHaveLength(
+      1,
+    );
   });
 
   it('needs an interval or a date (400 schedule_interval_required), and a meter for units', async () => {
@@ -702,6 +732,94 @@ describe('service records (core)', () => {
       car.thing.id,
     ]);
     expect(none).toHaveLength(0);
+  });
+
+  it('undoing an odometer edit puts back whether the reading waits for review', async () => {
+    const car = await newCar('Service typo');
+    await reading(car.meterId, '52000', 5);
+    const made = ok(
+      await post(louis, '/api/v1/service-records', {
+        subject: { thingId: car.thing.id },
+        servicedOn: today,
+        reading: { meterId: car.meterId, value: '52541' },
+      }),
+      201,
+    );
+    const id = made.id as string;
+    ok(
+      await call(t, `/api/v1/service-records/${id}`, {
+        as: louis,
+        method: 'PATCH',
+        body: { reading: { meterId: car.meterId, value: '152541' } },
+        headers: { 'if-match': String(made.rowVersion) },
+      }),
+    );
+    const stored = async () =>
+      own(
+        db,
+        `SELECT trim_scale(r.value)::text AS value, r.state, r.review_reason
+           FROM public.meter_readings r JOIN public.service_records s ON s.meter_reading_id = r.id
+          WHERE s.id = $1`,
+        [id],
+      );
+    expect(await stored()).toMatchObject([{ value: '152541', state: 'needs_review' }]);
+    const events = await eventsOf(db, home.id, id);
+    const edit = events.filter((e) => e.action === 'service_record.update').at(-1);
+    ok(await undo(louis, edit?.id as string));
+    expect(await stored()).toEqual([{ value: '52541', state: 'accepted', review_reason: null }]);
+  });
+
+  it('undoing an edit that left the odometer alone leaves a kept reading as it is', async () => {
+    const car = await newCar('Service notes only');
+    const made = ok(
+      await post(louis, '/api/v1/service-records', {
+        subject: { thingId: car.thing.id },
+        servicedOn: addDays(today, -5),
+        reading: { meterId: car.meterId, value: '1000' },
+      }),
+      201,
+    );
+    const id = made.id as string;
+    const [linked] = await own<{ reading: string }>(
+      db,
+      'SELECT meter_reading_id AS reading FROM public.service_records WHERE id = $1',
+      [id],
+    );
+    const readingId = linked?.reading as string;
+    // A lower reading from the phone, after the service: waits for review, and is kept.
+    const later = newId();
+    const results = await sent(t, louis, [
+      op('log_reading', home.id, {
+        id: later,
+        meterId: car.meterId,
+        value: '990',
+        takenAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+      }),
+    ]);
+    expect(results[0]).toMatchObject({ outcome: 'needs_review' });
+    ok(await call(t, `/api/v1/readings/${later}/accept`, { as: louis, method: 'POST' }));
+    ok(
+      await patch(
+        louis,
+        `/api/v1/service-records/${id}`,
+        { notes: 'Oil only' },
+        made.rowVersion as number,
+      ),
+    );
+    const events = await eventsOf(db, home.id, id);
+    const edit = events.filter((e) => e.action === 'service_record.update').at(-1);
+    ok(await undo(louis, edit?.id as string));
+    const rows = await own(
+      db,
+      `SELECT trim_scale(value)::text AS value, state, review_reason
+         FROM public.meter_readings WHERE id = $1`,
+      [readingId],
+    );
+    expect(rows).toEqual([{ value: '1000', state: 'accepted', review_reason: null }]);
+    const touched = (await eventsOf(db, home.id, readingId)).filter(
+      (e) => e.action === 'reading.update',
+    );
+    expect(touched).toEqual([]);
   });
 
   it('refuses the future, and `completes` where Schedules are off (409 module_off)', async () => {

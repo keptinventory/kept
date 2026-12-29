@@ -14,7 +14,7 @@ import { can, comparePlaceSiblings, siblingOrder } from '@kept/shared';
 import type { OfflineStore } from '@/offline/store';
 import type { Target } from './enqueue';
 
-/** Why the chip shows what it shows: its second line ("Nearby · tap to change"). */
+/** Why the chip shows what it shows: its second line ("Nearby, tap to change"). */
 export type TargetWhy = 'nearby' | 'last' | 'scanned' | 'chosen' | 'default';
 
 export type ChipTarget = Target & {

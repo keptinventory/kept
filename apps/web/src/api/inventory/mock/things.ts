@@ -321,6 +321,8 @@ export function thingsRoutes(state: MockState): MockRoute[] {
         notes: b.notes ?? null,
         custom: b.custom ?? {},
         aliases: b.aliases ?? {},
+        // #484: its real size.
+        size: b.size && (b.size.outside || b.size.inside) ? b.size : null,
         isContainer: type?.resolvedCapabilities.includes('container') ?? false,
         // Task 26: what the create sheet sends beyond the basics.
         brand: brandRef(b.brandId),
@@ -551,6 +553,16 @@ export function thingsRoutes(state: MockState): MockRoute[] {
       if (!access().canWrite(t.locationId)) return forbidden();
       const link = { id: newId(), kind: b.kind, toThingId: other.id };
       t.links.push(link);
+      // Undoable, as on the server (#631): the link goes again.
+      recordEvent(inv(), me(), {
+        action: 'thing.link',
+        entity: { type: 'thing', id: t.id },
+        locationId: t.locationId,
+        name: other.name ?? '',
+        undo: () => {
+          t.links = t.links.filter((l) => l.id !== link.id);
+        },
+      });
       return reply(201, {
         id: link.id,
         kind: link.kind,
@@ -560,7 +572,21 @@ export function thingsRoutes(state: MockState): MockRoute[] {
     }),
 
     route('DELETE', p.thingLink(':linkId'), ({ params }) => {
-      for (const t of inv().things) t.links = t.links.filter((l) => l.id !== params.linkId);
+      for (const t of inv().things) {
+        const link = t.links.find((l) => l.id === params.linkId);
+        if (!link) continue;
+        t.links = t.links.filter((l) => l.id !== link.id);
+        // Undoable, as on the server (#631): the link comes back with its id.
+        recordEvent(inv(), me(), {
+          action: 'thing.unlink',
+          entity: { type: 'thing', id: t.id },
+          locationId: t.locationId,
+          name: inv().things.find((x) => x.id === link.toThingId)?.name ?? '',
+          undo: () => {
+            t.links.push(link);
+          },
+        });
+      }
       return reply(204);
     }),
 

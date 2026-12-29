@@ -31,7 +31,9 @@ import {
   ROOM_KIND_SURFACE,
   SHAPE_GROUP,
   SHAPE_GROUPS,
+  SHAPE_LANGS,
   type ShapeInput,
+  type ShapeLang,
   STAIR_MODELS,
   searchShapes,
   suggestShapes,
@@ -1104,7 +1106,13 @@ export function mount(root: HTMLElement, { lang, installHref, pack }: MountOptio
       list.classList.toggle('kshape-found', !!q);
       // While searching: only the matches, best first, in one grid (#130).
       if (q) {
-        const found = searchShapes(q, names, lang);
+        // Shape words exist in the shape languages only; another language searches in English,
+        // as the app does (apps/web/src/map/shapes.tsx).
+        const found = searchShapes(
+          q,
+          names,
+          SHAPE_LANGS.includes(lang as ShapeLang) ? (lang as ShapeLang) : 'en',
+        );
         list.innerHTML = found.length
           ? found.map(option).join('')
           : `<p class="kd-shapes-empty">${esc(w.noShape(q))}</p>`;

@@ -6,6 +6,7 @@
 import type { ConditionReportKind, RoomCondition } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
+import { formatLocale, usePrefs } from '@/lib/prefs';
 
 export function useConditionKindLabels(): Record<ConditionReportKind, string> {
   const { t } = useLingui();
@@ -26,10 +27,13 @@ function safeZone(tz: string): string {
   }
 }
 
-/** `day('2026-09-01')` → "1 Sept 2026"; `at(iso, zone)` → "1 Sept 2026, 14:32" in that zone. */
+/**
+ * `day('2026-09-01')` → "1 Sept 2026"; `at(iso, zone)` → "1 Sept 2026, 14:32" in that zone. In
+ * the language as its region writes dates (#500), like every other date.
+ */
 export function useConditionDates() {
-  const { i18n } = useLingui();
-  const locale = i18n.locale || 'en';
+  const prefs = usePrefs();
+  const locale = formatLocale(prefs.locale, prefs.digits, prefs.region);
   return useMemo(() => {
     const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
     const zones = new Map<string, Intl.DateTimeFormat>();

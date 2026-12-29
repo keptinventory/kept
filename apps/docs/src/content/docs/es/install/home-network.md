@@ -45,7 +45,7 @@ parte superior de cada página también se puede descartar.
 ## Permanecer en tu red
 
 Quien administre Kept puede cambiar dos cosas en el servidor: cuánto dura un inicio de sesión por HTTP sin cifrar,
-y a qué direcciones responde Kept. Ninguna se puede cambiar desde la app, y Admin → Estado muestra
+y a qué direcciones responde Kept. Ninguna se puede cambiar desde la app, y Administrador → Estado muestra
 lo que está en vigor.
 
 ### Inicios de sesión más largos por HTTP sin cifrar
@@ -81,7 +81,7 @@ vacío es lo mismo que omitirlo.
 
 Activado, un inicio de sesión ya creado toma la duración más larga la próxima vez que se use. Desactivado, uno
 caduca en su propio tiempo, hasta la duración que tuviera; para acabar con ellos antes, usa **Cerrar sesión en todas partes**
-en Admin → Usuarios.
+en Administrador → Usuarios.
 
 ### Más de una dirección
 

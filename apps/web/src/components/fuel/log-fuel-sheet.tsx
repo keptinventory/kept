@@ -1,7 +1,7 @@
 /**
  * Log fuel (D28, D170, D11): a fill or a
  * charge on a vehicle. In order: when (today and now by default, on Kept's own date and time
- * pickers), the unit (L · kWh · gal, remembered per vehicle as its latest fill's), the amount,
+ * pickers), the unit (L, kWh, gal, remembered per vehicle as its latest fill's), the amount,
  * full or partial, "I missed a fill-up before this one" (D170: consumption skips the gap), the
  * cost and its currency (where money shows), the station (a vendor, created inline as a station,
  * D11), the odometer (optional, checked against its neighbours and refused at entry with the
@@ -10,6 +10,12 @@
  *
  * Needs a connection: a fill carries money, which the phone never holds. Saving sends
  * `POST /things/:id/fuel` with an `Idempotency-Key`, then offers Undo (D150).
+ *
+ * **Edit the fill (#740).** Given a saved `fill`, the same form opens filled in, and Save sends
+ * only what changed (`PATCH /fuel/:id`, If-Match), with Undo; nothing changed sends nothing. The
+ * cost, the station and the note can be emptied; a fill keeps its odometer reading, so that one
+ * asks for a number. As in a service's Edit, the odometer's photo stays as it was. Where money is
+ * hidden, so are the cost and the receipt, and neither is sent.
  */
 import { type FuelUnit, newId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -20,13 +26,14 @@ import { householdKeys } from '@/api/household/queries';
 import { inventoryApi } from '@/api/inventory/queries';
 import type { ThingMeter } from '@/api/inventory/types';
 import { useFuel, vehicleKeys, vehiclesApi } from '@/api/vehicles/queries';
-import type { CreateFuelBody } from '@/api/vehicles/types';
+import type { CreateFuelBody, FuelRow, UpdateFuelBody } from '@/api/vehicles/types';
 import { useOfferUndo } from '@/components/history/undo';
 import { CameraIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { accessOf } from '@/components/schedules/access';
-import { amountOf, decimalOf, MoneyFields, useReadingRefusal } from '@/components/services/fields';
+import { amountOf, MoneyFields, sameNumber, useReadingRefusal } from '@/components/services/fields';
 import { useThingCtx } from '@/components/things/context';
+import { decimalOf } from '@/components/things/form-model';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { Sheet } from '@/components/things/sheet';
 import { putFile, useUploadErrorText } from '@/components/things/upload';
@@ -39,12 +46,13 @@ import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { TimeField } from '@/components/ui/time-field';
 import { toast } from '@/components/ui/toast';
+import { amountText } from '@/lib/amount';
 import { useOnline } from '@/lib/online';
-import { useMeterUnit } from '@/lib/units';
+import { useMeterUnit, useTypedNumber } from '@/lib/units';
 import { useFuelUnitNames } from './labels';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-/** The phone's own day and time now: 'YYYY-MM-DD' and 'HH:MM'. */
+/** An instant (now, unless given) as the phone's own day and time: 'YYYY-MM-DD' and 'HH:MM'. */
 function nowParts(d = new Date()): { day: string; time: string } {
   return {
     day: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
@@ -65,11 +73,24 @@ export function odometerOf(meters: readonly ThingMeter[]): ThingMeter | null {
 
 type Upload = { key: string; name: string; fileId: string | null };
 
-export function LogFuelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function LogFuelSheet({
+  open,
+  fill = null,
+  onClose,
+}: {
+  open: boolean;
+  /** A saved fill to edit (the fill's Edit, #740). */
+  fill?: FuelRow | null;
+  onClose: () => void;
+}) {
   const { t } = useLingui();
   return (
-    <Sheet isOpen={open} onOpenChange={(o) => !o && onClose()} title={t`Log fuel`}>
-      {open ? <LogFuelForm onClose={onClose} /> : null}
+    <Sheet
+      isOpen={open}
+      onOpenChange={(o) => !o && onClose()}
+      title={fill ? t`Edit the fill` : t`Log fuel`}
+    >
+      {open ? <LogFuelForm key={fill?.id ?? 'new'} edit={fill} onClose={onClose} /> : null}
     </Sheet>
   );
 }
@@ -79,10 +100,13 @@ type Station = { id: string | null; text: string };
 
 function StationField({
   accountId,
+  current,
   value,
   onChange,
 }: {
   accountId: string;
+  /** The edited fill's own station, offered even when the list doesn't hold it. */
+  current?: FuelRow['vendor'];
   value: Station;
   onChange: (v: Station) => void;
 }) {
@@ -95,6 +119,8 @@ function StationField({
   const items = (vendors.data?.items ?? [])
     .filter((x) => x.kind === 'station')
     .map((x) => ({ id: x.id, label: x.name }));
+  if (current && !items.some((i) => i.id === current.id))
+    items.unshift({ id: current.id, label: current.name });
   const isNew = !value.id && value.text.trim() !== '';
   return (
     <Combobox
@@ -178,9 +204,10 @@ function PhotoSlot({
   );
 }
 
-function LogFuelForm({ onClose }: { onClose: () => void }) {
+function LogFuelForm({ edit, onClose }: { edit: FuelRow | null; onClose: () => void }) {
   const { t } = useLingui();
   const unitOf = useMeterUnit();
+  const asTyped = useTypedNumber();
   const { thing, location, refresh } = useThingCtx();
   const access = accessOf(location);
   const accountId = useLocationAccountId(location);
@@ -192,23 +219,36 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
   const online = useOnline();
   const latest = useFuel(thing.id, { limit: 1 }).data?.pages[0]?.items[0];
   const meter = odometerOf(thing.meters);
-  const start = nowParts();
+  const today = nowParts().day;
 
+  const [start] = useState(() => nowParts(edit ? new Date(edit.takenAt) : new Date()));
   const [day, setDay] = useState<string | null>(start.day);
   const [time, setTime] = useState(start.time);
-  const [unitChoice, setUnit] = useState<FuelUnit | null>(null);
+  const [unitChoice, setUnit] = useState<FuelUnit | null>(edit?.unit ?? null);
   // Remembered per vehicle: its latest fill's unit, until one is picked here.
   const unit: FuelUnit = unitChoice ?? latest?.unit ?? 'L';
-  const [amount, setAmount] = useState('');
-  const [full, setFull] = useState<'full' | 'partial'>('full');
-  const [missed, setMissed] = useState(false);
-  const [cost, setCost] = useState('');
-  const [currency, setCurrency] = useState<string | null>(location.currency ?? null);
-  const [station, setStation] = useState<Station>({ id: null, text: '' });
-  const [odometer, setOdometer] = useState('');
+  const [amount, setAmount] = useState(() => (edit ? asTyped(edit.amount) : ''));
+  const [full, setFull] = useState<'full' | 'partial'>(edit?.isFull === false ? 'partial' : 'full');
+  const [missed, setMissed] = useState(edit?.missedBefore ?? false);
+  const [cost, setCost] = useState(() => amountText(edit?.cost));
+  const [currency, setCurrency] = useState<string | null>(
+    edit?.currency ?? location.currency ?? null,
+  );
+  const [station, setStation] = useState<Station>({
+    id: edit?.vendor?.id ?? null,
+    text: edit?.vendor?.name ?? '',
+  });
+  const [odometer, setOdometer] = useState(() =>
+    edit?.reading ? asTyped(edit.reading.value) : '',
+  );
   const [proof, setProof] = useState<Upload | null>(null);
-  const [receipt, setReceipt] = useState<Upload | null>(null);
-  const [note, setNote] = useState('');
+  const [receiptAtStart] = useState<Upload | null>(() =>
+    edit?.receipt
+      ? { key: edit.receipt.attachmentId, name: '', fileId: edit.receipt.fileId }
+      : null,
+  );
+  const [receipt, setReceipt] = useState(receiptAtStart);
+  const [note, setNote] = useState(edit?.note ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const clear = (key: string) => setErrors(({ [key]: _, ...rest }) => rest);
@@ -217,7 +257,7 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
   const save = async () => {
     const next: Record<string, string> = {};
     if (!day) next.day = t`Pick the day.`;
-    else if (day > start.day) next.day = t`Not in the future.`;
+    else if (day > today) next.day = t`Not in the future.`;
     const a = decimalOf(amount);
     if (!a || Number(a) <= 0 || !/^\d{1,7}(\.\d{1,3})?$/.test(a))
       next.amount = t`Enter how much, like 40 or 38.5.`;
@@ -225,11 +265,13 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
     if (c === null) next.cost = t`Enter an amount, like 1250 or 1250.50.`;
     else if (c && !currency) next.cost = t`A price needs a currency.`;
     const odo = meter ? decimalOf(odometer) : '';
-    if (odo === null) next.odometer = t`Enter a number, like 52340.`;
+    // A fill keeps its reading: an edit can change it, not take it away.
+    if (odo === null || (!odo && meter && edit?.reading))
+      next.odometer = t`Enter a number, like 52340.`;
     setErrors(next);
     if (Object.keys(next).length || !day || !a) return;
     const name = station.text.trim();
-    const id = newId();
+    const id = edit ? edit.id : newId();
     const body: CreateFuelBody = {
       id,
       takenAt: instantOf(day, time),
@@ -251,9 +293,25 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
       ...(receipt?.fileId ? { receiptFileId: receipt.fileId } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
+    const changes = edit ? changesOf(edit, body) : null;
+    if (changes && Object.keys(changes).length === 0) {
+      onClose();
+      return;
+    }
     setBusy(true);
     try {
-      const { body: result, auditEvents } = await vehiclesApi.createFuel(thing.id, body, id);
+      let readingState: string | undefined;
+      let auditEvents: readonly string[];
+      if (edit && changes) {
+        const r = await vehiclesApi.updateFuel(edit.id, changes, edit.rowVersion);
+        // Said only of a reading this edit placed again.
+        if (changes.reading || changes.takenAt) readingState = r.body.reading?.state;
+        auditEvents = r.auditEvents;
+      } else {
+        const r = await vehiclesApi.createFuel(thing.id, body, id);
+        readingState = r.body.reading?.state;
+        auditEvents = r.auditEvents;
+      }
       await Promise.all([
         qc.invalidateQueries({ queryKey: householdKeys.thing(thing.id) }),
         qc.invalidateQueries({ queryKey: vehicleKeys.all }),
@@ -262,8 +320,8 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
       ]);
       offerUndo(
         {
-          title: t`Fuel logged`,
-          ...(result.reading?.state === 'needs_review'
+          title: edit ? t`Fuel changed` : t`Fuel logged`,
+          ...(readingState === 'needs_review'
             ? {
                 description: t`The odometer reading looks off, so it waits in your Inbox for a look.`,
               }
@@ -275,10 +333,40 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
     } catch (e) {
       const why = meter ? refusal(e, meter.unit) : null;
       if (why) setErrors({ odometer: why });
-      else toast({ title: t`Couldn't log the fuel`, description: errorText(e), tone: 'danger' });
+      else
+        toast({
+          title: edit ? t`Couldn't save it` : t`Couldn't log the fuel`,
+          description: errorText(e),
+          tone: 'danger',
+        });
     } finally {
       setBusy(false);
     }
+  };
+
+  /** An edit's PATCH body: only the fields that differ from the fill (#740). */
+  const changesOf = (was: FuelRow, now: CreateFuelBody): UpdateFuelBody => {
+    const out: UpdateFuelBody = {};
+    // The pickers hold minutes: an untouched time keeps the fill's own seconds.
+    if (day !== start.day || time !== start.time) out.takenAt = now.takenAt;
+    if (!sameNumber(now.amount, was.amount)) out.amount = now.amount;
+    if (now.unit !== was.unit) out.unit = now.unit;
+    if (now.isFull !== was.isFull) out.isFull = now.isFull;
+    if (missed !== was.missedBefore) out.missedBefore = missed;
+    if (access.money) {
+      if (!sameNumber(now.cost ?? '', was.cost ?? '')) out.cost = now.cost ?? null;
+      if (now.currency && now.currency !== was.currency) out.currency = now.currency;
+      if (now.receiptFileId && now.receiptFileId !== was.receipt?.fileId)
+        out.receiptFileId = now.receiptFileId;
+    }
+    const name = station.text.trim();
+    if (station.id ? station.id !== was.vendor?.id : name !== (was.vendor?.name ?? ''))
+      out.vendor = now.vendor ?? null;
+    // Its reading stays on its meter; one it didn't have goes on the meter shown.
+    if (now.reading && !sameNumber(now.reading.value, was.reading?.value ?? ''))
+      out.reading = was.reading ? { value: now.reading.value } : now.reading;
+    if (note.trim() !== (was.note ?? '')) out.note = note.trim() || null;
+    return out;
   };
 
   return (
@@ -297,7 +385,7 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
         <DatePicker
           label={t`Date`}
           value={day}
-          maxValue={start.day}
+          maxValue={today}
           onChange={(v) => {
             setDay(v);
             clear('day');
@@ -360,13 +448,21 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
         />
       ) : null}
 
-      <StationField accountId={accountId} value={station} onChange={setStation} />
+      <StationField
+        accountId={accountId}
+        current={edit?.vendor}
+        value={station}
+        onChange={setStation}
+      />
 
       {meter ? (
         <div className="grid gap-2">
           <TextField
             label={t`Odometer, ${unitOf(meter.unit)}`}
-            description={t`Optional. Checked against the readings before and after it.`}
+            // Not optional on a fill that has its reading.
+            {...(edit?.reading
+              ? {}
+              : { description: t`Optional. Checked against the readings before and after it.` })}
             value={odometer}
             onChange={(v) => {
               setOdometer(v);
@@ -375,23 +471,29 @@ function LogFuelForm({ onClose }: { onClose: () => void }) {
             inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
             {...(errors.odometer ? { errorMessage: errors.odometer, isInvalid: true } : {})}
           />
-          <PhotoSlot
-            label={t`Photo of the odometer`}
-            replaceLabel={t`Replace the photo`}
-            value={proof}
-            onChange={setProof}
-            locationId={location.id}
-          />
+          {/* An edit changes the reading's value only; its photo stays as it was. */}
+          {edit ? null : (
+            <PhotoSlot
+              label={t`Photo of the odometer`}
+              replaceLabel={t`Replace the photo`}
+              value={proof}
+              onChange={setProof}
+              locationId={location.id}
+            />
+          )}
         </div>
       ) : null}
 
-      <PhotoSlot
-        label={t`Pump receipt`}
-        replaceLabel={t`Replace the receipt`}
-        value={receipt}
-        onChange={setReceipt}
-        locationId={location.id}
-      />
+      {edit && !access.money ? null : (
+        <PhotoSlot
+          label={t`Pump receipt`}
+          replaceLabel={t`Replace the receipt`}
+          value={receipt}
+          // A failed upload leaves the receipt the fill had.
+          onChange={(u) => setReceipt(u ?? receiptAtStart)}
+          locationId={location.id}
+        />
+      )}
 
       <TextField label={t`Note`} value={note} onChange={setNote} inputProps={{ dir: 'auto' }} />
 

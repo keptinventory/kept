@@ -5,9 +5,16 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import type { ExtractionMode } from '@kept/shared';
+import { describe, expect, it, vi } from 'vitest';
+import type { ExtractRequest } from '../src/ai/extract.js';
 import { loadMockAnswers } from '../src/ai/mock.js';
-import { PROMPT_CHOICES, PROMPT_VERSIONS, promptFor } from '../src/extraction/prompts/index.js';
+import {
+  PROMPT_CHOICES,
+  PROMPT_VERSIONS,
+  promptFor,
+  THING_MANY_VERSION,
+} from '../src/extraction/prompts/index.js';
 import { loadCases } from './cases.js';
 import { renderReport, writeReport } from './report.js';
 import { main, OutputWindow, parseCases, parsePrompts, runEval } from './run.js';
@@ -29,6 +36,19 @@ import {
 } from './score.js';
 
 const FIXTURES = fileURLToPath(new URL('../test/fixtures/eval/', import.meta.url));
+
+// Every request the harness hands extract(), to see what it sends; the real extract() still runs.
+const extractCalls = vi.hoisted((): ExtractRequest<ExtractionMode>[] => []);
+vi.mock('../src/ai/extract.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/ai/extract.js')>();
+  return {
+    ...actual,
+    extract: (...args: Parameters<typeof actual.extract>) => {
+      extractCalls.push(args[1]);
+      return actual.extract(...args);
+    },
+  };
+});
 
 describe('comparisons', () => {
   it('text: normalised, reordered words match; a fragment does not', () => {
@@ -298,6 +318,14 @@ describe('a mock run on the synthetic fixtures', () => {
       matched: 2,
       named: 2,
     });
+    // The shelf is the worker's call for several things (extraction/job.ts): THING with the
+    // many-things prompt in use and `schema: 'thing-many'`, not a prompt of the harness's own.
+    expect(by('multi-shelf').promptVersion).toBe(THING_MANY_VERSION);
+    expect(extractCalls.find((r) => r.requestId.startsWith('eval:multi-shelf:'))).toMatchObject({
+      mode: 'thing',
+      schema: 'thing-many',
+      prompt: { version: THING_MANY_VERSION },
+    });
 
     // The report: numbers and case ids only.
     const md = renderReport(run);
@@ -313,6 +341,9 @@ describe('a mock run on the synthetic fixtures', () => {
       expect(md).not.toContain(text);
     }
     expect(md).toContain('| receipt | `receipt-v1` | 3/3 | 16/18 (89%)');
+    expect(md).toContain(
+      `| multi (several things) | \`${THING_MANY_VERSION}\` | 1/1 | boxes 2/3 |`,
+    );
     expect(md).toContain('**Total:** 9 request(s), 0.027 USD.');
     // The wire schema is named only when it isn't the worker's.
     expect(run.wire).toBe('receipt-required');
@@ -330,5 +361,68 @@ describe('a mock run on the synthetic fixtures', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('a many-things version picked for THING runs the shelf, and sends the many-things schema', async () => {
+    extractCalls.length = 0;
+    const run = await runEval({
+      set: loadCases(FIXTURES),
+      provider: {
+        kind: 'mock',
+        model: 'kept-mock',
+        answers: loadMockAnswers(path.join(FIXTURES, 'mock-answers.json')),
+      },
+      prompts: { thing: ['thing-v1', 'thing-many-v1'] },
+      only: [
+        { id: 'thing-mug', repeat: 1 },
+        { id: 'multi-shelf', repeat: 1 },
+      ],
+      maxCalls: 20,
+      maxCostUsd: null,
+      gapMs: 0,
+      outputTpm: null,
+      price: null,
+      sleep: async () => {},
+    });
+    expect(run.results.map((r) => [r.caseId, r.promptVersion, r.status])).toEqual([
+      ['thing-mug', 'thing-v1', 'ok'],
+      ['thing-mug', 'thing-many-v1', 'ok'],
+      ['multi-shelf', 'thing-many-v1', 'ok'],
+    ]);
+    // A many-things prompt is never sent with THING's one-object schema, as in the worker.
+    expect(extractCalls.map((r) => [r.prompt.version, r.schema ?? null])).toEqual([
+      ['thing-v1', null],
+      ['thing-many-v1', 'thing-many'],
+      ['thing-many-v1', 'thing-many'],
+    ]);
+    // The mug read under the many-things schema scores as THING mode, from the thing it found.
+    const mug = run.results[1] as (typeof run.results)[number];
+    expect(mug.checked.find((f) => f.field === 'name')).toMatchObject({ correct: true });
+  });
+
+  it('several things none of which has a box fail as no_object, as the worker fails them', async () => {
+    const answers = loadMockAnswers(path.join(FIXTURES, 'mock-answers.json'));
+    const shelf = answers['multi-shelf'] as { output: { objects: { bbox?: unknown }[] } };
+    for (const o of shelf.output.objects) delete o.bbox;
+    const run = await runEval({
+      set: loadCases(FIXTURES),
+      provider: { kind: 'mock', model: 'kept-mock', answers },
+      only: [{ id: 'multi-shelf', repeat: 1 }],
+      maxCalls: 20,
+      maxCostUsd: null,
+      gapMs: 0,
+      outputTpm: null,
+      price: null,
+      sleep: async () => {},
+    });
+    const r = run.results[0] as (typeof run.results)[number];
+    expect([r.status, r.reason]).toEqual(['failed', 'no_object']);
+    expect(r.multi).toBeUndefined();
+    expect(r.dropped).toEqual({
+      'objects.0: no_box': 1,
+      'objects.1: no_box': 1,
+      'objects.2: no_box': 1,
+      'objects.3: no_box': 1,
+    });
   });
 });

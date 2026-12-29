@@ -103,7 +103,7 @@ configuration:
     name: Đăng ký
     description: >-
       true khóa đăng ký ở trạng thái mở, false khóa lại (chỉ mời); cài đặt quản trị sau đó hiển
-      thị trạng thái khóa. Chưa đặt: quản trị viên quyết định trong Kept (Admin → Đăng ký).
+      thị trạng thái khóa. Chưa đặt: quản trị viên quyết định trong Kept (Quản trị → Cài đặt).
   max_file_mb:
     name: Giới hạn tải lên (MB)
     description: >-

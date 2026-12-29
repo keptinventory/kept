@@ -83,6 +83,8 @@ Asegúrate de que la etiqueta esté plana y bien iluminada, y limpia la lente de
 
 Si **Escanear** dice **Kept no puede escanear aquí** porque el escáner no se inició, toca **Intentar de nuevo**: la cámara y el escáner vuelven a empezar, sin cerrar la aplicación.
 
+Si una etiqueta pequeña no se enfoca, toca **Cambiar de cámara** en **Escanear**: algunos teléfonos abren primero la cámara ultra gran angular, que no enfoca tan de cerca. El teléfono recuerda la cámara que elijas ([escanear](/es/users/short-ids/#escanear)).
+
 ## IA
 
 ### "Esperando un proveedor de IA"

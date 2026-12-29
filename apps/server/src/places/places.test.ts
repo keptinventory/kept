@@ -214,6 +214,7 @@ describe('GET /api/v1/locations/:locationId/places (the tree)', () => {
         name: 'Study',
         kindKey: 'room',
         icon: null,
+        kindIcon: null,
         sort: 0,
         isUnplaced: false,
         shortCode: 'ST4DY2',
@@ -222,6 +223,7 @@ describe('GET /api/v1/locations/:locationId/places (the tree)', () => {
         createdAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
         boxCount: 0,
         childOrder: 'name',
+        thumbUrl: null,
       });
       expect(byId.get(shelf)).toMatchObject({
         parentId: study,
@@ -256,6 +258,7 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       name: 'Garage',
       kindKey: 'room',
       icon: 'lucide:warehouse',
+      kindIcon: null,
       isUnplaced: false,
       childOrder: 'name',
       path: [{ id, name: 'Garage', kind: 'place', isUnplaced: false, shortCode: null }],
@@ -266,8 +269,14 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       secrets: [],
       counts: { places: 0, things: 0 },
       attachments: [],
+      coverId: null,
       furniture: null,
       rack: null,
+      addCompartments: null,
+      size: null,
+      inside: null,
+      drawnAsRack: null,
+      templatePicture: null,
       rowVersion: expect.any(Number),
     });
     const [event] = await auditEvents(home.id, 'place.create');
@@ -634,6 +643,23 @@ describe('PATCH /api/v1/places/:id', () => {
     expect(elsewhere.statusCode).toBe(404);
   });
 
+  it('leaves the Unplaced area its name, kind and icon (409)', async () => {
+    const before = await own('SELECT name, kind_key, icon FROM public.places WHERE id = $1', [
+      home.unplacedId,
+    ]);
+    const { rowVersion } = await view(max, home.unplacedId);
+    for (const body of [{ name: 'Loose' }, { kindKey: 'room' }, { icon: 'lucide:sofa' }]) {
+      const res = await api(max, 'PATCH', `/api/v1/places/${home.unplacedId}`, {
+        ifMatch: rowVersion,
+        body,
+      });
+      expect(res.statusCode, JSON.stringify(body)).toBe(409);
+    }
+    expect(
+      await own('SELECT name, kind_key, icon FROM public.places WHERE id = $1', [home.unplacedId]),
+    ).toEqual(before);
+  });
+
   it('is 403 for a viewer and 404 for an outsider', async () => {
     const p = await place(home, 'Shed');
     const v = await view(max, p);
@@ -682,6 +708,22 @@ describe('place fields: custom values from the place kind', () => {
       secret: true,
       label: 'Alarm code',
     });
+  });
+
+  it('answers the icon of the account’s own kind, and none for a built-in one', async () => {
+    expect(await view(max, pantry)).toMatchObject({ icon: null, kindIcon: 'lucide:warehouse' });
+    // Someone the location is shared with sees it too: the kind is the location account's.
+    expect(await view(vic, pantry)).toMatchObject({ kindIcon: 'lucide:warehouse' });
+    const plain = await place(home, 'Plain room');
+    expect(await view(max, plain)).toMatchObject({ kindKey: 'room', kindIcon: null });
+    const { places } = await ok<{
+      places: { id: string; icon: string | null; kindIcon: string | null }[];
+    }>(api(vic, 'GET', `/api/v1/locations/${home.id}/places`));
+    expect(places.find((p) => p.id === pantry)).toMatchObject({
+      icon: null,
+      kindIcon: 'lucide:warehouse',
+    });
+    expect(places.find((p) => p.id === plain)).toMatchObject({ kindIcon: null });
   });
 
   // catalogue: PATCH /api/v1/places/:id

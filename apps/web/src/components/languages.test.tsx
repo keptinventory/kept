@@ -77,8 +77,10 @@ describe('LanguageSelect', () => {
       'Español',
       'Français',
       'Italiano',
+      'Polski',
       'Українська',
       'Tiếng Việt',
+      '简体中文',
     ]);
     const arabic = screen.getByRole('option', { name: 'العربية' });
     expect(arabic.querySelector('[lang="ar"]')).toHaveAttribute('dir', 'rtl');
@@ -109,6 +111,10 @@ describe('LanguageSelect', () => {
     ['espanol', 'Español'],
     ['العربية', 'العربية'],
     ['arabic', 'العربية'],
+    ['中文', '简体中文'],
+    ['chinese', '简体中文'],
+    ['polski', 'Polski'],
+    ['polish', 'Polski'],
   ])('finds "%s" and shows only %s', async (query, name) => {
     const { user } = await renderUI(<Picker />);
     const box = screen.getByRole('combobox');
@@ -279,6 +285,15 @@ describe('LanguagesMultiSelect with the keyboard', () => {
     await user.tab();
     await user.keyboard('german{Enter}');
     expect(onChange).toHaveBeenCalledExactlyOnceWith(['en', 'de']);
+  });
+
+  it('keeps a language chosen just before Tab', async () => {
+    const onChange = vi.fn();
+    const { user } = await renderUI(<Several start={['en']} onChange={onChange} />);
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: /Français/ }));
+    await user.tab();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['en', 'fr']);
   });
 });
 

@@ -75,6 +75,15 @@
   --sl-line-height: 1.85;
 }
 
+/* Simplified Chinese: Plex for Latin text, then each system's own Simplified Chinese face, before
+   the generic fallback could pick a Japanese or Traditional one. Nothing is downloaded. */
+:root:lang(zh) {
+  --sl-font:
+    "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    "Source Han Sans SC", system-ui, sans-serif;
+  --sl-line-height: 1.8;
+}
+
 /* ---------------------------------------------------------------- page chrome */
 
 html {
@@ -182,6 +191,11 @@ starlight-lang-select select {
   text-wrap: balance;
 }
 :root:lang(ar) .sl-markdown-content :is(h2, h3, h4) {
+  letter-spacing: 0;
+}
+/* Chinese characters are set solid: no negative tracking on headings. */
+:root:lang(zh) .content-panel h1#_top,
+:root:lang(zh) .sl-markdown-content :is(h2, h3, h4) {
   letter-spacing: 0;
 }
 .sl-markdown-content .sl-heading-wrapper.level-h2 {

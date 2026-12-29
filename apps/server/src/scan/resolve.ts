@@ -12,6 +12,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { legacyCodeOf } from '../imports/csv.js';
 import { callerMembership } from '../locations/access.js';
+import { type RackAddressHit, resolveRackAddress } from '../templates/rack-address.js';
 
 // What a scan means (D120, D137, D146, D208). The web contract is
 // apps/web/src/api/capture/types.ts `ScanOutcome`; the phone answers from its snapshot first and
@@ -58,6 +59,8 @@ const Target = z.object({
   kind: z.enum(['thing', 'place']),
   id: z.uuid(),
   locationId: z.uuid(),
+  /** #484: a rack opened at a free unit by its address (`RACK1-U12`), as the rack numbers it. */
+  unit: z.number().int().optional(),
 });
 
 export const ScanOutcomeSchema = z.union([
@@ -73,6 +76,8 @@ export const ScanOutcomeSchema = z.union([
         name: z.string(),
         kind: z.enum(['thing', 'place']),
         id: z.uuid(),
+        /** #484: a rack at a free unit, named by its address. */
+        unit: z.number().int().optional(),
       }),
     ),
   }),
@@ -232,6 +237,47 @@ async function byThingCode(
   };
 }
 
+/**
+ * A unit's address (#484, templates/rack-address.ts), read only after every real code missed: the
+ * gear in that unit, else the rack at that unit.
+ */
+async function byRackAddress(client: pg.ClientBase, text: string): Promise<ScanOutcome | null> {
+  const hits = await resolveRackAddress(client, text);
+  const [only] = hits;
+  if (!only) return null;
+  const targetOf = (hit: RackAddressHit) =>
+    hit.gearId
+      ? { kind: 'thing' as const, id: hit.gearId, locationId: hit.locationId }
+      : { kind: 'place' as const, id: hit.rackId, locationId: hit.locationId, unit: hit.unit };
+  if (hits.length === 1) return { outcome: 'open', target: targetOf(only) };
+  // The same own code on racks in two locations (D208 keeps codes unique per location): ask.
+  const { rows } = await client.query<{ id: string; name: string | null; location_name: string }>(
+    `SELECT x.id, x.name, l.name AS location_name
+       FROM (SELECT t.id, t.name, t.location_id FROM public.things t WHERE t.id = ANY ($1::uuid[])
+             UNION ALL
+             SELECT p.id, p.name, p.location_id FROM public.places p WHERE p.id = ANY ($1::uuid[])) x
+       JOIN public.locations l ON l.id = x.location_id`,
+    [hits.map((h) => h.gearId ?? h.rackId)],
+  );
+  const named = new Map(rows.map((r) => [r.id, r]));
+  return {
+    outcome: 'legacy_ambiguous',
+    candidates: hits.map((h) => {
+      const target = targetOf(h);
+      const row = named.get(target.id);
+      return {
+        locationName: row?.location_name ?? '',
+        locationId: h.locationId,
+        name: row?.name ?? '',
+        kind: target.kind,
+        id: target.id,
+        // A free unit: choosing it opens the rack at that unit.
+        ...(target.kind === 'place' ? { unit: h.unit } : {}),
+      };
+    }),
+  };
+}
+
 /** The legacy codes a scan's text may be, as typed (every source). */
 const anyLegacy = (client: pg.ClientBase, text: string) =>
   byLegacy(client, legacyCodeOf(text), null);
@@ -265,13 +311,15 @@ const RESOLVERS: {
       client,
       isProductCode(scan) ? productCodeForms(scan.code, format) : [scan.code],
       serialsOf(scan),
-    )) ?? {
+    )) ??
+    (await byRackAddress(client, text)) ?? {
       outcome: 'barcode',
       barcode: { code: scan.code, lookupEnabled: await deps.lookupEnabled() },
     },
   other: async (client, scan, text) =>
     (await anyLegacy(client, text)) ??
-    (await byThingCode(client, [scan.text], [scan.text])) ?? {
+    (await byThingCode(client, [scan.text], [scan.text])) ??
+    (await byRackAddress(client, text)) ?? {
       outcome: 'not_kept',
       text: scan.text,
     },

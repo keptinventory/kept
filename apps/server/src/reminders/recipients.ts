@@ -3,8 +3,10 @@ import {
   defaultPreference,
   type NotifyKind,
   type PreferenceChannel,
+  RELAY_CHANNEL_KINDS,
   type Role,
   SOURCE_MODULE,
+  tagWithRegion,
 } from '@kept/shared';
 import type pg from 'pg';
 import { isUndeliverableEmail } from '../auth/emails.js';
@@ -66,12 +68,13 @@ export async function loadUsers(
     display_name: string;
     timezone: string;
     locale: string;
+    region: string | null;
     digest_time: string | null;
     quiet_from: string | null;
     quiet_to: string | null;
     managed: boolean;
   }>(
-    `SELECT user_id, display_name, timezone, locale, digest_time::text AS digest_time,
+    `SELECT user_id, display_name, timezone, locale, region, digest_time::text AS digest_time,
             quiet_from::text AS quiet_from, quiet_to::text AS quiet_to, managed
        FROM public.user_profiles WHERE user_id = ANY($1::uuid[])`,
     [ids],
@@ -99,7 +102,8 @@ export async function loadUsers(
     out.set(p.user_id, {
       userId: p.user_id,
       name: p.display_name,
-      locale: p.locale,
+      // The language, with the region its dates and numbers are written for (#500).
+      locale: tagWithRegion(p.locale, p.region),
       timezone: p.timezone,
       email: deliverable ? u.email : null,
       managed: p.managed,
@@ -147,6 +151,8 @@ type UserChannels = {
   ntfy: string[];
   telegram: string[];
   apprise: string[];
+  discord: string[];
+  slack: string[];
   devices: number;
 };
 
@@ -232,7 +238,8 @@ export class RecipientBook {
     for (const [id, info] of await loadUsers(this.deps, client, missing)) this.users.set(id, info);
     const { rows } = await client.query<{ id: string; user_id: string; kind: ChannelKindBuilt }>(
       `SELECT id, user_id, kind FROM public.notification_channels
-        WHERE user_id = ANY($1::uuid[]) ORDER BY created_at, id`,
+        WHERE user_id = ANY($1::uuid[]) AND gone_at IS NULL
+        ORDER BY created_at, id`,
       [missing],
     );
     const { rows: devices } = await client.query<{ user_id: string; n: number }>(
@@ -250,6 +257,8 @@ export class RecipientBook {
         ntfy: mine.filter((r) => r.kind === 'ntfy').map((r) => r.id),
         telegram: mine.filter((r) => r.kind === 'telegram').map((r) => r.id),
         apprise: mine.filter((r) => r.kind === 'apprise').map((r) => r.id),
+        discord: mine.filter((r) => r.kind === 'discord').map((r) => r.id),
+        slack: mine.filter((r) => r.kind === 'slack').map((r) => r.id),
         devices: deviceCount.get(id) ?? 0,
       });
     }
@@ -317,9 +326,9 @@ export class RecipientBook {
         for (const id of ch?.webhooks ?? [])
           channels.push({ id, kind: 'webhook', userId: m.userId });
       }
-      // ntfy, Telegram (D227) and Apprise (D232): added by the person to be heard, so the same
-      // default as push.
-      for (const kind of ['ntfy', 'telegram', 'apprise'] as const) {
+      // ntfy, Telegram (D227), Apprise (D232), Discord and Slack (#611): added by the person to
+      // be heard, so the same default as push.
+      for (const kind of RELAY_CHANNEL_KINDS) {
         if (!senders[kind] || !(pref(kind) ?? fallback)) continue;
         for (const id of ch?.[kind] ?? []) channels.push({ id, kind, userId: m.userId });
       }

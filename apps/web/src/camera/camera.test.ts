@@ -54,6 +54,59 @@ describe('the camera session', () => {
       video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
     });
   });
+
+  const fakeStream = (deviceId: string) =>
+    ({
+      getTracks: () => [{ stop: vi.fn() }],
+      getVideoTracks: () => [{ getSettings: () => ({ deviceId }) }],
+    }) as unknown as MediaStream;
+
+  it('opens a chosen camera by its id, at the same size, and says which one is open (#516)', async () => {
+    const getUserMedia = vi.fn(async () => fakeStream('b2'));
+    const r = await openCamera({ secure: true, media: { getUserMedia } }, { deviceId: 'b2' });
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: false,
+      video: { deviceId: { exact: 'b2' }, width: { ideal: 3840 }, height: { ideal: 2160 } },
+    });
+    expect(r).toMatchObject({ ok: true, deviceId: 'b2', fellBack: false });
+  });
+
+  it('opens the usual back camera when the chosen one fails, but not when the camera is refused', async () => {
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(new DOMException('gone', 'OverconstrainedError'))
+      .mockResolvedValueOnce(fakeStream('b0'));
+    const r = await openCamera({ secure: true, media: { getUserMedia } }, { deviceId: 'old' });
+    expect(r).toMatchObject({ ok: true, deviceId: 'b0', fellBack: true });
+    expect(getUserMedia).toHaveBeenLastCalledWith({
+      audio: false,
+      video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
+    });
+
+    const denied = vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError'));
+    expect(
+      await openCamera({ secure: true, media: { getUserMedia: denied } }, { deviceId: 'b2' }),
+    ).toEqual({ ok: false, problem: 'denied' });
+    expect(denied).toHaveBeenCalledTimes(1);
+  });
+
+  it('never keeps a chosen camera that faces the person, and opens the usual one instead', async () => {
+    const stopFront = vi.fn();
+    const front = {
+      getTracks: () => [{ stop: stopFront }],
+      getVideoTracks: () => [{ getSettings: () => ({ deviceId: 'f1', facingMode: 'user' }) }],
+    } as unknown as MediaStream;
+    const getUserMedia = vi
+      .fn()
+      .mockResolvedValueOnce(front)
+      .mockResolvedValueOnce(fakeStream('b0'));
+    const r = await openCamera({ secure: true, media: { getUserMedia } }, { deviceId: 'f1' });
+    expect(stopFront).toHaveBeenCalled();
+    expect(r).toMatchObject({ ok: true, deviceId: 'b0', fellBack: true, facedUser: true });
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ facingMode: 'environment' }) }),
+    );
+  });
 });
 
 describe('the photo policy (D34, D36)', () => {

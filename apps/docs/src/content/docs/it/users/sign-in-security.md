@@ -64,7 +64,11 @@ Questi vengono rifiutati dal server, qualunque cosa mostri lo schermo:
   l'accesso a due fattori e non hai passkey, l'app di autenticazione resta attiva. Aggiungi prima una passkey. Allo
   stesso modo, la tua ultima passkey resta finché quel luogo ne dipende e l'app è disattivata.
 - **Aggiungere una passkey o l'app prima che il tuo indirizzo sia confermato**, quando questo Kept invia email.
-  Accedi una volta con un link inviato all'indirizzo, poi riprova.
+  L'avviso offre **Inviami un link di accesso**. Apri il link nello stesso browser, mentre hai ancora effettuato
+  l'accesso lì: conferma solo l'indirizzo, e la tua password, le passkey e le sessioni restano. Un link aperto
+  altrove (un altro browser o dispositivo, o dopo essere uscito) lo conferma comunque, ma rimuove anche la password,
+  le passkey e le altre sessioni dell'account, così nessuno che le abbia impostate prima del titolare
+  dell'indirizzo conserva un accesso. Poi riprova.
 
 ## Il blocco app non è una passkey
 

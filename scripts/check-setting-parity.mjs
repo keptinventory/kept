@@ -59,7 +59,7 @@ export const NOT_IN_ENV_EXAMPLE = {
 /** Settings compose.env.example names that compose.yaml doesn't take from .env, each with why. */
 export const NOT_PASSED_BY_COMPOSE = {
   KEPT_OWNER_DATABASE_URL:
-    'compose.yaml builds it for migrate only; the serving process gets it from a compose.override.yaml, on purpose',
+    'compose.yaml builds it for migrate and kept from the kept-owner volume, not from .env',
 };
 
 /** Settings the Home Assistant app doesn't offer or set, each with why. */

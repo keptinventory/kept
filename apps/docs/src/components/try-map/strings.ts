@@ -14,7 +14,7 @@ import {
   type ShapeGroup,
 } from '@kept/shared';
 
-export type Lang = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'uk' | 'vi';
+export type Lang = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
 /** The languages with a file in langs/. */
 export type OtherLang = Exclude<Lang, 'en' | 'ar'>;
 /** English, then Arabic. */
@@ -22,6 +22,7 @@ export type Two = readonly [string, string];
 
 export const MODEL_NAMES: Record<MapModelKey, Two> = {
   sofa: ['Sofa', 'أريكة'],
+  corner_sofa: ['Corner sofa', 'أريكة زاوية'],
   armchair: ['Armchair', 'كرسي بذراعين'],
   coffee_table: ['Coffee table', 'طاولة قهوة'],
   tv_stand: ['TV stand', 'حامل تلفاز'],
@@ -48,12 +49,15 @@ export const MODEL_NAMES: Record<MapModelKey, Two> = {
   bookshelf: ['Bookshelf', 'مكتبة كتب'],
   cube_grid: ['Cube storage', 'وحدة تخزين مكعبات'],
   bookcase: ['Tall bookcase', 'مكتبة طويلة'],
+  shelving_unit: ['Shelving unit', 'وحدة رفوف'],
+  kitchen_island: ['Kitchen island', 'جزيرة مطبخ'],
   lamp: ['Floor lamp', 'مصباح أرضي'],
   counter: ['Kitchen counter', 'سطح مطبخ'],
   sink: ['Sink counter', 'سطح بحوض'],
   fridge: ['Fridge', 'ثلاجة'],
   coffee_machine: ['Coffee machine', 'آلة قهوة'],
   microwave: ['Microwave', 'ميكروويف'],
+  oven: ['Oven', 'فرن'],
   dining: ['Dining table', 'طاولة سفرة'],
   bed: ['Bed', 'سرير'],
   wardrobe: ['Wardrobe', 'خزانة ملابس'],
@@ -98,7 +102,12 @@ export const MODEL_NAMES: Record<MapModelKey, Two> = {
   rack_42u: ['Server rack 42U', 'خزانة سيرفر ٤٢ وحدة'],
   box: ['Storage box', 'صندوق تخزين'],
   washer: ['Washing machine', 'غسالة'],
+  dishwasher: ['Dishwasher', 'غسالة صحون'],
+  water_purifier: ['Water purifier', 'جهاز تنقية مياه'],
+  stick_vacuum: ['Stick vacuum', 'مكنسة كهربائية عمودية'],
   workbench: ['Workbench', 'طاولة عمل'],
+  guitar: ['Guitar', 'جيتار'],
+  aquarium: ['Aquarium', 'حوض سمك'],
   tool_wall: ['Tool wall', 'جدار الأدوات'],
   wall_tv: ['Wall TV', 'تلفزيون حائط'],
   wall_shelf: ['Wall shelf', 'رف حائط'],
@@ -107,6 +116,7 @@ export const MODEL_NAMES: Record<MapModelKey, Two> = {
   rack_wall_12u: ['Wall rack 12U', 'خزانة شبكة حائط ١٢ وحدة'],
   picture: ['Picture or mirror', 'لوحة أو مرآة'],
   clock: ['Wall clock', 'ساعة حائط'],
+  wall_guitar: ['Wall guitar', 'جيتار على الحائط'],
   hooks: ['Hooks', 'علّاقات'],
   car: ['Car', 'سيارة'],
   bike: ['Bike', 'دراجة'],
@@ -761,8 +771,10 @@ const PACKS: Record<OtherLang, () => Promise<{ default: Pack }>> = {
   es: () => import('./langs/es'),
   fr: () => import('./langs/fr'),
   it: () => import('./langs/it'),
+  pl: () => import('./langs/pl'),
   uk: () => import('./langs/uk'),
   vi: () => import('./langs/vi'),
+  zh: () => import('./langs/zh'),
 };
 
 function column<K extends string>(names: Record<K, Two>, i: 0 | 1): Record<K, string> {

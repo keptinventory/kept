@@ -103,7 +103,7 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     scope: 'self',
     key: ['id'],
     fields:
-      'id:uuid kind:text name:text timezone:text currency:text languages:texts address:json latitude:float longitude:float suggest_radius_m:int preset:text money_visible_to_viewers:bool require_2fa:bool long_unseen_months:int keep_room_photos:bool created_at:ts updated_at:ts',
+      'id:uuid kind:text name:text icon:text timezone:text currency:text languages:texts address:json latitude:float longitude:float suggest_radius_m:int preset:text money_visible_to_viewers:bool require_2fa:bool long_unseen_months:int keep_room_photos:bool created_at:ts updated_at:ts',
     omit: 'owner_account_id successor_user_id deleted_at purge_after row_version change_seq',
   },
   {
@@ -112,7 +112,7 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     scope: 'location',
     key: ['id'],
     fields:
-      'id:uuid parent_id:uuid name:text kind_key:text is_unplaced:bool deleted_at:ts created_at:ts updated_at:ts icon:text sort:int child_order:text custom:json layout:json cell:json',
+      'id:uuid parent_id:uuid name:text kind_key:text is_unplaced:bool deleted_at:ts created_at:ts updated_at:ts icon:text sort:int child_order:text custom:json layout:json cell:json size:json',
     omit: 'location_id row_version change_seq trash_batch_id created_by change_xid',
   },
   {
@@ -121,7 +121,7 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     scope: 'location',
     key: ['id'],
     fields:
-      'id:uuid place_id:uuid container_id:uuid type_id:uuid name:text brand_id:uuid model:text serial:text barcode:text colour:text quantity:dec condition:text notes:text aliases:json belongs_to_person_id:uuid purchase_line_id:uuid manual_url:text expires_on:date expiry_lead_days:int lifecycle:text ended_on:date ended_price:dec ended_currency:text ended_to:text ended_notes:text acquired_from:text provenance_notes:text rack_units:dec rack_at:json last_seen_at:ts location_uncertain:bool custom:json archived_custom:json field_status:json review_state:text created_via:text split_from_id:uuid deleted_at:ts created_at:ts updated_at:ts merged_into_id:uuid cover_file_id:uuid',
+      'id:uuid place_id:uuid container_id:uuid type_id:uuid name:text brand_id:uuid model:text serial:text barcode:text colour:text quantity:dec condition:text notes:text aliases:json belongs_to_person_id:uuid purchase_line_id:uuid manual_url:text expires_on:date expiry_lead_days:int lifecycle:text ended_on:date ended_price:dec ended_currency:text ended_to:text ended_notes:text acquired_from:text provenance_notes:text rack_units:dec rack_at:json size:json last_seen_at:ts location_uncertain:bool custom:json archived_custom:json field_status:json review_state:text created_via:text split_from_id:uuid deleted_at:ts created_at:ts updated_at:ts merged_into_id:uuid cover_file_id:uuid',
     omit: 'location_id created_by place_path search_tsv trash_batch_id row_version change_seq capture_batch_id change_xid meter_version state_version',
     money: ['ended_price'],
     thingRefs: ['x.id'],
@@ -250,7 +250,7 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     scope: 'location',
     key: ['id'],
     fields:
-      'id:uuid file_id:uuid url:text thing_id:uuid place_id:uuid purchase_id:uuid meter_reading_id:uuid role:text sort:int created_at:ts updated_at:ts warranty_id:uuid claim_id:uuid loan_id:uuid incident_id:uuid valuation_id:uuid service_record_id:uuid expiring_document_id:uuid fuel_entry_id:uuid condition_room_id:uuid name:text',
+      'id:uuid file_id:uuid url:text thing_id:uuid place_id:uuid purchase_id:uuid meter_reading_id:uuid role:text sort:int created_at:ts updated_at:ts warranty_id:uuid claim_id:uuid loan_id:uuid incident_id:uuid valuation_id:uuid service_record_id:uuid expiring_document_id:uuid fuel_entry_id:uuid condition_room_id:uuid name:text place_template_id:uuid',
     omit: 'location_id created_by row_version change_seq in_review floor_plan_id',
     thingRefs: ['x.thing_id'],
     // A floor plan's upload under review (D266) isn't exported: it would import as the
@@ -292,7 +292,7 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     scope: 'account',
     key: ['id'],
     fields:
-      'id:uuid name:text type_id:uuid payload:json applies_to:text archived_at:ts created_at:ts updated_at:ts',
+      'id:uuid name:text type_id:uuid payload:json applies_to:text archived_at:ts created_at:ts updated_at:ts product_url:text outer_size:json',
     omit: 'owner_account_id created_by row_version change_seq',
   },
   {
@@ -619,6 +619,25 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     omit: 'location_id row_version change_seq',
     thingRefs: ['x.kit_id', 'x.thing_id'],
   },
+  // #389: the account's own label sheets and printers, beside its other registries.
+  {
+    entity: 'label-templates',
+    table: 'label_templates',
+    scope: 'account',
+    key: ['id'],
+    fields:
+      'id:uuid name:text page_w:float page_h:float cols:int rows:int cell_w:float cell_h:float gap_x:float gap_y:float margin_top:float margin_bottom:float margin_left:float margin_right:float created_at:ts updated_at:ts',
+    omit: 'owner_account_id created_by row_version change_seq',
+  },
+  {
+    entity: 'printer-profiles',
+    table: 'printer_profiles',
+    scope: 'account',
+    key: ['id'],
+    fields:
+      'id:uuid name:text offset_x:float offset_y:float scale_x:float scale_y:float created_at:ts updated_at:ts',
+    omit: 'owner_account_id created_by row_version change_seq',
+  },
 ] satisfies EntityDef[]);
 
 /** `history` isn't a table: it is the location's audit events, rendered (exports/history.ts). */
@@ -651,7 +670,8 @@ export const NOT_EXPORTED: Readonly<Record<string, string>> = Object.freeze({
     'AI work on a floor plan waiting for review; the rooms it adds travel as places and map nodes',
   file_derivatives: 'derived: thumbnails are re-made from the originals',
   file_text: 'derived: text read from the PDFs',
-  inbox_items: 'open decisions, re-made by the importer',
+  inbox_items:
+    "this server's open decisions; the importer opens a draft's again, from its review_state (#730)",
   invites: 'pending invitations to this server',
   label_batches: 'print jobs; the codes travel in data/codes.ndjson',
   label_batch_codes: 'print jobs; the codes travel in data/codes.ndjson',
@@ -673,6 +693,7 @@ export const NOT_EXPORTED: Readonly<Record<string, string>> = Object.freeze({
   mailboxes: "this server's integrations and their passwords",
   mailbox_messages: "this server's bookkeeping",
   paperless_connections: "this server's integrations and their tokens",
+  label_webhooks: "this server's integrations and their secrets",
   paperless_links:
     "links into this server's Paperless-ngx connection, which an export doesn't carry; a document copied into Kept travels as its attachment",
   share_links: "links to this server's pages, whose tokens are never shown again",

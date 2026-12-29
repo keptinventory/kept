@@ -10,6 +10,7 @@ import { ASSISTANT_IDS as A, assistantMock } from '@/api/assistant/mock/state';
 import { assistantPaths } from '@/api/assistant/paths';
 import type { ConfirmBody } from '@/api/assistant/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
+import { inventoryPaths } from '@/api/inventory/paths';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { reply } from '@/api/mock/kit';
 import { resetDictation } from '@/assistant/dictation';
@@ -263,6 +264,65 @@ describe('the confirmation card', () => {
     expect(body.proposals).toEqual([{ id: A.proposal.open, argsHash: expect.any(String) }]);
   });
 
+  it('undoes a move into a rack and its unit together, all or none (#547)', async () => {
+    const { user, mock } = await renderApp(GARAGE);
+    const open = assistantMock(mock.state).proposals.find((x) => x.id === A.proposal.open);
+    if (open)
+      open.args = { ...open.args, rack_units: 1, rack_at: { u: 4, face: 'front', full: true } };
+    // The second event (the unit) was changed since: the server refuses the pair.
+    mock.on('POST', inventoryPaths.undoTogether, () =>
+      reply(409, {
+        error: 'Can’t undo',
+        code: 'undo_refused',
+        reason: 'changed_since',
+        hint: 'Someone changed rack_at since.',
+      }),
+    );
+    await assistantButton();
+    act(() => showThread(A.thread.found));
+    const s = await sheet();
+    await within(s).findByText('Confirm 1 change');
+    const card = within(s)
+      .getAllByRole('group', { name: 'Changes for you to confirm, drawn by Kept' })
+      .find((r) => within(r).queryByText('Confirm 1 change')) as HTMLElement;
+    await user.click(within(card).getByRole('button', { name: 'Confirm 1' }));
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(mock.calls.filter((c) => c.path === inventoryPaths.undoTogether)).toHaveLength(1),
+    );
+    const sent = mock.calls.find((c) => c.path === inventoryPaths.undoTogether)?.body as {
+      eventIds: string[];
+    };
+    expect(sent.eventIds).toHaveLength(2);
+    // Never one at a time: a refused unit leaves the move as it is.
+    expect(mock.calls.filter((c) => /\/audit\/[^/]+\/undo$/.test(c.path))).toEqual([]);
+    // The refusal still offers the thing, to see what changed.
+    expect(await screen.findByRole('button', { name: 'Open the thing' })).toBeInTheDocument();
+  });
+
+  it('undoes a plain move and a list added with it one at a time, not as a pair', async () => {
+    const { user, mock } = await renderApp(GARAGE);
+    mock.on('POST', '/api/v1/audit/:id/undo', () => reply(200, { undone: true }));
+    // One card: the move (one event) and the spoken list (a new place and three things).
+    const list = assistantMock(mock.state).proposals.find((x) => x.id === A.proposal.list);
+    if (!list) throw new Error('no list fixture');
+    Object.assign(list, {
+      batchId: A.batch.open,
+      threadId: A.thread.found,
+      turnId: A.turn.proposed,
+    });
+    await assistantButton();
+    act(() => showThread(A.thread.found));
+    const s = await sheet();
+    const confirm = await within(s).findByRole('button', { name: 'Confirm 4' });
+    await user.click(confirm);
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(mock.calls.filter((c) => /\/audit\/[^/]+\/undo$/.test(c.path))).toHaveLength(5),
+    );
+    expect(mock.calls.filter((c) => c.path === inventoryPaths.undoTogether)).toEqual([]);
+  });
+
   it('shows an expired card and a changed-since card without Confirm', async () => {
     await renderApp(GARAGE);
     await assistantButton();
@@ -394,6 +454,50 @@ describe('the confirmation card', () => {
       { index: 1, placeId: INV_IDS.place.shelves },
     ]);
   });
+
+  it('says which box a row goes in, however many other things the location has', async () => {
+    const state = ownerScenario();
+    const box = state.inventory.things.find((x) => x.id === INV_IDS.thing.box3);
+    if (!box) throw new Error('no Box 3 in the fixtures');
+    const id = (n: number) => `01926f00-0000-7000-8000-0000000d${String(n).padStart(4, '0')}`;
+    const inGarage = { locationId: INV_IDS.loc.garage, placeId: INV_IDS.place.shelves };
+    state.inventory.things.push(
+      ...Array.from({ length: 200 }, (_, i) => ({
+        ...box,
+        ...inGarage,
+        id: id(i),
+        shortCode: null,
+        name: `Bolt ${i + 1}`,
+        isContainer: false,
+      })),
+      { ...box, ...inGarage, id: id(900), shortCode: null, name: 'Winter tyres crate' },
+    );
+    const { user, mock } = await renderApp(GARAGE, { state });
+    const list = assistantMock(mock.state).proposals.find((p) => p.id === A.proposal.list);
+    if (!list) throw new Error('no list fixture');
+    list.args = { ...list.args, items: [{ name: 'Drill' }, { name: 'Torch' }] };
+    await assistantButton();
+    act(() => showThread(A.thread.list));
+    const card = await within(await sheet()).findByRole('group', {
+      name: 'Changes for you to confirm, drawn by Kept',
+    });
+    const all = within(card).getByRole('combobox', { name: 'Put all in…' });
+    // Typed again until the location's boxes have loaded.
+    await waitFor(
+      async () => {
+        await user.clear(all);
+        await user.type(all, 'Winter');
+        expect(screen.getByRole('option', { name: /Winter tyres crate/ })).toBeInTheDocument();
+      },
+      { timeout: 8000 },
+    );
+    await user.click(screen.getByRole('option', { name: /Winter tyres crate/ }));
+    // Both rows say it: the shelf, then the box.
+    await waitFor(() =>
+      expect(within(card).getAllByText('Winter tyres crate', { selector: 'bdi' })).toHaveLength(2),
+    );
+    expect(within(card).getAllByText('Shelves', { selector: 'bdi' })).toHaveLength(2);
+  }, 20_000);
 
   it('defaults a 30-row card to all ticked, narrows it, and locks at zero', async () => {
     const { user, mock } = await renderApp(GARAGE);

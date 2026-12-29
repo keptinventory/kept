@@ -58,6 +58,7 @@ import type {
   CreateTemplateBody,
   DryRunResult,
   ExtractBody,
+  ExtractionState,
   ExtractionsResponse,
   ExtractResult,
   ImportRun,
@@ -76,8 +77,14 @@ import type {
   LabelBatch,
   LabelBatchPreview,
   LabelSummary,
+  LabelTemplate,
+  LabelTemplateBody,
+  LabelTemplateListParams,
   Page,
   PauseAiBody,
+  PrinterProfile,
+  PrinterProfileBody,
+  PrinterProfileListParams,
   ProviderScope,
   PutAiCapBody,
   PutAiPriceBody,
@@ -114,6 +121,10 @@ export const captureKeys = {
     batches: (locationId?: string) => ['labels', 'batches', locationId ?? null] as const,
     batch: (id: string) => ['labels', 'batch', id] as const,
     summary: (locationId?: string) => ['labels', 'summary', locationId ?? null] as const,
+    /** An account's sheet templates and printer profiles (#389): not under `all`, so printing
+     * a batch never refetches them. */
+    templates: (accountId: string) => ['label-setup', 'templates', accountId] as const,
+    printers: (accountId: string) => ['label-setup', 'printers', accountId] as const,
   },
   barcode: (code: string) => ['barcode', code] as const,
   boxChecks: (thingId: string) => ['box-checks', thingId] as const,
@@ -233,8 +244,13 @@ export const captureApi = {
     api.post<{ placeIds: string[] }>(p.inboxRoomPlaces(id), { indexes }, ifMatch(rowVersion)),
   roomSeen: (id: string, thingIds: string[], rowVersion: number) =>
     api.post<Record<string, never>>(p.inboxRoomSeen(id), { thingIds }, ifMatch(rowVersion)),
-  roomDone: (id: string, rowVersion: number) =>
-    api.post<{ photosKept: boolean }>(p.inboxRoomDone(id), {}, ifMatch(rowVersion)),
+  /** `cover` (#435): one of the card's photos, kept as the room's (or the box's) cover. */
+  roomDone: (id: string, rowVersion: number, cover?: string) =>
+    api.post<{ photosKept: boolean }>(
+      p.inboxRoomDone(id),
+      cover ? { cover } : {},
+      ifMatch(rowVersion),
+    ),
   roomDiscard: (id: string, rowVersion: number) =>
     api.post<{ photosKept: boolean }>(p.inboxRoomDiscard(id), {}, ifMatch(rowVersion)),
   roomRetry: (id: string, rowVersion: number) =>
@@ -254,6 +270,26 @@ export const captureApi = {
   labelSummary: (locationId?: string, placeId?: string) =>
     api.get<LabelSummary>(p.labelSummary + qs({ locationId, placeId })),
   claim: (code: string, body: ClaimBody) => api.post<ClaimResult>(p.codeClaim(code), body),
+  /** A page of the account's sheet templates; without a cursor and at the largest page, all of
+   * them (an account keeps at most 100). */
+  labelTemplates: (accountId: string, params: LabelTemplateListParams = {}) =>
+    api.get<Page<LabelTemplate>>(
+      p.accountLabelTemplates(accountId) + qs({ limit: 200, ...params }),
+    ),
+  createLabelTemplate: (accountId: string, body: LabelTemplateBody) =>
+    api.post<LabelTemplate>(p.accountLabelTemplates(accountId), body),
+  updateLabelTemplate: (id: string, rowVersion: number, body: Partial<LabelTemplateBody>) =>
+    api.patch<LabelTemplate>(p.labelTemplate(id), body, ifMatch(rowVersion)),
+  deleteLabelTemplate: (id: string) => api.del(p.labelTemplate(id)),
+  printerProfiles: (accountId: string, params: PrinterProfileListParams = {}) =>
+    api.get<Page<PrinterProfile>>(
+      p.accountPrinterProfiles(accountId) + qs({ limit: 200, ...params }),
+    ),
+  createPrinterProfile: (accountId: string, body: PrinterProfileBody) =>
+    api.post<PrinterProfile>(p.accountPrinterProfiles(accountId), body),
+  updatePrinterProfile: (id: string, rowVersion: number, body: Partial<PrinterProfileBody>) =>
+    api.patch<PrinterProfile>(p.printerProfile(id), body, ifMatch(rowVersion)),
+  deletePrinterProfile: (id: string) => api.del(p.printerProfile(id)),
 
   // scan, barcodes, box checks
   resolveScan: (body: ScanResolveBody) => api.post<ScanOutcome>(p.scanResolve, body),
@@ -334,21 +370,142 @@ export const useCaptureBatches = (params: CaptureBatchParams = {}) =>
     getNextPageParam: nextCursor,
   });
 
+/** How often a page looks again while a photo is being named. */
+export const NAMING_POLL_MS = 3000;
+
+/**
+ * A provider wait ending further away than this has no end: the server's longest finite wait is
+ * an hour (ai/breaker.ts MAX_TRIP_MS), and a browser timer past 2^31-1 ms overflows and fires at
+ * once, which would poll without pause.
+ */
+const LONGEST_WAIT_MS = 24 * 3_600_000;
+
+/** Waits the server never ends on its own: a person connects a provider or replaces the key. */
+const ENDLESS_WAITS = new Set(['auth', 'no_provider']);
+
+/** What the poll reads: an attempt, or an inbox item's `extraction`. */
+export type ExtractionLike = {
+  /** The attempt's id: how long it has stood still is kept by it. */
+  id?: string;
+  status: ExtractionState;
+  statusReason?: string | null;
+  pausedUntil?: string | null;
+};
+
+/** The slowest a page looks again at an attempt that isn't moving. */
+const SLOWEST_POLL_MS = 60_000;
+
+/**
+ * How often to look at an attempt that has stood still for `stillMs`: every `NAMING_POLL_MS` at
+ * first (a naming takes seconds), then a tenth of the time it has stood still, at most once a
+ * minute. A row nothing moves any more (its re-sent job found it gone and stopped,
+ * extraction/job.ts `claim`) is looked at once a minute, not every 3 s while the page is open.
+ */
+const backOff = (stillMs: number) =>
+  Math.round(Math.min(SLOWEST_POLL_MS, Math.max(NAMING_POLL_MS, stillMs / 10)));
+
+/**
+ * A gap between two looks longer than this means the page wasn't watching (closed, left, a hidden
+ * tab skipping its ticks): a page that is polls at least every `SLOWEST_POLL_MS`.
+ */
+const UNWATCHED_MS = 2 * SLOWEST_POLL_MS;
+
+/**
+ * When this page first saw each attempt (by id) in the state it is in now, and when it last
+ * looked. Not the attempt's `createdAt`: the server claims a waiting or paused attempt straight to
+ * `running` with the createdAt it was made with (extraction/job.ts `claim`), so an hour's wait
+ * would make a fresh naming look old; and an inbox item's `extraction` carries no time at all.
+ */
+const seen = new Map<string, { status: ExtractionState; since: number; lastSeen: number }>();
+
+/** For tests: forget every attempt's clock, so one case's looks don't carry into the next. */
+export function resetNamingClock(): void {
+  seen.clear();
+}
+
+/**
+ * How long this attempt has been in its state while this page watched (0 without an id). A new
+ * state, or a look after the page wasn't watching, starts the clock again: what happened unseen
+ * (a whole wait, then running again) is not the attempt standing still.
+ */
+function stillFor(latest: ExtractionLike, now: number): number {
+  if (!latest.id) return 0;
+  const was = seen.get(latest.id);
+  if (was?.status === latest.status && now - was.lastSeen <= UNWATCHED_MS) {
+    was.lastSeen = Math.max(was.lastSeen, now);
+    return Math.max(0, now - was.since);
+  }
+  seen.set(latest.id, { status: latest.status, since: now, lastSeen: now });
+  return 0;
+}
+
+/**
+ * How often a page should look at an extraction again (#650), or `false` for never:
+ * - queued or running: every `NAMING_POLL_MS`, the name is about to arrive; the longer it stands
+ *   still, the less often (`backOff`), at most once a minute;
+ * - waiting for a provider with an end (a rate limit, a quota, the provider down): the server
+ *   re-sends the attempt itself when the wait ends (extraction/job.ts `sendLater`), so once then,
+ *   never sooner than `NAMING_POLL_MS`; an end already past backs off from the end, one it can't
+ *   read from when the page first saw the wait;
+ * - waiting with no end (`auth`, `no_provider`, Postgres `infinity`): never, a person acts;
+ * - paused by a cap, done, failed, superseded, or no attempt: never. The paused banner and the
+ *   waiting line have their own handling.
+ */
+export function extractionPollInterval(
+  latest: ExtractionLike | undefined,
+  now = Date.now(),
+): number | false {
+  if (!latest) return false;
+  switch (latest.status) {
+    case 'queued':
+    case 'running':
+      return backOff(stillFor(latest, now));
+    case 'waiting_provider': {
+      if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) break;
+      // The server writes an endless wait as the word (extraction/routes.ts `iso`).
+      if (latest.pausedUntil === 'infinity') break;
+      // First, so the move into the wait is recorded: the running the page saw before it must
+      // not count the wait as standing still when the re-sent attempt runs again.
+      const still = stillFor(latest, now);
+      const wait = latest.pausedUntil ? Date.parse(latest.pausedUntil) - now : Number.NaN;
+      if (wait > LONGEST_WAIT_MS) break;
+      if (wait > 0) return Math.max(NAMING_POLL_MS, wait);
+      return backOff(Number.isNaN(wait) ? still : -wait);
+    }
+  }
+  if (latest.id) seen.delete(latest.id);
+  return false;
+}
+
+/** Whether a page will look at this extraction again on its own: it is still on its way. */
+export const extractionIsPending = (latest: ExtractionLike | undefined, now = Date.now()) =>
+  extractionPollInterval(latest, now) !== false;
+
 export const useExtractions = (thingId: string) =>
   useQuery({
     queryKey: k.extractions(thingId),
     queryFn: () => captureApi.extractions(thingId),
     enabled: !!thingId,
+    // "Naming…" on the thing's page turns into the name without a reload (#650), as the inbox does.
+    refetchInterval: (q) => extractionPollInterval(q.state.data?.items[0]),
+    // A hidden tab skips its poll ticks and the app doesn't refetch on focus (createQueryClient):
+    // coming back while it is still on its way looks again at once, fresh or not, rather than a
+    // whole interval later (up to an hour for a breaker trip that ended meanwhile).
+    refetchOnWindowFocus: (q) => (extractionIsPending(q.state.data?.items[0]) ? 'always' : false),
   });
 
-/** How often the inbox looks again while a photo on it is being named. */
-export const INBOX_NAMING_POLL_MS = 3000;
-
-/** Whether any item on these pages is being read now, so its name is about to arrive. */
-export function inboxIsNaming(pages: readonly InboxPage[] | undefined): boolean {
-  return (pages ?? []).some((pg) =>
-    pg.items.some((i) => i.extraction?.status === 'queued' || i.extraction?.status === 'running'),
-  );
+/** The soonest any item on these pages should be looked at again, or `false` for never. */
+export function inboxPollInterval(
+  pages: readonly { items: readonly { extraction?: ExtractionLike }[] }[] | undefined,
+  now = Date.now(),
+): number | false {
+  let soonest: number | false = false;
+  for (const pg of pages ?? [])
+    for (const i of pg.items) {
+      const ms = extractionPollInterval(i.extraction, now);
+      if (ms !== false && (soonest === false || ms < soonest)) soonest = ms;
+    }
+  return soonest;
 }
 
 export const useInbox = (params: InboxParams = {}, enabled = true) =>
@@ -359,9 +516,13 @@ export const useInbox = (params: InboxParams = {}, enabled = true) =>
       captureApi.inbox({ ...params, ...(pageParam ? { cursor: pageParam } : {}) }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextCursor,
-    // "Naming…" turns into the name without leaving the page (a phone, 2026-10-07:
-    // photos named on the server still read "Unnamed" until the inbox was opened again).
-    refetchInterval: (q) => (inboxIsNaming(q.state.data?.pages) ? INBOX_NAMING_POLL_MS : false),
+    // "Naming…" turns into the name without leaving the page (a phone, 2026-10-07: photos named
+    // on the server still read "Unnamed" until the inbox was opened again), and a provider wait
+    // the server re-sends is looked at again when it ends (#650).
+    refetchInterval: (q) => inboxPollInterval(q.state.data?.pages),
+    // And at once on coming back to the tab while any item is on its way, as the thing page.
+    refetchOnWindowFocus: (q) =>
+      inboxPollInterval(q.state.data?.pages) !== false ? 'always' : false,
   });
 /** A receipt's candidates, ranked for one of its lines when `line` is given. */
 export const useInboxCandidates = (
@@ -387,6 +548,42 @@ export const useLabelSummary = (locationId?: string) =>
   useQuery({
     queryKey: k.labels.summary(locationId),
     queryFn: () => captureApi.labelSummary(locationId),
+  });
+
+/** An account's sheet templates (#389); nothing while no account is known. */
+export const useLabelTemplates = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: k.labels.templates(accountId ?? ''),
+    queryFn: () => captureApi.labelTemplates(accountId ?? ''),
+    enabled: !!accountId,
+    staleTime: 60_000,
+  });
+/** The settings screen's list of sheet templates (the list standard: search, filters, grouping,
+ * sort, pages). Under the templates' key, so a write refreshes it with the rest. */
+export const useLabelTemplatePages = (accountId: string, params: LabelTemplateListParams) =>
+  useInfiniteQuery({
+    queryKey: [...k.labels.templates(accountId), 'pages', params],
+    queryFn: ({ pageParam }) =>
+      captureApi.labelTemplates(accountId, { ...params, limit: 50, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+  });
+/** The settings screen's list of printers. */
+export const usePrinterProfilePages = (accountId: string, params: PrinterProfileListParams) =>
+  useInfiniteQuery({
+    queryKey: [...k.labels.printers(accountId), 'pages', params],
+    queryFn: ({ pageParam }) =>
+      captureApi.printerProfiles(accountId, { ...params, limit: 50, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+  });
+/** An account's printer profiles (#389). */
+export const usePrinterProfiles = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: k.labels.printers(accountId ?? ''),
+    queryFn: () => captureApi.printerProfiles(accountId ?? ''),
+    enabled: !!accountId,
+    staleTime: 60_000,
   });
 
 /** A barcode's lookup (D126): a separate call, only when the scan read a product barcode. */

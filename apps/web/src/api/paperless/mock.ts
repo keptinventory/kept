@@ -184,8 +184,10 @@ export function paperlessMockRoutes(state: MockState): MockRoute[] {
       const b = body as PaperlessConnectionBody;
       const s = storeOf(state);
       const saved = s.connections.get(id);
-      const token = b?.token ?? saved?.token;
-      if (!b?.url || !token) return err(400, 'validation', 'The request is not valid.');
+      // The saved token stays with the address it was saved for, as on the server.
+      const url = b?.url?.trim().replace(/(\/api)?\/*$/i, '');
+      const token = b?.token ?? (saved?.connection.url === url ? saved?.token : undefined);
+      if (!b?.url || !url || !token) return err(400, 'validation', 'The request is not valid.');
       if (b.url.includes('fail.example'))
         return reply(400, {
           error: 'The request is not valid.',
@@ -195,7 +197,7 @@ export function paperlessMockRoutes(state: MockState): MockRoute[] {
         });
       const connection: PaperlessConnection = {
         id: saved?.connection.id ?? nextId(s, 'pc'),
-        url: b.url.trim().replace(/\/+$/, ''),
+        url,
         version: '3.3.1',
         createdBy: saved?.connection.createdBy ?? {
           id: state.me.user.id,

@@ -104,9 +104,14 @@ export const ItemSchema = {
     supportPhone: z.string().nullable(),
     claimUrl: z.string().nullable(),
     defaultWarrantyMonths: z.number().int().nullable(),
-    /** Whether `GET /brands/:id/logo` has an image: set on `GET /brands/:id` only, so the brand
-     * page asks for no logo it would get a 404 for (UI step-4 review L8). */
+    /** Whether `GET /brands/:id/logo` has an image, so no screen asks for a logo it would get a
+     * 404 for (UI step-4 review L8). On a list and on `GET /brands/:id` (#556), not on a write's
+     * answer. */
     hasLogo: z.boolean().optional(),
+    /** The logo's version (its PNG's sha256), null without one: put in the image's address
+     * (`?v=`), so a changed logo is a new address and the browser's copy is never stale. Sent
+     * with `hasLogo`. */
+    logoVersion: z.string().nullable().optional(),
   }),
   vendors: z.object({
     ...Base,
@@ -137,6 +142,20 @@ export const ItemSchema = {
 
 export type ItemOf<K extends RegistryKind> = z.infer<(typeof ItemSchema)[K]>;
 export type Item = ItemOf<RegistryKind>;
+
+/** A brand's logo fields from a row's `logo_sha256` (brandLogoVersion below). */
+export const logoFieldsOf = (sha256: unknown) => ({
+  hasLogo: typeof sha256 === 'string',
+  logoVersion: typeof sha256 === 'string' ? sha256 : null,
+});
+
+/**
+ * The logo's version of the brand `brandColumn` names, as `logo_sha256`: read under the
+ * caller's row-level security, so whoever sees the brand sees whether it has a logo, exactly as
+ * `GET /brands/:id/logo` answers them (0058).
+ */
+export const brandLogoVersion = (brandColumn: string, as = 'logo_sha256') =>
+  `(SELECT bl.sha256 FROM public.brand_logos bl WHERE bl.brand_id = ${brandColumn}) AS ${as}`;
 
 /** A row (all columns) as the web's item shape. */
 export function itemOf<K extends RegistryKind>(kind: K, r: Record<string, unknown>): ItemOf<K> {

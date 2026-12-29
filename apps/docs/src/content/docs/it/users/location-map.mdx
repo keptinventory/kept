@@ -31,7 +31,7 @@ così il resto di Kept resta veloce come prima.
 
 | Sulla mappa | Da dove viene |
 |---|---|
-| **Piani** | Posti del tipo **Piano** in cima al luogo. Senza nessuno, il luogo è un solo livello. |
+| **Piani** | Posti del tipo **Piano** in cima al luogo. Senza nessuno, il luogo è un solo livello. Si impilano nel loro ordine, il primo in basso: **Ordine dei piani** sulla pagina del luogo lo cambia. |
 | **Stanze** | Ogni posto direttamente su un piano (o in cima, quando non ci sono piani), qualunque sia il suo tipo. |
 | **Scaffali, armadi, aree** | I posti direttamente in una stanza. |
 | **Scatole e altri contenitori** | I contenitori direttamente in una stanza. |
@@ -164,6 +164,13 @@ Una stanza può avere la sua vera misura, al centimetro: un balcone stretto di 0
 Trascinare l'angolo ambrato va ancora 10 cm alla volta; una misura che hai scritto resta com'è finché non trascini l'angolo
 più in là.
 
+### La vera misura di un oggetto
+
+Un oggetto con misure ([Oggetti](/it/users/things/#dimensioni)) viene disegnato con quelle: una forma
+disegnata si allunga a larghezza, profondità e altezza, e un modello dettagliato viene scalato in
+modo uniforme al più grande che ci sta dentro, così un divano non sembra mai stirato. Occupa il suo
+spazio sul pavimento, girato con lui.
+
 ## Metti oggetti sulla mappa
 
 Scaffali, armadi, aree e scatole che stanno direttamente in una stanza sono sulla mappa già. Qualsiasi altra cosa, come la TV,
@@ -190,10 +197,10 @@ una scrivania o l'auto, è sulla mappa solo quando la metti lì. Proprietari, ad
    ricerca per rivedere Suggerito e i gruppi. Sul telefono le forme stanno sopra la tastiera e scorrono.
    Tocca una forma per usarla. Ogni forma, con la sua misura e parole, è nella
    [libreria delle forme](/it/users/map-shapes/); **Manca una forma? Chiedila** sotto le forme apre un modulo GitHub per chiederne una.
-   Due forme prendono la loro misura da te: uno scaffale **Scaffale a cubi** ha **Cubi in larghezza** e
+   Quattro forme prendono la loro misura da te: uno scaffale **Scaffale a cubi** ha **Cubi in larghezza** e
    **Cubi in altezza** sulla sua scheda (2 × 2 all'inizio; **Metti di lato** sdraia un 1 × 4 come un 4 × 1),
    e una **Libreria alta** ha la sua **Larghezza**, **Profondità** e **Altezza** in centimetri (pollici in imperiale) e i suoi
-   **Ripiani** (80 × 28 × 202 cm con 6 all'inizio). La mappa disegna ogni cubo e ogni ripiano.
+   **Ripiani** (80 × 28 × 202 cm con 6 all'inizio). La mappa disegna ogni cubo e ogni ripiano. Uno **Scaffale** ha le stesse tre misure e i suoi **Ripiani**, almeno due (90 × 50 × 180 cm con 4 all'inizio): quattro montanti, il ripiano più basso sollevato dal pavimento e quello più alto a filo dei montanti. Un'**Isola cucina** ha solo le tre misure (180 × 90 × 90 cm all'inizio): mobili sotto un piano di lavoro che sporge sul retro per gli sgabelli quando è abbastanza profonda, e le cose piccole ci stanno sopra a qualsiasi altezza.
 7. Trascina l'oggetto dove sta. Gli oggetti piccoli possono stare su una scrivania, bancone, scaffale o scatola.
    **Ruota** lo gira di un quarto.
 8. Tocca **Fatto**. Il toast offre **Annulla**. **Annulla** prima di Fatto butta via tutta la sessione, dopo aver chiesto.

@@ -1,7 +1,8 @@
 /**
  * Location settings → General (D41, D204). Its name first (an owner or admin renames
- * it; the server checks). Its languages: the ones AI writes search aliases in when it fills in a
- * thing here, chosen in a multi-select with flags. Its timezone: dates here read in it. Its
+ * it; the server checks). Its icon (#393): one from the set types use, shown wherever the
+ * location is listed; with none, its kind's icon. Its languages: the ones AI writes search
+ * aliases in when it fills in a thing here, chosen in a multi-select with flags. Its timezone: dates here read in it. Its
  * currency: new amounts default to it (existing amounts keep theirs; converted totals need
  * Account → Exchange rates). Room photos: whether the full photos of a room stay on its place
  * after review (#194; deleted by default). Its position (#375), for Capture's "Suggest where I
@@ -18,17 +19,20 @@ import { keys } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
 import { OwnCodeSettingsSection } from '@/components/codes/code-settings';
 import { DeleteLocationSection } from '@/components/export/delete-location-sheet';
+import { KindIcon, LOCATION_ICONS } from '@/components/kind-icon';
 import { LanguagesMultiSelect } from '@/components/languages';
 import { PositionForm } from '@/components/location-position';
 import { LocationSettingsPage } from '@/components/location-settings';
 import { SettingsRouteError } from '@/components/on-demand-route-error';
 import { Section, useErrorText } from '@/components/page';
+import { IconChoice } from '@/components/registries/icon-choice';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Select, SelectItem } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
+import { sep } from '@/lib/format';
 
 export const Route = createFileRoute('/_app/settings/location/$id/general')({
   component: GeneralPage,
@@ -43,6 +47,7 @@ function GeneralPage() {
       {(loc) => (
         <div className="grid gap-8">
           <NameForm key={`${loc.id}:${loc.name}`} location={loc} />
+          <IconForm location={loc} />
           <LanguagesForm key={`${loc.id}:${(loc.languages ?? []).join()}`} location={loc} />
           <RoomPhotosForm location={loc} />
           {loc.kind === 'personal' ? null : (
@@ -103,6 +108,57 @@ function NameForm({ location }: { location: LocationDetail }) {
         <Trans>Rename</Trans>
       </Button>
     </div>
+  );
+}
+
+/** Its icon (#393): picking one saves it; "Use the kind's icon" clears it. */
+function IconForm({ location }: { location: LocationDetail }) {
+  const { t } = useLingui();
+  const qc = useQueryClient();
+  const errorText = useErrorText();
+  const save = useMutation({
+    mutationFn: (icon: string | null) => updateLocation(location.id, { icon }, location.rowVersion),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: keys.location(location.id) });
+      await qc.invalidateQueries({ queryKey: keys.locations });
+      toast({ title: t`Saved`, tone: 'ok' });
+    },
+    onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
+  });
+  const icon = location.icon ?? null;
+  return (
+    <Section title={<Trans>Icon</Trans>}>
+      <div className="grid gap-2 rounded-[10px] border border-line bg-surface p-3.5">
+        <IconChoice
+          label={t`Location icon`}
+          value={icon ?? ''}
+          preview={<KindIcon kind={location.kind} icon={icon} />}
+          suggested={LOCATION_ICONS}
+          isBusy={save.isPending}
+          onChange={(next) => {
+            if (next !== icon) save.mutate(next);
+          }}
+          actions={
+            icon ? (
+              <Button
+                variant="secondary"
+                size="small"
+                isPending={save.isPending}
+                onPress={() => save.mutate(null)}
+              >
+                <Trans>Use the kind's icon</Trans>
+              </Button>
+            ) : null
+          }
+        />
+        <p className="m-0 text-small text-ink-2">
+          <Trans>
+            Shown in the menu, on Home and wherever this location is listed. Without one, the kind's
+            icon shows.
+          </Trans>
+        </p>
+      </div>
+    </Section>
   );
 }
 
@@ -280,7 +336,9 @@ function CurrencyForm({ location }: { location: LocationDetail }) {
             renderValue={([item]) =>
               item ? (
                 <span dir="ltr">
-                  {item.id} · {item.label}
+                  {item.id}
+                  {sep()}
+                  {item.label}
                 </span>
               ) : null
             }
@@ -288,7 +346,9 @@ function CurrencyForm({ location }: { location: LocationDetail }) {
             {(item) => (
               <SelectItem id={item.id} textValue={item.label}>
                 <span dir="ltr">
-                  {item.id} · {item.label}
+                  {item.id}
+                  {sep()}
+                  {item.label}
                 </span>
               </SelectItem>
             )}

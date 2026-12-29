@@ -1,6 +1,6 @@
 ---
 title: Reminders and notifications
-description: "What Kept reminds you of, how the notification centre works, channel setup for ntfy, Telegram and Apprise, and per-location settings."
+description: "What Kept reminds you of, how the notification centre works, channel setup for ntfy, Telegram, Apprise, Discord and Slack, and per-location settings."
 ---
 
 Kept reminds you of schedules due, warranties running out and registration deadlines, documents
@@ -43,17 +43,20 @@ Push on a phone is covered in [Kept on your phone](/users/phone-app/#notificatio
 - **Stock**: low stock.
 - **People**: members joining and leaving.
 - **AI**: spending caps and the monthly summary.
+- **Admin**: admin alerts, for instance admins only.
 
 Columns are your channels:
 
 - **In Kept**: the notification centre and Home's Needs you.
 - **Email**: to your account's email address.
 - **Push**: to your phone (where push is set up).
-- **Webhook / ntfy / Telegram / Apprise**: once you've added one, a column appears for each kind.
+- **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: once you've added one, a column appears for each kind.
 
 Membership and AI notices only go to Kept and email. Turning **In Kept** off for a kind turns it
 off everywhere: nothing else is sent for it. On a phone, each kind shows its channels as switches
 underneath.
+
+**Admin alerts** are for instance admins only: problems with this server, such as a failed backup. They go by email and push until you change that, and to ntfy, Telegram, Apprise, Discord or Slack once you turn those on; never to a webhook. There's no **In Kept** switch: they're always listed in **Admin → Alerts**. If nothing that's on can reach you (every switch off, or mail and push not set up), the row says so.
 
 ## Per-location settings
 
@@ -82,6 +85,17 @@ all of these encrypted and never shows them again. **Test** sends one now.
 When your server has Apprise, paste one or more Apprise URLs, like `discord://…`, to reach
 Discord, Slack, Matrix, Signal and more. Kept keeps all of these encrypted and never shows them
 again. **Test** sends one now.
+
+### Discord and Slack
+
+Make an incoming webhook for the channel in Discord or Slack, and paste its URL: Discord's
+starts with `https://discord.com/api/webhooks/`, Slack's with `https://hooks.slack.com/services/`. Kept posts the same
+words as the reminder email, with a link back to Kept. Everyone in that channel reads them, thing
+names, places and location names included, so pick a private channel. Names and notes can't
+mention anyone or hide a link behind other words; a web address written in a name still shows as
+one, as it does in the email. Anyone with the URL can post to the channel, so Kept keeps it
+encrypted and never shows it again. **Test** sends one now. If the service says the webhook no
+longer exists, remove it and add a new one.
 
 ## Lending reminders
 

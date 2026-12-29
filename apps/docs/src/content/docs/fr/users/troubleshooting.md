@@ -97,6 +97,8 @@ Assurez-vous que l'étiquette est plane et bien éclairée, et nettoyez l'object
 
 Si **Scanner** affiche **Kept ne peut pas scanner ici** parce que le scanner n'a pas démarré, touchez **Réessayer** : l'appareil photo et le scanner redémarrent, sans fermer l'application.
 
+Si une petite étiquette reste floue, touchez **Changer de caméra** dans **Scanner** : certains téléphones ouvrent d'abord la caméra ultra grand-angle, qui ne fait pas la mise au point d'aussi près. Le téléphone retient la caméra choisie ([scanner](/fr/users/short-ids/#scanner)).
+
 ## IA
 
 ### « En attente d'un fournisseur d'IA »

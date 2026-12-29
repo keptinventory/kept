@@ -1,17 +1,26 @@
 /**
  * What AI is doing with a thing's photo, on the thing's header (D19, D206):
  * "Naming…" while it runs, "Waiting: AI paused until 1 Oct" while a cap holds it,
- * "Waiting for Groq · about 20 s" while the provider paces it, why it failed, and, once it read
- * the photo, the AI line (what read it, the tokens, ≈ cost and who paid). Writers get "Re-run
- * extraction" (explicit only, D19): never automatic.
+ * "Waiting for Groq, about 20 s" while the provider paces it, why it failed, and, once it read
+ * the photo, the AI line (what read it, the tokens, ≈ cost and who paid). An answer that kept
+ * none of the things it named failed even though the call worked, so it says so beside the AI
+ * line; one that found nothing says that (#649, D409). Writers get "Re-run extraction" (explicit
+ * only, D19): never automatic.
  *
  * Nothing shows for a thing AI never touched.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
-import { captureApi, captureKeys, useAiStatus, useExtractions } from '@/api/capture/queries';
+import { type ReactNode, useEffect, useRef } from 'react';
+import {
+  captureApi,
+  captureKeys,
+  extractionIsPending,
+  useAiStatus,
+  useExtractions,
+} from '@/api/capture/queries';
 import type { ExtractionAttempt } from '@/api/capture/types';
+import { useInvalidateThing } from '@/api/inventory/thing-api';
 import { RetryIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -21,6 +30,29 @@ import { AiLine } from './ai-line';
 import { useFailureReason } from './labels';
 import { usePausedUntil } from './paused-banner';
 import { useWaitingText, WaitingForProvider } from './status-line';
+
+/**
+ * While the latest attempt is on its way (queued, running, or a provider wait the server re-sends
+ * by itself), `useExtractions` polls; the moment it isn't any more, everything a thing write can
+ * change is asked for again (#650): the thing, its lists, Home, search and its history (a
+ * `thing.extract` event folded into its capture's row; the timeline re-reads what is undoable
+ * whenever the history changes), and the inbox, whose draft reads "Naming…" too. Only queries on
+ * screen refetch, so on the thing's page that is the thing and its history; a list or Home left
+ * open elsewhere loses its stale "Unnamed" within its 30 s.
+ */
+function useNamingEnded(thingId: string, latest: ExtractionAttempt | undefined) {
+  const qc = useQueryClient();
+  const invalidateThing = useInvalidateThing();
+  const pending = extractionIsPending(latest);
+  const was = useRef<{ thingId: string; pending: boolean }>({ thingId, pending });
+  useEffect(() => {
+    const prev = was.current;
+    was.current = { thingId, pending };
+    if (prev.thingId !== thingId || !prev.pending || pending) return;
+    void invalidateThing(thingId);
+    void qc.invalidateQueries({ queryKey: captureKeys.inbox.all });
+  }, [qc, invalidateThing, thingId, pending]);
+}
 
 export function ExtractionStatus({
   thingId,
@@ -39,6 +71,7 @@ export function ExtractionStatus({
   const errorText = useErrorText();
   const q = useExtractions(thingId);
   const latest: ExtractionAttempt | undefined = q.data?.items[0];
+  useNamingEnded(thingId, latest);
   const status = useAiStatus(locationId);
   const waitingText = useWaitingText();
   const pausedUntil = usePausedUntil();
@@ -79,9 +112,14 @@ export function ExtractionStatus({
       );
       break;
     case 'failed':
-      line = latest.call ? null : (
-        <Trans>Couldn't read this photo · {why('provider_error', latest.statusReason)}</Trans>
-      );
+      // A failed call says why on its AI line; `no_object` is a call that worked.
+      line =
+        latest.call && latest.statusReason !== 'no_object' ? null : (
+          <Trans>Couldn't read this photo, {why('provider_error', latest.statusReason)}</Trans>
+        );
+      break;
+    case 'succeeded':
+      line = latest.found === 0 ? <Trans>AI found nothing in this photo</Trans> : null;
       break;
     default:
       line = null;

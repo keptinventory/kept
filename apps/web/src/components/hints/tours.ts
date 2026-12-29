@@ -133,7 +133,7 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
-    // Graph & 3D map: the view switch (List · Grid · Graph · Table · Map, #207; Table only from
+    // Graph & 3D map: the view switch (List, Grid, Graph, Table, Map, #207; Table only from
     // 1024 px, so that width's stop says so), the graph, then the map.
     id: 'map',
     steps: [
@@ -188,7 +188,7 @@ export const TOURS: readonly Tour[] = [
       { id: 'target', to: '/scan-session', anchors: ['session-target'] },
       { id: 'finish', to: '/scan-session', anchors: ['session-finish'] },
       // 1.14 (#172): every count is kept, with what was missing.
-      { id: 'counts', to: '/counts', anchors: ['counts-list'] },
+      { id: 'counts', to: '/counts', anchors: ['counts-list'], modules: ['counts'] },
     ],
   },
   {

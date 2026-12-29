@@ -350,7 +350,7 @@ describe('the dry run and the import', () => {
 
   it('stores formula-looking cells as plain text, exactly as typed', () => {
     expect(things[2]?.name).toBe(FORMULA);
-    expect(things[2]?.notes).toBe('+SUM(A1:A9)\nType: No such type');
+    expect(things[2]?.notes).toBe('+SUM(A1:A9)\n\nType: No such type');
   });
 
   it('keeps legacy codes in legacy_codes (source csv), stored upper-cased', async () => {
@@ -517,6 +517,34 @@ describe('POST /api/v1/imports/:id/dry-run', () => {
     const workshop = await createLocation(t, db, ann, 'household', 'Workshop');
     const { run } = await importRows(ann, workshop, [
       row({ Name: 'Taladro', Type: 'Herramienta eléctrica' }),
+    ]);
+    expect(run.status).toBe('done');
+    const [drill] = await own<{ builtin_key: string | null }>(
+      db,
+      `SELECT ty.builtin_key FROM public.things t JOIN public.types ty ON ty.id = t.type_id
+        WHERE t.location_id = $1`,
+      [workshop.id],
+    );
+    expect(drill?.builtin_key).toBe('power_tool');
+  });
+
+  it('finds a built-in type by its Simplified Chinese name', async () => {
+    const workshop = await createLocation(t, db, ann, 'household', 'Workshop');
+    const { run } = await importRows(ann, workshop, [row({ Name: '电钻', Type: '电动工具' })]);
+    expect(run.status).toBe('done');
+    const [drill] = await own<{ builtin_key: string | null }>(
+      db,
+      `SELECT ty.builtin_key FROM public.things t JOIN public.types ty ON ty.id = t.type_id
+        WHERE t.location_id = $1`,
+      [workshop.id],
+    );
+    expect(drill?.builtin_key).toBe('power_tool');
+  });
+
+  it('finds a built-in type by its Polish name', async () => {
+    const workshop = await createLocation(t, db, ann, 'household', 'Workshop');
+    const { run } = await importRows(ann, workshop, [
+      row({ Name: 'Wiertarka', Type: 'Elektronarzędzie' }),
     ]);
     expect(run.status).toBe('done');
     const [drill] = await own<{ builtin_key: string | null }>(
@@ -1026,6 +1054,42 @@ describe('a Homebox spreadsheet export (the Homebox preset)', () => {
   }, LONG);
 
   it(
+    'keeps Homebox Markdown in the notes as written, the description and notes a blank line apart (#613)',
+    async () => {
+      const col = (c: string) => OLD.columns.indexOf(c);
+      const description = [
+        '# Drill bits',
+        '',
+        '| Size | Count |',
+        '|---|---|',
+        '| 6 mm | 4 |',
+      ].join('\n');
+      const notes = '**Titanium**, from [the shop](https://example.com/bits) <b>x</b> & *more*';
+      const row = (OLD.rows.find((r) => r[col('HB.name')] === 'Drill bits') as string[]).map(
+        (c, i) =>
+          OLD.columns[i] === 'HB.description'
+            ? description
+            : OLD.columns[i] === 'HB.notes'
+              ? notes
+              : OLD.columns[i] === 'HB.warranty_details'
+                ? 'Two years'
+                : c,
+      );
+      const loc = await createLocation(t, db, ann, 'household', 'Homebox, Markdown notes');
+      await importRows(ann, loc, [row], {
+        columns: OLD.columns,
+        mapping: mappingOf(OLD.columns),
+        choices: hbChoices('in_use'),
+      });
+      const made = (await thingsIn(loc)).find((m) => m.name === 'Drill bits');
+      // Nothing escaped or stripped, and the preset's own lines after a blank line, so they
+      // never join the table above them.
+      expect(made?.notes).toBe(`${description}\n\n${notes}\n\nWarranty: Two years`);
+    },
+    LONG,
+  );
+
+  it(
     'makes a purchase from a date with a 0 or an empty price under the preset, as the Homebox archive import does',
     async () => {
       // Toolbox's price is Homebox's 0 for none; Drill bits' is left empty, with a shop.
@@ -1188,7 +1252,7 @@ describe('a Homebox spreadsheet export (the Homebox preset)', () => {
         ended_on: '2024-05-20',
       });
       expect(byName(rows, 'Cordless drill')?.notes).toBe(
-        'Two batteries\nWarranty: Two years, keep the box',
+        'Two batteries\n\nWarranty: Two years, keep the box',
       );
       const codes = await codesIn(loc);
       expect(codes.filter((c) => c.name === 'Cordless drill')).toEqual([

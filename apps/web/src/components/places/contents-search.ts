@@ -19,7 +19,7 @@ export const CONTENTS_FILTERS = [
   'importRun',
 ] as const;
 
-/** A grid's tile size (1.x, #139): Small · Medium · Large; Medium when the address names none. */
+/** A grid's tile size (1.x, #139): Small, Medium, Large; Medium when the address names none. */
 const size = z.optional(z.catch(z.enum(['small', 'medium', 'large']), 'medium'));
 
 /** `validateSearch` for a route that hosts a ContentsList: the list keys plus `view` and `size`. */
@@ -47,7 +47,8 @@ export const locationSearch = listSearch(CONTENTS_FILTERS, {
   dim: z.optional(z.catch(z.enum(['2d', '3d']), '2d')),
 });
 
-/** A place's page (#190): a location's keys without the spreadsheet; its map opens on the place. */
+/** A place's page (#190): a location's keys without the spreadsheet; its map opens on the place.
+ * `cover=add` opens its cover photo's sheet (#435: the MCP's attach_link for a place's photo). */
 export const placeSearch = listSearch(CONTENTS_FILTERS, {
   view: z.optional(z.catch(z.enum(['list', 'photos', 'grid', 'graph', 'map']), 'list')),
   size,
@@ -56,4 +57,8 @@ export const placeSearch = listSearch(CONTENTS_FILTERS, {
   show: z.optional(z.catch(z.enum(['room', 'attention']), 'room')),
   debug: word,
   dim: z.optional(z.catch(z.enum(['2d', '3d']), '2d')),
+  /** #484: a rack opened at a unit (its address scanned or searched), as the rack numbers it;
+   * 1 to 60 (RACK_LIMITS, not imported: this module is in the entry chunk). */
+  u: z.optional(z.catch(z.optional(z.number().check(z.minimum(1), z.maximum(60))), undefined)),
+  cover: word,
 });

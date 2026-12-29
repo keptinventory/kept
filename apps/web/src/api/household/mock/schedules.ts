@@ -230,6 +230,10 @@ export function schedulesRoutes(state: MockState): MockRoute[] {
         locationId: row.locationId,
         rootThingId: rootOf(row.subject),
         name: row.name,
+        // #620: an add is undoable, as the server's is.
+        undo: () => {
+          h().schedules = h().schedules.filter((x) => x !== row);
+        },
       });
       return reply(201, scheduleView(state, row));
     }),

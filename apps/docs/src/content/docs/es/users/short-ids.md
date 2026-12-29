@@ -24,11 +24,60 @@ Los stocks de etiqueta (con **Unidades** en **Imperial** en Configuración → Y
 
 Los rollos y la cinta imprimen una etiqueta por página, del tamaño de la etiqueta: en el diálogo de impresión, elige tu impresora de etiquetas y ese tamaño. Para una app de etiquetadora que acepta imágenes, **Compartir como imágenes** genera una PNG por etiqueta. La cinta estrecha no tiene espacio para un código QR escaneable, así que lleva el ID corto en grande: el escáner lo lee del texto ([Escanear un código sin código QR](#escanear-un-código-sin-código-qr)).
 
+Una ubicación puede enviar cada etiqueta a un servicio propio en lugar de usar el diálogo de impresión del navegador: consulta [Webhook de etiquetas](/es/users/label-webhook/).
+
+**El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
+
+**Imprimir el lugar**, activado por defecto: el lugar bajo el nombre de cada etiqueta, como «Garaje › Estante 2». Desmárcalo para objetos que cambian de sitio, así ninguna etiqueta muestra un lugar antiguo: el nombre gana el espacio, y al escanear la etiqueta ves dónde está el objeto ahora. La elección se recuerda en este navegador, como el stock, y la vista de impresión tiene la misma casilla, así que puedes cambiarla al reimprimir un lote o al abrirlo en otro navegador. Las etiquetas ya impresas no cambian. Un [webhook de etiquetas](/es/users/label-webhook/) siempre envía el lugar, diga lo que diga **Imprimir el lugar**; la plantilla del receptor decide si se imprime.
+
+### Tus propias hojas
+
+Una hoja que no está en la lista recibe su propia plantilla: Configuración → Cuenta →
+**Etiquetas** → **Nueva plantilla de hoja** (o **Tus hojas e impresoras** bajo el tipo de
+etiqueta). Escribe el tamaño de la página, las columnas y filas, el ancho y alto de la etiqueta,
+los espacios horizontal y vertical y los cuatro márgenes, del paquete o de la plantilla del
+fabricante; **Empezar desde** los rellena con las medidas de una hoja incluida para ajustarlas.
+Izquierda y derecha son los lados del propio papel en todos los idiomas. Las medidas siguen las
+**Unidades**: mm o pulgadas.
+
+Las medidas dicen más de lo que un diseño necesita (margen izquierdo + etiquetas + espacios +
+margen derecho es el ancho de la página), así que Kept comprueba al escribir que cuadran y dice
+por cuánto no, a lo ancho o a lo alto. Nunca cambia una medida para que encaje. Los fabricantes
+redondean sus medidas, así que medio milímetro por eje pasa. La **Vista previa** junto al
+formulario dibuja la página y sus etiquetas con las mismas medidas. Una hoja tiene como máximo
+200 etiquetas.
+
+Las plantillas guardadas aparecen en el selector de etiquetas junto a las incluidas, en todas las
+ubicaciones de la cuenta. **Copiar** empieza una nueva a partir de una plantilla. Lo que lleva una
+etiqueta depende de su tamaño: con menos de 15 mm por lado, solo el ID corto, como en la cinta
+estrecha, porque un código QR tan pequeño no se leería; con menos de 25 mm de alto o 45 mm de
+ancho, el código QR y el ID corto; más grande, también el nombre y el lugar. Propietarios,
+administradores y miembros crean y cambian plantillas; propietarios y administradores las
+eliminan. Un lote hecho en una plantilla eliminada después se reimprime en la hoja predeterminada,
+y la página de impresión lo dice.
+
+### Calibración de la impresora
+
+Algunas impresoras arrastran el papel algo desplazado, y cada etiqueta cae a uno o dos milímetros
+de su celda. Una **impresora** (Configuración → Cuenta → **Etiquetas** → **Nueva impresora**)
+guarda la corrección: **Mover en horizontal** y **Mover en vertical** en mm (un valor mayor mueve
+a la derecha o hacia abajo) y, solo si hace falta, **Escala horizontal** y **Escala vertical** en
+porcentaje. Pertenece a la impresora, no a la hoja: elígela en **Impresora** en la página de
+impresión y mueve cada hoja que se imprime con ella. La elección se recuerda en este navegador.
+
+Para obtener las medidas, **Imprimir una página de prueba** en papel normal a escala 100 %: dibuja
+el contorno de cada celda y una cruz en su centro, con una regla de 100 mm horizontal y otra
+vertical. Ponla sobre la hoja de etiquetas a contraluz y mira cuánto se separan las cruces del
+centro de las etiquetas: si salen 1 mm demasiado a la derecha, escribe −1 mm en horizontal. Si la
+regla de 100 mm mide 99 mm, escribe 101 %. Vuelve a imprimir la página de prueba para comprobarlo.
+
+### Después de imprimir
+
 Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo registra; a partir de entonces esos objetos y lugares muestran la cinta ámbar. **Lotes recientes** muestra lo que contiene cada uno, cuándo y dónde se hizo y si se imprimió; uno sin confirmar aún puede marcarse **Impreso correctamente** o **No impreso** ahí, y se reimprime con los mismos códigos. Imprimir los mismos objetos de nuevo mientras su hoja no está confirmada ofrece esa hoja en vez de una nueva. Los objetos cuyo ID sigue pendiente aún no pueden imprimirse.
 
 ## Escanear
 
-**Escanear** en Inicio y Búsqueda abre la cámara.
+**Escanear** en Inicio y Búsqueda abre la cámara. En un teléfono con más de una cámara trasera, **Cambiar de cámara** (el botón de cámara al lado de la imagen) pasa a la siguiente: si una etiqueta pequeña no se enfoca, prueba otra. El teléfono recuerda la que elegiste, y las [sesiones de escaneo](/es/users/scanning-sessions/) también la usan.
 
 | Escaneas | Kept |
 |---|---|
@@ -72,7 +121,7 @@ Una etiqueta sin código QR (cinta estrecha) se escanea por su ID corto impreso.
 - **Nunca un objeto equivocado.** Kept abre un código solo cuando leyó cada carácter con claridad, dos veces seguidas, y el código es uno de los tuyos. Cuando no está seguro, muestra el código que leyó y lo que abre, y pregunta **¿Es este el código?** antes de abrirlo. Un código que no coincide con ninguna de tus etiquetas no abre nada: **Escanear de nuevo**, o **Escribe el código**.
 - **Solo la impresión de Kept.** Lee el ID corto tal como lo imprime Kept, en su propio tipo de letra. Un código escrito a mano en una etiquetadora, con la fuente de la etiquetadora, puede no leerse: escríbelo en su lugar.
 
-Solo **Escanear** lee códigos impresos. Las sesiones de escaneo, la verificación de caja y la cámara de Capture leen solo códigos QR y códigos de barras.
+Solo **Escanear** lee códigos impresos. Las sesiones de escaneo, la revisión de caja y la cámara de Capture leen solo códigos QR y códigos de barras.
 
 ## Relacionado
 

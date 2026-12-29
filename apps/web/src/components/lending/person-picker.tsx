@@ -14,7 +14,13 @@ import { Combobox } from '@/components/ui/combobox';
 export type PersonValue = { key: string | null; text: string };
 export const emptyPerson: PersonValue = { key: null, text: '' };
 
-type Option = { id: string; label: string; description?: string; input: LoanPersonInput };
+type Option = {
+  id: string;
+  label: string;
+  description?: string;
+  input: LoanPersonInput;
+  synthetic?: boolean;
+};
 
 /** The write's `person`, or null when nothing is chosen or typed. */
 export function personInput(v: PersonValue, options: Option[]): LoanPersonInput | null {
@@ -78,7 +84,12 @@ export function PersonPicker({
     typed && !value.key && !exact
       ? [
           ...options,
-          { id: 'new', label: t`+ New person: ${typed}`, input: { name: typed } } as Option,
+          {
+            id: 'new',
+            label: t`+ New person: ${typed}`,
+            input: { name: typed },
+            synthetic: true,
+          } as Option,
         ]
       : options;
   return (

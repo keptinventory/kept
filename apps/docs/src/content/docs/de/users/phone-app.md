@@ -23,11 +23,11 @@ Das Telefon speichert eine Kopie jedes Standorts, zu dem du gehörst, und aktual
 
 | Funktioniert offline | Braucht eine Verbindung |
 |---|---|
-| Standorte, Räume, Boxen und Dinge durchsuchen | Details eines Dings bearbeiten, Einstellungen, Verwaltung |
+| Standorte, Räume, Kisten und Gegenstände durchsuchen | Details eines Gegenstands bearbeiten, Einstellungen, Verwaltung |
 | Suche, beschriftet **Auf diesem Telefon** | Der Assistent und KI-Benennung |
 | Erfassen, verschieben, als gesehen markieren, nicht hier | Importe, Exporte und Berichte |
 | Messung protokollieren, Raum oder Platz hinzufügen | Service protokollieren (enthält Geldbeträge) |
-| Boxkontrolle, für eine Box, die einmal online geöffnet wurde | Alles mit Geldbeträgen oder geheimen Werten |
+| Kistencheck, für eine Kiste, die einmal online geöffnet wurde | Alles mit Geldbeträgen oder geheimen Werten |
 | Label scannen, leeres Label beanspruchen | |
 
 Die Kopie enthält niemals geheime Werte oder Kontaktangaben von Personen. Geldbeträge und Dokumente bleiben vom Telefon fern, es sei denn, du hältst einen Standort offline hinter der App-Sperre (unten). Beim Abmelden wird die Kopie dieser Person vom Telefon entfernt.
@@ -37,14 +37,14 @@ Die Kopie enthält niemals geheime Werte oder Kontaktangaben von Personen. Geldb
 Was du offline tust, landet in einer Warteschlange und wird gesendet, sobald das Telefon wieder online ist. Eine Zeile unter dem Kopfbereich erscheint nur, wenn etwas mitzuteilen ist:
 
 - **Offline, 12 warten auf Sync**, oder **Offline, zum Stand des letzten Syncs, 14:02**.
-- Neue Dinge zeigen **ID ausstehend**, bis der Server ihnen ihre Kurz-ID gibt; ihre Labels können gedruckt werden, sobald sie angekommen ist (Labels bietet **Ausstehende Labels drucken**).
+- Neue Gegenstände zeigen **ID ausstehend**, bis der Server ihnen ihre Kurz-ID gibt; ihre Labels können gedruckt werden, sobald sie angekommen ist (Etiketten bietet **Ausstehende Etiketten drucken**). Klebst du stattdessen ein vorgedrucktes Etikett auf einen Gegenstand, verschwindet er aus dieser Liste, sobald die Vergabe synchronisiert ist.
 - **Auf dem iPhone bewegt sich die Warteschlange nur, solange Kept geöffnet ist**: die Zeile zeigt **Öffnen, um Synchronisierung abzuschließen (12)**. Lass Kept einen Moment geöffnet auf dem Bildschirm, wenn du wieder online bist.
 - **Kept aktualisieren, um Synchronisierung abzuschließen** bedeutet, dass der Server neuer ist als die App: neu laden. Die Warteschlange bleibt erhalten.
 - **Dieser Browser kann Kepts Offline-Kopie nach wochenlanger Nichtbenutzung löschen**: das Telefon hat Kept keinen dauerhaften Speicher gegeben. Öffne Kept ab und zu, damit es synchronisiert.
 
-**Wenn eine Änderung nicht angewendet werden kann.** Wenn jemand anderes ein Ding gelöscht, verschoben oder entfernt hat, während du offline warst, wird deine Änderung daran verworfen und die Zeile sagt das, zum Beispiel "Eine Änderung konnte nicht angewendet werden: Der Bohrer wurde von Alfred gelöscht", mit **Wiederherstellen**, um es erneut zu versuchen. Andere Änderungen, die eine Entscheidung brauchen, landen im **Eingang** ("2 Änderungen brauchen einen Blick").
+**Wenn eine Änderung nicht angewendet werden kann.** Wenn jemand anderes einen Gegenstand gelöscht, verschoben oder entfernt hat, während du offline warst, wird deine Änderung daran verworfen und die Zeile sagt das, zum Beispiel "Eine Änderung konnte nicht angewendet werden: Der Bohrer wurde von Alfred gelöscht", mit **Wiederherstellen**, um es erneut zu versuchen. Andere Änderungen, die eine Entscheidung brauchen, landen im **Eingang** ("2 Änderungen brauchen einen Blick").
 
-**Wenn ihr beide dasselbe Ding online bearbeitet**, führt Kept die Felder zusammen, die nur einer von euch geändert hat, und fragt nach dem Rest: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**.
+**Wenn ihr beide denselben Gegenstand online bearbeitet**, führt Kept die Felder zusammen, die nur einer von euch geändert hat, und fragt nach dem Rest: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**.
 
 **Beim Abmelden mit ungesendeten Erfassungen** wirst du zuerst gewarnt: Das Abmelden löscht Erfassungen, die noch nicht synchronisiert sind. Wenn deine Sitzung abläuft, gibt das Telefon seine Kopie deines Inventars frei, behält aber deine ungesendeten Erfassungen gesperrt, bis du dich wieder anmeldest. Wenn sich jemand anderes an diesem Telefon anmeldet, sagt Kept, wie viele Erfassungen von einem anderen Konto warten, und löscht sie erst, wenn diese Person zustimmt.
 
@@ -53,7 +53,12 @@ Was du offline tust, landet in einer Warteschlange und wird gesendet, sobald das
 - **Erfassen** hält die Kamera für einen Schuss nach dem anderen offen. **Galerie** wählt mehrere Fotos auf einmal aus; jedes wird zu einem Entwurf. Wenn die Kamera blockiert ist, sagt Kept, wie du sie freigibst, und bei normalem HTTP fällt Erfassen auf die Dateiauswahl zurück.
 - iPhone-Fotos im HEIC-Format werden als Originale behalten; wenn eines nicht vorschaubar ist, steht **Vorschau nicht verfügbar** dabei und es wird niemals abgelehnt.
 - **An Kept teilen**: auf Android und in Chrome auf dem Desktop erscheint die installierte App im Teilen-Menü, sodass eine Quittung oder ein PDF aus einer anderen App in Erfassen landet. Das iPhone lässt Web-Apps nicht im Teilen-Menü erscheinen: speichere die Datei und benutze dann **Galerie** in Erfassen.
-- **Scannen** liest Kept-Labels und Produkt-Barcodes, auch offline, aus der Kopie auf dem Telefon, sowie Data Matrix-, Code 39-, Code 93-, ITF-, Codabar-, PDF417- und Aztec-Codes; eine Seriennummer oder Bestandsnummer öffnet ihr Ding, wenn du online bist. Die vollständige Liste: [Kurz-IDs und Labels](/de/users/everyday-use/#kurz-ids-und-etiketten).
+- **Schnellzugriffe**: halte auf Android das Symbol der installierten App gedrückt (oder klicke es auf
+  einem Computer mit der rechten Maustaste an) für **Scan** und **Scan session**, die den Scanner
+  sofort öffnen. Auf Android lässt sich ein Schnellzugriff als eigenes Symbol auf den Startbildschirm
+  ziehen. Abgemeldet meldest du dich zuerst an und landest dann im Scanner. Die Namen bleiben
+  englisch, egal welche Sprache du nutzt. Das iPhone bietet für Web-Apps keine Schnellzugriffe.
+- **Scannen** liest Kept-Labels und Produkt-Barcodes, auch offline, aus der Kopie auf dem Telefon, sowie Data Matrix-, Code 39-, Code 93-, ITF-, Codabar-, PDF417- und Aztec-Codes; eine Seriennummer oder Bestandsnummer öffnet ihren Gegenstand, wenn du online bist. Die vollständige Liste: [Kurz-IDs und Labels](/de/users/everyday-use/#kurz-ids-und-etiketten).
 - **Vorschlagen, wo ich bin**, ein Schalter im Ortsauswähler von Erfassen, vergleicht deine Position mit den Positionen deiner Standorte direkt auf dem Telefon und schlägt den vor, an dem du bist: höchstens 150 m von seiner Position, bei zweien den näheren. Deine Position wird nie gesendet oder gespeichert. Ein Eigentümer oder Admin legt die Position eines Standorts in **Standorteinstellungen → Allgemein → Position** fest ([Seine Position](/de/users/locations/#seine-position)); ein Standort ohne Position wird nie vorgeschlagen.
 - **Diktieren** füllt den Namen per Stimme, wo der Browser das unterstützt.
 

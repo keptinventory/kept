@@ -56,7 +56,9 @@ People, pets and the room itself (walls, floors, windows, doors, fixtures) are n
 no picture is ever cut of a person.
 
 **Done** closes the card. **Discard** drops the photos. When no photo could be read, **Retry**
-reads them again.
+reads them again. Before **Done**, **Keep as cover** on one photo keeps it on the room (or the
+box) as its cover, even where the full photos are deleted. Where the location deletes room photos,
+only owners and admins can keep one.
 
 ### On the map
 
@@ -69,7 +71,7 @@ placing things never interrupts someone arranging the map at the same time.
 
 Each photo is one AI read, and a capture of more than one photo adds one short text-only call
 that merges what the photos have in common. Before you send, the tray shows an upper bound, such
-as "About 3 photos, up to ~31,000 tokens, Groq": the photo, the instructions and the longest
+as "About 3 photos, up to ~38,000 tokens, Groq": the photo, the instructions and the longest
 answer Kept allows, for each photo; a shorter answer costs less. A model that thinks before it
 answers bills its thinking on top.
 
@@ -80,9 +82,10 @@ call shows in **AI usage** as **Room photo** or **Room photos merged**.
 ## Privacy
 
 - What the provider receives is the same as for any capture: a copy of each photo with location
-  and camera data removed, and the fixed instructions.
-- **The full room photos are deleted when you close the room card** (Done or Discard). Each
-  draft keeps only its own cut-out picture.
+  and camera data removed, the fixed instructions, your location's languages and the names of your
+  types.
+- **The full room photos are deleted when you close the room card** (Done or Discard), all but
+  one you keep as the cover. Each draft keeps only its own cut-out picture.
 - **While the room card is open, its photos are private to the people who review it**: owners,
   admins and members of the location. Viewers don't see them on the room's or the box's page, in
   search or on their phone, and neither does a read-only API token, a read-only MCP connection or

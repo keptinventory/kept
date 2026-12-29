@@ -110,8 +110,15 @@ export type TenantJobContext = {
   job?: JobMeta;
 };
 
-/** What a handler may know about the run itself. */
-export type JobMeta = { id: string; retryCount: number; retryLimit: number };
+/** What a handler may know about the run itself. `handBacks` and `spent` come from the job's
+ * data when earlier jobs of the same work handed it back as Kept stopped (jobs/hand-back.ts). */
+export type JobMeta = {
+  id: string;
+  retryCount: number;
+  retryLimit: number;
+  handBacks?: number;
+  spent?: number;
+};
 
 export type TenantJob = JobBase & {
   kind: 'tenant';
@@ -222,13 +229,13 @@ export async function runJob(
 /**
  * Creates each job's queue with its policy (and brings an existing queue's policy up to date),
  * schedules the system jobs that have a schedule, and starts a worker for each. Idempotent: every
- * worker process runs it at start.
+ * worker process runs it at start. Answers the queues it works, for stopTakingJobs().
  */
 export async function registerJobs(
   boss: PgBoss,
   jobs: readonly JobDefinition[],
   opts: RegisterOptions,
-): Promise<void> {
+): Promise<string[]> {
   const names = new Set<string>();
   for (const job of jobs) {
     if (names.has(job.name)) throw new Error(`job ${job.name} is registered twice`);
@@ -255,4 +262,14 @@ export async function registerJobs(
       }
     });
   }
+  return [...names];
+}
+
+/**
+ * The first step of a graceful stop (main.ts, #688): this process fetches no more jobs from these
+ * queues, so the work its jobs hand back goes to the next process, never back to this one. The
+ * jobs already running go on; pg-boss's `stop()` waits for them.
+ */
+export async function stopTakingJobs(boss: PgBoss, queues: readonly string[]): Promise<void> {
+  await Promise.allSettled(queues.map((name) => boss.offWork(name, { wait: false })));
 }

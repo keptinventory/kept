@@ -44,6 +44,10 @@ export const userProfiles = pgTable(
     units: units.col().notNull().default('metric'),
     theme: theme.col().notNull().default('system'),
     digits: digits.col().notNull().default('western'),
+    /** Where dates, numbers and money are written for (#500): a BCP 47 region subtag (`DE`), apart
+     * from the language. Null is the language's usual region (@kept/shared `usualRegion`). Mail,
+     * reminders and PDFs follow it; the app takes it from here too. */
+    region: text('region'),
     suggestLocation: boolean('suggest_location').notNull().default(false),
     /** Hide the Personal location from this person's own lists, a preference only (#392). It
      * takes effect through kept.hidden_location_ids(), which ignores it while Personal is the only
@@ -64,7 +68,12 @@ export const userProfiles = pgTable(
     }),
     ...mutable(),
   },
-  () => [units.check('user_profiles'), theme.check('user_profiles'), digits.check('user_profiles')],
+  () => [
+    units.check('user_profiles'),
+    theme.check('user_profiles'),
+    digits.check('user_profiles'),
+    check('user_profiles_region_chk', sql`region ~ '^([A-Z]{2}|[0-9]{3})$'`),
+  ],
 );
 
 /** One per user (D114). `billable` (owns a non-personal location) is derived, never stored.
@@ -102,6 +111,9 @@ export const locations = pgTable(
       .references(() => ownerAccounts.id, { onDelete: 'restrict' }),
     kind: locationKind.col().notNull(),
     name: text('name').notNull(),
+    /** #393: `lucide:<name>` / `tabler:<name>` / `kept:<name>`, from the icon set types use; NULL
+     * shows the kind's icon. */
+    icon: text('icon'),
     timezone: text('timezone').notNull(),
     currency: char('currency', { length: 3 })
       .notNull()
@@ -134,6 +146,10 @@ export const locations = pgTable(
     index('locations_owner_account_idx').on(t.ownerAccountId),
     check('locations_latitude_chk', sql`latitude BETWEEN -90 AND 90`),
     check('locations_longitude_chk', sql`longitude BETWEEN -180 AND 180`),
+    check(
+      'locations_icon_chk',
+      sql`icon IS NULL OR (icon ~ '^(lucide|tabler|kept):[a-z0-9-]+$' AND char_length(icon) <= 80)`,
+    ),
     check('locations_suggest_radius_chk', sql`suggest_radius_m > 0`),
     check('locations_long_unseen_chk', sql`long_unseen_months > 0`),
     check('locations_purge_needs_delete_chk', sql`purge_after IS NULL OR deleted_at IS NOT NULL`),

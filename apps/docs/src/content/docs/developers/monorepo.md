@@ -7,6 +7,14 @@ Kept is one pnpm workspace (`pnpm-workspace.yaml`: `apps/*` and `packages/*`). N
 are required (`engines` and `packageManager` in the root `package.json`). Dependencies are pinned
 to exact versions. TypeScript is shared through `tsconfig.base.json`.
 
+vite and rolldown are pinned once, in the workspace's catalog (`catalog:` in
+`pnpm-workspace.yaml`), and the root and `apps/web` take them from it (`"vite": "catalog:"`). The
+docs site's Astro brings a newer vite of its own: the root keeps the web app's vite so vitest
+resolves one copy, and `apps/web` declares rolldown so its build plugins use its vite's. When vite
+moves, set the catalog's rolldown to the version the new vite depends on.
+`scripts/check-one-vitest.mjs` fails `pnpm lint` otherwise, and when the lockfile holds more than
+one vitest.
+
 ## Packages
 
 | Package | Path | What it is |
@@ -159,9 +167,10 @@ and `pnpm --filter @kept/docs gen:config` (regenerates the
 | Biome (`biome.json`) | Lint and format |
 | `tsc` | Types, per package |
 | Vitest | Unit and integration tests; server tests clone a database per worker. See [testing](/developers/testing/) |
-| Lingui | `scripts/check-i18n.mjs`: every source message is in every catalogue; `check-i18n-extract.mjs`: a real `lingui extract` finds nothing new |
+| Lingui | `scripts/check-i18n.mjs`: every source message is in every catalogue; `check-i18n-extract.mjs`: a real `lingui extract` finds nothing new and writes the committed catalogues unchanged |
 | `scripts/check-logical-css.mjs` | No physical-side CSS in `apps/web/src`, so Arabic mirrors |
 | `scripts/check-no-local-paths.mjs` | No home directories, private addresses or tailnet names in tracked files |
+| `scripts/check-one-vitest.mjs` | One vitest in the lockfile, and the web app's rolldown is the one its vite depends on |
 | `scripts/check-licences.mjs` | Every dependency's licence is on the allowlist |
 | `scripts/check-attribution.sh` | No AI attribution in commits (also the commit-msg hook in `.githooks/`) |
 | `scripts/check-helm.sh` | The chart: lint, golden renders, kubeconform, image pins |

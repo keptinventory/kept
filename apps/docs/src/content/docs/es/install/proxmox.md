@@ -23,7 +23,7 @@ más cambia en el host.
 En la terminal del host Proxmox VE, como root:
 
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 - **Default:** solo pide la confirmación, con los ajustes de abajo.
@@ -41,8 +41,8 @@ la dirección. Si algo falla, dice qué y elimina el contenedor a medio hacer.
 Descarga el script y el `SHA256SUMS` de la versión, comprueba, lee y después ejecútalo:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh
-curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.7/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh
+curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.17/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS && bash kept.sh
 ```
 
@@ -91,7 +91,7 @@ Cada valor se puede predefinir, y `var_unattended=yes` lo ejecuta sin preguntas:
 
 ```sh
 var_unattended=yes var_ram=4096 var_ip=192.0.2.50/24 var_gateway=192.0.2.1 \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 ## Primer uso

@@ -1,5 +1,5 @@
 /**
- * "Add here" (D45): **Thing · Box / container · Room or spot**. "Room or spot" is the
+ * "Add here" (D45): **Thing, Box / container, Room or spot**. "Room or spot" is the
  * UI word for any place. Thing opens the full create sheet, with
  * where already set to here; Box and Room or spot open a short sheet with an explicit Save, and
  * a toast offers to open what was made.

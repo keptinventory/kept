@@ -67,7 +67,9 @@ import { kindOf } from './kinds.js';
 // GET    /api/v1/paperless-links/:id/preview      → the document, as a download (members and up)
 // POST   /api/v1/paperless-links/:id/copy         → 201 {link, attachment}
 //
-// - The token is write-only: never answered, logged or audited. kept_app never reads it; the
+// - The token is write-only: never answered, logged or audited. A PUT without one keeps the saved
+//   one only while the address stays the same (SEC-1c): a stored secret is never re-pointed at
+//   another receiver, so a new address needs the token again. kept_app never reads it; the
 //   server opens it through kept.paperless_config() (as kept_system) after the request has passed
 //   kept_app's own checks, so a link or a thing the caller can't see is a 404 before Paperless is
 //   ever asked.
@@ -512,7 +514,15 @@ export async function paperlessRoutes(app: KeptApp, deps: InventoryDeps): Promis
       });
       const baseUrl = paperlessRoot(req.body.url);
       let token = req.body.token !== undefined ? paperlessToken(req.body.token) : undefined;
-      if (!token && existing) token = (await connectionOf(locationId))?.config.token;
+      if (!token && existing) {
+        // SEC-1c: the saved token goes only to the address sealed with it. Checked before the
+        // sign-in below, which sends it.
+        const saved = (await connectionOf(locationId))?.config;
+        if (saved && saved.baseUrl !== baseUrl) {
+          throw invalid('token: the address changed, so send the API token again.');
+        }
+        token = saved?.token;
+      }
       if (!token) throw invalid('token: the API token from your Paperless profile.');
       const config: PaperlessConfig = { baseUrl, token };
       await limit('paperless-check', requireScope(req).userId, reply);

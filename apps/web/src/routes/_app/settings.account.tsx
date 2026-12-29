@@ -64,6 +64,7 @@ function AccountLayout() {
             label: <Trans>Templates</Trans>,
             link: tab('/settings/account/templates'),
           },
+          { key: 'labels', label: <Trans>Labels</Trans>, link: tab('/settings/account/labels') },
           {
             key: 'exchange-rates',
             label: <Trans>Exchange rates</Trans>,

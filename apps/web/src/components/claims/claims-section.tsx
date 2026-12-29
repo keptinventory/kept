@@ -123,7 +123,7 @@ function ClaimCard({ claim: c, onUpdate }: { claim: Claim; onUpdate?: () => void
       <div className="flex flex-wrap items-center gap-2">
         {/* Open or closed only: the pill and the stepper say where it is (UI step-4 review L5). */}
         <span className="eyebrow">
-          {closed ? <Trans>Claim · closed</Trans> : <Trans>Claim · open</Trans>}
+          {closed ? <Trans>Claim, closed</Trans> : <Trans>Claim, open</Trans>}
         </span>
         {c.status === 'in_repair' ? (
           <Pill tone="info" icon={<WrenchIcon />}>

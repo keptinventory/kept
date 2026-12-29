@@ -29,10 +29,11 @@ export type LabelStock = {
   readonly margin: { readonly top: number; readonly left: number };
   /**
    * `compact`: the QR and the code only, for labels too small for a name. `tape`: label-maker
-   * tape, the code large and the name, a QR only where `qr` says.
+   * tape, the code large and the name, a QR only where `qr` says. `code`: the short ID alone, on a
+   * label too small for a QR to scan (#389; label-templates.ts `contentForCell`).
    */
-  readonly content: 'full' | 'compact' | 'tape';
-  /** False on tape too narrow for a QR; every other stock prints one. */
+  readonly content: 'full' | 'compact' | 'tape' | 'code';
+  /** False on tape too narrow for a QR, and on a `code` label; every other stock prints one. */
   readonly qr?: boolean;
 };
 
@@ -123,7 +124,7 @@ export function isTape(stock: LabelStock): boolean {
 
 /** Whether a label on this stock carries a QR (narrow tape doesn't: the printed code is read). */
 export function hasQr(stock: LabelStock): boolean {
-  return stock.qr !== false;
+  return stock.qr !== false && stock.content !== 'code';
 }
 
 export type LabelCell = {

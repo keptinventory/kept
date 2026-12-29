@@ -6,7 +6,7 @@
  * - A run starts at a chapter and walks on through the chapters after it that the person has.
  *   A chapter's last step names the next ("Next: Graph & 3D map"): Continue goes straight into
  *   its first step, Stop here ends the run. The last chapter ends with Done.
- * - The popover counts both: "Chapter 3 of 12 · step 2 of 5". Back stays inside the chapter.
+ * - The popover counts both: "Chapter 3 of 12, step 2 of 5". Back stays inside the chapter.
  * - Each step names the route it opens and the `data-tour="<anchor>"` it points at, per layout
  *   where they differ. The first anchor on screen wins; a step whose anchor never shows (a
  *   module that is off, an empty page) is passed over, and drops out of the count.

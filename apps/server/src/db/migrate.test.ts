@@ -63,6 +63,7 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.fellow_member_ids()': APP_ONLY,
   'kept.field_for_key(uuid,text)': OWNER_ONLY,
   'kept.guard_attachment_file()': OWNER_ONLY,
+  'kept.guard_attachment_place_template()': OWNER_ONLY,
   // 1.x (0147, #194): a room photo never goes back under review.
   'kept.guard_attachment_review()': OWNER_ONLY,
   // 1.5 (0125): a finished condition report's photos stay as they are.
@@ -74,6 +75,7 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.guard_currency_enabled()': OWNER_ONLY,
   'kept.guard_meter()': OWNER_ONLY,
   'kept.guard_person_member()': OWNER_ONLY,
+  // 0179 (#583): a split part keeps its source's purchase line after a move.
   'kept.guard_purchase_line_link()': OWNER_ONLY,
   'kept.guard_purchase_vendor()': OWNER_ONLY,
   'kept.guard_secret_field()': OWNER_ONLY,
@@ -141,6 +143,7 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.supersede_secret()': OWNER_ONLY,
   'kept.thing_cache()': OWNER_ONLY,
   'kept.thing_purchase(uuid)': APP_ONLY,
+  'kept.place_template_pictures(uuid[])': APP_ONLY,
   'kept.thing_receipt_file(uuid,uuid)': APP_ONLY,
   'kept.thing_receipts(uuid)': APP_ONLY,
   'kept.thing_search_doc(things)': APP_ONLY,
@@ -202,6 +205,7 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.ai_provider_reachable(uuid)': OWNER_ONLY,
   'kept.ai_provider_resolved(uuid)': APP_ONLY,
   'kept.ai_provider_secret(uuid,text)': APP_ONLY,
+  'kept.ai_provider_wait(uuid)': APP_ONLY,
   'kept.ai_recost_unknown(text,text,timestamp with time zone)': APP_ONLY,
   'kept.ai_reserve(jsonb)': APP_AND_SYSTEM,
   'kept.ai_resume(uuid,jsonb)': APP_ONLY,
@@ -363,6 +367,12 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   // after kept_app's checks; and the trigger that drops a moved thing's links.
   'kept.paperless_config(uuid)': SYSTEM_ONLY,
   'kept.drop_moved_paperless_links()': OWNER_ONLY,
+  // 1.14.13 (0190): a location's label webhook with its sealed secret, for the server after
+  // kept_app's checks; and the print dialog's yes/no for members.
+  'kept.label_webhook_config(uuid)': SYSTEM_ONLY,
+  'kept.label_webhook_configured(uuid)': APP_ONLY,
+  // 1.14.13 (0190): the trigger that binds a webhook's target to its sealed secret.
+  'kept.label_webhooks_bind_target()': OWNER_ONLY,
   // Migration 0080: an archive import's target, the prune-imports doors, and the end of a
   // former admin's unfinished exports and imports.
   'kept.set_import_target(uuid,uuid)': APP_ONLY,

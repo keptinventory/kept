@@ -32,9 +32,9 @@ export type ChildOrder = (typeof CHILD_ORDERS)[number];
 
 /**
  * Two places with the same parent: the Unplaced area first (it is top level), then floors, by
- * `sort` then when they were made (the map
- * stacks them in this order, the first is the ground); every other place A to Z; the id last, so
- * the order never depends on how the rows arrived.
+ * `sort` then when they were made (the map stacks them in this order, the first is the ground;
+ * at the top of a location, Order of the floors sets it, #694); every other place A to Z; the id
+ * last, so the order never depends on how the rows arrived.
  *
  * `order` is the parent's: in Custom order its places go by `sort` first, and places at the same
  * position fall back to the rule above. A to Z leaves `sort` as it is, so switching back to
@@ -65,3 +65,22 @@ export const siblingOrder =
   (order: ChildOrder | undefined) =>
   (a: SiblingOrderFields, b: SiblingOrderFields): number =>
     comparePlaceSiblings(a, b, order ?? 'name');
+
+/**
+ * A floor at the top of a location (#694): a top-level place of the built-in `floor` kind, never
+ * the Unplaced area. These have an order you set (Order of the floors); the map stacks them in
+ * it, the first is the ground. The rest of the top level reads A to Z.
+ */
+export const isTopFloor = (p: {
+  kindKey: string;
+  parentId: string | null;
+  isUnplaced?: boolean | undefined;
+}): boolean => p.kindKey === 'floor' && p.parentId === null && !p.isUnplaced;
+
+/** `ids` with `id` taken out and put where `target` was: what a drag onto another row does. */
+export function moveTo(ids: readonly string[], id: string, target: string): string[] {
+  const at = ids.indexOf(target);
+  if (at < 0 || id === target || !ids.includes(id)) return [...ids];
+  const rest = ids.filter((x) => x !== id);
+  return [...rest.slice(0, at), id, ...rest.slice(at)];
+}

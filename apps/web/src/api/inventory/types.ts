@@ -19,11 +19,14 @@ import type {
   ActiveSourceType,
   ActivityKind,
   ChildOrder,
+  FitAnswer,
   LedgerTask,
   ListSurface,
   LoanDirection,
   SavedListQuery,
   DerivedState as SharedDerivedState,
+  Size,
+  Box as SizeBox,
   ValuationSource,
 } from '@kept/shared';
 import type { AiCallSummary } from '../capture/types';
@@ -298,9 +301,20 @@ export type Brand = {
   claimUrl: string | null;
   defaultWarrantyMonths: number | null;
   rowVersion: number;
-  /** Whether `GET /brands/:id/logo` has an image: sent by `GET /brands/:id` only (the server's
-   * registries/view.ts), so the brand page asks for no logo it would get a 404 for. */
+  /** Whether `GET /brands/:id/logo` has an image: sent on a list and by `GET /brands/:id` (the
+   * server's registries/view.ts, #556), so no screen asks for a logo it would get a 404 for. */
   hasLogo?: boolean;
+  /** The logo's version, for the image's address (`?v=`); null without one. Sent with
+   * `hasLogo`. */
+  logoVersion?: string | null;
+};
+/** A brand as a thing names it: with its logo's flag and version (#556) where the server sent
+ * them. */
+export type BrandRef = {
+  id: string;
+  name: string;
+  hasLogo?: boolean;
+  logoVersion?: string | null;
 };
 export type Vendor = {
   id: string;
@@ -502,6 +516,9 @@ export type PlaceNode = {
   name: string;
   kindKey: string;
   icon: IconRef | null;
+  /** Its kind's icon where the kind is the account's own; null (or missing, from the phone's copy)
+   * for a built-in, which the app draws itself. */
+  kindIcon?: IconRef | null;
   sort: number;
   isUnplaced: boolean;
   /** The primary short ID: the place's `/p/<short-id>` address (D208); null until one exists. */
@@ -514,6 +531,11 @@ export type PlaceNode = {
   boxCount: number;
   /** How the places inside it are ordered: A to Z (the default) or its own order. */
   childOrder: ChildOrder;
+  /** #435: its cover photo's thumbnail; null (or missing, from the phone's copy or a server
+   * before 1.14.9) shows its kind's icon. */
+  thumbUrl?: string | null;
+  /** #432: `thumbUrl` is the picture of the template it was made from; it has no cover yet. */
+  thumbFromTemplate?: true;
 };
 /** A box in the place tree: a leaf under its place, with how many things are directly in it. */
 export type BoxNode = {
@@ -536,6 +558,7 @@ export type PlaceFoldsChange = { fold: string[]; open: string[] };
  */
 export type PathStep = {
   id: string;
+  /** '' for a box with no name yet: show a step through `usePlaceName`. */
   name: string;
   kind: 'place' | 'container';
   isUnplaced: boolean;
@@ -561,6 +584,9 @@ export type PlaceView = {
   name: string;
   kindKey: string;
   icon: IconRef | null;
+  /** Its kind's icon where the kind is the account's own; null (or missing, from the phone's copy)
+   * for a built-in, which the app draws itself. */
+  kindIcon?: IconRef | null;
   isUnplaced: boolean;
   /** How the places inside it are ordered: A to Z (the default) or its own order. */
   childOrder: ChildOrder;
@@ -573,13 +599,39 @@ export type PlaceView = {
   secrets: SecretSummary[];
   counts: { places: number; things: number };
   attachments: AttachmentView[];
+  /** #435: which of its photos (in `attachments`) is its cover; null, or missing from a server
+   * before 1.14.9, when it has none. */
+  coverId?: string | null;
   /** Furniture made from a place template (#238): its grid and compartments; null (or missing,
    * from a server before 1.14.4) for any other place. */
   furniture?: FurnitureView | null;
+  /** #436: the place can be made into furniture with compartments ("Add compartments…"), and
+   * its first own code, which a compartment's `{parent}` reads; null when it can't be (the
+   * Unplaced area, a floor, a room, a rack, furniture, a compartment). Missing from a server
+   * that predates it: the same as null. */
+  addCompartments?: { parentCode: string | null } | null;
   /** A rack (#373): its units and the gear in it; null (or missing, from a server before
    * 1.14.7) for any other place. */
   rack?: RackView | null;
+  /** #484: its real size as given (furniture's outside, any place's inside); null or missing
+   * (a server before 1.14.9) when none. */
+  size?: Size | null;
+  /** #484: its inside, its own or, for a compartment, its furniture's; null when not known. */
+  inside?: PlaceInside | null;
+  /** #484: drawn on the map as a rack shape and not set up as a rack yet: the rack it stands
+   * for ("Set up as a rack"); null or missing otherwise. */
+  drawnAsRack?: { units: number; mount: 'floor' | 'wall' } | null;
+  /** #432: furniture made from one of the account's templates, with no photo of its own yet: the
+   * template's picture, shown marked as a placeholder (missing from a server before 1.14.9). */
+  templatePicture?: TemplatePlaceholder | null;
   rowVersion: number;
+};
+
+/** A place's inside (#484) and where it came from: its own, or its furniture's outside. */
+export type PlaceInside = {
+  box: SizeBox;
+  from: 'own' | 'furniture';
+  furniture: { id: string; name: string } | null;
 };
 
 /** Where a piece of gear is mounted in a rack (#373; packages/shared racks.ts): its lowest unit
@@ -599,8 +651,14 @@ export type RackView = {
     shortCode: string | null;
     units: number | null;
     at: RackAt | null;
+    /** #484: its outside, or null; missing from a server before 1.14.9. */
+    size?: SizeBox | null;
+    /** #484: whether it fits the rack's width and depth; null: nothing to compare. */
+    fit?: FitAnswer | null;
     rowVersion: number;
   }[];
+  /** #484: its inside as given, the width and depth gear is checked against; null: none. */
+  inside?: SizeBox | null;
 };
 
 /** The rack a thing is directly in (#373), and its position there. */
@@ -610,6 +668,8 @@ export type ThingRack = {
   units: number;
   numbering: 'bottom' | 'top';
   at: RackAt | null;
+  /** #484: whether it fits the rack's width and depth; null: nothing to compare. */
+  fit?: FitAnswer | null;
 };
 
 /** A furniture place's compartments, on its grid as it stands (#238; apps/server/src/templates/
@@ -622,6 +682,9 @@ export type FurnitureView = {
   compartmentName: string | null;
   codePattern: string | null;
   compartments: FurnitureCompartment[];
+  /** #436: its compartments in the trash on their own, by number (Keep the codes numbers new
+   * ones after them); missing from a server before it. */
+  trashed?: { id: string; n: number }[];
 };
 
 export type FurnitureCompartment = {
@@ -638,10 +701,25 @@ export type FurnitureCompartment = {
   /** Its first own code. */
   code: string | null;
   things: number;
+  /** #436: its places (missing from a server before it). */
+  places?: number;
 };
 
 /** POST /places/:id/turn: as you face it, its top went to the right or the left. */
 export type TurnBody = { direction: 'right' | 'left'; renumber: boolean };
+
+/** POST /places/:id/change-layout (#436): each row and column after, as it stands, is the one it
+ * was (1-based) or null for a new one; `from` is the grid as the page showed it. */
+export type ChangeLayoutBody = {
+  from: { columns: number; rows: number };
+  kind: PlaceTemplateLayout['kind'];
+  rows: (number | null)[];
+  cols: (number | null)[];
+  renumber: boolean;
+  compartmentName?: string;
+  compartmentKind?: string;
+  contentsTo?: string;
+};
 
 export type CreatePlaceBody = {
   id?: string;
@@ -665,6 +743,16 @@ export type UpdatePlaceBody = {
   /** Null ⇒ the top level of the location (T25 decision 2). */
   parentId?: string | null;
   custom?: Record<string, unknown | null>;
+  /** #484: its real size; null clears it. */
+  size?: Size | null;
+  /** #484: a rack's units, numbering, width or mount changed, or a place set up as a rack. Fewer
+   * units are refused while gear sits above the new top (409, `rack.reason: 'gear_above'`). */
+  rack?: {
+    units?: number;
+    numbering?: 'bottom' | 'top';
+    width?: 19 | 10;
+    mount?: 'floor' | 'wall';
+  };
 };
 
 /** GET /api/v1/places/:id/contents: places first, then things. */
@@ -687,7 +775,12 @@ export type ContentsChoiceDetails = {
 };
 
 /** POST /api/v1/places/:id/restore and /things/:id/restore. `hint` when a child went to Unplaced. */
-export type RestoreResult = { restored: string[]; hint?: string };
+export type RestoreResult = {
+  restored: string[];
+  hint?: string;
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 /** POST /api/v1/places/:id/convert-to-container → the same id as a thing. */
 export type ConvertToContainerBody = { typeId?: string };
@@ -702,8 +795,14 @@ export type ConvertChildResult =
   | { placeId: string; status: 'refused'; reason: 'has_places' | 'not_here' };
 export type ConvertChildrenResult = { results: ConvertChildResult[] };
 
-/** POST /api/v1/places/:id/reorder: one of its places a step up or down (Custom order only). */
-export type ReorderBody = { placeId: string; direction: 'up' | 'down' };
+/**
+ * POST /api/v1/places/:id/reorder: one of its places a step up or down, or dragged onto another
+ * one's position (`to`), Custom order only. POST /api/v1/locations/:id/floors/reorder takes the
+ * same for the floors at the top of a location (#694).
+ */
+export type ReorderBody =
+  | { placeId: string; direction: 'up' | 'down' }
+  | { placeId: string; to: string };
 export type ReorderResult = { order: string[] };
 
 /** POST /api/v1/places/:id/label (`labels` module; printing is step 3). */
@@ -781,7 +880,7 @@ export type ThingPurchase = {
 
 /** GET /api/v1/things/:id. */
 export type ThingView = ThingRow & {
-  brand: { id: string; name: string } | null;
+  brand: BrandRef | null;
   model: string | null;
   serial: string | null;
   barcode: string | null;
@@ -813,6 +912,12 @@ export type ThingView = ThingRow & {
   custom: Record<string, unknown>;
   /** Values of fields the type no longer has (D92: re-type archives, never deletes). */
   archivedCustom: Record<string, unknown>;
+  /**
+   * #709: each archived value's name, by key: an account field's `label`, or a built-in's
+   * `labelKey` to translate; both null when the server can't vouch for one name (show the key).
+   * Absent from a server older than 1.14.15.
+   */
+  archivedLabels?: Record<string, { label: string | null; labelKey: string | null }>;
   secrets: SecretSummary[];
   placeId: string | null;
   containerId: string | null;
@@ -837,7 +942,7 @@ export type ThingView = ThingRow & {
    */
   repairAt?: { vendorName: string | null } | null;
   /**
-   * Step 4, T10 (D57): the open loan, which the web formats as "with Murdock since 3 Oct · due
+   * Step 4, T10 (D57): the open loan, which the web formats as "with Murdock since 3 Oct, due
    * 17 Oct". Shape proposed by T20 (the plan names `loanLine` only); a person's name is not a
    * contact detail, so nothing else about them is here.
    */
@@ -847,6 +952,9 @@ export type ThingView = ThingRow & {
   rackUnits?: number | null;
   /** #373: the rack it is directly in, with its position there (null: not in a rack). */
   rack?: ThingRack | null;
+  /** #484: its real size as given (outside, and inside when it holds things); null or missing
+   * (a server before 1.14.9) when none. */
+  size?: Size | null;
   rowVersion: number;
   createdAt: string;
   updatedAt: string;
@@ -929,6 +1037,8 @@ export type CreateThingBody = {
   expiryLeadDays?: number;
   acquiredFrom?: string;
   custom?: Record<string, unknown>;
+  /** #484: its real size. */
+  size?: Size;
   /** Makes a one-line purchase; a price comes with its currency, or neither is sent. */
   purchase?: { purchasedOn: string; vendorId?: string; currency?: string; price?: string };
   /** Quick add: the template's payload is the base, and the fields sent here win. */
@@ -962,6 +1072,8 @@ export type UpdateThingBody = {
   /** #373: gear in a rack. */
   rackUnits?: number | null;
   rackAt?: RackAt | null;
+  /** #484: its real size; null clears it. */
+  size?: Size | null;
 };
 
 /**
@@ -1254,6 +1366,8 @@ export type AttachmentView = {
   subject: AttachmentSubject;
   /** What people named it (#183): "Insurance 2026". Null or absent: it shows as its role. */
   name?: string | null;
+  /** #435: a room photo still under review (a place's page marks it): never the cover. */
+  inReview?: true;
   /** #348: a purchase's receipt whose file is also the thing's own (Paperwork, a warranty). */
   alsoInPaperwork?: true;
   createdBy: ActorRef;
@@ -1340,7 +1454,16 @@ export type PlaceResult = {
   name: string;
   kindKey: string;
   icon: IconRef | null;
+  /** Its kind's icon where the kind is the account's own; null (or missing, from the phone's copy)
+   * for a built-in, which the app draws itself. */
+  kindIcon?: IconRef | null;
   path: PathStep[];
+  /** #484: found by a unit's address (`RACK1-U12`): the rack opens at this unit. */
+  unit?: number;
+  /** #435: its cover photo's thumbnail, or null. */
+  thumbUrl?: string | null;
+  /** #432: `thumbUrl` is its template's picture (it has no cover yet). */
+  thumbFromTemplate?: true;
 };
 export type PersonResult = { id: string; displayName: string; ownerAccountId: string };
 export type VendorResult = { id: string; name: string; kind: VendorKind; ownerAccountId: string };
@@ -1559,7 +1682,12 @@ export type ActorsResponse = { items: { id: string; displayName: string }[] };
  * (api/capture/types.ts UndoRefusedDetails): `changed_since` (with `field`, `conflicts` and
  * `changedBy`), `already_undone`, `expired` or `not_undoable`.
  */
-export type UndoResult = { undoOf: string; eventId: string };
+export type UndoResult = {
+  undoOf: string;
+  eventId: string;
+  /** An undone place trash: codes something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 // ----- home and hints --------------------------------------------------------------------------
 
@@ -1692,7 +1820,7 @@ export type InventoryReportBody = {
     includeTrashed?: boolean;
   };
   include?: { photos?: boolean; qr?: boolean; money?: boolean };
-  locale?: 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'uk' | 'vi';
+  locale?: 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
   digits?: 'western' | 'eastern';
   /** 1.3 (D228): also mail the PDF to me when it's done. */
   email?: boolean;
@@ -1751,17 +1879,53 @@ export type PlaceTemplateLayout =
   | { kind: 'levels'; count: number }
   | { kind: 'drawers'; count: number };
 
+/** A rack in your own templates (#484): its units, width (inches), numbering and mount. */
+export type RackTemplateLayout = {
+  kind: 'rack';
+  units: number;
+  width: 19 | 10;
+  numbering: 'bottom' | 'top';
+  mount: 'floor' | 'wall';
+};
+
+/** What a place template describes: furniture with compartments, or a rack (#484). */
+export type TemplateLayout = PlaceTemplateLayout | RackTemplateLayout;
+
+/** A template's outside in whole centimetres (#432): any of the three. */
+export type OuterSize = { widthCm?: number; depthCm?: number; heightCm?: number };
+
+/** A template's picture (#432): a photo in one of the locations it is shared with. */
+export type TemplatePicture = {
+  fileId: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+  /** Where its file is kept (the account view only): a copy shared elsewhere can't keep it. */
+  locationId?: string;
+};
+
+/** The template's picture on furniture made from it, until the furniture has its own (#432). */
+export type TemplatePlaceholder = {
+  templateId: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
 /** An account's place template, as GET /place-templates?locationId lists it. */
 export type PlaceTemplate = {
   id: string;
   name: string;
-  layout: PlaceTemplateLayout;
+  layout: TemplateLayout;
   kindKey: string;
-  compartmentKindKey: string;
-  /** e.g. "Cube {n}". */
-  compartmentName: string;
+  /** Null for a rack (#484): it has no compartments. */
+  compartmentKindKey: string | null;
+  /** e.g. "Cube {n}" or "{parent}-F{row:02}{col:02}" (#432); null for a rack. */
+  compartmentName: string | null;
   /** e.g. "{parent}-F{col:02}{row:02}". */
   codePattern: string | null;
+  /** #432 (missing from a server before 1.14.9): the shop's page, the outside, the picture. */
+  productUrl?: string | null;
+  outerSize?: OuterSize | null;
+  picture?: TemplatePicture | null;
 };
 
 /** The admin view (GET /accounts/:accountId/place-templates). */
@@ -1772,12 +1936,17 @@ export type AccountPlaceTemplate = PlaceTemplate & {
 
 export type PlaceTemplateBody = {
   name: string;
-  layout: PlaceTemplateLayout;
+  layout: TemplateLayout;
   kindKey: string;
-  compartmentKindKey: string;
-  compartmentName: string;
+  /** Furniture's; a rack (#484) sends neither. */
+  compartmentKindKey?: string;
+  compartmentName?: string;
   codePattern?: string | null;
   locationIds: string[];
+  /** #432: null clears it; a picture is a photo uploaded to one of locationIds. */
+  productUrl?: string | null;
+  outerSize?: OuterSize | null;
+  pictureFileId?: string | null;
 };
 
 /** POST /locations/:locationId/places/from-template. */
@@ -1795,6 +1964,13 @@ export type FromTemplateBody = {
   units?: number;
   numbering?: 'bottom' | 'top';
 };
+
+/** POST /places/:id/add-compartments: from-template's, without what is the place's own (id,
+ * parent, name, code) and what only racks take (units, numbering). */
+export type AddCompartmentsBody = Omit<
+  FromTemplateBody,
+  'id' | 'parentId' | 'name' | 'code' | 'units' | 'numbering'
+>;
 
 export type FromTemplateResult = {
   place: PlaceView;

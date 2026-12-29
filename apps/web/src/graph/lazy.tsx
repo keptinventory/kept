@@ -19,6 +19,8 @@ const Lazy = lazy(() => import('./graph-view').catch(() => ({ default: Unavailab
 export function LocationGraphLazy(props: {
   locationId: string;
   name: string;
+  /** The location's own icon (#393). */
+  icon?: string | null | undefined;
   address: string;
   focusId?: string;
 }) {

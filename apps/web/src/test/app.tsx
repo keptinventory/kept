@@ -4,7 +4,12 @@
  * links are exercised too. `fetch` is stubbed; nothing leaves the test.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
+import {
+  createMemoryHistory,
+  createRouter,
+  type RouterHistory,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, vi } from 'vitest';
@@ -20,6 +25,7 @@ import {
   setDateFormat,
   setDigits,
   setRegion,
+  showAccountRegion,
   showLocale,
 } from '@/lib/prefs';
 import { routeTree } from '@/routeTree.gen';
@@ -31,11 +37,17 @@ export async function renderApp(
     locale = 'en',
     digits = 'eastern',
     setup,
+    cache,
+    history,
   }: {
     state?: MockState;
     locale?: Locale;
     digits?: Digits;
     setup?: (mock: MockApi) => void;
+    /** Answers already in before the first draw, as when they beat the app lock's own read. */
+    cache?: (queryClient: QueryClient) => Promise<void>;
+    /** The browser's own history (already at `path`), for what Back does with an open sheet. */
+    history?: RouterHistory;
   } = {},
 ) {
   const mock = createMockApi(state);
@@ -46,16 +58,18 @@ export async function renderApp(
   showLocale(locale);
   setDigits(digits);
   // Device choices a test may change (#362): back to the defaults for the next one.
-  setRegion('us');
+  setRegion(null);
+  showAccountRegion(undefined);
   setDateFormat('auto');
   document.documentElement.lang = locale;
   document.documentElement.dir = directionOf(locale);
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY } },
   });
+  await cache?.(queryClient);
   const router = createRouter({
     routeTree,
-    history: createMemoryHistory({ initialEntries: [path] }),
+    history: history ?? createMemoryHistory({ initialEntries: [path] }),
     context: { queryClient },
   });
   const user = userEvent.setup();

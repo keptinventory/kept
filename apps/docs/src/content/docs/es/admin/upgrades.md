@@ -17,6 +17,14 @@ docker compose up -d
 Su propia compilación desde un checkout en su lugar: `git pull`, `docker build -t kept:local .`, luego
 `docker compose up -d` con `KEPT_IMAGE=kept:local`.
 
+Una respuesta del asistente, una foto que se está leyendo o un lote de alias que espera a la IA cuando
+Kept se detiene se devuelve, no se pierde: la nueva versión lo retoma en cuanto arranca, y la respuesta
+continúa desde su último paso. Solo una caída (el contenedor eliminado, el host sin corriente) deja ese
+trabajo pendiente hasta que su tarea caduca, hasta unos 15 minutos para una respuesta. El servicio
+`kept` de `compose.yaml` da a Kept 40 segundos para detenerse (`stop_grace_period`), no los 10
+habituales de Docker: otro trabajo, como una copia de seguridad, puede tardar hasta 30 segundos en
+terminar. Si mantiene su propio archivo compose, añada la misma línea.
+
 Una versión puede cambiar `compose.yaml` también; sus notas lo indican. Descargue el archivo de la versión sobre el suyo
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, o
 `compose.full.yaml` si ejecuta esa variante); `.env` permanece igual.
@@ -27,6 +35,16 @@ Una versión puede cambiar `compose.yaml` también; sus notas lo indican. Descar
 cambia `KEPT_IMAGE` mantiene el archivo de 1.14.4, que no pasa `KEPT_HTTP_SIGN_IN_DAYS` ni
 `KEPT_EXTRA_ADDRESSES` y establece `KEPT_TRUSTED_PROXIES` por sí mismo. Esas líneas en `.env` no hacen nada hasta
 que descargue el `compose.yaml` de 1.14.5 (o `compose.full.yaml`) y ejecute `docker compose up -d`.
+
+### Copias de seguridad configuradas desde Administrador → Copias de seguridad (1.14.9)
+
+Desde 1.14.9, `compose.yaml` da al servicio `kept` el inicio de sesión del propietario de la base de datos, que
+la copia de seguridad nocturna necesita, así que un destino de bucket o SFTP se configura en
+Administrador → Copias de seguridad sin nada más que cambiar. Descargue el `compose.yaml` de 1.14.9 (o
+`compose.full.yaml`) para obtenerlo ([arriba](#configuraciones-que-necesitan-el-nuevo-composeyaml)); hasta
+entonces Administrador → Copias de seguridad dice "Las copias de seguridad aún no pueden ejecutarse". Un
+`compose.override.yaml` que añadía el inicio de sesión del propietario para las copias de seguridad se puede
+quitar (no hace daño si se queda); sus montajes de directorio se quedan.
 
 ### Caddy y Ollama se movieron a compose.full.yaml
 
@@ -67,8 +85,8 @@ Desde la versión 1.13.0, `compose.yaml` no necesita una copia del repositorio n
 está: sus cinco líneas `KEPT_DB_*_PASSWORD` en `.env` se usan tal cual
 ([una instalación anterior a 1.13.0](/es/install/compose/#una-instalación-anterior-a-la-1130)). Dos cosas que
 debe saber: un `KEPT_IMAGE` vacío ya no compila el checkout (ejecuta el `compose.yaml` que indica la versión),
-y el `compose.override.yaml` de la copia de seguridad nocturna lee la contraseña del propietario desde el
-volumen `kept-owner` cuando `.env` ya no la contiene ([copias de seguridad](/es/admin/backups/#activarlo)).
+y la contraseña del propietario se lee desde el volumen `kept-owner` cuando `.env` ya no la contiene
+([el inicio de sesión del propietario](/es/admin/backups/#activarlo)).
 
 El servicio `migrate` de un solo disparo ejecuta primero `kept migrate`: las migraciones se aplican **una sola vez, bajo
 un bloqueo de base de datos**, antes de que la nueva versión atienda una solicitud. Las migraciones de Kept solo agregan
@@ -91,13 +109,14 @@ funciona como antes ([Verificar una versión](/es/admin/verify-release/)).
 
 ### Saber si hay una nueva versión
 
-Kept puede buscar nuevas versiones, y está **desactivado por defecto**. Activado, consulta a GitHub una vez al día
-por la última versión del repositorio del cual se construyó su imagen, enviando solo la solicitud (sin versión,
+Kept puede buscar nuevas versiones, y está **desactivado por defecto**. Activado, consulta a GitHub una vez al día,
+y una vez después de cada actualización, por la última versión del repositorio del cual se construyó su imagen, enviando solo la solicitud (sin versión,
 sin identificador de instancia). Nada se descarga o instala. `KEPT_UPDATE_CHECK=true`
 lo activa y lo bloquea; `false` lo desactiva y lo bloquea.
 
-El interruptor está en Admin → Registro, bajo "Nuevas versiones". Admin → Estado dice "Kept X está disponible"
-cuando existe una versión más reciente, y su **Comprobar ahora** pregunta de inmediato.
+El interruptor está en Administrador → Configuración, bajo "Nuevas versiones". Administrador → Estado dice "Kept X está disponible"
+cuando existe una versión más reciente, y su **Comprobar ahora** pregunta de inmediato. Tras una actualización el aviso desaparece de
+inmediato, y Kept vuelve a preguntar en menos de una hora.
 
 ## La instantánea antes de cada actualización
 
@@ -106,7 +125,7 @@ un objetivo de copia de seguridad, primero toma una instantánea solo de la base
 `pre_upgrade`. **Si la instantánea falla, no se migra nada** y el comando se detiene con la razón. Se conservan
 las últimas 3 instantáneas previas a la actualización.
 
-- Sin objetivo de copia de seguridad: Kept migra de todas formas, lo registra claramente, y Admin → Estado indica que fue
+- Sin objetivo de copia de seguridad: Kept migra de todas formas, lo registra claramente, y Administrador → Estado indica que fue
   "actualizado sin copia de seguridad" hasta la próxima copia de seguridad correcta.
 - `KEPT_UPGRADE_SNAPSHOT=off` (o `kept migrate --skip-snapshot`) lo omite intencionalmente.
 - La [aplicación de Home Assistant](/es/install/home-assistant/) nunca toma una: la copia de seguridad de Home Assistant
@@ -124,7 +143,7 @@ Para revertir, vuelva a ejecutar la imagen de la versión anterior: `KEPT_IMAGE`
 
 Kept registra las migraciones de cada versión en la base de datos y verifica al iniciar:
 
-- la base de datos está **un lanzamiento por delante** de la imagen: Kept inicia, y Admin → Estado indica que se
+- la base de datos está **un lanzamiento por delante** de la imagen: Kept inicia, y Administrador → Estado indica que se
   retrocedió desde X;
 - **más de un lanzamiento** por delante, o por delante por migraciones que ningún lanzamiento registrado realizó: Kept se niega a
   iniciar (`downgrade_refused`) y menciona ambas versiones. Ese es el momento de
@@ -135,6 +154,12 @@ Desde la versión 1.14.4 hasta la 1.14.3: el mapa de 1.14.3 tiene un mínimo de 
 de lado mantiene su tamaño hasta que alguien toca **Listo** en **Organizar**, lo que lo guarda a 1 m (o lo rechaza, si
 eso provoca que se solape con la siguiente habitación). Para mantener esos tamaños, no organice el mapa hasta que
 vuelva a la versión 1.14.4.
+
+Desde la versión 1.14.15 hasta la 1.14.14: la 1.14.14 conoce seis tipos de canal, sin Discord ni
+Slack. Su **Configuración → Yo → Notificaciones** no puede mostrar un canal de Discord o Slack, así
+que la página no carga para quien tenga uno, y esos canales no envían nada. Antes de volver atrás,
+pide a cada persona que quite allí sus canales de Discord y Slack; podrá añadirlos de nuevo en la
+1.14.15.
 
 ## Actualizaciones mayores de Postgres
 

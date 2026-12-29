@@ -9,7 +9,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CAPTURE_IDS } from '@/api/capture/mock/state';
 import { capturePaths } from '@/api/capture/paths';
-import { INBOX_NAMING_POLL_MS } from '@/api/capture/queries';
+import { NAMING_POLL_MS } from '@/api/capture/queries';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { resetKeyboardSeen } from '@/lib/key-hints';
@@ -191,6 +191,75 @@ describe('the inbox', () => {
     expect(within(receipt).queryByText('Choose the currency.')).toBeNull();
   });
 
+  it('discards a receipt, with D or its button, after asking', async () => {
+    const { user, mock } = await renderApp('/inbox?f.kind=receipt');
+    const receipt = await card('Ace Hardware receipt');
+    await user.keyboard('d');
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    await user.click(within(asked).getByRole('button', { name: 'Cancel' }));
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const again = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    await user.click(within(again).getByRole('button', { name: 'Discard' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxDiscard(I.aceReceipt))).toBeDefined(),
+    );
+  });
+
+  it('discarding the receipt of a draft purchase says its photos go too', async () => {
+    const { user } = await renderApp('/inbox?f.kind=receipt');
+    const receipt = await card('Ace Hardware receipt');
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    expect(
+      within(asked).getByText(
+        "Its photos and what was read from them go too. This can't be undone.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(asked).queryByText(
+        "The purchase stays as it is, with its photos. This can't be undone.",
+      ),
+    ).toBeNull();
+  });
+
+  // #728: the server keeps a confirmed purchase, so the dialog says the photos stay.
+  it('discarding the receipt of a confirmed purchase says the purchase stays, with its photos', async () => {
+    const state = ownerScenario();
+    const ace = state.capture.inbox.find((i) => i.id === I.aceReceipt)?.receipt;
+    if (!ace) throw new Error('no Ace Hardware receipt in the fixtures');
+    ace.reviewState = 'confirmed';
+    const { user, mock } = await renderApp('/inbox?f.kind=receipt', { state });
+    const receipt = await card('Ace Hardware receipt');
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    expect(
+      within(asked).getByText(
+        "The purchase stays as it is, with its photos. This can't be undone.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(asked).queryByText(/Its photos and what was read from them go too/)).toBeNull();
+    await user.click(within(asked).getByRole('button', { name: 'Discard' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxDiscard(I.aceReceipt))).toBeDefined(),
+    );
+  });
+
+  it('restoring a trashed place for a dropped change says which codes stayed elsewhere (#436)', async () => {
+    const { user, mock } = await renderApp('/inbox?f.kind=sync_drop&f.mine=all');
+    mock.on('POST', capturePaths.inboxRestore(':id'), () => ({
+      outcome: 'applied',
+      codesNotTakenBack: ['HC-1'],
+    }));
+    const drop = await card("A change couldn't apply");
+    await user.click(within(drop).getByRole('button', { name: 'Restore Hallway closet' }));
+    expect(await screen.findByText('Restored, and the change applied')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'The code \u2068HC-1\u2069 is on something else now, so it stays there.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('a receipt shown before its read fills the shop and the date when the read arrives', async () => {
     // The inbox polls while a photo is read, so the review can appear before the extraction has
     // filled the purchase (CI, 2026-10-09: Shop and Date stayed empty and Accept stayed off).
@@ -226,6 +295,27 @@ describe('the inbox', () => {
     await queryClient.invalidateQueries();
     await card(`${vendorSeen} receipt`);
     expect(shop).toHaveValue('Corner shop');
+  });
+
+  it('a recognised shop can be cleared, and Accept then asks for one', async () => {
+    const state = ownerScenario();
+    const ace = state.capture.inbox.find((i) => i.id === I.aceReceipt)?.receipt;
+    if (!ace) throw new Error('no Ace Hardware receipt in the fixtures');
+    ace.vendorSeen = 'Amazon.eg';
+    const { user } = await renderApp('/inbox?f.kind=receipt', { state });
+    const receipt = await card('Amazon.eg receipt');
+    const shop = await within(receipt).findByRole('combobox', { name: 'Shop' });
+    await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
+    expect(within(receipt).queryByText('Choose the shop.')).toBeNull();
+    await user.clear(shop);
+    await user.tab();
+    expect(shop).toHaveValue('');
+    expect(within(receipt).getByText('Choose the shop.')).toBeInTheDocument();
+    // A name that is no shop of theirs is not taken for the one read before.
+    await user.type(shop, 'Corner shop');
+    await user.tab();
+    expect(shop).toHaveValue('Corner shop');
+    expect(within(receipt).getByText('Choose the shop.')).toBeInTheDocument();
   });
 
   it('accepts the names of a selection, and one Undo reverts them all', async () => {
@@ -327,7 +417,7 @@ describe('the inbox', () => {
       mock.calls.filter((c) => c.method === 'GET' && c.path === capturePaths.inbox).length;
     const first = gets();
     await waitFor(() => expect(gets()).toBeGreaterThan(first), {
-      timeout: INBOX_NAMING_POLL_MS + 2000,
+      timeout: NAMING_POLL_MS + 2000,
     });
   });
 
@@ -450,11 +540,31 @@ describe('the inbox', () => {
     await renderApp('/inbox?f.kind=draft', { state });
     const list = await inboxList();
     await waitFor(() =>
-      expect(list.textContent).toMatch(/Waiting for an AI provider, Connect one in Settings → AI/),
+      expect(list.textContent).toMatch(/Waiting for an AI provider\. Connect one in Settings → AI/),
     );
     expect(
       within(list).getByRole('link', { name: 'Connect one in Settings → AI' }),
     ).toHaveAttribute('href', '/settings/ai');
+  });
+
+  it('a draft whose photo AI found nothing in says so, as the thing page does', async () => {
+    const found = (locale?: 'ar') => {
+      const state = ownerScenario();
+      const naming = state.capture.inbox.find((i) => i.id === I.naming);
+      if (!naming?.extraction) throw new Error('no naming draft');
+      naming.extraction = { ...naming.extraction, status: 'succeeded', found: 0 };
+      return renderApp('/inbox?f.kind=draft', { state, ...(locale ? { locale } : {}) });
+    };
+    const { unmount } = await found();
+    const list = await inboxList();
+    await waitFor(() => expect(list.textContent).toMatch(/AI found nothing in this photo/));
+    // Only that one draft: the others named their thing, or are still naming.
+    expect(within(list).getAllByText('AI found nothing in this photo')).toHaveLength(1);
+    unmount();
+    await found('ar');
+    expect(
+      await screen.findByText('لم يجد الذكاء الاصطناعي شيئًا في هذه الصورة', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
   });
 
   it('offline: read-only with the reason, and drafts on this phone waiting to sync', async () => {

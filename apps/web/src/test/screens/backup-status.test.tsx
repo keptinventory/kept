@@ -178,11 +178,12 @@ describe('Admin → Status: backups and operations', () => {
     ops(state).updates = { ...ops(state).updates, enabled: false, latest: null };
     await renderApp('/admin/status', { state });
     expect(await screen.findByText(/Kept doesn't ask for new versions/)).toBeInTheDocument();
-    expect(
-      screen
-        .getAllByRole('link', { name: 'Settings' })
-        .some((a) => a.getAttribute('href') === '/admin/settings'),
-    ).toBe(true);
+    // The tile's own link, not the tab of the same name.
+    const tabs = screen.getByRole('navigation', { name: 'Instance admin' });
+    const links = screen
+      .getAllByRole('link', { name: 'Settings' })
+      .filter((a) => !tabs.contains(a) && a.getAttribute('href') === '/admin/settings');
+    expect(links).toHaveLength(1);
   });
 
   it('shows what it has when the database didn’t answer (no operations fields)', async () => {

@@ -10,17 +10,26 @@ import {
   initialLocale,
   isLocale,
   LOCALES,
+  langTag,
+  legacyRegionToSend,
   localeOfTag,
+  numberLocale,
+  PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_DEFAULT,
   PLACE_TREE_KEY,
   PLACE_TREE_MAX,
   PLACE_TREE_MIN,
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
+  REGION_KEY,
+  setLocale,
+  setPlaceTreeBeside,
   setPlaceTreeCollapsed,
   setPlaceTreeWidth,
+  setRegion,
   setThemePref,
   setWidthPref,
+  storedPlaceTreeBeside,
   storedPlaceTreeCollapsed,
   storedPlaceTreeWidth,
   storedWidthPref,
@@ -36,20 +45,34 @@ afterEach(() => {
   setThemePref('system');
   setPlaceTreeWidth(PLACE_TREE_DEFAULT);
   setPlaceTreeCollapsed(false);
+  setPlaceTreeBeside('wide');
 });
 
 describe('languages', () => {
   it('has the languages, and knows a tag by its language', () => {
-    expect(LOCALES).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi']);
+    expect(LOCALES).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']);
     expect(isLocale('it')).toBe(true);
     expect(isLocale('vi')).toBe(true);
     expect(isLocale('uk')).toBe(true);
     expect(isLocale('es')).toBe(true);
+    expect(isLocale('zh')).toBe(true);
+    expect(isLocale('pl')).toBe(true);
     expect(isLocale('pt')).toBe(false);
     expect(localeOfTag('ar-EG')).toBe('ar');
     expect(localeOfTag('fr_CA')).toBe('fr');
     expect(localeOfTag('DE-at')).toBe('de');
     expect(localeOfTag('es-ES')).toBe('es');
+    expect(localeOfTag('pl-PL')).toBe('pl'); // logical-css-ignore: a locale tag, not a padding class
+    expect(localeOfTag('zh-CN')).toBe('zh');
+    expect(localeOfTag('zh-Hans-CN')).toBe('zh');
+    expect(localeOfTag('zh')).toBe('zh');
+    expect(localeOfTag('zh_SG')).toBe('zh');
+    expect(localeOfTag('zh-Hans-HK')).toBe('zh');
+    // Traditional Chinese has no catalogue: English, not Simplified.
+    expect(localeOfTag('zh-TW')).toBeNull();
+    expect(localeOfTag('zh-HK')).toBeNull();
+    expect(localeOfTag('zh-MO')).toBeNull();
+    expect(localeOfTag('zh-Hant-TW')).toBeNull();
     expect(localeOfTag('pt-BR')).toBeNull();
   });
 
@@ -67,6 +90,7 @@ describe('languages', () => {
   it('writes Spanish numbers and dates in the browser’s region; the catalogue stays es (#474)', () => {
     vi.stubGlobal('navigator', { language: 'es-MX' });
     expect(formatLocale('es', 'western')).toBe('es-MX');
+    expect(numberLocale('es', 'western')).toBe('es-MX');
     expect(new Intl.NumberFormat(formatLocale('es', 'western')).format(1234567.5)).toBe(
       '1,234,567.5',
     );
@@ -75,7 +99,7 @@ describe('languages', () => {
     vi.stubGlobal('navigator', { language: 'es-AR-u-nu-arab' });
     expect(formatLocale('es', 'western')).toBe('es-AR');
     vi.stubGlobal('navigator', { language: 'es-ES' });
-    expect(new Intl.NumberFormat(formatLocale('es', 'western')).format(1234567.5)).toBe(
+    expect(new Intl.NumberFormat(numberLocale('es', 'western')).format(1234567.5)).toBe(
       '1.234.567,5',
     );
     vi.stubGlobal('navigator', { language: 'es' });
@@ -83,9 +107,24 @@ describe('languages', () => {
     // A browser in another language: Spain's Spanish, as before.
     vi.stubGlobal('navigator', { language: 'en-US' });
     expect(formatLocale('es', 'western')).toBe('es');
-    // Only Spanish follows the browser's region; English has its own choice.
+    // #500: every language follows its browser's region until one is chosen.
     vi.stubGlobal('navigator', { language: 'fr-CA' });
-    expect(formatLocale('fr', 'western')).toBe('fr');
+    expect(formatLocale('fr', 'western')).toBe('fr-CA');
+  });
+
+  it('sends an account only the English region picked on this device before 1.14.9 (#500)', () => {
+    setRegion(null);
+    // The browser's region is for showing only: never sent.
+    vi.stubGlobal('navigator', { language: 'en-GB' });
+    expect(legacyRegionToSend(null)).toBeNull();
+    // A `gb` picked before 1.14.9 was a choice: it moves to an account without a region, once.
+    localStorage.setItem(REGION_KEY, 'gb');
+    expect(legacyRegionToSend(null)).toBe('GB');
+    expect(legacyRegionToSend('DE')).toBeNull();
+    // A region picked signed out never goes to an account.
+    localStorage.setItem(REGION_KEY, 'DE');
+    expect(legacyRegionToSend(null)).toBeNull();
+    setRegion(null);
   });
 
   it('starts in the stored language, else the browser’s when it is one of them', () => {
@@ -200,6 +239,19 @@ describe('the place tree (#427)', () => {
   });
 });
 
+describe('the place tree beside the page (#505)', () => {
+  it('stores Always beside, forgets the default, and reads anything else as the default', () => {
+    expect(storedPlaceTreeBeside()).toBe('wide');
+    setPlaceTreeBeside('always');
+    expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBe('always');
+    expect(storedPlaceTreeBeside()).toBe('always');
+    setPlaceTreeBeside('wide');
+    expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBeNull();
+    localStorage.setItem(PLACE_TREE_BESIDE_KEY, 'sometimes');
+    expect(storedPlaceTreeBeside()).toBe('wide');
+  });
+});
+
 describe('the pre-paint script (index.html)', () => {
   // The inline script that reads the stored preferences (index.html also has zod's config).
   const script =
@@ -248,9 +300,43 @@ describe('the pre-paint script (index.html)', () => {
     expect(prePaint({}, 'uk-UA')).toMatchObject({ lang: 'uk', dir: 'ltr' });
   });
 
+  it('knows Polish, left to right, whether stored or the browser’s', () => {
+    expect(prePaint({ 'kept.locale': 'pl' })).toMatchObject({ lang: 'pl', dir: 'ltr' });
+    expect(prePaint({}, 'pl-PL')).toMatchObject({ lang: 'pl', dir: 'ltr' }); // logical-css-ignore: a locale tag
+  });
+
   it('knows Spanish, left to right, whether stored or the browser’s', () => {
     expect(prePaint({ 'kept.locale': 'es' })).toMatchObject({ lang: 'es', dir: 'ltr' });
     expect(prePaint({}, 'es-MX')).toMatchObject({ lang: 'es', dir: 'ltr' });
+  });
+
+  it('takes Simplified Chinese from the browser, and Traditional falls through to English', () => {
+    // The page says which script: zh-Hans, as prefs.ts sets it once React loads.
+    for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-HK', 'zh_CN'])
+      expect(prePaint({}, tag).lang, tag).toBe('zh-Hans');
+    for (const tag of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW'])
+      expect(prePaint({}, tag).lang, tag).toBe('en');
+    expect(prePaint({ 'kept.locale': 'zh' }, 'zh-TW')).toMatchObject({
+      lang: 'zh-Hans',
+      dir: 'ltr',
+    });
+  });
+
+  it('marks the page zh-Hans in Chinese once React loads too, and every other language as itself', () => {
+    expect(langTag('zh')).toBe('zh-Hans');
+    for (const l of LOCALES.filter((x) => x !== 'zh')) expect(langTag(l)).toBe(l);
+    setLocale('zh');
+    expect(document.documentElement.getAttribute('lang')).toBe('zh-Hans');
+    setLocale('en');
+    expect(document.documentElement.getAttribute('lang')).toBe('en');
+  });
+
+  it('starts in Simplified Chinese only for a Simplified browser, as the pre-paint script', () => {
+    localStorage.clear();
+    vi.stubGlobal('navigator', { language: 'zh-CN' });
+    expect(initialLocale()).toBe('zh');
+    vi.stubGlobal('navigator', { language: 'zh-TW' });
+    expect(initialLocale()).toBe('en');
   });
 
   it('makes the same place tree choices as prefs.ts, before React loads', () => {

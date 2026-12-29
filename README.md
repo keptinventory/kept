@@ -90,17 +90,41 @@ open the box.
 
 Every feature, with its page: [all features](https://keptinventory.info/users/features/).
 
-- **Inventory.** Locations, places, boxes and things, with photos, documents, purchases, tags,
-  custom fields, quantities, saved views, search, an archive for what you no longer use and a trash
-  you can restore from. Furniture with compartments you can turn, merge and split;
-  [server racks](https://keptinventory.info/users/locations/#racks) in rack units. A place tree
-  you can widen or collapse. Hide your Personal location if you don't use it.
+- **Inventory.** Locations, places, boxes and things, with photos and documents (drop them onto a
+  thing to add them; you choose the cover photo and the order), a cover photo for each room,
+  piece of furniture and compartment, purchases, tags (each with a page, as a list or a grid of
+  photos), custom fields, quantities, saved views, search, an archive for what you no longer use
+  and a trash you can restore from (a trashed place's codes are free to use again at once).
+  Arrows on a thing's page step to the previous and next thing in the same place, and its Details
+  show only the fields that have a value (Size stays for anyone who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
+  lists, tables, links), with a preview while you write. Furniture with
+  compartments you can turn, merge, split and lay out again (a row more, a shelf fewer, cubes to
+  drawers). Compartments for a place you already have. Templates with a picture, to copy or make
+  over MCP;
+  [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
+  drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.
+  [Sizes](https://keptinventory.info/users/locations/#sizes-does-it-fit-here) on things and places, so
+  Kept says "Fits" or "Too wide by 4 cm" before you move something. A place tree you
+  can widen, collapse or keep beside the page, which keeps its place as you go.
+  [Drag things onto it](https://keptinventory.info/users/locations/) to move them. An icon of its
+  own for each location and place. Your own order for the places in a place and
+  [the floors of a location](https://keptinventory.info/users/locations/): drag them, or use the
+  up and down arrows beside each. Hide your Personal location if you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan
   if you have one; its places and things as a graph
-  ([the map](https://keptinventory.info/users/location-map/)).
-- **Labels and scanning.** Print label sheets with a short ID and a QR code; scan one to open the
-  box it is on. Scan sessions count a shelf, pack a box or move a pile in one go. If the scanner
-  doesn't start, Try again starts it afresh; on a phone, sheets stay above the keyboard.
+  ([the map](https://keptinventory.info/users/location-map/)). Its shapes include a shelving unit
+  and a kitchen island you size yourself, an oven, a dishwasher, a corner sofa, a guitar, an
+  aquarium and a stick vacuum ([map shapes](https://keptinventory.info/users/map-shapes/)).
+- **Labels and scanning.** Print label sheets with a short ID and a QR code, or a smaller QR code
+  holding the code only, on built-in stocks or your own sheet templates, with a printer's
+  calibration and a test page,
+  [with or without the place](https://keptinventory.info/users/short-ids/#printing) under each
+  name; scan one to open the box it is on, or, in Move, the shelf or box it goes to. Scan sessions
+  count a shelf, pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
+  scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
+  cameras; on a phone, sheets stay above the keyboard. On Android and computers, the installed
+  app's icon has Scan and Scan session shortcuts (iPhone has none for web apps).
+- **Print a label to a webhook.** A location can have a webhook address: **Print** then sends one label's data (name, path, short ID, QR link) to it, for a script that drives your own printer, with an optional secret that signs the request ([Label webhook](https://keptinventory.info/users/label-webhook/)).
 - **Lending and borrowing.** Who has what and when it's due back; borrowers need no account.
   Reminders before and after the due date, one list of everything out, and each thing's trail of
   who had it and how it came back ([lending](https://keptinventory.info/users/lending/)).
@@ -109,19 +133,27 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Moving house.** Numbered boxes, a label and a contents sheet for each, tracked in the van,
   unpacked by scanning ([moving](https://keptinventory.info/users/moving/)).
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
-  ntfy, Telegram and a calendar feed.
-- **Vehicles and machines.** Readings, services, fuel and running costs,
-  [metric or imperial](https://keptinventory.info/users/vehicles/#units).
+  ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
+  channels.
+- **Vehicles and machines.** Readings, services, fuel (a logged fill can be edited) and running costs,
+  [metric or imperial](https://keptinventory.info/users/vehicles/#units). An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](https://keptinventory.info/users/mcp-clients/#the-tools)).
 - **The household.** Shared locations with roles and end dates, share links, stocktakes,
   condition reports, an insurance report and insights.
   [PDFs](https://keptinventory.info/users/reports/) in the reader's language.
 - **Capture.** Photograph a thing, a receipt, a label or a whole room, online or offline; your AI
   provider (OpenAI, Anthropic, Google, OpenRouter, Groq, or an OpenAI-compatible server such as
-  Ollama) suggests the details and you confirm them. Without one, you type them. Give a location
+  Ollama) suggests the details and you confirm them; for a slow local model, raise
+  [how long Kept waits](https://keptinventory.info/users/ai-providers/). Without one, you type
+  them. Give a location
   [its position](https://keptinventory.info/users/locations/#its-position) and Capture suggests it
   when you are there.
 - **AI assistant and MCP server.** Ask in plain words; changes wait for your OK. Claude and other
   AI agents connect at `/mcp` and stay connected ([how](https://keptinventory.info/users/mcp-clients/)).
+  A personal token also reads and adds warranties, vendors and tags, links things to each other,
+  adds and changes schedules, and changes a thing's lifecycle. An app can add things as drafts
+  that wait in the Inbox for your OK, such as purchases read from email.
 - **Home Assistant.** Install Kept as a Home Assistant app; an integration brings what's due into
   dashboards and automations, and the app offers to set it up: no token to copy
   ([Home Assistant](https://keptinventory.info/users/home-assistant/)).
@@ -130,14 +162,16 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   ([Paperless](https://keptinventory.info/users/paperless/)).
 - **Install.** Pick how you run Kept (Docker Compose, Kubernetes, from source, Proxmox VE, Unraid
   or Home Assistant) and follow its steps on one page ([install](https://keptinventory.info/install/)).
-- **Backups you can read.** Nightly restic backups to a directory, S3 or SFTP, each with a copy
-  that opens in a browser without Kept; imports from Homebox (a past import can be repaired) and
-  CSV, full exports.
+  After an update, What's new shows what changed since the version you last used.
+- **Backups you can read.** Nightly restic backups to a directory, S3 or SFTP, set up and tested
+  in Admin → Backups, each with a copy that opens in a browser without Kept; imports from Homebox (a past import can be repaired, the
+  codes it kept removed in one go) and CSV, full exports.
 - **Your own network or HTTPS.** Works over plain http at home, with sign-ins as long as you set
   and more than one address; an export with secret values needs HTTPS.
-- **Languages:** Arabic (right to left), English, French, German, Italian, Spanish, Ukrainian and
-  Vietnamese; type to find yours, and amounts are read as your language writes them. The user,
-  admin and install docs are in every language too.
+- **Languages:** Arabic (right to left), English, French, German, Italian, Polish, Simplified
+  Chinese, Spanish, Ukrainian and Vietnamese; type to find yours, and a region for dates, numbers
+  and money apart from the language, which mail, reminders and PDFs follow too. The user, admin and
+  install docs are in each of them.
 
 <p align="center">
   <img src="docs/assets/claude-mcp.webp" alt="Claude Code connected to Kept over MCP: asked to add a TV with its serial number, it puts it in Home › Living room" width="720">
@@ -151,7 +185,7 @@ included; Kept and its database use about 200–400 MB
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```
@@ -183,11 +217,12 @@ The camera, installing the app, push and location need HTTPS. Caddy, with a cert
   with each release ([install on Kubernetes](https://keptinventory.info/install/kubernetes/)).
 - **Proxmox VE:** an unprivileged Debian 13 container with Kept in it, without Docker, from one
   command in the host's shell ([install on Proxmox VE](https://keptinventory.info/install/proxmox/)):
-  `bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"`
+  `bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"`
 - **Verify the image:** `cosign verify --key cosign.pub <image>:<version>`, with `cosign.pub` from
   this repository ([verifying a release](https://keptinventory.info/admin/verify-release/)).
-- **Backups:** nightly, encrypted, to a directory, S3 or SFTP
-  ([backups](https://keptinventory.info/admin/backups/)).
+- **Backups:** nightly, encrypted, to a directory, S3 or SFTP, set up in Admin → Backups. A bucket
+  or SFTP needs nothing else once Docker Compose runs 1.14.9's `compose.yaml`; a directory still
+  needs a mount ([backups](https://keptinventory.info/admin/backups/)).
 
 ## Works with
 

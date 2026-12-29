@@ -34,8 +34,10 @@ sinistro, condiviso con l’assicuratore tramite un link di download. [Report](/
 
 **Comparto**: un posto dentro un mobile fatto da un modello di posto: un cubo, un ripiano o un
 cassetto, con il proprio nome, etichetta e, se vuoi, il proprio codice. I comparti affiancati possono
-essere uniti in uno e divisi di nuovo.
-[Mobili con comparti](/it/users/locations/#mobili-con-vani)
+essere uniti in uno e divisi di nuovo. Si creano con il mobile, o si aggiungono più tardi a un posto
+che non ne ha.
+[Mobili con comparti](/it/users/locations/#mobili-con-vani),
+[Aggiungere vani a un posto](/it/users/locations/#aggiungere-vani-a-un-posto)
 
 **Verbale di stato**: una registrazione di come era una casa affittata quando sei entrato e quando te ne sei andato,
 per una disputa sul deposito cauzionale. [Verbali di stato](/it/users/condition-reports/)
@@ -49,6 +51,10 @@ scatola su un ripiano. Un contenitore è un oggetto, non un posto.
 **Conta**: contare un posto, o controllare una scatola, confrontandoli con ciò che Kept si aspetta che ci sia. Ogni conta
 è conservata, con ciò che è stato trovato e ciò che mancava. Chiamata anche inventario.
 [Conte e inventari](/it/users/counts/)
+
+## D
+
+**Bozza**: un oggetto salvato senza nome da Acquisisci, non ancora accettato. Attende in In arrivo finché non viene accettato o scartato. [Acquisire e In arrivo](/it/users/everyday-use/#acquisire-e-in-arrivo)
 
 ## F
 
@@ -146,10 +152,10 @@ contenitore, non un posto.
 **Modello di posto**: mobili e i loro comparti come una sola ricetta: il layout (cubi in larghezza e
 in altezza, ripiani o cassetti), le tipologie, i nomi e uno schema di codice. Kept ha scaffalature a cubi, una
 libreria, una cassettiera e un’unità di ripiani; un account aggiunge il proprio sotto **Impostazioni →
-Account → Modelli → Mobili**.
+Account → Modelli → Mobili**. Crea un mobile nuovo, o aggiunge vani a un posto che c’è già.
 [Mobili con comparti](/it/users/locations/#mobili-con-vani)
 
-**Preset**: l’insieme dei moduli con cui parte un luogo: Essentials, Household o Complete.
+**Preset**: l’insieme dei moduli con cui parte un luogo: Essenziali, Famiglia o Completo.
 [Moduli e preimpostazioni](/it/users/modules/)
 
 ## R
@@ -187,7 +193,7 @@ supporto per etichette. [ID brevi ed etichette](/it/users/short-ids/)
 **Oggetto**: qualsiasi cosa di cui tieni traccia: un trapano, un'auto, una scatola di cavi.
 
 **Cestino**: dove gli oggetti cestinati aspettano per 30 giorni. I membri e superiori li ripristinano; gli amministratori li eliminano
-per sempre.
+per sempre. I codici di un posto cestinato sono subito liberi; **Ripristina** riprende ciascuno, a meno che nel frattempo non sia su qualcos'altro.
 
 ## U
 
@@ -196,7 +202,7 @@ per sempre.
 ## V
 
 **Veicolo**: un oggetto il cui tipo è Veicolo o un tipo sotto di esso: un’auto, una moto, una bicicletta, un
-generatore. I veicoli hanno letture, servizi e pianificazioni, e carburante su Complete. Una caldaia ha
+generatore. I veicoli hanno letture, servizi e pianificazioni, e carburante su Completo. Una caldaia ha
 Contatori ma non è un veicolo. [Veicoli e macchine](/it/users/vehicles/)
 
 **Visualizzatore**: un ruolo in un luogo. Può solo guardare e cercare. I soldi sono nascosti a meno che il luogo non
@@ -204,7 +210,7 @@ permetta ai visualizzatori di vederli; l’assistente risponde ma non può modif
 
 ## W
 
-**Novità**: la scheda che appare dopo l’aggiornamento di Kept, con i punti salienti di quel rilascio, una volta per persona;
+**Novità**: la scheda che appare dopo l’aggiornamento di Kept, con i punti salienti di quel rilascio o solo le sue correzioni, una volta per persona;
 **Aiuto** la mostra di nuovo. [Fai un tour](/it/users/first-run/#7-fai-il-tour)
 
 ## Correlati

@@ -121,19 +121,28 @@ holds at most 20 of them.
 
 **Settings → Me → Display** holds the device's display choices, applied before the page draws:
 
-- **Language**: العربية, Deutsch, English, Español, Français, Italiano, Українська or Tiếng Việt.
+- **Language**: العربية, Deutsch, English, Español, Français, Italiano, Polski, Українська, Tiếng Việt or 简体中文.
   Open the list, or type to find one: its own name, its name in English or in the language you're
   using, and small typos are fine (`german`, `deutsch` and `francais` all work). Arabic lays the whole app out
   right to left. The sign-in pages have the same picker. Until you pick one, Kept follows the browser's language. Emails and reminders follow the language you last chose.
 - **Digits in Arabic**: Western (0123) or Eastern (٠١٢٣), shown only while the language is Arabic.
   Short IDs and serial numbers always stay in Western digits.
-- **Region**: **United States** (Oct 29) or **United Kingdom** (29 Oct, 29/10/2026), shown only
-  while the language is English.
-  Spanish has no choice to make: its numbers and dates follow the browser's region, so a browser
-  set to Mexico writes `1,234,567.5` and one set to Spain `1.234.567,5`.
-- **Amounts** are read the way your language writes them. Where the comma is the decimal mark, as
-  in German, `1.234` is one thousand two hundred and thirty-four and `12,50` is twelve and a half.
+- **Region**: where dates, numbers and money are written for, in every language and apart from
+  it: English set to Germany writes `10.11.2026` and `1.234,50`, and every word stays English.
+  Open the list or type to find one; each region shows today's date and an amount written its
+  way, and the names are in your language. **Automatic**, first in the list and
+  the default, keeps no region of your own: the app writes the browser's region when the browser
+  is in your language (English in the United Kingdom, Spanish in Mexico), else your language's
+  usual one (the United States for English, Egypt for Arabic), and emails and PDFs your
+  language's usual one. A region you pick is kept on your account, so every device, emails,
+  reminders and PDFs write dates and numbers the same way; Kept never saves one by itself. The
+  date picker types dates in your language's order for the region (English for Germany:
+  10/11/2026). Arabic keeps its digits choice in every region.
+- **Amounts** are read the way your region writes them. Where the comma is the decimal mark, as
+  in Germany, `1.234` is one thousand two hundred and thirty-four and `12,50` is twelve and a half.
   An amount that could be read either way, like `0.125`, is refused rather than guessed.
+  Quantities, number fields, meter readings, schedules, exchange rates, and AI prices and limits
+  are read the same way.
 - **Date format**: **Default** (29 Oct, with the year only for other years), 29 Oct 2026,
   29/10/2026 or 2026-10-29 (as the United Kingdom writes them). Each choice shows today's date
   written that way, in your region. Purchase and
@@ -145,6 +154,9 @@ holds at most 20 of them.
   an odometer in miles. What you've saved never changes: sizes stay in centimetres and readings as
   you entered them. An odometer has its own unit: see [Vehicles](/users/vehicles/#units).
 - **Content width**: **Centered** or **Full width**, on screens 768 px and wider.
+- **Place tree**: **On wide screens** (beside the page from 1280 px, inside it below) or **Always
+  beside** (from 768 px with the sidebar collapsed, from 1024 px with it open), on screens 768 px
+  and wider.
 
 ## 7. Take a tour
 
@@ -193,14 +205,18 @@ locations, and a viewer gets no steps that change anything.
 A few one-time hints also appear the first time you use Capture, Scan, the Inbox's suggested
 values or Labels.
 
-After Kept is updated, **What's new in Kept** shows that release's highlights, once per release
-for each person, on every device: one per slide, with a picture or a short clip, its title and a
-line. **Next** and **Back**, the dots, the arrow keys or a swipe move between them; the last
-slide's **Got it** puts it away, and **Help → What's new** shows it again. Clips play muted and
-can be paused; with reduced motion turned on they stay still until you press **Play**. Offline, a
-slide shows its section's icon in place of its picture. It never shows on a new account, or over
-Capture or Scan. The highlights are in English in every language, with a link to the full release
-notes on GitHub.
+After Kept is updated, **What's new in Kept** shows what changed, once per release for each person,
+on every device. It opens with **Updated to** and the new version, then **from** the version you
+used before, when Kept knows it. The release's highlights are cards on one screen, each with a
+picture or its section's icon, a title and a line; tap one to open its slide, with a short clip
+where there is one. **Next** and **Back**, the dots, the arrow keys or a swipe move between slides,
+and **All highlights** goes back to the cards. A release of fixes only says
+**Fixes and small improvements**. If you skipped releases, **Also since** lists them under the new
+one; open it for each one's highlights and release notes. **Got it** puts the card away, and
+**Help → What's new** shows it again. Clips play muted and can be paused; with reduced motion
+turned on they stay still until you press **Play**. Offline, a highlight shows its section's icon
+in place of its picture. It never shows on a new account, or over Capture or Scan. The highlights
+are in English in every language, with a link to the full release notes on GitHub.
 
 :::tip[Keep the keys]
 Before the first AI key, secret value or backup, Kept waits until the instance admin has saved the

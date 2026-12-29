@@ -51,7 +51,7 @@ export type SizeDef = DisplaySize;
 /** How dense a grid of tiles is (#139). Medium is the grid as it was before sizes. */
 export type TileSize = 'small' | 'medium' | 'large';
 
-/** Columns per tile size: on a phone 3 · 2 · 1, more as the screen widens. */
+/** Columns per tile size: on a phone 3, 2, 1, more as the screen widens. */
 export const TILE_COLUMNS: Record<TileSize, string> = {
   small: 'grid-cols-3 md:grid-cols-5 xl:grid-cols-6',
   medium: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4',

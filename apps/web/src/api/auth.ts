@@ -2,6 +2,7 @@
  * routes. Paths in ./paths.ts. */
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { assistantStore } from '@/assistant/store';
+import { showAccountRegion } from '@/lib/prefs';
 import { TRY } from '@/try/flag';
 import { api } from './client';
 import { paths } from './paths';
@@ -93,6 +94,8 @@ export function confirmMagicLink(token: string) {
  * them (its store lives outside React and survives the sign-in page). */
 export function signOut() {
   assistantStore.reset();
+  // #500: the account's region was in memory only; the next person starts from the device's.
+  showAccountRegion(undefined);
   return api.post<unknown>(paths.auth.signOut);
 }
 

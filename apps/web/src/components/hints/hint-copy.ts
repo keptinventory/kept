@@ -186,7 +186,10 @@ export function useTourStepCopy(): Record<string, HintCopy> {
       t`Set something to repeat: every few months, or by the odometer.`,
     ),
     'schedules.list': e(t`What's due`, t`Every schedule, soonest first. Overdue ones lead.`),
-    'schedules.complete': e(t`Complete`, t`Tap Complete when it's done. The next date moves on.`),
+    'schedules.complete': e(
+      t({ message: 'Complete', context: 'schedule action' }),
+      t`Tap Complete when it's done. The next date moves on.`,
+    ),
     'schedules.reminders': e(
       t`Reminders`,
       t`Choose how reminders reach you: in Kept, by email, push or a channel.`,
@@ -284,7 +287,7 @@ export function useTourCopy() {
         const total = f.num(all);
         return t`${done} of ${total}`;
       },
-      /** "Chapter 3 of 12 · step 2 of 5", in the reader's digits and separator. */
+      /** "Chapter 3 of 12, step 2 of 5", in the reader's digits and separator. */
       chapterProgress: (chapter: number, chapters: number, current: number, all: number) => {
         const c = f.num(chapter);
         const n = f.num(chapters);

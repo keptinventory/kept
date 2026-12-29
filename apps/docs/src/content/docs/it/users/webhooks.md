@@ -13,6 +13,8 @@ Proprietari e amministratori gestiscono i webhook di un luogo in **Impostazioni 
 webhook**, l'indirizzo, e gli eventi che riceve. **Impostazioni → Connessioni** elenca i webhook che
 gestisci in tutti i tuoi luoghi.
 
+Un luogo può avere anche un **webhook delle etichette**, un indirizzo che riceve i dati di un'etichetta quando qualcuno preme **Stampa**. Si configura nella sua pagina e non è uno dei webhook qui sopra: vedi [Webhook delle etichette](/it/users/label-webhook/).
+
 ## Gli eventi
 
 | Evento | Inviato quando |
@@ -90,7 +92,7 @@ consegne vengono dimenticate.
 ## Il tuo webhook, per i promemoria
 
 Separatamente dai webhook di un luogo, in **Impostazioni → Profilo → Notifiche** puoi aggiungere un webhook come uno dei
-tuoi canali, accanto a email, push, ntfy, Telegram e Apprise ([promemoria](/it/users/reminders/)).
+tuoi canali, accanto a email, push, ntfy, Telegram, Apprise, Discord e Slack ([promemoria](/it/users/reminders/)).
 Riceve un POST per promemoria (`reminder.due`) con gli id, il tipo di promemoria, il tipo di origine e
 la data di scadenza, l'oggetto, il posto o il luogo di cui tratta, e un link di ritorno a Kept: niente nomi né valori.
 È firmato allo stesso modo, con un segreto mostrato una sola volta.
@@ -102,7 +104,7 @@ contrassegnato come **In errore dal** e Kept ti invia un'email una volta. **Prov
 
 Kept rifiuta di inviare a indirizzi privati (come `192.168.x.x`), quindi un webhook non può essere diretto a un
 router o a un altro servizio sulla rete del server. Un amministratore dell'istanza può consentirli in
-**Amministrazione → Registrazione** (**Consenti gli indirizzi privati**), per un ricevitore che ospiti tu, come Home
+**Admin → Impostazioni → Consenti gli indirizzi privati**, per un ricevitore che ospiti tu, come Home
 Assistant. Lo stesso interruttore permette a un provider di IA, a un'importazione da Homebox e a un accesso OIDC di raggiungere quella
 rete, quindi attivalo sapendo chi può aggiungerli. Vedi il
 [modello di sicurezza](/it/admin/security-model/#richieste-in-uscita-ssrf).

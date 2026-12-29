@@ -1,0 +1,2 @@
+ALTER TABLE "locations" ADD COLUMN "icon" text;--> statement-breakpoint
+ALTER TABLE "locations" ADD CONSTRAINT "locations_icon_chk" CHECK (icon IS NULL OR (icon ~ '^(lucide|tabler|kept):[a-z0-9-]+$' AND char_length(icon) <= 80));

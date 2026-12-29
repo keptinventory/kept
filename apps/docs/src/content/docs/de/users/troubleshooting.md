@@ -51,7 +51,7 @@ Die Antwort kam aus der eigenen Kopie des Telefons, weil du offline bist. Verbin
 
 ### Eine offline gemachte Änderung wurde nicht angewendet
 
-Wenn jemand anderes ein Ding gelöscht, verschoben oder entfernt hat, während du offline warst, wird deine Änderung daran verworfen, und die Zeile sagt das, mit **Wiederherstellen**, um es erneut zu versuchen. Andere Änderungen, die eine Entscheidung brauchen, gehen in den **Eingang**. Siehe [Synchronisierung, wie du sie siehst](/de/users/phone-app/#synchronisierung-wie-du-sie-siehst).
+Wenn jemand anderes einen Gegenstand gelöscht, verschoben oder entfernt hat, während du offline warst, wird deine Änderung daran verworfen, und die Zeile sagt das, mit **Wiederherstellen**, um es erneut zu versuchen. Andere Änderungen, die eine Entscheidung brauchen, gehen in den **Eingang**. Siehe [Synchronisierung, wie du sie siehst](/de/users/phone-app/#synchronisierung-wie-du-sie-siehst).
 
 ### Die Synchronisierung scheint festzuhängen
 
@@ -67,7 +67,7 @@ Telefone erlauben die Kamera nur auf einer HTTPS-Adresse. Über einfaches `http:
 
 Mit HTTPS und trotzdem blockiert, sagt dir Kept, wie du die Kamera im Browser freigibst.
 
-### Die KI hat mein Ding nicht benannt
+### Die KI hat meinen Gegenstand nicht benannt
 
 Ohne KI warten Aufnahmen im **Eingang** auf einen Namen: benenne sie dort, oder siehe [KI](#ki) unten.
 
@@ -82,6 +82,8 @@ Was die KI ausfüllt, ist ein Vorschlag. Öffne das Objekt und korrigiere Name, 
 Stelle sicher, dass das Label flach und gut beleuchtet ist, und reinige die Kamera. **Code eingeben** nimmt die sechs Zeichen unter dem QR-Code, mit oder ohne Bindestrich. Ein abgenutztes Label wird mit dem gleichen Code neu gedruckt ([Kurz-IDs und Labels](/de/users/short-ids/)). Ein Label auf schmalem Etikettendrucker-Band hat keinen QR-Code: halte **Scannen** auf seiner gedruckten Kurz-ID, oder gib sie ein ([einen Code ohne QR-Code scannen](/de/users/short-ids/#scannen-eines-codes-ohne-qr-code)).
 
 Zeigt **Scannen** die Meldung **Kept kann hier nicht scannen**, weil der Scanner nicht gestartet ist, tippe auf **Erneut versuchen**: Kamera und Scanner starten neu, ohne dass du die App schließen musst.
+
+Wird ein kleines Label nicht scharf, tippe in **Scannen** auf **Kamera wechseln**: Manche Telefone öffnen zuerst die Ultraweitwinkelkamera, die so nah nicht scharf stellen kann. Das Telefon merkt sich die gewählte Kamera ([Scannen](/de/users/short-ids/#scannen)).
 
 ## KI
 

@@ -13,7 +13,9 @@ import { INSTANCES, urlOf } from './instances';
 
 const PASSWORD = 'kept-seed-password';
 
-test.use({ baseURL: urlOf(INSTANCES.sheet) });
+const BASE = urlOf(INSTANCES.sheet);
+
+test.use({ baseURL: BASE });
 
 async function signIn(page: Page, email: string) {
   await page.goto('/signin');
@@ -26,6 +28,15 @@ async function signIn(page: Page, email: string) {
 const personalLink = (page: Page) =>
   page.getByRole('main').getByRole('link', { name: /^Personal/ });
 
+/** Hide Personal on or off through the API (PATCH /api/v1/me), as the switch saves it. */
+async function hidePersonal(page: Page, hide: boolean) {
+  const res = await page.request.patch('/api/v1/me', {
+    data: { hidePersonal: hide },
+    headers: { origin: BASE },
+  });
+  expect(res.ok(), `PATCH /api/v1/me: ${res.status()} ${await res.text()}`).toBe(true);
+}
+
 test('Hide Personal: gone from the lists, a link still opens it, and it comes back', async ({
   page,
 }, info) => {
@@ -33,7 +44,18 @@ test('Hide Personal: gone from the lists, a link still opens it, and it comes ba
   await signIn(page, info.project.name === 'phone' ? 'louis@kept.test' : 'bruce@kept.test');
   const me = await (await page.request.get('/api/v1/me')).json();
   const personalId = me.personalLocationId as string;
+  // A failed attempt may have left Personal hidden: its retry starts with it shown.
+  await hidePersonal(page, false);
+  try {
+    await hideAndShow(page, personalId);
+  } finally {
+    // Shown again whether this passed or not: it's this person's preference on a shared instance.
+    // A failing clean-up is logged, never thrown, so it can't hide the test's own failure.
+    await hidePersonal(page, false).catch((e) => console.warn('hide-personal clean-up failed:', e));
+  }
+});
 
+async function hideAndShow(page: Page, personalId: string) {
   await page.goto('/settings/locations');
   await expect(personalLink(page)).toBeVisible();
 
@@ -70,4 +92,4 @@ test('Hide Personal: gone from the lists, a link still opens it, and it comes ba
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-});
+}

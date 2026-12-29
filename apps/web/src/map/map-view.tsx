@@ -42,13 +42,14 @@ import type {
 } from '@/api/map/types';
 import { useOfferUndo } from '@/components/history/undo';
 import { ErrorState, LoadingRows, Notice, useErrorText } from '@/components/page';
+import { useLocationAccess } from '@/components/schedules/access';
 import { buttonClass } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 import { useLengths } from '@/lib/units';
 import { type CardSel, MapCard } from './card';
 import {
@@ -214,10 +215,11 @@ function MapBody({
   scope: (PlaceScope & { at: ScopeAt }) | null;
 }) {
   const { t } = useLingui();
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const f = useFormat();
   const lengths = useLengths();
   const qc = useQueryClient();
+  const access = useLocationAccess();
   const confirm = useConfirm();
   const errorText = useErrorText();
   const offerUndo = useOfferUndo();
@@ -319,13 +321,13 @@ function MapBody({
           const d = lengths.span(mToCm(dm));
           return t`${w} × ${d}`;
         }
-        const tag = formatLocale(locale, digits);
+        const tag = numberLocale(locale, digits, region);
         const w = formatRoomSide(mToCm(wm), tag);
         const d = formatRoomSide(mToCm(dm), tag);
         return t`${w} × ${d} m`;
       },
     }),
-    [t, locale, digits, f.sep, lengths],
+    [t, locale, digits, f.sep, lengths, region],
   );
 
   // The map fills the screen below where it starts, down to the tab bar (and its raised Capture
@@ -1359,6 +1361,7 @@ function MapBody({
               sel={sel}
               plan={plan}
               view={data}
+              countsOn={access(data.locationId).moduleOn('counts')}
               contents={contents}
               level={plan.levels.find((l) => l.key === es.levelKey)}
               focused={es.focused}

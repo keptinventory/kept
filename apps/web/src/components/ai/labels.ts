@@ -3,10 +3,16 @@
  * plain language, and money as the ledger shows it. One place, so the usage page, the call list,
  * the call's detail, the AI line and "What uses AI" say the same thing the same way.
  */
-import type { LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
+import {
+  AI_WAIT_SECONDS,
+  type LedgerOutcome,
+  type LedgerTask,
+  type ProviderKind,
+} from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import type { AiCallSummary, PayerScope } from '@/api/capture/types';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { parseNumber } from '@/components/things/form-model';
+import { currentFormatLocale, formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 
 /** What a call was for (`llm_calls.task`), as the usage page names it. */
 export function useTaskLabel(): (task: LedgerTask) => string {
@@ -109,6 +115,9 @@ export function useFailureReason(): (outcome: LedgerOutcome, code?: string | nul
     switch (code) {
       case 'timeout':
         return t`the provider timed out`;
+      // Kept stopped (a deploy, a restart) while the call waited, and handed the work back (#688).
+      case 'interrupted':
+        return t`Kept was restarting`;
       case 'auth':
         return t`the provider rejected the key`;
       case 'quota':
@@ -131,6 +140,9 @@ export function useFailureReason(): (outcome: LedgerOutcome, code?: string | nul
       case 'invalid_json':
       case 'schema':
         return t`the answer wasn't in the shape Kept asked for`;
+      // An extraction's own reason (D409): every thing the answer named was dropped.
+      case 'no_object':
+        return t`nothing in the answer could be used`;
       case 'cap_money':
         return t`the monthly cap was reached`;
       case 'cap_tokens':
@@ -174,9 +186,9 @@ export function usePayerScopeLabel(): (scope: PayerScope) => string {
 
 /** "USD 5.00": money as caps and totals show it, in the reader's digits. */
 export function useMoney(): (amount: string | number, currency: string) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (amount, currency) => {
-    const nf = new Intl.NumberFormat(formatLocale(locale, digits), {
+    const nf = new Intl.NumberFormat(numberLocale(locale, digits, region), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -186,12 +198,33 @@ export function useMoney(): (amount: string | number, currency: string) => strin
 
 /** Compact token counts: "2.5k", "1.6M", in the reader's digits. */
 export function useTokens(): (n: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (n) =>
-    new Intl.NumberFormat(formatLocale(locale, digits), {
+    new Intl.NumberFormat(formatLocale(locale, digits, region), {
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(n);
+}
+
+/**
+ * Tokens as typed: a whole number above 0, or null. Read in the reader's format (`parseNumber`,
+ * #677), so "1.000.000" is a million in German and "1,000,000" in English; spaces and `_` may
+ * group too ("1 000 000", "1_000_000").
+ */
+export function tokensOf(s: string, locale: string = currentFormatLocale()): number | null {
+  const n = parseNumber(s.replace(/[\s_]/g, ''), locale);
+  return n !== null && Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/**
+ * A provider's wait for an answer as typed (#610): whole seconds from `AI_WAIT_SECONDS.min` to
+ * `.max`, read in the reader's format (`parseNumber`), so "١٢٠" is 120; else null.
+ */
+export function waitSecondsOf(s: string, locale: string = currentFormatLocale()): number | null {
+  const n = parseNumber(s, locale);
+  return n !== null && Number.isInteger(n) && n >= AI_WAIT_SECONDS.min && n <= AI_WAIT_SECONDS.max
+    ? n
+    : null;
 }
 
 /** A read that didn't produce an answer (the AI line says why instead of "Read by"). */
@@ -220,11 +253,11 @@ export function useProviderName(): (kind: ProviderKind | null) => string {
 
 /** "≈ USD 0.0039": four decimals below 0.01, two above; the reader's digits. */
 export function useApproxCost(): (amount: string, currency: string) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (amount, currency) => {
     const n = Number(amount);
     const small = Math.abs(n) > 0 && Math.abs(n) < 0.01;
-    const nf = new Intl.NumberFormat(formatLocale(locale, digits), {
+    const nf = new Intl.NumberFormat(numberLocale(locale, digits, region), {
       minimumFractionDigits: small ? 4 : 2,
       maximumFractionDigits: small ? 4 : 2,
     });

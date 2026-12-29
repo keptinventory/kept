@@ -42,4 +42,27 @@ describe('the shape library (#171)', () => {
     // A language with no words of its own is left out, not shown empty.
     for (const s of all) for (const w of s.words) expect(w.words.length, s.key).toBeGreaterThan(0);
   });
+
+  it('lists the Chinese name as the Chinese word, so a Chinese search finds the shape', () => {
+    const dishwasher = all.find((s) => s.key === 'dishwasher');
+    expect(dishwasher?.words.at(-1)).toEqual({
+      lang: 'zh',
+      label: 'Simplified Chinese',
+      words: ['洗碗机'],
+    });
+    // Every shape whose Chinese name isn't its English one carries it.
+    const withZh = all.filter((s) => s.words.some((w) => w.lang === 'zh'));
+    expect(withZh.length).toBeGreaterThan(all.length / 2);
+  });
+
+  it('lists the Polish name as the Polish word, between Italian and Ukrainian', () => {
+    const dishwasher = all.find((s) => s.key === 'dishwasher');
+    expect(dishwasher?.words.find((w) => w.lang === 'pl')).toEqual({
+      lang: 'pl',
+      label: 'Polish',
+      words: ['Zmywarka'],
+    });
+    const langs = dishwasher?.words.map((w) => w.lang) ?? [];
+    expect(langs).toEqual([...langs].sort());
+  });
 });

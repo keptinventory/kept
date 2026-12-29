@@ -9,6 +9,7 @@ import {
   formatAmount,
   formatMoney,
   parseAmount,
+  parseDecimal,
   roundForDisplay,
 } from './money.js';
 
@@ -165,6 +166,39 @@ describe("parseAmount with the reader's language (#474)", () => {
   });
 });
 
+describe('parseDecimal: a typed number, read as an amount is, signed and without limits', () => {
+  it.each([
+    ['1,875', 'de', '1.875'],
+    ['1.875', 'de', '1875'],
+    ['1.000', 'de', '1000'],
+    ['-2,25', 'de', '-2.25'],
+    ['−2,25', 'sv', '-2.25'],
+    ['3,14159265', 'fr', '3.14159265'],
+    ['1234567890123,5', 'de', '1234567890123.5'],
+    ['1,875', 'en', '1875'],
+    ['-0', 'en', '0'],
+    ['\u061c-٢٫٢٥', 'ar-u-nu-arab', '-2.25'],
+    ['١٬٢٣٤٫٥', 'ar-u-nu-arab', '1234.5'],
+    ['1.875', undefined, '1.875'],
+  ])('%j in %s → %j', (input, locale, expected) => {
+    expect(parseDecimal(input, locale ? { locale } : {})).toBe(expected);
+  });
+
+  it.each([
+    ['0.125', 'de'],
+    ['--1', 'de'],
+    ['+1', 'en'],
+    ['1-', 'en'],
+    ['١٢٬٣٤', 'ar-u-nu-arab'],
+    ['١٢٬٣٤', 'de'],
+    ['', 'en'],
+    ['-', 'en'],
+    ['1e5', 'en'],
+  ])('refuses %j in %s', (input, locale) => {
+    expect(parseDecimal(input, { locale })).toBeNull();
+  });
+});
+
 describe('canonicalAmount: one form on the wire, whatever was stored (numeric(16,4) pads)', () => {
   it.each([
     ['150.0000', '150'],
@@ -295,8 +329,12 @@ describe('formatAmount round-trips through parseAmount in every language (#474)'
     'es-MX',
     'fr',
     'it',
+    'pl',
+    'pl-PL',
     'uk',
     'vi',
+    'zh',
+    'zh-CN',
   ];
   const amounts = ['0', '0.5', '1.234', '12.345', '1234', '12345.6789', '999999999999.9999'];
   it.each(tags)('%s', (locale) => {

@@ -1,6 +1,6 @@
 /**
- * One notification in the centre (D29, D39, D57; frame "7 · Notification
- * centre · phone · light"): what it's about, where (the thing or place and its path, which starts
+ * One notification in the centre (D29, D39, D57; frame "7, Notification
+ * centre, phone, light"): what it's about, where (the thing or place and its path, which starts
  * with the location), the local date it's due or runs out, and its next step inline:
  *
  * - a schedule: **Complete** (T21's sheet, a reading or cost may be wanted) and **Snooze** (to a
@@ -100,9 +100,9 @@ function useReminderTitle() {
     const on = isolate(r.subject.name);
     switch (r.sourceType) {
       case 'warranty':
-        return t`Warranty · ${on}`;
+        return t`Warranty, ${on}`;
       case 'registration':
-        return t`Warranty registration · ${on}`;
+        return t`Warranty registration, ${on}`;
       case 'loan':
       case 'thing_expiry':
       case 'stock':
@@ -117,7 +117,7 @@ function useReminderTitle() {
         return r.title === on ? r.title : `${r.title}${sep()}${on}`;
       // A stale reading: its meter's label, or none.
       case 'reading_stale':
-        return r.title ? `${r.title}${sep()}${on}` : t`Reading needed · ${on}`;
+        return r.title ? `${r.title}${sep()}${on}` : t`Reading needed, ${on}`;
     }
   };
 }
@@ -160,7 +160,7 @@ function When({ r, today }: { r: Reminder; today: string }) {
   }
 }
 
-/** The subject, and the path under it when it adds anything ("Kitchen · Home › Kitchen"). */
+/** The subject, and the path under it when it adds anything ("Kitchen, Home › Kitchen"). */
 function Where({ r, onFollow }: { r: Reminder; onFollow: () => void }) {
   const path = r.subject.path && r.subject.path !== r.subject.name ? r.subject.path : null;
   return (

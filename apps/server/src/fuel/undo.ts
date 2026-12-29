@@ -10,6 +10,7 @@ import {
 } from '../audit/undo.js';
 import { conflict } from '../http/errors.js';
 import { placementOf } from '../meters/service.js';
+import { undoReadingEdit } from '../meters/undo.js';
 import { gateFor } from '../serialize/gates.js';
 import { moneyOff } from '../things/validate.js';
 import {
@@ -27,7 +28,7 @@ import {
 //
 // - fuel.create: the fill goes, with the reading it made.
 // - fuel.update: the fields go back; a reading the edit made goes, and the fill's own reading
-//   gets its value and time back. A replaced receipt comes back and its replacement goes, unless
+//   gets its value and time back, and waits for review or not as before the edit. A replaced receipt comes back and its replacement goes, unless
 //   the receipt changed again since (a file already purged stays gone, as below).
 // - fuel.delete: the reading comes back first, with its id and proof photos, refused when it no
 //   longer fits the series (a reading logged since runs past it, D112); then the fill, with its
@@ -157,14 +158,13 @@ async function undoUpdate(args: UndoArgs): Promise<void> {
   );
   if (after.reading_created === true) {
     await dropReading(client, after.meter_reading_id);
-  } else if (back.meter_reading_id && ('reading_value' in diff || 'taken_at' in diff)) {
+  } else if (back.meter_reading_id) {
     // Its own reading, as it was: the edit placed it, and the undo puts it back.
-    await client.query(
-      `UPDATE public.meter_readings
-          SET value = coalesce($2::numeric, value), taken_at = $3
-        WHERE id = $1`,
-      [back.meter_reading_id, back.reading_value, back.taken_at],
-    );
+    await undoReadingEdit(args, back.meter_reading_id, {
+      value: back.reading_value,
+      takenAt: back.taken_at,
+      moved: 'reading_value' in diff || 'taken_at' in diff,
+    });
   }
   if (receipts) {
     await client.query(

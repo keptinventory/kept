@@ -183,7 +183,7 @@ export function SizeDialog({
   onRescale: (key: string, w: number, d: number) => void;
 }) {
   const { t } = useLingui();
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const [w, setW] = useState(proposal?.w ?? 3);
   const [d, setD] = useState(proposal?.d ?? 3);
   useEffect(() => {
@@ -203,7 +203,7 @@ export function SizeDialog({
       >
         {({ close }) => (
           <div className="grid gap-4">
-            <I18nProvider locale={formatLocale(locale, digits)}>
+            <I18nProvider locale={formatLocale(locale, digits, region)}>
               <div className="kmap-size">
                 <SideField
                   label={{ metric: t`Width (m)`, imperial: t`Width` }}
@@ -374,7 +374,7 @@ function ProposalRow(props: PanelProps & { p: Proposal }) {
   const { p, selected } = props;
   const { t } = useLingui();
   const f = useFormat();
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const lengths = useLengths();
   const [sizeOpen, setSizeOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
@@ -488,7 +488,7 @@ function ProposalRow(props: PanelProps & { p: Proposal }) {
         </button>
       </div>
       {sizeOpen && !p.skip ? (
-        <I18nProvider locale={formatLocale(locale, digits)}>
+        <I18nProvider locale={formatLocale(locale, digits, region)}>
           <div className="kmap-size">
             <SideField
               label={{ metric: t`Width (m)`, imperial: t`Width` }}

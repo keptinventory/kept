@@ -2,7 +2,7 @@
 // off, and neither the values nor the vectors in the ledger or the logs.
 import { APICallError } from 'ai';
 import { MockEmbeddingModelV4 } from 'ai/test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { kit, resolved } from '../../test/ai-kit.js';
 import { type EmbedRequest, embedValues } from './call.js';
 import type { Price } from './cost.js';
@@ -49,6 +49,24 @@ function req(over: Partial<EmbedRequest> = {}): EmbedRequest {
 }
 
 describe('embedValues', () => {
+  it("keeps 80 s for an embedding, whatever the provider's wait for answers (#610)", async () => {
+    const m = counting({ tokens: 3 });
+    const { rt } = kit({ runtime: { embeddingModelFactory: () => m.model } });
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    try {
+      const r = await embedValues(
+        rt,
+        req({
+          resolved: resolved('openai', { model: 'text-embedding-3-small', waitSeconds: 200 }),
+        }),
+      );
+      expect(r.status).toBe('ok');
+      expect(timeout.mock.calls.map((c) => c[0])).toEqual([80_000]);
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+
   it('three values: one request, one row, tokens from usage, no value or vector in the ledger', async () => {
     const m = counting({ tokens: 12, dims: 768 });
     const { rt, ledger, logs } = kit({ runtime: { embeddingModelFactory: () => m.model } });

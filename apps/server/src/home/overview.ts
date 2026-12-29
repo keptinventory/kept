@@ -184,8 +184,8 @@ type LoanTop = {
   due_on: string | null;
 };
 
-/** Open loans on live things where Lending is on: lent out per location, and the most urgent
- * loan each way (overdue first, by due date, then the oldest). */
+/** Open loans on live things where Lending is on, drafts left out (#730, as the agenda leaves
+ * their loans out): lent out per location, and the most urgent loan each way (overdue first, by due date, then the oldest). */
 async function loans(client: pg.ClientBase) {
   const { rows } = await client.query<{
     counts: { location_id: string; n: number }[];
@@ -195,7 +195,7 @@ async function loans(client: pg.ClientBase) {
        SELECT o.id, o.location_id, o.direction, o.due_on, o.started_at, o.person_id, t.name
          FROM public.loans o
          JOIN public.things t ON t.id = o.thing_id
-        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL
+        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL AND t.review_state <> 'draft'
           AND kept.module_on(o.location_id, 'lending') AND ${notHidden('o.location_id')})
      SELECT
        (SELECT coalesce(json_agg(c), '[]'::json) FROM (
@@ -211,7 +211,8 @@ async function loans(client: pg.ClientBase) {
   return rows[0] ?? { counts: [], top: [] };
 }
 
-/** Uncertain things per location, and the most recently flagged one and the longest unseen. */
+/** Uncertain things per location, and the most recently flagged one and the longest unseen;
+ * drafts left out (#730), as Home's counts leave them. */
 async function things(client: pg.ClientBase) {
   const { rows } = await client.query<{
     counts: { location_id: string; n: number }[];
@@ -221,17 +222,19 @@ async function things(client: pg.ClientBase) {
     `SELECT
        (SELECT coalesce(json_agg(c), '[]'::json) FROM (
           SELECT t.location_id, count(*)::int AS n FROM public.things t
-           WHERE t.deleted_at IS NULL AND t.location_uncertain AND ${notHidden('t.location_id')}
+           WHERE t.deleted_at IS NULL AND t.location_uncertain AND t.review_state <> 'draft'
+             AND ${notHidden('t.location_id')}
            GROUP BY t.location_id) c)
          AS counts,
        (SELECT json_build_object('location_id', t.location_id, 'name', t.name)
           FROM public.things t
-         WHERE t.deleted_at IS NULL AND t.location_uncertain AND ${notHidden('t.location_id')}
+         WHERE t.deleted_at IS NULL AND t.location_uncertain AND t.review_state <> 'draft'
+           AND ${notHidden('t.location_id')}
          ORDER BY t.updated_at DESC, t.id LIMIT 1) AS uncertain,
        (SELECT json_build_object('location_id', t.location_id, 'name', t.name,
                                  'last_seen_at', t.last_seen_at)
           FROM public.things t JOIN public.locations l ON l.id = t.location_id
-         WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use'
+         WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
            AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months)
            AND ${notHidden('t.location_id')}
          ORDER BY t.last_seen_at, t.id LIMIT 1) AS unseen`,
@@ -249,7 +252,8 @@ async function lowStock(client: pg.ClientBase) {
     `WITH low AS MATERIALIZED (
        SELECT r.location_id, t.id, t.name, t.quantity, r.min_quantity
          FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
-        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.quantity < r.min_quantity
+        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
+          AND t.quantity < r.min_quantity
           AND kept.module_on(r.location_id, 'consumables') AND ${notHidden('r.location_id')})
      SELECT
        (SELECT coalesce(json_agg(c), '[]'::json) FROM (

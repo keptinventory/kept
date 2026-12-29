@@ -2,12 +2,14 @@
  * AI settings → Advanced (D191, D202): the provider kind (OpenAI,
  * Anthropic, Google, OpenRouter, Groq, OpenAI-compatible) and, for a compatible server, its base
  * URL with the private-address note; the model per task from the provider's list; the reasoning
- * effort. The page adds caps, the price table and "Pause AI" below (`children`).
+ * effort; how long a call waits for an answer (#610). The page adds caps, the price table and
+ * "Pause AI" below (`children`).
  *
  * A named kind's base URL is filled in by the server; only OpenAI-compatible asks for one. A key
  * whose provider Kept can't read from its prefix is saved with the kind chosen here.
  */
 import {
+  AI_WAIT_SECONDS,
   PROVIDER_KINDS,
   type ProviderKind,
   REASONING_LEVELS,
@@ -21,15 +23,17 @@ import { captureApi, captureKeys } from '@/api/capture/queries';
 import type { AiModels, AiProvider, ProviderScope } from '@/api/capture/types';
 import { useMe } from '@/api/queries';
 import { useErrorText } from '@/components/page';
+import { numberText } from '@/components/things/form-model';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Select, SelectItem } from '@/components/ui/select';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
+import { useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { DataUseNote } from './data-use-note';
 import { AiDisclosure } from './disclosure';
-import { useProviderName } from './labels';
+import { useProviderName, waitSecondsOf } from './labels';
 import { ModelPickers } from './model-picker';
 import type { ProviderDraft } from './paste-key';
 
@@ -141,17 +145,34 @@ function ModelsForm({ scope, provider }: { scope: ProviderScope; provider: AiPro
   const online = useOnline();
   const errorText = useErrorText();
   const reasoningLabel = useReasoningLabel();
+  const f = useFormat();
   const [models, setModels] = useState<AiModels>(provider.models);
   const [reasoning, setReasoning] = useState<ReasoningLevel>(provider.reasoning);
+  // Typed and shown in the reader's own digits (#679's helpers): "١٢٠" in Arabic is 120. A server
+  // a release behind (a rolling update's few seconds) sends none: its wait was 80.
+  const savedWait = provider.waitSeconds ?? AI_WAIT_SECONDS.default;
+  const [wait, setWait] = useState(() => numberText(savedWait));
   useEffect(() => {
     setModels(provider.models);
     setReasoning(provider.reasoning);
+    setWait(numberText(provider.waitSeconds ?? AI_WAIT_SECONDS.default));
   }, [provider]);
+  const waitSeconds = waitSecondsOf(wait);
+  const badWait = waitSeconds === null;
   const changed =
     reasoning !== provider.reasoning ||
+    waitSeconds !== savedWait ||
     (['vision', 'chat', 'embeddings'] as const).some((s) => models[s] !== provider.models[s]);
+  const min = f.num(AI_WAIT_SECONDS.min);
+  const max = f.num(AI_WAIT_SECONDS.max);
+  const usual = f.num(AI_WAIT_SECONDS.default);
   const save = useMutation({
-    mutationFn: () => captureApi.putAiProvider(scope, { models, reasoning }, provider.rowVersion),
+    mutationFn: () =>
+      captureApi.putAiProvider(
+        scope,
+        { models, reasoning, ...(waitSeconds === null ? {} : { waitSeconds }) },
+        provider.rowVersion,
+      ),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: captureKeys.ai.all });
       toast({ tone: 'ok', title: t`Models saved` });
@@ -181,9 +202,25 @@ function ModelsForm({ scope, provider }: { scope: ProviderScope; provider: AiPro
           </SelectItem>
         )}
       </Select>
+      <TextField
+        label={<Trans>Wait for an answer</Trans>}
+        value={wait}
+        onChange={setWait}
+        inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+        isInvalid={badWait}
+        {...(badWait
+          ? { errorMessage: t`Enter a whole number of seconds, from ${min} to ${max}.` }
+          : {})}
+        description={
+          <Trans>
+            In seconds, {usual} unless you change it. A local model that has to load first may need
+            longer.
+          </Trans>
+        }
+      />
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          isDisabled={!changed || !online}
+          isDisabled={!changed || badWait || !online}
           isPending={save.isPending}
           onPress={() => save.mutate()}
         >

@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { PAGE_MAX } from '../http/conventions.js';
 import { AppError, invalid } from '../http/errors.js';
 import { manyOf, notOf } from '../http/list-filters.js';
+import { SizeBody } from '../places/sizes.js';
 import type { ResolvedFieldView } from './fields.js';
 
 // Request shapes and the checks the database would otherwise answer less helpfully.
@@ -87,6 +88,8 @@ export const CreateBody = z
     /** Where it came from (a gift, work), as PATCH's `acquiredFrom` sets it. */
     acquiredFrom: Text(200).optional(),
     custom: Custom.optional(),
+    /** Its real size (#484): outside as it stands, inside when it holds things. */
+    size: SizeBody.optional(),
     /** Quick add: the template's payload is the base, and the fields sent here win. */
     templateId: z.uuid().optional(),
     /** A one-line purchase. The price is optional, as on POST /purchases and the thing page's
@@ -148,6 +151,8 @@ export const UpdateFields = z.object({
   /** Gear in a rack (#373): how many units it takes, and where it is mounted (null: nowhere). */
   rackUnits: RackUnitsBody.nullable(),
   rackAt: RackPositionBody.nullable(),
+  /** Its real size (#484): outside as it stands, inside when it holds things (null: none). */
+  size: SizeBody,
 });
 export const UpdateBody = UpdateFields.partial().refine((b) => Object.keys(b).length > 0, {
   message: 'Nothing to change.',

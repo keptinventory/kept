@@ -6,6 +6,7 @@
  * Never imported by production code paths: main.tsx loads it only behind a compile-time flag
  * that is false in a production build, so it is not in the bundle.
  */
+import { isRegion } from '@kept/shared';
 import { assistantMockRoutes } from '../assistant/mock';
 import { captureMockRoutes } from '../capture/mock';
 import { AUDIT_EVENT_HEADER } from '../client';
@@ -17,6 +18,7 @@ import { householdMockRoutes } from '../household/mock';
 import { insightsMockRoutes } from '../insights/mock';
 import { inventoryMockRoutes } from '../inventory/mock';
 import { sheetRoutes } from '../inventory/mock/sheet';
+import { labelWebhookMockRoutes } from '../label-webhook/mock';
 import { mailinMockRoutes } from '../mailin/mock';
 import { mapMockRoutes } from '../map/mock';
 import { movingMockRoutes } from '../moving/mock';
@@ -191,19 +193,25 @@ export function createMockApi(state: MockState): MockApi {
       hidePersonal: hide,
       locale,
       units,
+      region,
     } = body as {
       suggestLocation?: unknown;
       hidePersonal?: unknown;
       locale?: unknown;
       units?: unknown;
+      region?: unknown;
     };
     const unitsOk = units === 'metric' || units === 'imperial';
     if (units !== undefined && !unitsOk) return err(400, 'validation', 'The request is not valid.');
+    const regionOk = region === null || isRegion(region);
+    if (region !== undefined && !regionOk)
+      return err(400, 'validation', 'The request is not valid.');
     if (
       typeof on !== 'boolean' &&
       typeof hide !== 'boolean' &&
       typeof locale !== 'string' &&
-      !unitsOk
+      !unitsOk &&
+      region === undefined
     )
       return err(400, 'validation', 'The request is not valid.');
     const others = state.locations.some((l) => l.kind !== 'personal');
@@ -215,6 +223,7 @@ export function createMockApi(state: MockState): MockApi {
       ...(typeof hide === 'boolean' ? { hidePersonal: hide } : {}),
       ...(typeof locale === 'string' ? { locale } : {}),
       ...(unitsOk ? { units: units as 'metric' | 'imperial' } : {}),
+      ...(region !== undefined ? { region: region as string | null } : {}),
     };
     state.me.personalHidden = state.me.profile.hidePersonal === true && others;
     state.locations = state.locations.map((l) =>
@@ -225,6 +234,7 @@ export function createMockApi(state: MockState): MockApi {
       hidePersonal: state.me.profile.hidePersonal === true,
       locale: state.me.profile.locale,
       units: state.me.profile.units,
+      region: state.me.profile.region ?? null,
     };
   });
   add('GET', paths.mySessions, () => requireSession() ?? { sessions: state.sessions });
@@ -638,7 +648,15 @@ export function createMockApi(state: MockState): MockApi {
       return reply(204);
     });
   }
-  add('GET', paths.admin.alerts, () => requireAdmin() ?? { alerts: state.admin.alerts });
+  add(
+    'GET',
+    paths.admin.alerts,
+    () =>
+      requireAdmin() ?? {
+        alerts: state.admin.alerts,
+        nobodyTold: state.admin.nobodyTold ?? false,
+      },
+  );
   add('GET', paths.admin.status, () => requireAdmin() ?? state.admin.status);
   add('POST', paths.admin.recoveryKitAcknowledge, () => {
     state.admin.status.recoveryKitAcknowledged = true;
@@ -668,6 +686,7 @@ export function createMockApi(state: MockState): MockApi {
   for (const r of countsMockRoutes(state)) add(r.method, r.template, r.handler);
   for (const r of signInMockRoutes(state)) add(r.method, r.template, r.handler);
   for (const r of paperlessMockRoutes(state)) add(r.method, r.template, r.handler);
+  for (const r of labelWebhookMockRoutes(state)) add(r.method, r.template, r.handler);
   // ----- 1.x: renters' condition reports (D235) --------------------------------------------------
   for (const r of conditionMockRoutes(state)) add(r.method, r.template, r.handler);
   // ----- 1.5: read-only share links and their public page (D233) --------------------------------

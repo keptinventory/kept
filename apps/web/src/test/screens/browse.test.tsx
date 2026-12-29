@@ -22,7 +22,9 @@ import { PASS } from '@/api/mock/kit';
 import { createMockApi, MockReply } from '@/api/mock/server';
 import { AppProviders } from '@/app-providers';
 import { ContentsList, contentsSearch } from '@/components/places/contents-list';
+import { PlaceIcon } from '@/components/places/place-icon';
 import { activateLocale } from '@/i18n/i18n';
+import { setPlaceTreeBeside, setSidebarPref } from '@/lib/prefs';
 import { pageStore } from '@/pwa/page-store';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 import { openFilters } from '@/test/filters';
@@ -108,6 +110,21 @@ describe('the location page', () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'kitch' }));
     const rows = within(await list('Contents of Home')).getAllByRole('link');
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringMatching(/^Kitchen/)]);
+  });
+
+  it('the search box keeps the keyboard when Select and Export leave its row and come back', async () => {
+    const { user, router } = await renderApp(`/loc/${IDS.home}`);
+    await list('Contents of Home');
+    const box = screen.getByRole('searchbox', { name: 'Search Home' });
+    expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument();
+    await user.type(box, 'kitch');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'kitch' }));
+    await list('Contents of Home');
+    expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
+    expect(box).toHaveFocus();
+    await user.clear(box);
+    await screen.findByRole('button', { name: 'Select' });
+    expect(box).toHaveFocus();
   });
 
   it('the Display button sorts Z to A and newest first, in the strip row', async () => {
@@ -644,6 +661,70 @@ describe('select and move', () => {
   });
 });
 
+describe('select by clicking the row', () => {
+  const start = async () => {
+    const app = await renderApp(`/loc/${IDS.home}`);
+    const contents = await list('Contents of Home');
+    await app.user.click(screen.getByRole('button', { name: 'Select' }));
+    const row = (name: RegExp) => within(contents).getByRole('link', { name });
+    const box = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` });
+    return { ...app, contents, row, box, path: () => app.router.state.location.pathname };
+  };
+
+  it('ticks and unticks the thing, and stays on the list', async () => {
+    const { user, row, box, path } = await start();
+    await user.click(row(/Galaxy S23/));
+    expect(box('Galaxy S23')).toBeChecked();
+    expect(path()).toMatch(/^\/loc\//);
+    await user.click(row(/Galaxy S23/));
+    expect(box('Galaxy S23')).not.toBeChecked();
+    // The checkbox ticks once, not twice.
+    await user.click(box('Galaxy S23'));
+    expect(box('Galaxy S23')).toBeChecked();
+  });
+
+  it('ticks every row from the last one with Shift', async () => {
+    const { user, contents } = await start();
+    const things = within(contents)
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/t/'));
+    const boxes = within(contents).getAllByRole('checkbox');
+    await user.click(things[0] as HTMLElement);
+    await user.keyboard('{Shift>}');
+    await user.click(things[3] as HTMLElement);
+    await user.keyboard('{/Shift}');
+    for (const b of boxes.slice(0, 4)) expect(b).toBeChecked();
+    expect(boxes[4]).not.toBeChecked();
+    // Beside a checkbox too, Shift is for rows: text selected there kept Chrome from ticking.
+    const label = boxes[5]?.closest('label') as HTMLElement;
+    expect(fireEvent.mouseDown(label, { shiftKey: true })).toBe(false);
+    expect(fireEvent.mouseDown(label)).toBe(true);
+  });
+
+  it('leaves Cmd/Ctrl-click to the browser, and Enter opens the thing', async () => {
+    const { user, row, box, path } = await start();
+    const link = row(/Galaxy S23/);
+    for (const key of ['ctrlKey', 'metaKey']) {
+      // True: nothing prevented it, so the browser opens its new tab.
+      expect(fireEvent.click(link, { detail: 1, [key]: true })).toBe(true);
+      expect(box('Galaxy S23')).not.toBeChecked();
+    }
+    link.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(path()).toMatch(/^\/t\//));
+  });
+
+  it('still opens a place, which can’t be selected, and a thing once Select is off', async () => {
+    const { user, row, path, router } = await start();
+    await user.click(row(/^Kitchen/));
+    await waitFor(() => expect(path()).toMatch(/^\/p\//));
+    await router.navigate({ to: '/loc/$id', params: { id: IDS.home } });
+    const contents = await list('Contents of Home');
+    await user.click(within(contents).getByRole('link', { name: /Galaxy S23/ }));
+    await waitFor(() => expect(path()).toMatch(/^\/t\//));
+  });
+});
+
 describe('select and trash (#294)', () => {
   const pick = async (user: Awaited<ReturnType<typeof renderApp>>['user'], names: string[]) => {
     await list('Contents of Home');
@@ -681,6 +762,18 @@ describe('select and trash (#294)', () => {
     );
     expect(await screen.findByText('Undone')).toBeInTheDocument();
     expect(deleted()).toEqual([null, null]);
+  });
+
+  it('offers Move to Trash for things selected inside a box (discussion #183)', async () => {
+    const { user } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(await screen.findByRole('button', { name: 'Select' }));
+    await user.click((await screen.findAllByRole('checkbox'))[0] as HTMLElement);
+    const bar = await screen.findByRole('toolbar', { name: 'Selection' });
+    // Off while it loads (it is fetched on demand), then on.
+    await waitFor(() =>
+      expect(within(bar).getByRole('button', { name: 'Move to Trash' })).toBeEnabled(),
+    );
   });
 
   it('asks what happens to what is inside a box first', async () => {
@@ -765,6 +858,96 @@ describe('the place page', () => {
     expect(await findHeading('Main bedroom')).toBeInTheDocument();
   });
 
+  it('gives furniture an icon of its own, and goes back to its kind', async () => {
+    const state = ownerScenario();
+    const bedroom = state.inventory.places.find((p) => p.id === P.bedroom);
+    if (!bedroom) throw new Error('no Bedroom in the fixtures');
+    bedroom.kindKey = 'furniture';
+    const { user, mock } = await renderApp(`/p/${P.bedroom}`, { state });
+    await findHeading('Bedroom');
+    const main = screen.getByRole('main');
+    expect(main.querySelector('[data-icon="lucide:library-big"]')).not.toBeNull();
+    const openRename = async () => {
+      await user.click(screen.getByRole('button', { name: /^Rename/ }));
+      return screen.findByRole('dialog', { name: 'Rename Bedroom' });
+    };
+
+    let dialog = await openRename();
+    // Furniture can't change kind here, but it can change icon.
+    expect(within(dialog).queryByRole('radio', { name: 'Closet' })).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: "Use the kind's icon" })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Change icon' }));
+    const icons = await screen.findByRole('listbox', { name: 'Icons' });
+    await user.click(within(icons).getByRole('option', { name: 'hanger' }));
+    // Picking one only chooses it; Save saves it.
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.bedroom))).toBeUndefined();
+    await user.click(await within(dialog).findByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      const call = mock.lastCall('PATCH', inventoryPaths.place(P.bedroom));
+      expect(call?.body).toEqual({ icon: 'tabler:hanger' });
+      expect(call?.headers['if-match']).toBe('1');
+    });
+    await waitFor(() => expect(main.querySelector('[data-icon="tabler:hanger"]')).not.toBeNull());
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    dialog = await openRename();
+    await user.click(within(dialog).getByRole('button', { name: "Use the kind's icon" }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.bedroom))?.body).toEqual({
+        icon: null,
+      }),
+    );
+    await waitFor(() =>
+      expect(main.querySelector('[data-icon="lucide:library-big"]')).not.toBeNull(),
+    );
+  });
+
+  it("shows an own kind's icon, and goes back to it, not to a pin", async () => {
+    const state = ownerScenario();
+    const bedroom = state.inventory.places.find((p) => p.id === P.bedroom);
+    const account = state.inventory.accountOf[bedroom?.locationId ?? ''] ?? '';
+    const kinds = state.inventory.placeKinds[account];
+    if (!bedroom || !kinds?.[0]) throw new Error('no Bedroom or no kinds in the fixtures');
+    kinds.push({
+      ...kinds[0],
+      id: '01926f00-0000-7000-8000-0000000fb999',
+      key: 'store_room',
+      builtinKey: null,
+      ownerAccountId: account,
+      name: 'Store room',
+      icon: 'lucide:warehouse',
+    });
+    bedroom.kindKey = 'store_room';
+    bedroom.icon = 'tabler:hanger';
+    const { user } = await renderApp(`/p/${P.bedroom}`, { state });
+    await findHeading('Bedroom');
+    await user.click(screen.getByRole('button', { name: /^Rename/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename Bedroom' });
+    await user.click(within(dialog).getByRole('button', { name: "Use the kind's icon" }));
+    expect(dialog.querySelector('[data-icon="lucide:warehouse"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-icon="lucide:map-pin"]')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    const main = screen.getByRole('main');
+    await waitFor(() =>
+      expect(main.querySelector('[data-icon="lucide:warehouse"]')).not.toBeNull(),
+    );
+  });
+
+  it("keeps the kind's icon while a place's own loads, and for a name Lucide lacks", async () => {
+    const { container } = render(
+      <PlaceIcon
+        place={{ kindKey: 'closet', icon: 'lucide:no-such-icon-anywhere', isUnplaced: false }}
+      />,
+    );
+    const kindIcon = () => container.querySelector('[data-icon="tabler:hanger"]');
+    expect(kindIcon()).not.toBeNull();
+    // Once the Lucide map has loaded too.
+    await import('@/components/type-icon-dynamic');
+    await waitFor(() => expect(kindIcon()).not.toBeNull());
+    expect(container.querySelector('.lucide-box')).toBeNull();
+  });
+
   it('moves a place into another, never into itself', async () => {
     const { user, mock } = await renderApp(`/p/${P.office}`);
     await findHeading('Office');
@@ -817,9 +1000,38 @@ describe('the place page', () => {
       }),
     );
     await user.click(await screen.findByRole('button', { name: 'Undo' }));
-    await waitFor(() =>
-      expect(mock.lastCall('POST', inventoryPaths.placeRestore(P.office))).toBeTruthy(),
-    );
+    // Undo is the trash's own audit event, as on the server, not a restore from the Trash.
+    expect(await screen.findByText('Undone')).toBeInTheDocument();
+    expect(
+      mock.calls.some((c) => c.method === 'POST' && /\/audit\/[^/]+\/undo$/.test(c.path)),
+    ).toBe(true);
+    expect(mock.lastCall('POST', inventoryPaths.placeRestore(P.office))).toBeUndefined();
+    expect(mock.state.inventory.places.find((x) => x.id === P.office)?.deletedAt).toBeNull();
+  });
+
+  it("Undo of a trash says which codes it couldn't take back (#436)", async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`);
+    await findHeading('Office');
+    // The server's answer to the trash's Undo: 65 codes something else holds now.
+    const codes = Array.from({ length: 65 }, (_, i) => `OF-${String(i + 1).padStart(2, '0')}`);
+    mock.on('POST', inventoryPaths.undo(':id'), ({ params }) => ({
+      undoOf: params.id,
+      eventId: params.id,
+      codesNotTakenBack: codes,
+    }));
+    await user.click(screen.getByRole('button', { name: /^Move to trash/ }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Move Office to the trash?' });
+    await user.click(within(dialog).getByRole('radio', { name: /Trash them too/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Move to trash' }));
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Undone')).toBeInTheDocument();
+    // The first three, then how many more.
+    expect(
+      await screen.findByText(
+        'The codes \u2068OF-01\u2069, \u2068OF-02\u2069, \u2068OF-03\u2069 and 62 more are on something else now, so they stay there.',
+      ),
+    ).toBeInTheDocument();
+    expect(mock.lastCall('POST', inventoryPaths.placeRestore(P.office))).toBeUndefined();
   });
 
   it('asks for a choice when the server says contents arrived (409)', async () => {
@@ -1167,6 +1379,149 @@ describe('place fields', () => {
     expect(screen.queryByText('Changed since you opened it')).not.toBeInTheDocument();
   });
 
+  /** The closet kind's only field is Several choices. */
+  function withSeasons(value?: string[], options: string[] | null = ['Winter', 'Summer', 'Rain']) {
+    const state = withClosetFields();
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        if (k.key === 'closet')
+          k.fields = k.fields.slice(0, 1).map((f) => ({
+            ...f,
+            id: 'f-seasons',
+            key: 'seasons',
+            label: 'Seasons',
+            kind: 'multi_select' as const,
+            options,
+          }));
+    const closet = state.inventory.places.find((p) => p.id === P.hallwayCloset);
+    if (!closet) throw new Error('fixture');
+    if (value) closet.custom = { seasons: value };
+    return { state, closet };
+  }
+  const chosen = () =>
+    within(screen.getByRole('list', { name: 'Seasons' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+
+  it('Several choices as the only field: Edit is there, and several are kept and saved', async () => {
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, withSeasons());
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('combobox', { name: 'Seasons' }));
+    await user.click(await screen.findByRole('option', { name: 'Winter' }));
+    await user.click(screen.getByRole('option', { name: 'Rain' }));
+    await user.keyboard('{Escape}');
+    expect(chosen()).toEqual(['Winter', 'Rain']);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: ['Winter', 'Rain'] },
+      }),
+    );
+    expect(await screen.findByText('Winter, Rain')).toBeInTheDocument();
+  });
+
+  it('taking the last choice off empties the field', async () => {
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, withSeasons(['Rain']));
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: null },
+      }),
+    );
+  });
+
+  it('a choice the kind no longer offers has to go before a change is saved', async () => {
+    const { user, mock } = await renderApp(
+      `/p/${P.hallwayCloset}`,
+      withSeasons(['Autumn', 'Winter']),
+    );
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Winter' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(
+      await screen.findByText('“Autumn” is no longer a choice. Remove it to save.'),
+    ).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Remove Autumn' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: null },
+      }),
+    );
+  });
+
+  it('a stale save asks about choices both changed, and Keep theirs takes them', async () => {
+    const { state, closet } = withSeasons(['Winter']);
+    const { user } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Winter' }));
+    closet.custom = { seasons: ['Winter', 'Summer'] };
+    closet.rowVersion = 2;
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const notice = await screen.findByText('Changed since you opened it');
+    expect(notice.closest('[class*="border-warn"]')).toHaveTextContent(
+      'Alfred changed it to Winter, Summer; you have (empty).',
+    );
+    await user.click(screen.getByRole('button', { name: 'Keep theirs' }));
+    expect(chosen()).toEqual(['Winter', 'Summer']);
+  });
+
+  it('Several choices reads as a list in the language, and an empty one as no value', async () => {
+    const { state, closet } = withSeasons(['Winter', 'Rain']);
+    const { unmount } = await renderApp(`/p/${P.hallwayCloset}`, { state, locale: 'ar' });
+    expect(await screen.findByText('Winter، Rain')).toBeInTheDocument();
+    unmount();
+    closet.custom = { seasons: [] };
+    await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    expect(screen.getByText('Seasons').nextElementSibling).toHaveTextContent('—');
+  });
+
+  it('a required field that is emptied says so, and nothing is sent', async () => {
+    const { state } = withSeasons(['Rain']);
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds) k.fields = k.fields.map((f) => ({ ...f, required: true }));
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+  });
+
+  it('a required choice that is cleared says so too', async () => {
+    const { state, closet } = withSeasons();
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        k.fields = k.fields.map((f) => ({ ...f, kind: 'select' as const, required: true }));
+    closet.custom = { seasons: 'Rain' };
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByRole('combobox', { name: 'Seasons' }));
+    // The open list hides the page behind it.
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Seasons' })).toBeInvalid();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+  });
+
+  it('Several choices without options leaves no Edit', async () => {
+    await renderApp(`/p/${P.hallwayCloset}`, withSeasons(undefined, null));
+    await findHeading('Hallway closet');
+    expect(screen.getByText('Seasons')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
   it('a viewer sees the fields but no Edit', async () => {
     await renderApp(`/p/${P.hallwayCloset}`, { state: asRole('viewer', withClosetFields()) });
     await findHeading('Hallway closet');
@@ -1220,6 +1575,16 @@ describe('ContentsList for a container', () => {
     await renderContainer('?view=photos');
     const grid = await screen.findByRole('region', { name: "Photos of what's in Cable box" });
     expect(within(grid).getByRole('link', { name: /HDMI cable/ })).toBeInTheDocument();
+  });
+
+  it('the photos go while selecting, as a grid does: they would open the thing', async () => {
+    const { user } = await renderContainer('?view=photos');
+    const photos = { name: "Photos of what's in Cable box" };
+    await screen.findByRole('region', photos);
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.queryByRole('region', photos)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('region', photos)).toBeInTheDocument();
   });
 
   it("list or photos is the Display menu's Layout, not a link of its own", async () => {
@@ -1318,6 +1683,97 @@ describe('inside a location', () => {
         screen.queryByText((_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places'),
       ).toBeNull();
     } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps the outline beside the page at a tablet width once Always beside is chosen (#505)', async () => {
+    // 900 px: the sidebar's width, under the 1280 px the outline docks at by default.
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(min-width: 768px)',
+      media: q,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    const outline = () =>
+      screen.queryByText((_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places');
+    try {
+      await renderApp(`/p/${P.deskDrawer}`);
+      await findHeading('Desk drawer');
+      // By default it is in the page below 1280 px.
+      await waitFor(() => expect(outline()).not.toBeNull());
+      expect(screen.queryByRole('navigation', { name: 'Places in Home' })).toBeNull();
+      setPlaceTreeBeside('always');
+      const panel = await screen.findByRole('navigation', { name: 'Places in Home' });
+      expect(within(panel).getByRole('link', { current: 'page' })).toHaveTextContent('Desk drawer');
+      expect(screen.getByRole('button', { name: 'Collapse places' })).toBeInTheDocument();
+      expect(outline()).toBeNull();
+    } finally {
+      setPlaceTreeBeside('wide');
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('with the sidebar open, Always beside waits for 1024 px: the page keeps a phone’s width (#505)', async () => {
+    let widths = ['(min-width: 768px)'];
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: widths.includes(q),
+      media: q,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    setPlaceTreeBeside('always');
+    setSidebarPref('expanded');
+    try {
+      const { unmount } = await renderApp(`/p/${P.deskDrawer}`);
+      await findHeading('Desk drawer');
+      // 900 px with the 240 px sidebar open: inside the page.
+      await screen.findByText(
+        (_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places',
+      );
+      expect(screen.queryByRole('navigation', { name: 'Places in Home' })).toBeNull();
+      unmount();
+      // 1100 px: beside it.
+      widths = ['(min-width: 768px)', '(min-width: 1024px)'];
+      await renderApp(`/p/${P.deskDrawer}`);
+      await findHeading('Desk drawer');
+      await screen.findByRole('navigation', { name: 'Places in Home' });
+    } finally {
+      setPlaceTreeBeside('wide');
+      setSidebarPref('auto');
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('a phone keeps the outline in the page even with Always beside (#505)', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: false,
+      media: q,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    setPlaceTreeBeside('always');
+    try {
+      await renderApp(`/p/${P.deskDrawer}`);
+      await findHeading('Desk drawer');
+      await screen.findByText(
+        (_, el) => el?.tagName === 'SUMMARY' && el.textContent === 'All places',
+      );
+      expect(screen.queryByRole('navigation', { name: 'Places in Home' })).toBeNull();
+    } finally {
+      setPlaceTreeBeside('wide');
       vi.unstubAllGlobals();
     }
   });

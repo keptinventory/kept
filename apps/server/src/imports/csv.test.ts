@@ -43,6 +43,16 @@ describe('parseQuantity', () => {
   it('refuses more decimals than a quantity holds', () => {
     expect(parseQuantity('0,1234')).toBeNull();
   });
+
+  // `٬` is the Arabic grouping mark: it groups in threes as `,` does, and is never a decimal mark.
+  it.each(['١٢٬٣٤', '١٬٥', '١٢٣٤٬٥٦٧', '١٬٢٣٤٬٥'])('refuses %s: ٬ that does not group', (cell) => {
+    expect(parseQuantity(cell)).toBeNull();
+  });
+
+  it('reads ٬ grouping in threes', () => {
+    expect(parseQuantity('١٢٬٣٤٥')).toBe(12345);
+    expect(parseQuantity('١٬٢٣٤٬٥٦٧')).toBe(1234567);
+  });
 });
 
 describe('a number custom field', () => {
@@ -63,6 +73,14 @@ describe('a number custom field', () => {
 
   it('is undefined for what is not a number', () => {
     expect(numberCell('a few')).toBeUndefined();
+  });
+
+  it('reads ٬ as grouping in threes only, as it reads ,', () => {
+    expect(numberCell('١٢٬٣٤')).toBeUndefined();
+    expect(numberCell('-١٢٬٣٤')).toBeUndefined();
+    expect(numberCell('12,34')).toBe(12.34);
+    expect(numberCell('١٢٬٣٤٥٫٥')).toBe(12345.5);
+    expect(numberCell('-١٬٢٣٤')).toBe(-1234);
   });
 });
 

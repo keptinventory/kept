@@ -67,6 +67,7 @@ export function fuelRow(state: MockState, f: StoredFill): FuelRow {
     ...(vendor ? { vendor: { id: vendor.id, name: vendor.name } } : {}),
     ...(r ? { reading: { id: r.id, value: r.value, state: r.state } } : {}),
     ...(f.receipt && money ? { receipt: f.receipt } : {}),
+    ...(f.note ? { note: f.note } : {}),
     loggedBy: f.loggedBy,
     rowVersion: f.rowVersion,
   };
@@ -138,6 +139,30 @@ export function fuelRoutes(state: MockState): MockRoute[] {
     v().owners.delete(readingId);
   };
 
+  /** The station a body names: an existing vendor, or a new one of the location's account. */
+  const stationOf = (locationId: string, vendor: CreateFuelBody['vendor']): string | null => {
+    if (!vendor) return null;
+    if ('id' in vendor) return vendor.id;
+    const id = newId();
+    state.inventory.vendors.push({
+      id,
+      ownerAccountId: state.inventory.accountOf[locationId] ?? '',
+      name: vendor.name,
+      kind: 'station',
+      address: null,
+      phone: null,
+      website: null,
+      rowVersion: 1,
+    });
+    return id;
+  };
+
+  const receiptOf = (fileId: string) => ({
+    attachmentId: newId(),
+    fileId,
+    thumbUrl: thumb(fileId),
+  });
+
   const invalid = (hint: string) => err(400, 'validation', 'The request is not valid.', hint);
 
   return [
@@ -202,21 +227,6 @@ export function fuelRoutes(state: MockState): MockRoute[] {
         placed = out;
         readingId = out.id;
       }
-      let vendorId: string | null = null;
-      if (b.vendor && 'id' in b.vendor) vendorId = b.vendor.id;
-      else if (b.vendor && 'name' in b.vendor) {
-        vendorId = newId();
-        state.inventory.vendors.push({
-          id: vendorId,
-          ownerAccountId: state.inventory.accountOf[t.locationId] ?? '',
-          name: b.vendor.name,
-          kind: 'station',
-          address: null,
-          phone: null,
-          website: null,
-          rowVersion: 1,
-        });
-      }
       const fill: StoredFill = {
         id: b.id ?? newId(),
         thingId: t.id,
@@ -231,11 +241,9 @@ export function fuelRoutes(state: MockState): MockRoute[] {
           b.cost !== undefined
             ? (b.currency ?? locOf(state, t.locationId)?.currency ?? 'EGP')
             : null,
-        vendorId,
+        vendorId: stationOf(t.locationId, b.vendor),
         readingId,
-        receipt: b.receiptFileId
-          ? { attachmentId: newId(), fileId: b.receiptFileId, thumbUrl: thumb(b.receiptFileId) }
-          : null,
+        receipt: b.receiptFileId ? receiptOf(b.receiptFileId) : null,
         note: b.note ?? null,
         loggedBy: { displayName: me.displayName },
         loggedById: me.id,
@@ -286,23 +294,32 @@ export function fuelRoutes(state: MockState): MockRoute[] {
       const b = body as UpdateFuelBody;
       if (b.amount !== undefined && !(Number(b.amount) > 0))
         return invalid('Check body.amount: more than 0.');
-      if (b.cost !== undefined && !moneyShown(state, fill.locationId))
+      const money = b.cost !== undefined || b.receiptFileId !== undefined;
+      if (money && !moneyShown(state, fill.locationId))
         return err(409, 'module_off', 'This module is off in this location.');
       const before = { ...fill };
       if (b.reading) {
-        // A changed odometer re-places its reading.
-        const old = fill.readingId;
-        removeReading(old);
+        // A changed odometer re-places its reading; refused, the old one stays.
         const meter = mainMeter(g.thing);
         if (!meter)
           return err(400, 'fuel_needs_meter', 'This thing has no meter for the odometer.');
+        const list = readingList(state, meter.id);
+        const old = list.find((r) => r.id === fill.readingId);
+        removeReading(fill.readingId);
         const out = placeReading(
           meter.id,
           b.reading.value,
           b.takenAt ?? fill.takenAt,
           fill.loggedBy.displayName,
         );
-        if (!('id' in out)) return out;
+        if (!('id' in out)) {
+          if (old) {
+            readingList(state, meter.id).push(old);
+            v().owners.set(old.id, { type: 'fuel', id: fill.id });
+            touchMeter(state, meter.id);
+          }
+          return out;
+        }
         fill.readingId = out.id;
         v().owners.set(out.id, { type: 'fuel', id: fill.id });
       }
@@ -312,6 +329,10 @@ export function fuelRoutes(state: MockState): MockRoute[] {
         ...(b.unit !== undefined ? { unit: b.unit } : {}),
         ...(b.cost !== undefined ? { cost: b.cost } : {}),
         ...(b.currency !== undefined ? { currency: b.currency } : {}),
+        ...(b.vendor !== undefined
+          ? { vendorId: stationOf(fill.locationId, b.vendor ?? undefined) }
+          : {}),
+        ...(b.receiptFileId !== undefined ? { receipt: receiptOf(b.receiptFileId) } : {}),
         ...(b.isFull !== undefined ? { isFull: b.isFull } : {}),
         ...(b.missedBefore !== undefined ? { missedBefore: b.missedBefore } : {}),
         ...(b.note !== undefined ? { note: b.note } : {}),

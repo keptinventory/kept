@@ -1,12 +1,12 @@
 /**
- * The two rows of a browse list (frames 02 · 1–2): a place ("Tool wall · 9 things ·
+ * The two rows of a browse list (frames 02, 1–2): a place ("Tool wall, 9 things,
  * 2 places", with a chevron) and a thing (icon or photo, name, the ID chip, "× 3", its derived
  * states, and where it is when the list spans depths). Both are links by id. Names are user text
  * and bidi-isolated; nothing is cut off with an ellipsis (phones never trim).
  */
 import { Plural, Trans } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import type { PathStep, PlaceNode, ThingRow } from '@/api/inventory/types';
 import { ChevronEndIcon } from '@/components/icons';
 import { LabelTape } from '@/components/id-chip';
@@ -17,17 +17,20 @@ import { TypeIcon } from '@/components/type-icon';
 import { addressOf } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { placeIcon, usePlaceName, useTypeName } from './labels';
+import { usePlaceName, useTypeName } from './labels';
+import { PlaceIcon } from './place-icon';
+import { TemplateMark } from './template-picture';
 
 export const rowLink =
   'flex min-h-[60px] min-w-0 flex-1 items-center gap-3 px-3.5 py-2 text-ink outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info';
 
+/** A row's icon or photo; one definite grid cell keeps a tall photo centred in it (#628). */
 export function Tile({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3 [&_svg]:size-5',
+        'grid grid-cols-1 grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3 [&_svg]:size-5',
         className,
       )}
     >
@@ -36,7 +39,7 @@ export function Tile({ children, className }: { children: ReactNode; className?:
   );
 }
 
-/** "9 things · 2 places", in the reader's digits (D143, through Lingui's `#`). */
+/** "9 things, 2 places", in the reader's digits (D143, through Lingui's `#`). */
 export function PlaceCounts({ place }: { place: Pick<PlaceNode, 'thingCount' | 'childCount'> }) {
   const things = place.thingCount;
   const places = place.childCount;
@@ -55,8 +58,13 @@ export function PlaceRowView({ place, trailing }: { place: PlaceNode; trailing?:
   return (
     <div className="flex items-center">
       <Link to="/p/$id" params={{ id: addressOf(place) }} className={rowLink}>
-        <Tile>
-          <TypeIcon icon={placeIcon(place)} />
+        <Tile className="relative">
+          {place.thumbUrl ? (
+            <img src={place.thumbUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <PlaceIcon place={place} />
+          )}
+          {place.thumbUrl && place.thumbFromTemplate ? <TemplateMark /> : null}
         </Tile>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">
@@ -98,8 +106,8 @@ const tileName: Record<TileSize, string> = {
 };
 
 /**
- * A place as a grid tile (1.1): its kind's icon in a square, its name and what it holds. Small
- * is the name alone; Large is a wider picture (#139).
+ * A place as a grid tile (1.1): its cover photo (#435), else its kind's icon, in a square, its
+ * name and what it holds. Small is the name alone; Large is a wider picture (#139).
  */
 export function PlaceTile({ place, size = 'medium' }: { place: PlaceNode; size?: TileSize }) {
   const nameOf = usePlaceName();
@@ -113,12 +121,20 @@ export function PlaceTile({ place, size = 'medium' }: { place: PlaceNode; size?:
       <span
         aria-hidden="true"
         className={cn(
-          'grid w-full place-items-center rounded-lg border border-line bg-surface text-ink-3',
-          // A place has an icon, never a photo: a Large one stays a band, not a page of space.
-          size === 'large' ? 'aspect-[2/1] [&_svg]:size-10' : tilePicture[size],
+          'relative grid grid-cols-1 grid-rows-1 w-full place-items-center overflow-hidden rounded-lg border border-line bg-surface text-ink-3',
+          // A place's icon in a Large tile stays a band, not a page of space; its cover photo
+          // takes a thing's photo's shape.
+          size === 'large' && !place.thumbUrl ? 'aspect-[2/1] [&_svg]:size-10' : tilePicture[size],
         )}
       >
-        <TypeIcon icon={placeIcon(place)} />
+        {place.thumbUrl ? (
+          <img src={place.thumbUrl} alt="" className="size-full object-cover" />
+        ) : (
+          <PlaceIcon place={place} />
+        )}
+        {place.thumbUrl && place.thumbFromTemplate ? (
+          <TemplateMark label={size === 'large'} />
+        ) : null}
       </span>
       <span className={cn('font-semibold [overflow-wrap:anywhere]', tileName[size])}>
         <bdi>{nameOf(place)}</bdi>
@@ -169,10 +185,28 @@ export function PathText({ path }: { path: PathStep[] }) {
   );
 }
 
+/**
+ * A row's link while its list is selecting: a click or a tap ticks the row instead of opening it.
+ * It stays a link, so Cmd/Ctrl-click still opens the thing in a new tab, and Enter opens it from
+ * the keyboard, where the checkbox has a stop of its own (a click made by a key has no `detail`).
+ */
+const pickOnClick = (onPick: (shift: boolean) => void) => ({
+  onClick: (e: MouseEvent) => {
+    if (e.detail === 0 || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    onPick(e.shiftKey);
+  },
+  // Shift-click selects rows, not the text between them.
+  onMouseDown: (e: MouseEvent) => {
+    if (e.shiftKey) e.preventDefault();
+  },
+});
+
 export function ThingRowView({
   thing,
   showPath = false,
   leading,
+  onPick,
   contentCount,
   badge,
 }: {
@@ -181,6 +215,8 @@ export function ThingRowView({
   showPath?: boolean;
   /** A selection checkbox, before the link. */
   leading?: ReactNode;
+  /** While selecting: a click anywhere on the row ticks it. See `pickOnClick`. */
+  onPick?: ((shift: boolean) => void) | undefined;
   /** A word on the row's own state in the list: "Not saved yet" while a change is staged. */
   badge?: ReactNode;
   /** A box's count of what is directly in it, as the place tree shows it (#321). */
@@ -193,7 +229,12 @@ export function ThingRowView({
   return (
     <div className="flex items-center">
       {leading}
-      <Link to="/t/$id" params={{ id: addressOf(thing) }} className={rowLink}>
+      <Link
+        to="/t/$id"
+        params={{ id: addressOf(thing) }}
+        className={rowLink}
+        {...(onPick ? pickOnClick(onPick) : {})}
+      >
         <Tile>
           {thing.thumbUrl ? (
             <img src={thing.thumbUrl} alt="" className="size-full object-cover" />
@@ -261,7 +302,7 @@ export function PhotoTile({
       <span
         aria-hidden="true"
         className={cn(
-          'grid w-full place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3',
+          'grid grid-cols-1 grid-rows-1 w-full place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3',
           tilePicture[size],
         )}
       >

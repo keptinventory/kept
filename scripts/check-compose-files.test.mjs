@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -167,5 +168,23 @@ describe('compose.yaml and compose.full.yaml in step', () => {
       encoding: 'utf8',
     });
     expect(out).toContain('compose.full.yaml');
+  });
+});
+
+// #377: backups set up in Admin → Backups run with no compose.override.yaml. The nightly backup
+// dumps the database as its owner (D186), so the service that runs the jobs holds that login, its
+// password read-only from the kept-owner volume (never kept-config, which the bootstrap fills).
+describe('the kept service can back up', () => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  it.each(['compose.yaml', 'compose.full.yaml'])('%s: the owner login, read-only', (file) => {
+    const service = sections(readFileSync(path.join(repo, file), 'utf8'))
+      .get('services')
+      .get('kept');
+    expect(service).toContain(
+      'KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept',
+    );
+    expect(service).toContain('KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner');
+    expect(service).toContain('- kept-owner:/owner:ro');
+    expect(service).not.toMatch(/kept-owner:\/owner\s*$/m);
   });
 });

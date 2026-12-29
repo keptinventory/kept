@@ -1,5 +1,5 @@
 /**
- * "12 captured", and where the queue is: "Offline · 8 waiting to sync" (D17, D36). Each shutter
+ * "12 captured", and where the queue is: "Offline, 8 waiting to sync" (D17, D36). Each shutter
  * press is announced politely: "Captured. 8 waiting to sync"; once the queue has
  * synced the live region empties, so it never keeps saying something that's no longer true.
  */
@@ -34,7 +34,7 @@ export function Counter({
       {!online || waiting > 0 ? (
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34302A] bg-[#26231F] px-2.5 py-[7px] font-medium text-[12.5px] leading-none [&_svg]:size-[15px]">
           {online ? null : <CloudOffIcon />}
-          {online ? queue : t`Offline · ${queue}`}
+          {online ? queue : t`Offline, ${queue}`}
         </span>
       ) : null}
       <span role="status" aria-live="polite" className="sr-only">

@@ -20,10 +20,11 @@
  * step-4 request (`ensureSeeded`), so step 2's fixtures and their tests keep their counts.
  * Test and demo data only.
  */
-import type { NotifyKind, PreferenceChannel } from '@kept/shared';
+import { type NotifyKind, type PreferenceChannel, warrantyEnds } from '@kept/shared';
 import type { StoredThing } from '../../inventory/mock/db';
-import { INV_IDS } from '../../inventory/mock/fixtures';
+import { INV_IDS, TV_MAKER_MONTHS, tvBoughtOn } from '../../inventory/mock/fixtures';
 import type { ActorRef, Money, Person, Vendor } from '../../inventory/types';
+import { cairo } from '../../mock/days';
 import type {
   CalendarFeed,
   Channel,
@@ -200,26 +201,6 @@ export const HOUSEHOLD_IDS = {
 const H = HOUSEHOLD_IDS;
 const I = INV_IDS;
 
-/** A calendar date in a time zone, YYYY-MM-DD ("today" is the location's). */
-export function localDate(timeZone: string, at: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(at);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-  return `${get('year')}-${get('month')}-${get('day')}`;
-}
-
-/** Today in Cairo, where every fixture location is, shifted by `days`. */
-/** Cairo's date `days` calendar days from today. Adding days × 24 h instead lands a day short
- * just after midnight when the clocks go back in between (Egypt's DST ends late October). */
-const cairo = (days = 0) => {
-  const d = new Date(`${localDate('Africa/Cairo')}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
 const actor = (displayName: string): ActorRef => ({ displayName });
@@ -303,9 +284,9 @@ export function householdFixtures(meId: string): HouseholdState {
         thingId: I.thing.tv,
         kind: 'manufacturer',
         provider: 'Samsung',
-        startsOn: '2025-01-18',
+        startsOn: tvBoughtOn(),
         endsOn: null,
-        termMonths: 24,
+        termMonths: TV_MAKER_MONTHS,
         lifetime: false,
         leadDays: 30,
         claimContact: null,
@@ -320,7 +301,7 @@ export function householdFixtures(meId: string): HouseholdState {
         thingId: I.thing.tv,
         kind: 'store',
         provider: 'B.TECH',
-        startsOn: '2025-01-18',
+        startsOn: tvBoughtOn(),
         endsOn: null,
         termMonths: 36,
         lifetime: false,
@@ -579,7 +560,7 @@ export function householdFixtures(meId: string): HouseholdState {
           sourceType: 'warranty',
           sourceId: H.warranty.tvMaker,
           kind: 'expiring',
-          dueOn: '2027-01-17',
+          dueOn: warrantyEnds({ startsOn: tvBoughtOn(), termMonths: TV_MAKER_MONTHS }),
           dueValue: null,
           subject: {
             type: 'thing',

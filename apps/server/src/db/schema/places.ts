@@ -49,6 +49,10 @@ export const places = pgTable(
      * from 1.14.4 also its number `n`, the span of a merged one (`rows`, `cols`) and the cells it
      * took in (`parts`), packages/shared compartments.ts. */
     cell: jsonb('cell'),
+    /** Its real size (#484, packages/shared sizes.ts): `{outside?, inside?}`, each `{w, d, h}` in
+     * whole millimetres: furniture's outside (its compartments' insides come from it), any
+     * place's inside. NULL: not given. */
+    size: jsonb('size'),
     deletedAt: tstz('deleted_at'),
     /** Places and things trashed in one action share it, so they are restored together (D162). */
     trashBatchId: uuid('trash_batch_id'),
@@ -77,6 +81,7 @@ export const places = pgTable(
     check('places_child_order_chk', sql`child_order IN ('name', 'custom')`),
     check('places_layout_chk', sql`layout IS NULL OR jsonb_typeof(layout) = 'object'`),
     check('places_cell_chk', sql`cell IS NULL OR jsonb_typeof(cell) = 'object'`),
+    check('places_size_chk', sql`size IS NULL OR jsonb_typeof(size) = 'object'`),
     check('places_icon_chk', sql`icon IS NULL OR icon ~ '^(lucide|tabler|kept):[a-z0-9-]+$'`),
     index('places_parent_idx').on(t.locationId, t.parentId),
     // The purge walks trashed places oldest first, across locations (kept.purge_trash()).

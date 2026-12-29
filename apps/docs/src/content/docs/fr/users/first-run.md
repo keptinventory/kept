@@ -116,19 +116,31 @@ contient au plus 20 comptes gérés.
 
 **Paramètres → Moi → Affichage** contient les choix d’affichage de l’appareil, appliqués avant le tracé de la page :
 
-- **Langue** : العربية, Deutsch, English, Español, Français, Italiano, Українська ou Tiếng Việt.
+- **Langue** : العربية, Deutsch, English, Español, Français, Italiano, Polski, Українська, Tiếng Việt ou 简体中文.
   Ouvrez la liste, ou saisissez pour en trouver une : son nom, son nom en anglais ou dans la langue que vous
   utilisez, et les petites fautes de frappe passent (`german`, `deutsch` et `francais` fonctionnent tous). L’arabe présente toute l’application de droite
   à gauche. Les pages de connexion ont le même sélecteur. Tant que vous n’en choisissez pas une, Kept suit la langue du navigateur. Les e-mails et les rappels suivent la dernière langue que vous avez choisie.
 - **Chiffres arabes orientaux** : Occidentaux (0123) ou Orientaux (٠١٢٣), affichés uniquement quand la langue est l’arabe.
   Les identifiants courts et les numéros de série restent toujours en chiffres occidentaux.
-- **Région** : **États-Unis** (Oct 29) ou **Royaume-Uni** (29 Oct, 29/10/2026), affichée uniquement
-  quand la langue est l’anglais.
-  En espagnol, les nombres et les dates suivent la région du navigateur : un navigateur réglé sur le
-  Mexique écrit `1,234,567.5`, un navigateur réglé sur l’Espagne `1.234.567,5`.
-- **Les montants** sont lus comme votre langue les écrit. Là où la virgule est le séparateur
-  décimal, comme en français, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
+- **Région** : pour quelle région les dates, les nombres et les montants sont écrits, dans toutes
+  les langues et indépendamment d’elles : l’anglais réglé sur l’Allemagne écrit `10.11.2026` et
+  `1.234,50`, et chaque mot reste en anglais. Ouvrez la liste ou saisissez pour en trouver une ;
+  chaque région montre la date du jour et un montant écrits à sa façon, et les noms sont dans
+  votre langue. **Automatique**, en tête de liste et
+  par défaut, ne garde aucune région à vous : l’application écrit selon la région du navigateur
+  quand le navigateur est dans votre langue (l’anglais au Royaume-Uni, l’espagnol au Mexique),
+  sinon selon la région habituelle de votre langue (les États-Unis pour l’anglais, l’Égypte pour
+  l’arabe), et les e-mails et les PDF selon la région habituelle de votre langue. Une région
+  choisie est enregistrée sur votre compte : chaque appareil, les e-mails, les rappels et les PDF
+  écrivent les dates et les nombres de la même façon ; Kept n’en enregistre jamais une de
+  lui-même. Le sélecteur de date saisit les dates dans l’ordre de votre langue pour la région
+  (l’anglais pour l’Allemagne : 10/11/2026). L’arabe garde son choix de chiffres dans
+  toutes les régions.
+- **Les montants** sont lus comme votre région les écrit. Là où la virgule est le séparateur
+  décimal, comme en France, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
   Un montant qui peut se lire de deux façons, comme `0.125`, est refusé plutôt que deviné.
+  Les quantités, les champs numériques, les relevés de compteur, les échéances, les taux de change
+  ainsi que les prix et limites de l'IA se lisent de la même façon.
 - **Format de date** : **Par défaut** (29 Oct, avec l’année seulement pour les autres années), 29 Oct 2026,
   29/10/2026 ou 2026-10-29 (comme l’écrit le Royaume-Uni). Chaque choix affiche la date du jour
   écrite ainsi, dans votre région. Les dates d’achat et de
@@ -141,6 +153,7 @@ contient au plus 20 comptes gérés.
   enregistré ne change jamais : les tailles restent en centimètres et les relevés tels que vous les avez saisis.
   Un compteur kilométrique a sa propre unité : voir [Véhicules](/fr/users/vehicles/#unités).
 - **Largeur du contenu** : **Centré** ou **Pleine largeur**, sur les écrans de 768 px et plus larges.
+- **Arborescence des emplacements** : **Sur grand écran** (à côté de la page à partir de 1280 px, dans la page en dessous) ou **Toujours à côté** (à partir de 768 px avec la barre latérale réduite, de 1024 px avec elle ouverte), sur les écrans de 768 px et plus larges.
 
 ## 7. Faire la visite
 
@@ -149,19 +162,19 @@ pas chacun :
 
 | Chapitre | Ce qu’il montre |
 |---|---|
-| Basics | Accueil, vos lieux, Scanner, Rechercher, et où se trouve tout le reste. |
-| Things & places | ajouter à un lieu, ce qu’il contient, et la page d’un objet et ses onglets. |
+| Les bases | Accueil, vos lieux, Scanner, Rechercher, et où se trouve tout le reste. |
+| Objets et emplacements | ajouter à un lieu, ce qu’il contient, et la page d’un objet et ses onglets. |
 | Graphe & carte 3D | le commutateur Liste, Grille, Graphe, Tableau, Carte (Tableau sur un ordinateur), le graphe en 2D ou 3D, en 3D ou en plan, les épingles, les étages et Ranger, où une pièce se déplace avec ce qu’elle contient. |
-| Capture & Inbox | choisir ce que vous capturez, le déclencheur, et relire ce que Kept a lu. |
-| Scanning | une session de scan : compter, emballer ou déplacer, où, et ce que Terminer change. |
-| Search & labels | le champ de recherche, les vues enregistrées, Sélectionner (déplacer, imprimer des étiquettes, Mettre à la corbeille), l’impression d’étiquettes et Scanner, qui peut poser une étiquette vierge sur un emplacement que vous avez. |
-| Moving | démarrer un déménagement, ses boîtes, et où elles sont. |
-| Lending | ce qui est prêté, Marquer comme rendu, et Prêter sur un objet. |
-| Schedules & reminders | un nouveau planning, ce qui est dû, Terminer, et comment les rappels vous parviennent. |
-| Paperwork & warranties | la bibliothèque de documents, ce qui expire, ajouter un fichier, les réclamations. |
-| Vehicles & fuel | la liste des véhicules, enregistrer un relevé ou un service, les services que vous pouvez ouvrir, et le carburant. |
-| Import & export | d’où vient un import, le fichier et l’export. |
-| Settings & sharing | les notifications, vos lieux, inviter des personnes, ce que vous suivez. |
+| Capture et Réception | choisir ce que vous capturez, le déclencheur, et relire ce que Kept a lu. |
+| Scan | une session de scan : compter, emballer ou déplacer, où, et ce que Terminer change. |
+| Recherche et étiquettes | le champ de recherche, les vues enregistrées, Sélectionner (déplacer, imprimer des étiquettes, Mettre à la corbeille), l’impression d’étiquettes et Scanner, qui peut poser une étiquette vierge sur un emplacement que vous avez. |
+| Déménagement | démarrer un déménagement, ses boîtes, et où elles sont. |
+| Prêts | ce qui est prêté, Marquer comme rendu, et Prêter sur un objet. |
+| Échéances et rappels | un nouveau planning, ce qui est dû, Terminer, et comment les rappels vous parviennent. |
+| Documents et garanties | la bibliothèque de documents, ce qui expire, ajouter un fichier, les réclamations. |
+| Véhicules et carburant | la liste des véhicules, enregistrer un relevé ou un service, les services que vous pouvez ouvrir, et le carburant. |
+| Import et export | d’où vient un import, le fichier et l’export. |
+| Paramètres et partage | les notifications, vos lieux, inviter des personnes, ce que vous suivez. |
 
 - En haut : combien de chapitres sont terminés, avec une barre fine, et **Faire la visite**. Une fois qu’un part est
   terminé, cela indique **Reprendre la visite** et reprend au premier chapitre que vous n’avez pas terminé.
@@ -186,17 +199,24 @@ pas chacun :
 Quelques indications à usage unique apparaissent aussi la première fois que vous utilisez Capture, Scanner, les valeurs suggérées de la Réception
 ou les Étiquettes.
 
-Après la mise à jour de Kept, **Nouveautés de Kept** affiche les points forts de cette version, une fois par version
-pour chaque personne, sur chaque appareil : un par diapositive, avec une image ou un court clip, son titre et une
-ligne. **Suivant** et **Retour**, les points, les flèches ou un balayage passent de l’un à l’autre ; le **Compris** de la dernière
-diapositive le range, et **Aide → Nouveautés** le réaffiche. Les clips sont lus en sourdine et
-peuvent être mis en pause ; avec la réduction des mouvements activée, ils restent immobiles jusqu’à ce que vous appuyiez sur **Lire**. Hors ligne, une
-diapositive montre l’icône de sa section à la place de son image. Il ne s’affiche jamais sur un nouveau compte, ni par-dessus
-Capture ou Scanner. Les points forts sont en anglais dans toutes les langues, avec un lien vers les notes de version complètes
-sur GitHub.
+Après la mise à jour de Kept, **Nouveautés de Kept** montre ce qui a changé, une fois par version
+pour chaque personne, sur chaque appareil. En haut, **Mis à jour vers** et la nouvelle version, puis
+**depuis** la version que vous utilisiez avant, quand Kept la connaît. Les points forts de la
+version sont des cartes sur un seul écran, chacune avec une image ou l’icône de sa section, un titre
+et une ligne ; touchez-en une pour ouvrir sa diapositive, avec un court clip quand il y en a un.
+**Suivant** et **Retour**, les points, les flèches ou un balayage passent d’une diapositive à
+l’autre, et **Tous les points forts** revient aux cartes. Une version de corrections seulement
+affiche **Corrections et petites améliorations**. Si vous avez sauté des versions, **Aussi depuis**
+les liste sous la nouvelle ; ouvrez-le pour les points forts et les notes de chacune. **Compris**
+range la carte, et **Aide → Nouveautés** la réaffiche. Les clips sont lus en sourdine et peuvent
+être mis en pause ; avec la réduction des mouvements activée, ils restent immobiles jusqu’à ce que
+vous appuyiez sur **Lire**. Hors ligne, une carte montre l’icône de sa section à la place de son
+image. Elle ne s’affiche jamais sur un nouveau compte, ni par-dessus Capture ou Scanner. Les points
+forts sont en anglais dans toutes les langues, avec un lien vers les notes de version complètes sur
+GitHub.
 
 :::tip[Gardez les clés]
 Avant la première clé d’IA, valeur secrète ou sauvegarde, Kept attend que l’administrateur de l’instance ait enregistré le
-[trousseau de récupération](/fr/admin/recovery-kit/) (Administration → État le demande). Sans le trousseau, une sauvegarde ne peut pas
+[trousseau de récupération](/fr/admin/recovery-kit/) (Administration → Statut le demande). Sans le trousseau, une sauvegarde ne peut pas
 ramener les clés d’IA ni les mots de passe enregistrés sur un nouveau serveur.
 :::

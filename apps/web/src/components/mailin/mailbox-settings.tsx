@@ -2,7 +2,8 @@
  * Location settings → Email-in (1.4, D231): the location's mailbox, which Kept checks every 10
  * minutes for receipts. Each message's photos and PDFs, or its text when it has none, become a
  * draft receipt in the Inbox. Only mail that arrives after connecting is read. The password is
- * write-only: the form leaves it empty once saved, and an empty field keeps it.
+ * write-only: the form leaves it empty once saved, and an empty field keeps it while the server and
+ * the user name stay the same: a change there needs the password again (the server's rule).
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +24,7 @@ import {
   useErrorText,
 } from '@/components/page';
 import { isPrivateAddressError, PrivateAddressLink } from '@/components/private-address-link';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { PasswordField } from '@/components/ui/password-field';
@@ -32,6 +34,17 @@ import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 
 const PORTS: Record<ImapSecurity, number> = { tls: 993, starttls: 143 };
+const MAX_PORT = 65_535;
+
+/** A port as typed, read in the reader's own format (#679): Eastern digits and grouping marks
+ * too. `null` for an empty field (the security's own port), else the port or why it isn't one. */
+function portOf(s: string): { port: number } | { problem: 'number' | 'whole' | 'range' } | null {
+  const n = parseNumber(s);
+  if (n === null) return null;
+  if (Number.isNaN(n)) return { problem: 'number' };
+  if (!Number.isInteger(n)) return { problem: 'whole' };
+  return n < 1 || n > MAX_PORT ? { problem: 'range' } : { port: n };
+}
 
 function useMailErrorWords() {
   const { t } = useLingui();
@@ -130,7 +143,7 @@ function Status({ locationId, box }: { locationId: string; box: Mailbox }) {
           </span>
           <span className="text-small text-ink-3">
             <Trans>
-              <bdi>{box.host}</bdi> · folder <bdi>{box.folder}</bdi>
+              <bdi>{box.host}</bdi>, folder <bdi>{box.folder}</bdi>
             </Trans>
           </span>
           <span className="text-small text-ink-3">
@@ -169,23 +182,48 @@ function Status({ locationId, box }: { locationId: string; box: Mailbox }) {
 
 function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | null }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const qc = useQueryClient();
   const errorText = useErrorText();
   const words = useMailErrorWords();
   const [host, setHost] = useState(box?.host ?? '');
   const [security, setSecurity] = useState<ImapSecurity>(box?.security ?? 'tls');
-  const [port, setPort] = useState(String(box?.port ?? PORTS.tls));
+  const [port, setPort] = useState(() => numberText(box?.port ?? PORTS.tls));
   const [username, setUsername] = useState(box?.username ?? '');
   const [password, setPassword] = useState('');
   const [folder, setFolder] = useState(box?.folder ?? 'Kept');
   const [senders, setSenders] = useState((box?.allowedSenders ?? []).join(', '));
   const [problem, setProblem] = useState<string | null>(null);
+  // Never swapped for the default when it can't be read: said, and Save stays off.
+  const typedPort = portOf(port);
+  const min = fmt.num(1);
+  const max = fmt.num(MAX_PORT);
+  const tlsPort = fmt.num(PORTS.tls);
+  const starttlsPort = fmt.num(PORTS.starttls);
+  const portProblem =
+    typedPort && 'problem' in typedPort
+      ? {
+          number: t`Enter a number.`,
+          whole: t`Enter a whole number.`,
+          range: t`Between ${min} and ${max}.`,
+        }[typedPort.problem]
+      : null;
+  const portNumber = typedPort && 'port' in typedPort ? typedPort.port : PORTS[security];
+  // The saved password stays with the server and user it was saved for (the server's rule): say so
+  // first.
+  const moved =
+    box !== null &&
+    (host.trim().toLowerCase() !== box.host ||
+      portNumber !== box.port ||
+      security !== box.security ||
+      username.trim() !== box.username);
+  const keepsPassword = box !== null && !moved;
   const save = useMutation({
     mutationFn: () =>
       mailinApi.saveMailbox(locationId, {
         host: host.trim(),
         security,
-        port: Number(port) || PORTS[security],
+        port: portNumber,
         username: username.trim(),
         ...(password ? { password } : {}),
         folder: folder.trim(),
@@ -205,11 +243,12 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
       setProblem(code ? words(code) : errorText(e));
     },
   });
+  const ready =
+    host.trim() && username.trim() && folder.trim() && (keepsPassword || password) && !portProblem;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate();
+    if (!portProblem) save.mutate();
   };
-  const ready = host.trim() && username.trim() && folder.trim() && (box || password);
   return (
     <Section title={box ? <Trans>Change the mailbox</Trans> : <Trans>Connect a mailbox</Trans>}>
       {box ? null : (
@@ -238,11 +277,11 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
           value={security}
           onChange={(v) => {
             setSecurity(v);
-            setPort(String(PORTS[v]));
+            setPort(numberText(PORTS[v]));
           }}
           options={[
-            { id: 'tls', label: t`TLS (993)` },
-            { id: 'starttls', label: t`STARTTLS (143)` },
+            { id: 'tls', label: t`TLS (${tlsPort})` },
+            { id: 'starttls', label: t`STARTTLS (${starttlsPort})` },
           ]}
         />
         <TextField
@@ -251,6 +290,8 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
           onChange={setPort}
           inputMode="numeric"
           autoComplete="off"
+          isInvalid={portProblem !== null}
+          {...(portProblem ? { errorMessage: portProblem } : {})}
         />
         <TextField
           label={t`User name`}
@@ -262,14 +303,16 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
         <PasswordField
           label={t`Password`}
           description={
-            box
+            keepsPassword
               ? t`Saved. Leave it empty to keep it.`
-              : t`An app password, if your provider has them.`
+              : moved
+                ? t`You changed the server or the user name, so enter the password again. Kept never sends a saved password anywhere new.`
+                : t`An app password, if your provider has them.`
           }
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
-          isRequired={!box}
+          isRequired={!keepsPassword}
         />
         <TextField
           label={t`Folder`}

@@ -22,7 +22,7 @@ khác trên máy chủ thay đổi.
 Trong shell của máy chủ Proxmox VE, với quyền root:
 
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 - **Default:** chỉ hỏi xác nhận, với các thiết lập bên dưới.
@@ -40,8 +40,8 @@ nó nói rõ điều gì và xóa container chưa hoàn tất.
 Tải script và `SHA256SUMS` của bản phát hành, kiểm tra, đọc, rồi chạy:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh
-curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.7/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh
+curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.17/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS && bash kept.sh
 ```
 
@@ -89,7 +89,7 @@ Mọi giá trị đều đặt trước được, và `var_unattended=yes` chạ
 
 ```sh
 var_unattended=yes var_ram=4096 var_ip=192.0.2.50/24 var_gateway=192.0.2.1 \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 ## Lần chạy đầu

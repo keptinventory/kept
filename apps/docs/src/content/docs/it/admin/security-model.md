@@ -23,15 +23,19 @@ funzione a quali luoghi quella persona appartiene. Quando nessuna persona è imp
 nulla, quindi un percorso di codice che dimentica il contesto fallisce in modo sicuro. Un test anti-perdita a livello di schema verifica i
 percorsi di richiesta, autenticazione e worker. I dettagli sono in [sicurezza a livello di riga](/it/developers/rls/).
 
-Cosa significa per te: il container di servizio non conserva mai l'account del proprietario, a meno che non gliene dia uno
-per i backup ([Backup](/it/admin/backups/#come-attivarlo)). Un amministratore dell'istanza non ha **nessun accesso dall'app**
+Cosa significa per te: le richieste non vengono mai eseguite come proprietario. Il processo che esegue il backup
+notturno conserva il login del proprietario, perché un backup legge ogni tabella
+([il login del proprietario](/it/admin/backups/#come-attivarlo)); con Compose è il container `kept`.
+Il proprietario può ciò che gli altri login non possono: cambiare lo schema e riscrivere il registro di audit.
+Togliere le due righe di ambiente e la riga del volume dal servizio `kept` in `compose.yaml` lo toglie da quel
+container, e disattiva i backup di Kept. Un amministratore dell'istanza non ha **nessun accesso dall'app**
 ai luoghi di altre persone; un operatore con accesso al database può aggirarlo, ed è per questo che il database stesso
 deve restare privato al server.
 
 ## Chiavi e cifratura
 
 - **`KEPT_SECRET_KEY`** sigilla ogni valore segreto: i campi segreti degli oggetti, le chiavi IA, le impostazioni dei
-  canali di notifica, i segreti dei webhook, le password delle caselle email-in, i token API di Paperless-ngx, la
+  canali di notifica, i segreti dei webhook, le password delle caselle email-in, i token API di Paperless-ngx, i segreti dei webhook delle etichette, la
   chiave privata del push web, la password dei backup. AES-256-GCM
   con una chiave dati per riga, ogni testo cifrato legato alla propria tabella, riga e campo, così non si possono scambiare tra loro.
 - **`KEPT_AUTH_SECRET`** firma sessioni e token. È separata così ognuna può essere ruotata da sola.
@@ -50,6 +54,8 @@ deve restare privato al server.
 - **I token di Paperless-ngx sono di sola scrittura:** l'indirizzo Paperless e il token di un luogo sono sigillati
   insieme; la pagina mostra l'indirizzo, mai il token, e il browser non comunica mai con Paperless
   usando il token. Le miniature e i download passano attraverso Kept, dopo il controllo di accesso di Kept.
+- **Il segreto di un webhook delle etichette è di sola scrittura:** indirizzo, nome dell'intestazione, parametri e segreto del webhook delle etichette di un luogo sono sigillati insieme, e una stampa va alla copia sigillata, mai all'indirizzo in chiaro che la pagina mostra (una riga modificata fuori da Kept viene rifiutata finché un proprietario o un amministratore non la salva di nuovo). La pagina mostra l'indirizzo, mai il segreto. Solo un proprietario o un amministratore può leggerlo o cambiarlo; un token mai.
+- **Un segreto salvato non segue mai un nuovo indirizzo:** dopo una modifica al server o al nome utente di una casella, all'indirizzo di Paperless, o a un provider di IA o al suo indirizzo, Kept chiede di nuovo il segreto. Un webhook delle etichette elimina il proprio quando cambia il suo indirizzo o il nome dell'intestazione.
 
 ## Accesso
 
@@ -123,6 +129,8 @@ Così come sono implementati:
 | API e MCP, per token | 120 letture e 30 scritture al minuto |
 | Reimpostazione della password e link magico | 3 all'ora per account |
 | Pagina di un link condiviso | 60 visualizzazioni al minuto per link |
+| Webhook delle etichette, **Prova il webhook** | 6 al minuto per persona |
+| Webhook delle etichette, una stampa | 30 al minuto per posizione |
 
 I limiti sono conservati nel database, così le repliche li condividono. L'indirizzo del client viene dal socket, o da
 `X-Forwarded-For` solo quando la connessione proviene da un indirizzo in
@@ -130,7 +138,7 @@ I limiti sono conservati nel database, così le repliche li condividono. L'indir
 
 ## Richieste in uscita (SSRF)
 
-Kept recupera solo gli indirizzi configurati da qualcuno: l'URL base di un provider IA, i webhook, il push,
+Kept recupera solo gli indirizzi configurati da qualcuno: l'URL base di un provider IA, i webhook, il webhook delle etichette di un luogo, il push,
 un emittente OIDC, i metadati di un client OAuth, un server Homebox da cui importare, le ricerche di codici a barre,
 il controllo aggiornamenti, la casella email-in (IMAP) di un luogo e il Paperless-ngx di un luogo. Ognuno passa per la stessa protezione
 ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
@@ -165,12 +173,13 @@ policy `nosniff` e `default-src 'none'; sandbox`, e come download a meno che il 
   disattivata. Tracciamento e segnalazione degli errori vanno solo a un collector che imposti
   ([monitoraggio](/it/admin/observability/#tracciamento-e-segnalazione-degli-errori)).
 - **Il controllo aggiornamenti è disattivato per default.** Se attivo, chiede a GitHub l'ultima release una volta al
-  giorno, inviando solo la richiesta ([aggiornamenti](/it/admin/upgrades/#sapere-se-cè-una-nuova-versione)).
+  giorno, e una volta dopo un aggiornamento, inviando solo la richiesta ([aggiornamenti](/it/admin/upgrades/#sapere-se-cè-una-nuova-versione)).
 - **Cosa vede un provider IA**, quando un luogo ne usa uno: le foto come copia ricodificata con EXIF e XMP rimossi
-  (Kept rifiuta di inviare un'immagine che li ha ancora), il prompt fisso e le lingue del luogo per l'estrazione, la
-  domanda e i risultati degli strumenti che il ruolo di chi chiede consente all'assistente, e i campi descrittivi per la
-  ricerca semantica. **Mai valori segreti**, e mai denaro per la ricerca. Il registro di Kept di ogni chiamata memorizza
-  token e costo, mai il prompt, l'immagine, la risposta o la chiave. Vedi [Provider IA](/it/users/ai-providers/).
+  (Kept rifiuta di inviare un'immagine che li ha ancora), il prompt fisso, le lingue del luogo e i nomi dei tipi e dei
+  tag dell'account per l'estrazione, la domanda e i risultati degli strumenti che il ruolo di chi chiede consente
+  all'assistente, e i campi descrittivi per la ricerca semantica. **Mai valori segreti**, e mai denaro per la ricerca.
+  Il registro di Kept di ogni chiamata memorizza token e costo, mai il prompt, l'immagine, la risposta o la chiave. Vedi
+  [Provider IA](/it/users/ai-providers/).
 - **I link condivisi** (`/s/<token>`) sono l'unica pagina che chiunque può aprire senza accedere. Il token è di 32 byte
   casuali, mostrato una sola volta e memorizzato come suo SHA-256; non compare mai in una riga di log. La pagina viene
   letta tramite una sola funzione di database che prende l'hash del token e restituisce solo nomi, tipi, dove sono gli

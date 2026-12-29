@@ -4,6 +4,7 @@
  */
 import { builtinTypeName } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
+import { useCallback } from 'react';
 import type { BuiltinPlaceKind, PlaceNode, TypeRef } from '@/api/inventory/types';
 import { usePrefs } from '@/lib/prefs';
 
@@ -25,9 +26,11 @@ export const PLACE_KIND_ICONS: Record<string, string> = {
 };
 
 /** The icon a place shows: its own, its kind's, or the Unplaced area's dashed circle (D118). */
-export function placeIcon(place: Pick<PlaceNode, 'icon' | 'kindKey' | 'isUnplaced'>): string {
+export function placeIcon(
+  place: Pick<PlaceNode, 'icon' | 'kindKey' | 'kindIcon' | 'isUnplaced'>,
+): string {
   if (place.isUnplaced) return 'lucide:circle-dashed';
-  return place.icon ?? PLACE_KIND_ICONS[place.kindKey] ?? 'lucide:map-pin';
+  return place.icon ?? place.kindIcon ?? PLACE_KIND_ICONS[place.kindKey] ?? 'lucide:map-pin';
 }
 
 export function usePlaceKindLabels(): Record<BuiltinPlaceKind, string> {
@@ -50,11 +53,17 @@ export function usePlaceKindName() {
   return (kindKey: string) => labels[kindKey as BuiltinPlaceKind] ?? kindKey;
 }
 
-/** A place's display name: the Unplaced area is a system place, named in the reader's language. */
+/**
+ * A place's display name, or a path step's: the Unplaced area is a system place, named in the
+ * reader's language, and a box on a path may have no name yet (the server sends '').
+ */
 export function usePlaceName() {
   const { t } = useLingui();
-  return (place: { name: string; isUnplaced?: boolean }) =>
-    place.isUnplaced ? t`Unplaced` : place.name;
+  return useCallback(
+    (place: { name: string | null; isUnplaced?: boolean }) =>
+      place.isUnplaced ? t`Unplaced` : place.name || t`Untitled`,
+    [t],
+  );
 }
 
 /** A type's display name: its own, or the built-in's name in the reader's language. */

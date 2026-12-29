@@ -294,7 +294,8 @@ export const householdApi = {
   schedules: (params: SchedulesParams = {}) => api.get<SchedulesPage>(p.schedules + qs(params)),
   thingSchedules: (thingId: string) => api.get<SubjectSchedulesResponse>(p.thingSchedules(thingId)),
   placeSchedules: (placeId: string) => api.get<SubjectSchedulesResponse>(p.placeSchedules(placeId)),
-  createSchedule: (body: CreateScheduleBody) => api.post<Schedule>(p.schedules, body),
+  /** Undoable (#620): the add's event comes back for the Undo toast. */
+  createSchedule: (body: CreateScheduleBody) => written.post<Schedule>(p.schedules, body),
   updateSchedule: (id: string, body: UpdateScheduleBody, rowVersion: number) =>
     written.patch<Schedule>(p.schedule(id), body, ifMatch(rowVersion)),
   deleteSchedule: (id: string, rowVersion: number) => delWritten(p.schedule(id), rowVersion),

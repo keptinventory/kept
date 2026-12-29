@@ -304,7 +304,7 @@ export async function seedCast<K extends string>(
       }
       addRole(
         managed.username,
-        `${household.name}: ${row?.role ?? m.role} · managed, made by ${people[m.createdBy].displayName}`,
+        `${household.name}: ${row?.role ?? m.role} (managed, made by ${people[m.createdBy].displayName})`,
       );
     }
   }
@@ -384,7 +384,7 @@ export function formatSeedReport(report: SeedReport, publicUrl: string): string 
     const what = [a.instanceAdmin ? 'instance admin' : null, ...a.roles].filter(Boolean);
     const login = a.managed ? `${a.login} (username)` : a.login;
     lines.push(
-      `  ${a.displayName.padEnd(nameWidth)} ${login.padEnd(width + 11)} ${what.join(' · ')}`,
+      `  ${a.displayName.padEnd(nameWidth)} ${login.padEnd(width + 11)} ${what.join(', ')}`,
     );
   }
   lines.push('');

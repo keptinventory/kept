@@ -37,7 +37,7 @@ Bản sao không bao giờ giữ giá trị bí mật hay chi tiết liên lạc
 Những gì bạn làm ngoại tuyến đi vào hàng đợi và được gửi khi điện thoại quay lại trực tuyến. Một dòng dưới tiêu đề chỉ xuất hiện khi có điều gì để nói:
 
 - **Ngoại tuyến, 12 đang chờ đồng bộ**, hoặc **Ngoại tuyến, tính theo lần đồng bộ cuối, 14:02**.
-- Đồ vật mới hiển thị **ID đang chờ** cho đến khi máy chủ cấp cho chúng ID ngắn; nhãn cho chúng có thể in khi nó đến (Nhãn cung cấp **In nhãn đang chờ**).
+- Đồ vật mới hiển thị **ID đang chờ** cho đến khi máy chủ cấp cho chúng ID ngắn; nhãn cho chúng có thể in khi nó đến (Nhãn cung cấp **In nhãn đang chờ**). Nếu bạn dán một nhãn in sẵn lên đồ vật thay vào đó, nó rời danh sách ấy khi việc nhận nhãn được đồng bộ.
 - **Trên iPhone, hàng đợi chỉ di chuyển khi Kept đang mở**: dòng nói **Mở để hoàn tất đồng bộ hóa (12)**. Giữ Kept mở trên màn hình một chút khi bạn quay lại trực tuyến.
 - **Cập nhật Kept để hoàn tất đồng bộ hóa** có nghĩa là máy chủ mới hơn ứng dụng: tải lại. Hàng đợi được giữ nguyên.
 - **Trình duyệt này có thể xóa bản sao ngoại tuyến của Kept sau nhiều tuần không dùng**: điện thoại từ chối lưu trữ vĩnh viễn cho Kept. Mở Kept rồi lại để nó đồng bộ hóa.
@@ -53,6 +53,7 @@ Những gì bạn làm ngoại tuyến đi vào hàng đợi và được gửi 
 - **Chụp** giữ máy ảnh mở cho một cú chụp sau một cú chụp. **Thư viện** chọn nhiều ảnh cùng lúc; mỗi ảnh trở thành một bản nháp. Nếu máy ảnh bị chặn, Kept nói cách cho phép, và qua HTTP thuần túy, Chụp chuyển sang chọn tệp.
 - Ảnh iPhone định dạng HEIC được giữ nguyên bản gốc; nếu một ảnh không thể xem trước, nó nói **Xem trước không khả dụng** và không bao giờ bị từ chối.
 - **Chia sẻ vào Kept**: trên Android và Chrome máy tính, ứng dụng đã cài xuất hiện trong bảng chia sẻ, nên hóa đơn hoặc PDF từ ứng dụng khác rơi vào Chụp. iPhone không cho ứng dụng web xuất hiện trong bảng Chia sẻ: lưu tệp, sau đó dùng **Thư viện** trong Chụp.
+- **Lối tắt**: nhấn giữ biểu tượng ứng dụng đã cài trên Android (hoặc nhấp chuột phải trên máy tính) để thấy **Scan** và **Scan session**, mở trình quét ngay lập tức. Trên Android có thể kéo một lối tắt ra màn hình chính thành biểu tượng riêng. Khi chưa đăng nhập, bạn đăng nhập trước rồi vào trình quét. Tên của chúng giữ bằng tiếng Anh, dù bạn dùng ngôn ngữ nào. iPhone không có lối tắt cho ứng dụng web.
 - **Quét** đọc nhãn Kept và mã vạch sản phẩm, ngoại tuyến cũng được, từ bản sao trên điện thoại, và mã Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 và Aztec; một số seri hoặc thẻ tài sản mở đồ vật của nó khi bạn trực tuyến. Danh sách đầy đủ: [ID ngắn và nhãn](/vi/users/everyday-use/#id-ngắn-và-nhãn).
 - **Gợi ý vị trí của tôi**, một công tắc trong bộ chọn vị trí của Chụp, so sánh vị trí của bạn với vị trí của các địa điểm của bạn trên chính điện thoại và gợi ý địa điểm bạn đang ở: cách vị trí của nó không quá 150 m, chọn địa điểm gần hơn nếu có hai. Vị trí của bạn không bao giờ được gửi hay giữ. Chủ sở hữu hoặc quản trị viên đặt vị trí của địa điểm trong **Cài đặt địa điểm → Chung → Vị trí** ([Vị trí của nó](/vi/users/locations/#vị-trí-của-nó)); địa điểm không có vị trí không bao giờ được gợi ý.
 - **Đọc chính tả** điền tên bằng giọng nói ở nơi trình duyệt hỗ trợ.

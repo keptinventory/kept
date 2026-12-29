@@ -26,6 +26,29 @@ export type ReasoningLevel = (typeof REASONING_LEVELS)[number];
 export const DEFAULT_REASONING: ReasoningLevel = 'low';
 
 /**
+ * How long Kept waits for one answer from a provider, in seconds, set per provider (#610): a
+ * local model that loads before it answers may need longer than the 80 s every provider had.
+ * The most is what the rest of Kept can hold a call for: a call holds its key's and its payer's
+ * slots on 5-minute leases (`kept.ai_key_admit`, `kept.ai_reserve`), so it must end well inside
+ * them, and the jobs that make model calls are sized from it (server `jobs/policies.ts`).
+ * Embeddings and listing a provider's models keep their own limits.
+ */
+export const AI_WAIT_SECONDS = Object.freeze({ default: 80, min: 10, max: 240 });
+
+/** How long an embeddings request waits, in seconds, whatever a provider's wait for answers. */
+export const EMBED_WAIT_SECONDS = 80;
+
+/** A provider's wait as stored: a whole number of seconds in range, else the default. */
+export function aiWaitSeconds(value: unknown): number {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= AI_WAIT_SECONDS.min &&
+    value <= AI_WAIT_SECONDS.max
+    ? value
+    : AI_WAIT_SECONDS.default;
+}
+
+/**
  * Key prefixes, most specific first (D202): `sk-ant-` and `sk-or-` are also `sk-` prefixes, so
  * OpenAI's bare `sk-` comes last. The OpenRouter (`sk-or-`) and Groq (`gsk_`) prefixes are the
  * ones seen on real keys; neither

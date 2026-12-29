@@ -15,7 +15,7 @@ const tv: ShapeInput = {
   isContainer: false,
 };
 
-function picker(onPick = vi.fn(), input = tv, locale: 'ar' | 'en' | 'fr' = 'en') {
+function picker(onPick = vi.fn(), input = tv, locale: 'ar' | 'en' | 'fr' | 'zh' = 'en') {
   return renderUI(
     <ShapePicker
       isOpen
@@ -154,6 +154,14 @@ describe('ShapePicker', () => {
     expect(fr).toContain('Canapé');
     // Names that start with it first: Canapé before Webcam (by "cam").
     expect(fr.indexOf('Canapé')).toBeLessThan(fr.indexOf('Webcam'));
+  });
+
+  it('finds the dishwasher by its Chinese name, and not the washing machine (#648)', async () => {
+    const { user } = await picker(vi.fn(), tv, 'zh');
+    await user.type(screen.getByRole('searchbox'), '洗碗机');
+    const zh = screen.getAllByRole('option').map((o) => o.textContent);
+    expect(zh[0]).toBe('洗碗机');
+    expect(zh).not.toContain('洗衣机');
   });
 
   it('stays above the on-screen keyboard: the sheet follows the visual viewport (#130)', async () => {

@@ -41,6 +41,8 @@ export function useRefreshInbox() {
 export type RunOptions<T> = {
   /** The toast after it worked; none when omitted. */
   done?: string | ((result: T) => string);
+  /** A sentence under it, when the result has more to say. */
+  description?: (result: T) => string | undefined;
   /** The audit events that undo it. */
   undo?: (result: T) => readonly string[];
   /** The toast's title when it failed (default: the error in words). */
@@ -64,9 +66,11 @@ export function useInboxRun() {
         await refresh();
         const title = typeof opts.done === 'function' ? opts.done(result) : opts.done;
         if (title) {
+          const description = opts.description?.(result);
+          const content = { title, ...(description ? { description } : {}) };
           const events = opts.undo?.(result) ?? [];
-          if (events.length > 0) offerUndo({ title }, events);
-          else toast({ title, tone: 'ok' });
+          if (events.length > 0) offerUndo(content, events);
+          else toast({ ...content, tone: 'ok' });
         }
         return result;
       } catch (e) {

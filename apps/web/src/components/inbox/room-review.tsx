@@ -10,22 +10,27 @@
  * - Things already in Kept: tick and Mark seen; a thing whose label was read starts ticked.
  * - Done (`a`): closes the card; the full photos are deleted, unless the location keeps room
  *   photos. Discard (`d`): the photos go. Retry, when no photo could be read or AI was off.
+ * - Keep as cover (#435): one photo, chosen before Done, stays on the room (or the box) as its
+ *   cover, whether the location keeps room photos or not. Where it deletes them, only owners and
+ *   admins see it (D396).
  */
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
+import { ToggleButton } from 'react-aria-components';
 import { captureApi } from '@/api/capture/queries';
 import type { InboxRoom } from '@/api/capture/types';
 import { Pill, type PillTone } from '@/components/page';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { TickBox } from '@/components/ui/tick-box';
+import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { useInboxRun } from './actions';
 import type { ItemProps } from './item-card';
 import { BlockedReason, ItemShell, useItemKeys } from './shell';
 
-export function RoomReview({ item, current, blocked }: ItemProps) {
+export function RoomReview({ item, location, current, blocked }: ItemProps) {
   const { t } = useLingui();
   const fmt = useFormat();
   const confirm = useConfirm();
@@ -33,6 +38,11 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
   const room = item.room;
   // What the person ticked or unticked; otherwise a thing whose label the phone read is ticked.
   const [choice, setChoice] = useState<ReadonlyMap<string, boolean>>(new Map());
+  // #435: the photo kept as the room's cover on Done, if one is chosen. Where the location deletes
+  // room photos, keeping one is for owners and admins (D396); where it keeps them, any reviewer's.
+  const [cover, setCover] = useState<string | null>(null);
+  const mayKeepCover =
+    room?.keepPhotos === true || location?.role === 'owner' || location?.role === 'admin';
   const isTicked = (a: InboxRoom['already'][number]) =>
     !a.seen && (choice.get(a.thingId) ?? a.matchedBy === 'code');
   const ticked = new Set((room?.already ?? []).filter(isTicked).map((a) => a.thingId));
@@ -45,14 +55,26 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
 
   const done = async () => {
     if (blocked || !room || reading) return;
+    const chosen = mayKeepCover ? room.photos.findIndex((p) => p.attachmentId === cover) : -1;
+    const n = fmt.num(chosen + 1);
+    const where = isolate(room.target.name);
     const ok = await confirm({
       title: t`Close this room?`,
-      body: room.keepPhotos
-        ? t`The photos stay on ${room.target.name}. The drafts and their pictures stay in the inbox.`
-        : t`The full photos are deleted. The drafts and their own pictures stay in the inbox.`,
+      body:
+        chosen >= 0
+          ? room.keepPhotos
+            ? t`The photos stay on ${where}, photo ${n} as its cover. The drafts and their pictures stay in the inbox.`
+            : t`Photo ${n} stays on ${where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox.`
+          : room.keepPhotos
+            ? t`The photos stay on ${room.target.name}. The drafts and their pictures stay in the inbox.`
+            : t`The full photos are deleted. The drafts and their own pictures stay in the inbox.`,
       confirmLabel: t`Close`,
     });
-    if (ok) void run(() => captureApi.roomDone(item.id, item.rowVersion), { done: t`Room closed` });
+    const keep = chosen >= 0 && mayKeepCover ? (cover ?? undefined) : undefined;
+    if (ok)
+      void run(() => captureApi.roomDone(item.id, item.rowVersion, keep), {
+        done: t`Room closed`,
+      });
   };
   const discard = async () => {
     if (blocked || !room) return;
@@ -183,12 +205,12 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
           <ul aria-label={t`Photos`} className="m-0 grid list-none gap-1.5 p-0">
             {room.photos.map((p, i) => (
               <li key={p.attachmentId} className="flex min-w-0 items-center gap-2">
-                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-line bg-sunken">
+                <span className="grid grid-cols-1 grid-rows-1 size-10 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-line bg-sunken">
                   {p.thumbUrl ? (
                     <img src={p.thumbUrl} alt="" className="size-full object-cover" />
                   ) : null}
                 </span>
-                <span className="min-w-0 [overflow-wrap:anywhere]">
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   {p.status === 'read'
                     ? p.more
                       ? `${photoThings(i + 1, p.objects)} ${t`This photo had more; take a closer one.`}`
@@ -201,6 +223,18 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
                           ? t`Photo ${fmt.num(i + 1)} was removed`
                           : t`Photo ${fmt.num(i + 1)}: reading…`}
                 </span>
+                {/* #435: one photo can stay as the room's cover; a photo with no preview can't. */}
+                {mayKeepCover && p.thumbUrl && p.status !== 'missing' && !reading ? (
+                  <ToggleButton
+                    isSelected={cover === p.attachmentId}
+                    isDisabled={!!blocked}
+                    onChange={(on) => setCover(on ? p.attachmentId : null)}
+                    aria-label={t`Keep photo ${fmt.num(i + 1)} as the cover`}
+                    className={`${buttonClass('secondary', 'small')} shrink-0 data-selected:border-amber data-selected:bg-amber data-selected:text-amber-ink`}
+                  >
+                    <Trans>Keep as cover</Trans>
+                  </ToggleButton>
+                ) : null}
               </li>
             ))}
           </ul>

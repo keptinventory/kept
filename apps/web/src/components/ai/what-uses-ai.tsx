@@ -100,7 +100,7 @@ function ExplainBody({ explain, whatIsSentId }: { explain: AiExplain; whatIsSent
           <Trans>From your last 30 days, for actions you've used at least 5 times.</Trans>
         ) : refDate ? (
           <Trans>
-            Measured by Kept on {fmt.day(`${refDate}T12:00:00Z`)} with Groq ·{' '}
+            Measured by Kept on {fmt.day(`${refDate}T12:00:00Z`)} with Groq,{' '}
             <bdi dir="ltr" className="model-id font-mono">
               {REFERENCE_FIGURES.model}
             </bdi>

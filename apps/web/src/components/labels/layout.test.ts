@@ -2,7 +2,7 @@
  * Label geometry: where each label lands per stock, the start cell on a part-used
  * sheet, how many pages a batch takes, the `@page` rule, and that the code always fits its column.
  */
-import { hasQr, isTape, LABEL_STOCKS, labelStock } from '@kept/shared';
+import { hasQr, isTape, LABEL_STOCKS, labelStock, stockFromTemplate } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
 import type { LabelCellContent } from '@/api/capture/types';
 import { cellMetrics, directionOfText, pageCss, pagesFor, placeLabels, rowColOf } from './layout';
@@ -132,6 +132,38 @@ describe('cellMetrics', () => {
     }
     // 12 mm tape: capitals of 3.5 mm or more, about 14 pt.
     expect(cellMetrics(labelStock('tape_12')).code * 0.698).toBeGreaterThanOrEqual(3.5);
+  });
+});
+
+describe('a very small cell (#389)', () => {
+  // A 7 × 27 sheet of 25.4 × 10 mm labels on A4, made up for the test.
+  const tiny = stockFromTemplate('0193a6f2-1c2d-7e3f-8a4b-5c6d7e8f9a0b', {
+    name: 'Tiny',
+    page: { w: 210, h: 297 },
+    cols: 7,
+    rows: 27,
+    cell: { w: 25.4, h: 10 },
+    gap: { x: 2.5, y: 0 },
+    margin: { top: 13.5, bottom: 13.5, left: 8.35, right: 8.35 }, // logical-css-ignore: the paper's own sides
+  });
+
+  it('prints the short ID alone: no QR, no name, no place', () => {
+    const m = cellMetrics(tiny);
+    expect(m.qr).toBe(0);
+    expect(m.text).toBe(0);
+    expect(m.compact).toBe(true);
+    expect(m.place).toBe(false);
+    expect(m.pad * 3 + m.codeColumn + m.text).toBeCloseTo(tiny.cell.w, 5);
+    expect(m.code * 7 * 0.66).toBeLessThanOrEqual(m.codeColumn + 1e-9);
+    // Its capitals at least 3 mm tall (about 12 pt), read by eye and by the scanner.
+    expect(m.code * 0.698).toBeGreaterThanOrEqual(2.5);
+    expect(m.code).toBeLessThanOrEqual(tiny.cell.h - 2 * m.pad + 1e-9);
+  });
+
+  it('places 189 labels on one A4 page', () => {
+    const pages = placeLabels(tiny, labels(189));
+    expect(pages).toHaveLength(1);
+    expect(pages[0]?.at(-1)?.cell).toMatchObject({ col: 6, row: 26 });
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * Members and roles (D46, D47, D48, D180, D190). Grouped Owner · Admins · Members ·
+ * Members and roles (D46, D47, D48, D180, D190). Grouped Owner, Admins, Members,
  * Viewers, then pending invites with their expiry and Revoke. Phone: a list whose rows open a
  * sheet of actions. Desktop: the same rows as a table with the actions inline. Promoting,
  * demoting or removing admins is owner only; the owner's row has no actions; an end date can't
@@ -336,11 +336,7 @@ function MemberSubtitle({ member, location }: { member: Member; location: Locati
     lines.push(<Trans key="a">Only the owner changes admins</Trans>);
   if (member.managed)
     lines.push(
-      by ? (
-        <Trans key="m">Managed account · by {by}</Trans>
-      ) : (
-        <Trans key="m">Managed account</Trans>
-      ),
+      by ? <Trans key="m">Managed account, by {by}</Trans> : <Trans key="m">Managed account</Trans>,
     );
   if (location.require2fa && !covered(member))
     lines.push(<Trans key="2">No two-factor yet, so {name} is hidden for them</Trans>);
@@ -704,7 +700,7 @@ function InviteRow({ invite, locationId }: { invite: PendingInvite; locationId: 
         <div className="text-small text-ink-2">
           {by ? (
             <Trans>
-              By {by} · link expires {expires}
+              By {by}, link expires {expires}
             </Trans>
           ) : (
             <Trans>Link expires {expires}</Trans>

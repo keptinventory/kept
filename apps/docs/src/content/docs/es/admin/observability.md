@@ -19,7 +19,7 @@ Un contenedor que ejecuta solo el worker (`KEPT_ROLE=worker`) no sirve HTTP. El 
 
 ## La página de estado y las alertas
 
-**Administrador → Estado** muestra lo que necesita atención: el kit de recuperación, el correo, los trabajos en segundo plano fallidos, el escaneo de recordatorios y las copias de seguridad: la antigüedad de la copia de seguridad, el último simulacro de restauración, el versionado del bucket, el espacio en disco, la release y sus migraciones, la comprobación de actualización, HTTPS y los conectores. Las alertas de administrador llegan a los administradores de la instancia en la app, por correo y por push; cada una se resuelve cuando desaparece su causa.
+**Administrador → Estado** muestra lo que necesita atención: el kit de recuperación, el correo, los trabajos en segundo plano fallidos, el escaneo de recordatorios y las copias de seguridad: la antigüedad de la copia de seguridad, el último simulacro de restauración, el versionado del bucket, el espacio en disco, la release y sus migraciones, la comprobación de actualización, HTTPS y los conectores. Las alertas de administrador aparecen en **Administrador → Alertas** y llegan a cada administrador de la instancia por los canales que eligió ([notificaciones](/es/admin/notifications/)); cada una se resuelve cuando desaparece su causa.
 
 ## Métricas
 
@@ -34,7 +34,7 @@ Establece `KEPT_METRICS_TOKEN` y `/metrics` sirve texto de Prometheus a las soli
 | `kept_backup_last_success_timestamp_seconds` | cuándo terminó la última copia de seguridad correcta (0 antes de la primera) |
 | `kept_backup_last_run_status{status}` | 1 para el estado de la última ejecución terminada, 0 para las demás |
 | `kept_disk_used_ratio{volume}` | qué tan llenos están el disco de datos y un destino de copia de seguridad de directorio |
-| `kept_update_available` | 1 cuando la comprobación de actualización ha visto una release más nueva |
+| `kept_update_available` | 1 cuando la comprobación de actualización ha visto una release más nueva que la que está en marcha |
 
 Ninguna etiqueta contiene nunca una ruta ni un destino. Una base de datos que no puede responder omite las líneas de copia de seguridad, disco y actualización; el scrape sigue teniendo éxito.
 

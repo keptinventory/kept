@@ -126,6 +126,29 @@ describe('Renumber', () => {
     expect(by(out.compartments, 'A').shortIds).toEqual([{ code: 'SID00A', primary: true }]);
   });
 
+  // #432: a name made with the furniture's code and name renumbers as plain names do.
+  it('renames compartments named with {parent} and {parent_name} by where they now stand', () => {
+    const layout = upright(2, 4);
+    const name = '{parent_name} {parent}-{n}';
+    const list = made(layout).map((c) => ({
+      ...c,
+      name: fillPattern(name, {
+        n: c.n,
+        row: c.row,
+        col: c.col,
+        parent: 'KX01',
+        parentName: 'Alex',
+      }),
+    }));
+    const out = turnCompartments(list, layout, 'right', true, {
+      ...patterns,
+      name,
+      parentName: 'Alex',
+    });
+    expect(by(out.compartments, 'G').name).toBe('Alex KX01-1');
+    expect(by(out.compartments, 'A').name).toBe('Alex KX01-4');
+  });
+
   it('with {n} codes, gives each number its code back: the old code is the new one', () => {
     const layout = upright(2, 4);
     const list = made(layout, 'KX-{n}');

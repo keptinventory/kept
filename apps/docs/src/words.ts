@@ -15,8 +15,10 @@ export const siteSub: Words<string> = {
   es: 'Docs',
   fr: 'Docs',
   it: 'Guida',
+  pl: 'Dokumentacja',
   uk: 'Довідник',
   vi: 'Tài liệu',
+  zh: '文档',
 };
 
 export interface HeroWords {
@@ -62,6 +64,12 @@ export const hero: Words<HeroWords> = {
     mapAlt:
       'La mappa 3D di Kept per una casa: le stanze in vista isometrica, ognuna con il suo nome, con mobili e scatole, accanto all’albero dei posti del luogo',
   },
+  pl: {
+    eyebrow: 'Nowość: mapa 3D',
+    facts: ['AGPL-3.0', 'Docker lub Kubernetes', 'Aplikacja na telefon, także offline'],
+    mapAlt:
+      'Mapa 3D domu w Kept: pomieszczenia w widoku izometrycznym, każde podpisane, z meblami i pudełkami, obok drzewa miejsc lokalizacji',
+  },
   uk: {
     eyebrow: 'Новинка: 3D-карта',
     facts: ['AGPL-3.0', 'Docker або Kubernetes', 'Застосунок для телефона, працює офлайн'],
@@ -73,6 +81,12 @@ export const hero: Words<HeroWords> = {
     facts: ['AGPL-3.0', 'Docker hoặc Kubernetes', 'Ứng dụng điện thoại chạy ngoại tuyến'],
     mapAlt:
       'Bản đồ 3D của Kept cho một ngôi nhà: các phòng nhìn theo góc isometric, mỗi phòng có tên, cùng đồ nội thất và hộp, bên cạnh cây vị trí của địa điểm',
+  },
+  zh: {
+    eyebrow: '新功能：3D 地图',
+    facts: ['AGPL-3.0', 'Docker 或 Kubernetes', '手机应用可离线使用'],
+    mapAlt:
+      'Kept 中一个家的 3D 地图：各房间以等轴视角呈现，每间都有名称，摆着家具和箱子，旁边是该空间的位置树',
   },
 };
 
@@ -127,6 +141,13 @@ export const gallery: Words<GalleryWords> = {
     pause: 'Metti in pausa la presentazione',
     play: 'Avvia la presentazione',
   },
+  pl: {
+    previous: 'Poprzedni ekran',
+    next: 'Następny ekran',
+    of: 'z',
+    pause: 'Wstrzymaj pokaz slajdów',
+    play: 'Odtwórz pokaz slajdów',
+  },
   uk: {
     previous: 'Попередній екран',
     next: 'Наступний екран',
@@ -140,6 +161,13 @@ export const gallery: Words<GalleryWords> = {
     of: 'trên',
     pause: 'Tạm dừng trình chiếu',
     play: 'Chạy trình chiếu',
+  },
+  zh: {
+    previous: '上一屏',
+    next: '下一屏',
+    of: '/',
+    pause: '暂停幻灯片',
+    play: '播放幻灯片',
   },
 };
 
@@ -175,6 +203,10 @@ export const integrations: Words<IntegrationsWords> = {
     setUp: 'Come configurarlo',
     all: (count) => `Tutte le ${count} integrazioni, e come configurare ciascuna`,
   },
+  pl: {
+    setUp: 'Jak skonfigurować',
+    all: (count) => `Wszystkie integracje (${count}) i jak skonfigurować każdą z nich`,
+  },
   uk: {
     setUp: 'Як налаштувати',
     all: (count) => `Усі інтеграції (${count}) і як налаштувати кожну`,
@@ -182,6 +214,10 @@ export const integrations: Words<IntegrationsWords> = {
   vi: {
     setUp: 'Cách thiết lập',
     all: (count) => `Tất cả ${count} tích hợp và cách thiết lập từng cái`,
+  },
+  zh: {
+    setUp: '设置方法',
+    all: (count) => `全部 ${count} 项集成，以及每项的设置方法`,
   },
 };
 
@@ -239,6 +275,13 @@ export const tryKept: Words<TryKeptWords> = {
     phone:
       'La Home di Kept su telefono: le schede Tocca a te e le scorciatoie, sopra la barra delle schede',
   },
+  pl: {
+    note: 'Cała aplikacja z przykładowym domem, w Twojej przeglądarce. Nic nie jest zapisywane ani wysyłane.',
+    open: 'Otwórz Kept',
+    desktop:
+      'Ekran Start w Kept na komputerze: Pierwsze kroki, kafelki Wymaga uwagi, lokalizacje z podglądem mapy, skróty i Statystyki',
+    phone: 'Ekran Start w Kept na telefonie: kafelki Wymaga uwagi i skróty, nad paskiem kart',
+  },
   uk: {
     note: 'Увесь застосунок із прикладом домогосподарства, у вашому браузері. Нічого не зберігається й не надсилається.',
     open: 'Відкрити Kept',
@@ -252,6 +295,13 @@ export const tryKept: Words<TryKeptWords> = {
     desktop:
       'Trang chủ của Kept trên máy tính: Bắt đầu, các ô Cần bạn, các địa điểm cùng bản xem trước bản đồ, lối tắt và thống kê',
     phone: 'Trang chủ của Kept trên điện thoại: các ô Cần bạn và lối tắt, phía trên thanh tab',
+  },
+  zh: {
+    note: '完整的应用和一个示例家庭，就在你的浏览器里。不会保存或发送任何内容。',
+    open: '打开 Kept',
+    desktop:
+      '电脑上的 Kept 首页：开始使用、“需要你处理”卡片、带地图预览的各个空间、快捷键和统计洞察',
+    phone: '手机上的 Kept 首页：标签栏上方的“需要你处理”卡片和快捷键',
   },
 };
 
@@ -339,6 +389,18 @@ export const tryMap: Words<TryMapWords> = {
       ' (CC0), ridotti per i telefoni. Disattiva «Modelli dettagliati» per non scaricarne nessuno.',
     ],
   },
+  pl: {
+    note: 'Przykładowy dom w Twojej przeglądarce. Nic, co zmienisz, nie jest zapisywane ani nigdzie wysyłane.',
+    reset: 'Resetuj',
+    install: 'Zainstaluj Kept',
+    loading: 'Wczytywanie mapy…',
+    failed: 'Nie udało się wczytać mapy. Odśwież stronę, aby spróbować ponownie.',
+    noscript: 'Mapa wymaga JavaScriptu.',
+    credit: [
+      'Meble, rośliny, narzędzia i jednostki klimatyzacji to darmowe modele z ',
+      ' (CC0), zmniejszone dla telefonów. Wyłącz „Szczegółowe modele”, aby nie pobierać żadnego.',
+    ],
+  },
   uk: {
     note: 'Приклад дому у вашому браузері. Нічого, що ви змінюєте, не зберігається й нікуди не надсилається.',
     reset: 'Скинути',
@@ -361,6 +423,18 @@ export const tryMap: Words<TryMapWords> = {
     credit: [
       'Đồ nội thất, cây cảnh, dụng cụ và dàn nóng điều hòa là các mô hình miễn phí từ ',
       ' (CC0), đã thu nhỏ cho điện thoại. Tắt “Mô hình chi tiết” để không tải mô hình nào.',
+    ],
+  },
+  zh: {
+    note: '一个示例的家，就在你的浏览器里。你做的任何更改都不会保存，也不会发送到任何地方。',
+    reset: '重置',
+    install: '安装 Kept',
+    loading: '正在加载地图…',
+    failed: '地图加载失败。请重新加载页面再试一次。',
+    noscript: '地图需要 JavaScript。',
+    credit: [
+      '家具、植物、工具和空调机组是来自 ',
+      ' 的免费模型（CC0），已为手机缩小。关闭“精细模型”即可一个都不下载。',
     ],
   },
 };
@@ -463,6 +537,18 @@ export const install: Words<InstallWords> = {
     need: 'Cosa ti serve',
     see: 'Dovresti vedere',
   },
+  pl: {
+    picker: 'Jak uruchamiasz Kept',
+    groups: { terminal: 'W terminalu', oneClick: 'Jednym kliknięciem' },
+    paths: {
+      compose: { name: 'Docker Compose', hint: 'Jedna maszyna' },
+      kubernetes: { name: 'Kubernetes', hint: 'Z Helmem' },
+      source: { name: 'Z kodu źródłowego', hint: 'Twój własny obraz' },
+      'home-assistant': { name: 'Home Assistant', hint: 'Jako aplikacja' },
+    },
+    need: 'Czego potrzebujesz',
+    see: 'Co zobaczysz',
+  },
   uk: {
     picker: 'Як ви запускаєте Kept',
     groups: { terminal: 'У терміналі', oneClick: 'Одним кліком' },
@@ -490,5 +576,17 @@ export const install: Words<InstallWords> = {
     },
     need: 'Bạn cần',
     see: 'Bạn sẽ thấy',
+  },
+  zh: {
+    picker: '你运行 Kept 的方式',
+    groups: { terminal: '在终端中', oneClick: '一键安装' },
+    paths: {
+      compose: { name: 'Docker Compose', hint: '一台机器' },
+      kubernetes: { name: 'Kubernetes', hint: '使用 Helm' },
+      source: { name: '从源代码', hint: '你自己的镜像' },
+      'home-assistant': { name: 'Home Assistant', hint: '作为应用' },
+    },
+    need: '你需要',
+    see: '你应该看到',
   },
 };

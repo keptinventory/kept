@@ -1,9 +1,9 @@
 /**
- * The thing's actions: Move · Lend or Mark returned · Pick up (the carrying tray, D175) · Box check
- * (containers, D40) · Label · Split · Duplicate · Save as template (D76) · Mark seen · Not here · Change lifecycle ·
- * Archive or Unarchive ·
- * Re-type · Convert to place (containers) · Share a read-only link (containers, owners and admins,
- * never in Personal; 1.5, D233) · Trash, plus Copy link. On a phone
+ * The thing's actions: Move, Lend or Mark returned, Pick up (the carrying tray, D175), Box check
+ * (containers, D40), Label, Split, Duplicate, Save as template (D76), Mark seen, Not here, Change lifecycle,
+ * Archive or Unarchive,
+ * Re-type, Convert to place (containers), Share a read-only link (containers, owners and admins,
+ * never in Personal; 1.5, D233), Trash, plus Copy link. On a phone
  * they open as a bottom sheet; from `md` up, as a menu. Both are a React Aria Menu: arrow keys
  * move, Enter chooses, Escape closes.
  *
@@ -11,7 +11,7 @@
  * Copy link only, as a button, never this menu); one that doesn't apply is hidden (Split at
  * quantity 1); one whose module is off (Label) says "Off in this location".
  *
- * Sheets are a query parameter (`?sheet=move`), so an open sheet can be linked and Back closes it.
+ * A link can open a sheet (`?sheet=move`, lib/use-address-sheet.ts), and Back closes it.
  */
 import { newId } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -117,7 +117,7 @@ function useItems(extra: Item[] = []): Item[] {
   if (thing.isContainer && can('things.mark-seen'))
     items.push({ id: 'box-check', label: t`Box check`, icon: <CheckCircleIcon /> });
   // Scan sessions (#168): count a box's labels in one walk (a viewer's count is a check), or pack.
-  if (thing.isContainer && can('content.view'))
+  if (thing.isContainer && can('content.view') && moduleOn('counts'))
     items.push({ id: 'scan-count', label: t`Count this box`, icon: <QrIcon /> });
   if (thing.isContainer && edit)
     items.push({ id: 'scan-pack', label: t`Pack into this box`, icon: <QrIcon /> });
@@ -402,7 +402,7 @@ export function ActionMenu({
         <Popover
           placement="bottom end"
           offset={6}
-          className="z-50 min-w-64 rounded-[10px] border border-line bg-surface shadow-[0_10px_30px_rgba(0,0,0,.14)] outline-none"
+          className="z-50 min-w-64 overflow-y-auto rounded-[10px] border border-line bg-surface shadow-[0_10px_30px_rgba(0,0,0,.14)] outline-none"
         >
           <Items items={items} onAction={onAction} />
         </Popover>

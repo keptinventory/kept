@@ -34,8 +34,10 @@ incident, shared with the insurer by a download link. [Reports](/users/reports/)
 
 **Compartment**: a place inside furniture made from a place template: a cube, a shelf or a
 drawer, with its own name, label and, if you like, its own code. Compartments side by side can
-be merged into one, and split again.
-[Furniture with compartments](/users/locations/#furniture-with-compartments)
+be merged into one, and split again. They are made with the furniture, or added later to a place
+that has none.
+[Furniture with compartments](/users/locations/#furniture-with-compartments),
+[Adding compartments to a place](/users/locations/#adding-compartments-to-a-place)
 
 **Condition report**: a record of how a rented home was when you moved in and when you moved out,
 for a deposit dispute. [Condition reports](/users/condition-reports/)
@@ -49,6 +51,10 @@ box on a shelf. A container is a thing, not a place.
 **Count**: counting a place, or checking a box, against what Kept expects to be there. Every count
 is kept, with what was found and what was missing. Also called a stocktake.
 [Counts and stocktakes](/users/counts/)
+
+## D
+
+**Draft**: a thing Capture saved without a name, not accepted yet. It waits in the Inbox until it is accepted or discarded. [Capture and the Inbox](/users/everyday-use/#capture-and-the-inbox)
 
 ## F
 
@@ -146,7 +152,8 @@ container, not a place.
 **Place template**: furniture and its compartments as one recipe: the layout (cubes across and
 up, shelves or drawers), the kinds, the names and a code pattern. Kept has cube shelves, a
 bookcase, a chest of drawers and a shelving unit; an account adds its own under **Settings →
-Account → Templates → Furniture**.
+Account → Templates → Furniture**. It makes a new piece of furniture, or adds compartments to a
+place that is already there.
 [Furniture with compartments](/users/locations/#furniture-with-compartments)
 
 **Preset**: the set of modules a location starts with: Essentials, Household or Complete.
@@ -187,7 +194,8 @@ label stock. [Short IDs and labels](/users/short-ids/)
 **Thing**: anything you keep track of: a drill, a car, a box of cables.
 
 **Trash**: where trashed things wait for 30 days. Members and above restore them; admins delete
-them for good.
+them for good. A trashed place's codes are free to use again at once; **Restore** takes each
+back unless something else has it by then.
 
 ## U
 
@@ -204,7 +212,7 @@ allows viewers to see it; the assistant answers but can't change anything.
 
 ## W
 
-**What's new**: the card after Kept is updated, with that release's highlights, once per person;
+**What's new**: the card after Kept is updated, with that release's highlights or fixes only, once per person;
 **Help** shows it again. [Take a tour](/users/first-run/#7-take-a-tour)
 
 ## Related

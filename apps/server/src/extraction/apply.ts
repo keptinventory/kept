@@ -4,8 +4,9 @@
  * code checks (checks.ts), with one audit event.
  *
  * THING, and LABEL on a thing:
- * - **Auto-accepted** (D19): name, brand (through `kept.ai_ensure_brand`, the only way a member
- *   makes a brand), model, colour and type (the type hint matched against the account's types and
+ * - **Auto-accepted** (D19): name, brand (found or made through brandByName(), whose door for a
+ *   member is `kept.ai_ensure_brand`; a brand made is audited as `brand.create` by the capturing
+ *   person), model, colour and type (the type hint matched against the account's types and
  *   the built-in library's English and Arabic names through `normalize`; never a new type), when
  *   the thing's value is empty or was itself filled in by AI. A value a person typed, or one
  *   already confirmed, is never overwritten. LABEL fills brand and model only.
@@ -47,6 +48,7 @@ import { audited } from '../audit/audited.js';
 import { undoableUntil } from '../audit/undo.js';
 import type { Scope, Tx } from '../db/scope.js';
 import { placementOf } from '../meters/service.js';
+import { brandByName } from '../registries/service.js';
 import { readImage, type ThingImage } from '../things/audit-image.js';
 import { defaultMeterOf } from '../things/fields.js';
 import type {
@@ -186,6 +188,42 @@ const BUILTIN_BY_NAME: ReadonlyMap<string, string> = (() => {
   return out;
 })();
 
+/** At most this many of the account's own type names are sent with a photo, most used first. */
+const OWN_TYPES_SENT = 100;
+
+/** The built-in types' English names, as the model is given them. */
+export const BUILTIN_TYPE_NAMES: readonly string[] = Object.freeze(
+  BUILTIN_TYPES.filter((t) => !t.isFieldGroup).map((t) => t.names.en),
+);
+
+/**
+ * The type names a photo's answer may pick from (#785), so its hint is one matchType() finds: the
+ * account's own, then the built-ins. A built-in the account renamed goes by the new name only, as
+ * in the type picker; one customised without a new name keeps the built-in's.
+ */
+export async function typeNames(client: pg.ClientBase, locationId: string): Promise<string[]> {
+  const { rows } = await client.query<{ name: string; renames: string | null }>(
+    `SELECT t.name, b.builtin_key AS renames
+       FROM public.types t
+       JOIN public.locations l ON l.owner_account_id = t.owner_account_id
+       LEFT JOIN public.types b ON b.id = t.copied_from_id AND b.owner_account_id IS NULL
+      WHERE l.id = $1 AND t.name IS NOT NULL AND t.archived_at IS NULL AND NOT t.is_field_group
+      ORDER BY (SELECT count(*) FROM public.things x WHERE x.type_id = t.id) DESC,
+               lower(t.name), t.id`,
+    [locationId],
+  );
+  const renamed = new Set(rows.map((r) => r.renames));
+  const names = new Map<string, string>();
+  for (const name of [
+    ...rows.slice(0, OWN_TYPES_SENT).map((r) => r.name),
+    ...BUILTIN_TYPES.filter((t) => !t.isFieldGroup && !renamed.has(t.key)).map((t) => t.names.en),
+  ]) {
+    const key = normalize(name);
+    if (key && !names.has(key)) names.set(key, name);
+  }
+  return [...names.values()];
+}
+
 /**
  * The type a hint names, or null: the account's own types first, then the built-in library (the
  * account's customised copy of a built-in when it has one). Never creates a type.
@@ -220,16 +258,17 @@ export async function matchType(
   return r ? (r.copy_id ?? r.id) : null;
 }
 
-async function ensureBrand(
-  client: pg.ClientBase,
-  locationId: string,
-  name: string,
-): Promise<string> {
-  const { rows } = await client.query<{ id: string }>('SELECT kept.ai_ensure_brand($1, $2) AS id', [
-    locationId,
-    name,
-  ]);
-  return (rows[0] as { id: string }).id;
+/** The account's brand of that name, or a new one audited as the capturing person (#533). */
+async function ensureBrand(ctx: ApplyCtx, locationId: string, name: string): Promise<string> {
+  const write = {
+    tx: ctx.tx,
+    client: ctx.client,
+    userId: ctx.scope.userId,
+    tokenId: ctx.scope.tokenId ?? null,
+    requestId: ctx.requestId,
+    jobs: null,
+  };
+  return (await brandByName(write, locationId, name.trim())).item.id;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -335,7 +374,7 @@ async function applyToThing(
     if (!v || !writable(effective, status, field)) return;
     const column = COLUMN[field] as string;
     let value: string | null = v.value;
-    if (field === 'brand') value = await ensureBrand(client, thing.location_id, v.value);
+    if (field === 'brand') value = await ensureBrand(ctx, thing.location_id, v.value);
     if (field === 'type') {
       // A type is set only on a thing without one: changing a type re-files custom fields (the
       // PATCH's retype), which is a person's decision.

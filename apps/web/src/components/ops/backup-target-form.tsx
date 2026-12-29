@@ -1,6 +1,6 @@
 /**
  * Admin → Backups' settings (D64, D66, D181, D186, D193): where
- * backups go (a segmented Directory · S3-compatible · SFTP), the backup password, the night's time
+ * backups go (a segmented Directory, S3-compatible, SFTP), the backup password, the night's time
  * and what is kept, then Save, Test and Run now.
  *
  * - Write-only fields (the S3 secret key, the SFTP private key, the password) are never read back:
@@ -172,6 +172,8 @@ export function useBackupErrorText() {
         return t`A backup is already running. Wait for it to finish.`;
       case 'backup_not_configured':
         return t`Choose where backups go and set their password first.`;
+      case 'backup_no_owner_login':
+        return t`Backups can’t run yet: Kept’s worker has no database owner login.`;
       case 'setting_locked':
         return t`The server's environment sets that, so it can't be changed here.`;
       case 'backup_password_weak':

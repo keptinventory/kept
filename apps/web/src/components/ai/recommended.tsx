@@ -43,19 +43,19 @@ export function WhyGroq() {
       <ul className="m-0 grid gap-1 ps-5">
         <li>
           <Trans>
-            A receipt: {tokens(f.extract_receipt)} tokens ·{' '}
+            A receipt: {tokens(f.extract_receipt)} tokens,{' '}
             {approx(f.extract_receipt.cost, REFERENCE_FIGURES.currency)}
           </Trans>
         </li>
         <li>
           <Trans>
-            A nameplate: {tokens(f.extract_label)} tokens ·{' '}
+            A nameplate: {tokens(f.extract_label)} tokens,{' '}
             {approx(f.extract_label.cost, REFERENCE_FIGURES.currency)}
           </Trans>
         </li>
         <li>
           <Trans>
-            An odometer: {tokens(f.extract_reading)} tokens ·{' '}
+            An odometer: {tokens(f.extract_reading)} tokens,{' '}
             {approx(f.extract_reading.cost, REFERENCE_FIGURES.currency)}
           </Trans>
         </li>

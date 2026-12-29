@@ -10,7 +10,11 @@
  * - done: the card is closed (`accepted`), and the full photos are deleted (audited
  *   `attachment.delete`), unless the location keeps room photos: then they stay on the place as
  *   ordinary photos, no longer under review, so viewers see them too. The drafts' own pictures
- *   are theirs and stay.
+ *   are theirs and stay. `cover` (#435) names one of the card's photos to keep as the target's
+ *   cover either way: it stays as an ordinary photo and goes first (files/attachments.ts
+ *   reorderPhotos, audited `place.photo_order` or `thing.photo_order` when the order changes),
+ *   and the Done's `inbox.resolve` row names it. Where the location deletes room photos, only
+ *   owners and admins keep one (D396).
  * - discard: the card is closed (`discarded`) and the full photos are deleted, kept or not: the
  *   person asked for them to go.
  * - retry: a capture none of whose photos could be read (`failed`), or that waited for AI capture
@@ -19,9 +23,15 @@
 import type pg from 'pg';
 import { z } from 'zod';
 import { aiCaptureState, queueExtraction } from '../capture/service.js';
-import { deleteAttachment } from '../files/attachments.js';
-import { AppError, conflict, invalid, notFound } from '../http/errors.js';
+import {
+  deleteAttachment,
+  lockPlaceRow,
+  lockThingRow,
+  reorderPhotos,
+} from '../files/attachments.js';
+import { AppError, conflict, forbidden, invalid, notFound } from '../http/errors.js';
 import { type Ctx, openItem, resolveItem } from '../inbox/service.js';
+import { requireMembership } from '../locations/access.js';
 import { createPlace } from '../places/service.js';
 import { markSeen } from '../things/service.js';
 import type { RoomResult } from './finish.js';
@@ -30,6 +40,8 @@ export const PlacesBody = z.strictObject({
   indexes: z.array(z.number().int().min(0)).min(1).max(60),
 });
 export const SeenBody = z.strictObject({ thingIds: z.array(z.uuid()).min(1).max(200) });
+/** Done (#435): one of the card's photos kept as the room's (or the box's) cover. */
+export const DoneBody = z.strictObject({ cover: z.uuid().optional() }).optional();
 
 type Room = {
   id: string;
@@ -114,10 +126,10 @@ export async function markRoomSeen(
   await touchItem(ctx.client, item.id);
 }
 
-async function deletePhotos(ctx: Ctx, room: Room): Promise<void> {
+async function deletePhotos(ctx: Ctx, room: Room, except: string | null = null): Promise<void> {
   const { rows } = await ctx.client.query<{ id: string }>(
-    'SELECT id FROM public.attachments WHERE id = ANY ($1::uuid[])',
-    [room.attachment_ids],
+    'SELECT id FROM public.attachments WHERE id = ANY ($1::uuid[]) AND id IS DISTINCT FROM $2',
+    [room.attachment_ids, except],
   );
   for (const r of rows) {
     await deleteAttachment(ctx.tx, ctx.client, ctx.scope.userId, r.id, ctx.requestId);
@@ -129,25 +141,73 @@ export async function closeRoom(
   id: string,
   expected: number,
   how: 'done' | 'discard',
+  body: z.infer<typeof DoneBody> = {},
 ): Promise<{ photosKept: boolean }> {
   const { item, room } = await roomOf(ctx, id, expected);
   if (how === 'done' && (room.status === 'reading' || room.status === 'merging')) {
     throw conflict('Kept is still reading these photos.');
   }
+  const cover = how === 'done' ? (body?.cover?.toLowerCase() ?? null) : null;
+  if (cover && !room.attachment_ids.includes(cover)) {
+    throw invalid('Check cover: choose one of the photos on this card.');
+  }
+  const owner = room.container_id
+    ? { kind: 'thing' as const, id: room.container_id }
+    : { kind: 'place' as const, id: room.place_id as string };
   const { rows } = await ctx.client.query<{ keep: boolean }>(
     'SELECT keep_room_photos AS keep FROM public.locations WHERE id = $1',
     [room.location_id],
   );
   const keep = how === 'done' && rows[0]?.keep === true;
-  if (keep) {
+  // D396: where the location deletes room photos, keeping one past review is the owners' and
+  // admins' call (they set that rule); where it keeps them, any reviewer's.
+  if (cover && !keep) {
+    const me = await requireMembership(ctx.client, room.location_id);
+    if (me.role !== 'owner' && me.role !== 'admin') {
+      throw forbidden(
+        'This location deletes room photos after review; only owners and admins keep one as the cover.',
+      );
+    }
+  }
+  // Whenever photos stay (all of them, or the cover), the owner's row is locked first, then its
+  // photos change: the order a reorder and an upload take (D393, D396).
+  if (keep || cover) {
+    await (owner.kind === 'thing' ? lockThingRow : lockPlaceRow)(ctx.client, owner.id);
+  }
+  if (cover) {
+    const { rowCount } = await ctx.client.query(
+      'SELECT 1 FROM public.attachments WHERE id = $1 AND file_id IS NOT NULL',
+      [cover],
+    );
+    if (!rowCount) throw conflict('That photo is gone; choose another.');
+  }
+  const kept = keep ? room.attachment_ids : cover ? [cover] : [];
+  if (kept.length > 0) {
     await ctx.client.query(
       'UPDATE public.attachments SET in_review = false WHERE id = ANY ($1::uuid[]) AND in_review',
-      [room.attachment_ids],
+      [kept],
     );
-  } else {
-    await deletePhotos(ctx, room);
   }
-  await resolveItem(ctx, item, how === 'done' ? 'accepted' : 'discarded');
+  if (!keep) await deletePhotos(ctx, room, cover);
+  if (cover) {
+    await reorderPhotos(
+      ctx.tx,
+      ctx.client,
+      ctx.scope.userId,
+      owner,
+      { order: [cover] },
+      ctx.requestId,
+    );
+  }
+  // The kept cover is on the Done's own audit row: after the others are deleted it is often first
+  // already, and the photo order then writes none.
+  await resolveItem(
+    ctx,
+    item,
+    how === 'done' ? 'accepted' : 'discarded',
+    null,
+    cover ? { cover } : {},
+  );
   return { photosKept: keep };
 }
 

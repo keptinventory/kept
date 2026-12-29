@@ -3,7 +3,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { safeCsvCell } from '@kept/shared';
+import { profileRegion, safeCsvCell } from '@kept/shared';
 import type pg from 'pg';
 import yazl from 'yazl';
 import { z } from 'zod';
@@ -94,6 +94,8 @@ export type ClaimPackJobData = {
   /** The pack's report is written in it (#465). */
   locale: ReportLocale;
   digits: 'western' | 'eastern';
+  /** The region its dates and numbers are written for (#500); none: the language's usual. */
+  region?: string | null;
   asOf: string;
 };
 
@@ -169,8 +171,12 @@ export async function createClaimPack(
     }
   }
   await checkPackRate(client);
-  const { rows: profile } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: profile } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const locale = reportLocaleOf(body.locale ?? profile[0]?.locale);
   const digits = body.digits ?? profile[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western');
@@ -196,7 +202,13 @@ export async function createClaimPack(
     subjects: thingIds ?? [],
     requestId,
   });
-  const data: ClaimPackJobData = { runId: id, locale, digits, asOf: await todayFor(client) };
+  const data: ClaimPackJobData = {
+    runId: id,
+    locale,
+    digits,
+    region: profileRegion(profile[0]?.region, profile[0]?.locale),
+    asOf: await todayFor(client),
+  };
   await jobs.sendTenant(client, 'claim-pack', data);
   return { id, status: 'queued' };
 }
@@ -556,6 +568,7 @@ export async function buildClaimPack(
       include: { photos: true },
       locale: reportLocaleOf(data.locale),
       digits: data.digits === 'eastern' ? 'eastern' : 'western',
+      region: data.region ?? null,
     };
     const { prepared, entries, things } = await withScope(deps.pools.app, scope, async (tx, c) => {
       const p = await prepareInsurance(

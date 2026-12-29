@@ -9,6 +9,7 @@ import { consumption, displayConsumption } from '@kept/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { undoApi } from '@/components/history/undo';
 import { type ApiError, isApiError } from '../../client';
+import { localDate } from '../../household/mock/db';
 import { INV_IDS } from '../../inventory/mock/fixtures';
 import { inventoryApi } from '../../inventory/queries';
 import { reportsApi } from '../../inventory/reports';
@@ -28,7 +29,13 @@ const use = (s = ownerScenario()) => {
   mock = createMockApi(s);
   vi.stubGlobal('fetch', mock.fetch);
 };
-beforeEach(() => use());
+beforeEach(() => {
+  // The day the Corolla's dates are written for, so the tests can name its months and dates. On
+  // any other day they move with it (the last test here).
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
+  use();
+});
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -101,9 +108,6 @@ describe('the vehicles mock', () => {
   });
 
   it('costs: the board’s April to September, and October so far', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
-    use();
     const costs = await api.costs(COROLLA.thing, { from: '2026-04', to: '2026-10' });
     expect(costs.distance).toEqual({ value: '11346', unit: 'km', basis: 'readings' });
     expect(costs.months.map((m) => [m.month, m.soFar])).toEqual([
@@ -131,9 +135,6 @@ describe('the vehicles mock', () => {
   });
 
   it('the fuel summary: 7.3 L/100 km over the last 5 full fills, 1.75 EGP a km', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
-    use();
     const s = await api.fuelSummary(COROLLA.thing);
     expect(s.byUnit).toEqual([
       expect.objectContaining({
@@ -325,5 +326,39 @@ describe('the vehicles mock', () => {
     const thing = await inventoryApi.thing(COROLLA.thing);
     expect(thing.meters[0]).toMatchObject({ nudgeDays: 30, estimate: { advice: 'fresh' } });
     expect(INV_IDS.meter.carOdometer).toBe(COROLLA.meter);
+  });
+
+  it.each([
+    '2026-12-23T09:00:00.000Z',
+    // Just after midnight in Cairo, winter and summer time.
+    '2027-03-01T22:30:00.000Z',
+    '2031-07-15T21:30:00.000Z',
+    '2028-02-29T09:00:00.000Z',
+  ])('the Corolla is the same car on %s: its dates move with today', async (today) => {
+    vi.setSystemTime(new Date(today));
+    use();
+    const row = (await api.vehicles()).items.find((r) => r.thing.id === COROLLA.thing);
+    expect(row?.meter?.estimate.advice).toBe('fresh');
+    // 48.2 km a day on the day it is written for; the time of day moves it a little.
+    expect(Math.abs(Number(row?.meter?.estimate.perDay) - 48.2)).toBeLessThan(0.5);
+    expect(row?.fuel?.perHundred).toBe('7.3');
+    expect(row?.nextDue).toMatchObject({ name: 'Oil & filter', estimated: true });
+    expect(row?.documentsDue).toEqual([
+      expect.objectContaining({ kind: 'licence', state: 'expiring' }),
+    ]);
+    const series = await api.series(COROLLA.meter);
+    expect(series.estimate?.through.at(-1)?.value).toBe('56695');
+
+    const daysAgo = (at: string) => (Date.now() - Date.parse(at)) / 86_400_000;
+    const fills = (await api.fuel(COROLLA.thing, { limit: 50 })).items;
+    expect(Math.floor(daysAgo(fills[0]?.takenAt ?? ''))).toBe(9);
+    const cairoToday = Date.parse(localDate('Africa/Cairo'));
+    const docs = (await api.documents({ thingId: COROLLA.thing })).items;
+    expect(
+      docs.map((d) => [d.kind, (Date.parse(d.expiresOn ?? '') - cairoToday) / 86_400_000]),
+    ).toEqual([
+      ['licence', 23],
+      ['insurance', 216],
+    ]);
   });
 });

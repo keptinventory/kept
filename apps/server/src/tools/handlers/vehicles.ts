@@ -48,12 +48,20 @@ export const logFuelTool: Handler<'log_fuel'> = {
     const unit = UNITS[input.unit.trim().toLowerCase()];
     if (!unit) throw invalid('unit is L, kWh or gal.');
     if (input.cost?.amount.startsWith('-')) throw invalid('cost is 0 or more.');
+    // #745: the station by name, as the fill form sends a new one: the account's vendor by that
+    // name, else a new one of kind `station` (logFuel's stationFor). Blank is none, as
+    // log_service's vendor.
+    const station = input.vendor?.trim();
     const res = await logFuel(op, thingId, {
-      takenAt: new Date().toISOString(),
+      // #746: as log_reading's taken_at; a time ahead of now is taken as now (D112, logFuel).
+      takenAt: input.taken_at ?? new Date().toISOString(),
       amount: decimalOf(input.amount, 'amount: more than 0', 0.001, 9_999_999),
       unit,
       ...(input.cost ? { cost: input.cost.amount, currency: input.cost.currency } : {}),
       isFull: input.full ?? true,
+      ...(input.missed_before !== undefined ? { missedBefore: input.missed_before } : {}),
+      ...(station ? { vendor: { name: station } } : {}),
+      ...(input.note ? { note: input.note } : {}),
       ...(input.reading !== undefined
         ? { reading: { value: decimalOf(input.reading, 'reading', 0, 99_999_999_999) } }
         : {}),

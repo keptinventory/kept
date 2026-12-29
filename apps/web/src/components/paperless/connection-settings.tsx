@@ -1,8 +1,9 @@
 /**
  * Location settings → Paperless-ngx (1.x, D248): the location's Paperless server, whose documents
  * members link to things and places. Owners and admins only. The API token is write-only: the
- * form leaves it empty once saved, and an empty field keeps it. Saving signs in first and says
- * why it failed; "Test connection" shows Paperless's version.
+ * form leaves it empty once saved, and an empty field keeps it while the address stays the same: a
+ * new address needs the token again (the server's rule). Saving signs in first and says why it
+ * failed; "Test connection" shows Paperless's version.
  */
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ import { PasswordField } from '@/components/ui/password-field';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
-import { isPlainHttp, usePaperlessErrorWords } from './words';
+import { isPlainHttp, sameAddress, usePaperlessErrorWords } from './words';
 
 export function PaperlessSettings({ locationId }: { locationId: string }) {
   const query = usePaperlessConnection(locationId);
@@ -165,7 +166,10 @@ function ConnectionForm({
     e.preventDefault();
     save.mutate();
   };
-  const ready = url.trim() && (connection || token.trim());
+  // The saved token stays with the address it was saved for (the server's rule): say so first.
+  const moved = connection !== null && !sameAddress(connection.url, url);
+  const keepsToken = connection !== null && !moved;
+  const ready = url.trim() && (keepsToken || token.trim());
   return (
     <Section
       title={
@@ -205,14 +209,16 @@ function ConnectionForm({
         <PasswordField
           label={t`API token`}
           description={
-            connection
+            keepsToken
               ? t`Saved. Leave it empty to keep it.`
-              : t`In Paperless, open My Profile and press the circular arrow by the API token. Kept sees what that user sees.`
+              : moved
+                ? t`You changed the address, so enter the token again. Kept never sends a saved token anywhere new.`
+                : t`In Paperless, open My Profile and press the circular arrow by the API token. Kept sees what that user sees.`
           }
           value={token}
           onChange={setToken}
           autoComplete="new-password"
-          isRequired={!connection}
+          isRequired={!keepsToken}
         />
         {problem ? (
           <Notice

@@ -136,7 +136,7 @@ export type PayerScope = 'instance' | 'account' | 'user';
 
 /**
  * The ledger row behind an AI-filled draft, for the AI line: "Read by
- * qwen/qwen3.8-27b (Groq) · 2,502 tokens · ≈ USD 0.0039 · paid by Home". `cost` is omitted where
+ * qwen/qwen3.8-27b (Groq), 2,502 tokens, ≈ USD 0.0039, paid by Home". `cost` is omitted where
  * the money gate hides it.
  */
 export type AiCallSummary = {
@@ -176,6 +176,10 @@ export type ExtractionAttempt = {
   /** The fields this attempt filled in. */
   applied: string[];
   call: AiCallSummary | null;
+  /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649). */
+  found?: number;
+  /** What the answer lost, as paths and the rule each failed, never the model's words (D409). */
+  dropped?: { path: string; rule: string }[];
 };
 export type ExtractionsResponse = { items: ExtractionAttempt[] };
 
@@ -212,17 +216,52 @@ export type InboxItem = {
   createdAt: string;
   createdBy: ActorRef;
   rowVersion: number;
-  /** `count`: the things captured in the batch ("12 captured · Garage › Shelf A"). */
+  /** `count`: the things captured in the batch ("12 captured, Garage › Shelf A"). */
   batch: { id: string; capturedAt: string; placePath: PathStep[]; count: number } | null;
   /**
    * The draft, with the values AI filled in and auto-accepted (D19: name, brand, model, type,
-   * colour) so the reviewer sees what was accepted ("Bosch · GDR 18V · Power tool").
+   * colour) so the reviewer sees what was accepted ("Bosch, GDR 18V, Power tool").
    */
   thing?: ThingRow &
-    Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> & {
+    Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> &
+    /** #730: the rest of what Accept takes, each null or empty when not set. Absent from a
+     * server before 1.14.16. */
+    Partial<
+      Pick<
+        ThingView,
+        | 'barcode'
+        | 'condition'
+        | 'aliases'
+        | 'belongsTo'
+        | 'manualUrl'
+        | 'expiresOn'
+        | 'acquiredFrom'
+        | 'size'
+      >
+    > & {
+      /** What its notes say (a connection's draft carries them, #501). Absent from an older
+       * server. */
+      notes?: string | null;
+      /** #730: a consumable's minimum (its stock rule), or null. */
+      keepAtLeast?: number | null;
+      /** #730: how many of its type's own fields have a value; they show on its page. */
+      customSet?: number;
       photos: InboxPhoto[];
       fieldStatus: Record<string, { state: FieldState; confidence?: number }>;
     };
+  /**
+   * #501: a draft a connected app or a personal token made, by the connection's name (people's
+   * words, shown as text; null when it can't be named).
+   */
+  source?: { kind: 'connection'; name: string | null };
+  /** #501: the purchase a connection's draft came with; the price of one, money gated. */
+  purchase?: {
+    purchasedOn: string | null;
+    shop: string | null;
+    price?: string;
+    currency?: string;
+    moneyHidden?: true;
+  };
   suggestions?: Suggestion[];
   /** "Naming…", "AI paused until 14:00", "Waiting for Groq". */
   extraction?: {
@@ -231,9 +270,13 @@ export type InboxItem = {
     statusReason?: string;
     pausedUntil?: string;
     call?: AiCallSummary | null;
+    /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649). */
+    found?: number;
   };
   receipt?: {
     purchaseId: string;
+    /** The purchase's: discarding the receipt of a confirmed one keeps it, photos and all (#728). */
+    reviewState: 'draft' | 'confirmed';
     pages: InboxPhoto[];
     vendorSeen?: string;
     purchasedOn?: string;
@@ -441,7 +484,11 @@ export type InboxReadingBody = {
  */
 export type InboxActionResult = { item?: InboxItem; undo?: UndoRef };
 /** POST /api/v1/inbox/:id/restore (a sync drop): the re-applied op's outcome. */
-export type InboxRestoreResult = { outcome: 'applied' | 'needs_review' | 'dropped' };
+export type InboxRestoreResult = {
+  outcome: 'applied' | 'needs_review' | 'dropped';
+  /** The restored place's codes its trash freed that something else holds now (#436). */
+  codesNotTakenBack?: string[];
+};
 
 // ----- labels ----------------------------------------------------------------------------------
 
@@ -457,7 +504,8 @@ export type CreateLabelBatchBody = {
   /** Every thing or container under the place (or the location) whose code was never printed. */
   unprinted?: { placeId?: string };
   blankCount?: number;
-  /** A `LABEL_STOCKS` key (@kept/shared). */
+  /** A `LABEL_STOCKS` key (@kept/shared), or `custom_<id>`: a sheet template of the location's
+   * account (#389). */
   stock: string;
   startCell?: number;
   /**
@@ -532,6 +580,86 @@ export type LabelSummary = {
   things?: number;
 };
 
+// ----- sheet templates and printer profiles (#389) ---------------------------------------------
+
+/** An account's own label sheet, in millimetres (@kept/shared `SheetTemplate`). Its stock key is
+ * `customStockKey(id)`. */
+export type LabelTemplate = {
+  id: string;
+  accountId: string;
+  name: string;
+  page: { w: number; h: number };
+  cols: number;
+  rows: number;
+  cell: { w: number; h: number };
+  gap: { x: number; y: number };
+  margin: { top: number; bottom: number; left: number; right: number }; // logical-css-ignore: the paper's own sides
+  rowVersion: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** POST /api/v1/accounts/:accountId/label-templates; PATCH takes any part of it (If-Match). */
+export type LabelTemplateBody = Omit<
+  LabelTemplate,
+  'id' | 'accountId' | 'rowVersion' | 'createdAt' | 'updatedAt'
+>;
+
+/** 400 `validation` when the figures don't add up to the page: which axis, and by how much
+ * (the page less the figures, mm; negative is too wide or too tall). */
+export type LabelTemplateMismatch = {
+  problems: ('size' | 'cells' | 'across' | 'down')[];
+  across: number;
+  down: number;
+};
+
+/** GET …/label-templates: the list standard's parameters (#389). `content` is what a label
+ * prints (`full`, `compact`: the QR and code, `code`: the short ID only), `page` the paper. */
+export type LabelTemplateListParams = {
+  q?: string;
+  content?: string[];
+  page?: string[];
+  not?: string[];
+  group?: 'page' | 'content';
+  sort?: 'name' | 'updated';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  cursor?: string;
+};
+
+/** GET …/printer-profiles: `corrected` is `yes` (an offset or a scale) or `no`. */
+export type PrinterProfileListParams = {
+  q?: string;
+  corrected?: string[];
+  not?: string[];
+  sort?: 'name' | 'updated';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  cursor?: string;
+};
+
+/** A printer's calibration: offsets in mm (+ right, + down), scales in per cent. */
+export type PrinterProfile = {
+  id: string;
+  accountId: string;
+  name: string;
+  offsetX: number;
+  offsetY: number;
+  scaleX: number;
+  scaleY: number;
+  rowVersion: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PrinterProfileBody = {
+  name: string;
+  offsetX?: number;
+  offsetY?: number;
+  scaleX?: number;
+  scaleY?: number;
+};
+
 /** POST /api/v1/codes/:code/claim (D43). */
 export type ClaimBody =
   | { thingId: string }
@@ -577,7 +705,11 @@ export type ScanSessionView = {
  * the phone. `not_in_your_kept` is identical for a missing, forbidden or retired code.
  */
 export type ScanOutcome =
-  | { outcome: 'open'; target: { kind: 'thing' | 'place'; id: string; locationId: string } }
+  | {
+      outcome: 'open';
+      /** `unit` (#484): a rack opened at a free unit by its address, as the rack numbers it. */
+      target: { kind: 'thing' | 'place'; id: string; locationId: string; unit?: number };
+    }
   | { outcome: 'claim'; locationId: string }
   | { outcome: 'not_in_your_kept' }
   | {
@@ -589,6 +721,8 @@ export type ScanOutcome =
         name: string;
         kind: 'thing' | 'place';
         id: string;
+        /** #484: a rack at a free unit, named by its address. */
+        unit?: number;
       }[];
     }
   | { outcome: 'barcode'; barcode: { code: string; lookupEnabled: boolean } }
@@ -750,8 +884,11 @@ export type UndoableResponse = { items: UndoableEvent[] };
 
 /** 409 `undo_refused`'s extra fields: "Can't undo: Bruce changed the location since". */
 export type UndoRefusedDetails = {
-  reason: 'changed_since' | 'already_undone' | 'expired' | 'not_undoable';
+  /** `rack_gear` (#484): a rack's units or its set-up undone while gear needs them. */
+  reason: 'changed_since' | 'already_undone' | 'expired' | 'not_undoable' | 'rack_gear';
   field?: string;
+  /** `rack_gear`: gear sits above this unit; absent, gear was placed in it since. */
+  top?: number;
   changedBy?: ActorRef;
 };
 
@@ -777,7 +914,7 @@ export type AiStatus = {
   canManage: boolean;
   /**
    * Who can resume or fix AI here (the cap's setter, the key's owner), for everyone else's
-   * "Ask Alfred to resume" and "AI isn't working here · ask Alfred" (D206). Null when that
+   * "Ask Alfred to resume" and "AI isn't working here, ask Alfred" (D206). Null when that
    * is the caller, or nobody can.
    */
   manager: ActorRef | null;
@@ -810,6 +947,9 @@ export type AiProvider = {
   models: AiModels;
   capabilities: { vision?: boolean; structured?: boolean };
   reasoning: ReasoningLevel;
+  /** How long a call waits for an answer, in seconds (#610; AI_WAIT_SECONDS, 80 unless set).
+   * Absent only from a server a release behind, whose wait was 80. */
+  waitSeconds?: number;
   disabled: boolean;
   rowVersion: number;
 };
@@ -826,6 +966,8 @@ export type PutAiProviderBody = {
   baseUrl?: string;
   models?: AiModels;
   reasoning?: ReasoningLevel;
+  /** Whole seconds, AI_WAIT_SECONDS.min to .max; anything else is a 400. */
+  waitSeconds?: number;
   label?: string;
 };
 

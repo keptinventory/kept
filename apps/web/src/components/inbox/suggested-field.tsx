@@ -55,7 +55,7 @@ export function useSuggestedValue() {
   const kinds = useDocumentKindLabels();
   return (s: Pick<Suggestion, 'field' | 'value'>) => {
     const v = s.value;
-    // A vehicle's card, "Licence · expires Fri 6 Nov 2026".
+    // A vehicle's card, "Licence, expires Fri 6 Nov 2026".
     if (s.field === 'document' && isDocumentSuggestion(v)) {
       const day = fmt.longDay(`${v.expiresOn}T12:00:00`);
       return (
@@ -114,7 +114,7 @@ export function SuggestedField({
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-violet">
           <SuggestedMark className="size-3.5" />
-          <Trans>Suggested · {fieldName}</Trans>
+          <Trans>Suggested, {fieldName}</Trans>
         </span>
         <span
           className={cn(

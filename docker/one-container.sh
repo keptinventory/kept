@@ -17,8 +17,9 @@
 #   restore_dump      a restore's pg_restore;
 #   export_kept_env   Kept's database logins over 127.0.0.1, its port;
 #   run_migrate       `kept migrate` as Kept's user with the owner login, from a copy removed before
-#                     Kept starts (the serving process never holds the owner login, as in Compose,
-#                     where only migrate mounts /owner);
+#                     Kept starts (the serving process never holds the owner login: Kept's own
+#                     backups, which need it, are off in both images, and the host's backups hold
+#                     Kept instead; Compose, from 1.14.9, gives it to the kept service);
 #   start_kept        Kept as uid 10001;
 #   wait_for_exit     until either process exits, or the container is stopped. On TERM: Kept
 #                     first, then a dump for the next backup (docker/ha/kept-ha-backup), then

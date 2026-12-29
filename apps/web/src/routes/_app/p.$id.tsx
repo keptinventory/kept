@@ -9,14 +9,14 @@
  * "Off in this location" when the Labels module is off. The Unplaced area (D118) is a place too,
  * but a fixed one: it can't be renamed, moved, merged, converted or trashed.
  *
- * List · Grid · Map as on its location's page (#190), remembered for this place: Map is the
+ * List, Grid, Map as on its location's page (#190), remembered for this place: Map is the
  * location's map opened on this place, in place of the list. Not on the Unplaced area, which the
  * map doesn't draw.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useCallback, useState } from 'react';
 import { inventoryApi, usePlace } from '@/api/inventory/queries';
 import type { BuiltinPlaceKind, PlaceView } from '@/api/inventory/types';
 import { useLocation } from '@/api/queries';
@@ -34,6 +34,7 @@ import {
   ChevronEndIcon,
   ChevronStartIcon,
   DocumentIcon,
+  GridIcon,
   LinkIcon,
   PencilIcon,
   PrinterIcon,
@@ -42,6 +43,8 @@ import {
   TrashIcon,
 } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
+import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
+import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import {
   EmptyState,
   ErrorState,
@@ -53,6 +56,7 @@ import {
   Section,
   useErrorText,
 } from '@/components/page';
+import { usePlaceTreeBeside } from '@/components/page-aside';
 import { ActionRow } from '@/components/places/action-row';
 import { AddHere } from '@/components/places/add-here-sheet';
 import { placeApi, subtreeOf, useInvalidateBrowse, usePlaceTree } from '@/components/places/api';
@@ -61,10 +65,11 @@ import { CompartmentsSection } from '@/components/places/compartments-lazy';
 import { ContentsList } from '@/components/places/contents-list';
 import { placeSearch } from '@/components/places/contents-search';
 import { ConvertToContainerDialog } from '@/components/places/convert-dialog';
+import { PlaceCover } from '@/components/places/cover';
+import { FurnitureForm } from '@/components/places/furniture-lazy';
 import {
   PLACE_KIND_ICONS,
   PLACE_KINDS,
-  placeIcon,
   usePlaceKindLabels,
   usePlaceKindName,
   usePlaceName,
@@ -73,13 +78,16 @@ import { MergePlaceDialog } from '@/components/places/merge-dialog';
 import { type PickedPlace, PlacePicker } from '@/components/places/move-picker';
 import { OfflinePlacePage, useOfflinePage } from '@/components/places/offline-pages';
 import { PlaceFields } from '@/components/places/place-fields';
-import { RackSection } from '@/components/places/rack-lazy';
+import { PLACE_ICONS, PlaceIcon } from '@/components/places/place-icon';
+import { PlaceSize } from '@/components/places/place-size';
+import { RackSection, RackSetup } from '@/components/places/rack-lazy';
 import { PlaceCounts } from '@/components/places/rows';
 import { Sheet } from '@/components/places/sheet';
 import { BoxesSheet, OrderSheet } from '@/components/places/sub-places-lazy';
 import { TrashPlaceDialog } from '@/components/places/trash-contents-dialog';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { SortUnplaced } from '@/components/places/unplaced-sort';
+import { IconChoice } from '@/components/registries/icon-choice';
 import { accessOf } from '@/components/schedules/access';
 import { ShareLinkSheet } from '@/components/sharelinks/share-sheet';
 import { useOriginalFile } from '@/components/things/original-file';
@@ -94,7 +102,6 @@ import { addressOf, locationAddress, useAddress, useCanonicalAddress } from '@/l
 import { isolate } from '@/lib/bidi';
 import { sep } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
-import { DOCKED, useMediaQuery } from '@/lib/media';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -156,6 +163,7 @@ function PlaceScreen({ id, param }: { id: string; param: string }) {
 type Open =
   | 'rename'
   | 'move'
+  | 'compartments'
   | 'merge'
   | 'convert'
   | 'boxes'
@@ -175,13 +183,14 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const canEdit = role !== 'viewer';
   const admin = role === 'owner' || role === 'admin';
   const name = nameOf(place);
-  // 1.1: from 1280 px the location's places stay open beside the page.
-  const panel = useMediaQuery(DOCKED);
+  // 1.1: from 1280 px the location's places stay open beside the page; narrower too, when the
+  // person chose Always beside (#505, usePlaceTreeBeside).
+  const panel = usePlaceTreeBeside();
   const parentStep = place.path.at(-2);
   const back = parentStep
     ? { to: '/p/$id' as const, params: { id: addressOf(parentStep) } }
     : { to: '/loc/$id' as const, params: { id: locationAddress(location) } };
-  const backName = parentStep ? parentStep.name : locationName;
+  const backName = parentStep ? nameOf(parentStep) : locationName;
   const tree = usePlaceTree(location.id);
   const close = () => setOpen(null);
   const toParent = () => void navigate(back);
@@ -193,6 +202,21 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const map = !place.isUnplaced && remembered === 'map';
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
+  // #484: a rack opened at a unit by its address (`RACK1-U12`).
+  const unit = Route.useSearch({
+    select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),
+  });
+  // #435: `?cover=add` opens the cover photo's sheet once, then leaves the address.
+  const coverAsked = Route.useSearch().cover === 'add';
+  const coverStarted = useCallback(
+    () =>
+      void navigate({
+        to: '.',
+        search: (prev: Record<string, unknown>) => ({ ...prev, cover: undefined }),
+        replace: true,
+      }),
+    [navigate],
+  );
 
   return (
     <Page
@@ -236,7 +260,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-small text-ink-2">
-          <TypeIcon icon={placeIcon(place)} className="size-4 text-ink-3" />
+          <PlaceIcon place={place} className="size-4 text-ink-3" />
           {place.isUnplaced ? (
             <Trans>Things captured with no place yet</Trans>
           ) : (
@@ -251,6 +275,8 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
           {place.labelPrinted ? null : <IdChip code={place.shortCode} variant="quiet" />}
         </div>
       </div>
+
+      <PlaceCover place={place} role={role} startOpen={coverAsked} onStarted={coverStarted} />
 
       {place.isUnplaced ? null : (
         <div className="flex justify-end">
@@ -275,6 +301,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         <LocationGraphLazy
           locationId={location.id}
           name={locationName}
+          icon={location.icon}
           address={locationAddress(location)}
           focusId={place.id}
         />
@@ -330,37 +357,42 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       ) : null}
 
       <PlaceFields place={place} canEdit={canEdit} />
+      {/* #484: its inside, and furniture's outside. */}
+      <PlaceSize place={place} canEdit={canEdit} />
 
-      {/* Scan sessions (#168): every label here in one walk. A viewer's count is a check. */}
-      <List>
-        <ActionRow
-          icon={<QrIcon />}
-          title={<Trans>Count here</Trans>}
-          subtitle={<Trans>Scan every label in {name} in one walk</Trans>}
-          onPress={() =>
-            void navigate({ to: '/scan-session', search: { mode: 'count', place: place.id } })
-          }
-        />
-        {/* 1.14 (#172): a planned count, and every past count of this place. */}
-        {place.isUnplaced || !accessOf(location).moduleOn('schedules') ? null : (
-          <CountRegularlyRow
-            placeId={place.id}
-            name={name}
-            canManage={accessOf(location).can('schedules-claims.manage')}
+      {/* Scan sessions (#168): every label here in one walk. A viewer's count is a check.
+          Counts is a module (#506): with it off here, none of the three rows shows. */}
+      {accessOf(location).moduleOn('counts') ? (
+        <List>
+          <ActionRow
+            icon={<QrIcon />}
+            title={<Trans>Count here</Trans>}
+            subtitle={<Trans>Scan every label in {name} in one walk</Trans>}
+            onPress={() =>
+              void navigate({ to: '/scan-session', search: { mode: 'count', place: place.id } })
+            }
           />
-        )}
-        <ActionRow
-          icon={<ActivityIcon />}
-          title={<Trans>Past counts</Trans>}
-          subtitle={<Trans>Every count of {name}, with what was missing</Trans>}
-          onPress={() =>
-            void navigate({
-              to: '/counts',
-              search: { 'f.location': location.id, 'f.place': place.id },
-            })
-          }
-        />
-      </List>
+          {/* 1.14 (#172): a planned count, and every past count of this place. */}
+          {place.isUnplaced || !accessOf(location).moduleOn('schedules') ? null : (
+            <CountRegularlyRow
+              placeId={place.id}
+              name={name}
+              canManage={accessOf(location).can('schedules-claims.manage')}
+            />
+          )}
+          <ActionRow
+            icon={<ActivityIcon />}
+            title={<Trans>Past counts</Trans>}
+            subtitle={<Trans>Every count of {name}, with what was missing</Trans>}
+            onPress={() =>
+              void navigate({
+                to: '/counts',
+                search: { 'f.location': location.id, 'f.place': place.id },
+              })
+            }
+          />
+        </List>
+      ) : null}
 
       {/* #238: furniture's compartments, as it stands: turned, merged or split here. */}
       {map || graph || !place.furniture ? null : (
@@ -375,7 +407,11 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       )}
 
       {/* #373: a rack's elevation, each piece of gear at its units. */}
-      {map || graph || !place.rack ? null : <RackSection place={place} canEdit={canEdit} />}
+      {map || graph || !place.rack ? null : (
+        <RackSection place={place} canEdit={canEdit} marked={unit} />
+      )}
+      {/* #484: drawn on the map as a rack shape, not set up yet. */}
+      {map || graph || !canEdit ? null : <RackSetup place={place} />}
 
       {map || graph ? null : (
         <ContentsList
@@ -414,7 +450,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
             <ActionRow
               icon={<PencilIcon />}
               title={<Trans>Rename</Trans>}
-              subtitle={<Trans>Change the name or the kind of place</Trans>}
+              subtitle={<Trans>Change the name, kind or icon</Trans>}
               onPress={() => setOpen('rename')}
             />
             <ActionRow
@@ -446,6 +482,25 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
                 onPress={() => setOpen('boxes')}
               />
             )}
+            {/* #436: next to the other ways to change what a place is. The server decides which
+                places can take compartments (null where it won't, and from an older server). */}
+            {place.addCompartments ? (
+              <ActionRow
+                icon={<GridIcon />}
+                title={<Trans>Add compartments…</Trans>}
+                subtitle={<Trans>Shelves, drawers or cubes, keeping what's in it</Trans>}
+                onPress={() => setOpen('compartments')}
+              />
+            ) : place.kindKey === 'room' && !place.furniture && !place.rack ? (
+              // Room is the kind a new place starts with, so a cupboard is often one: say why
+              // it can't be done instead of hiding it.
+              <ActionRow
+                icon={<GridIcon />}
+                title={<Trans>Add compartments…</Trans>}
+                subtitle={<Trans>If this is furniture, change its kind first</Trans>}
+                muted
+              />
+            ) : null}
             {place.counts.places > 1 ? (
               <ActionRow
                 icon={<ArrowUpDownIcon />}
@@ -482,6 +537,14 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
 
       <RenameSheet place={place} isOpen={open === 'rename'} onClose={close} />
       <ReparentSheet place={place} isOpen={open === 'move'} onClose={close} />
+      {/* Not tied to addCompartments: it turns null once the compartments are in, while the
+          sheet is still closing (as Rename and Merge, it is gated by `open` alone). */}
+      <CompartmentsSheet
+        place={place}
+        parentCode={place.addCompartments?.parentCode ?? null}
+        isOpen={open === 'compartments'}
+        onClose={close}
+      />
       <MergePlaceDialog
         place={place}
         isOpen={open === 'merge'}
@@ -529,6 +592,13 @@ function LabelRow({ place, location }: { place: PlaceView; location: LocationDet
   const navigate = useNavigate();
   const on = (location.effectiveModules ?? location.modules).includes('labels');
   const admin = location.role === 'owner' || location.role === 'admin';
+  // With a label webhook set up (every member may ask), "Print its label" sends there.
+  const route = useWebhookRoute(location.id, on && accessOf(location).can('labels.use'));
+  const viaWebhook = route.configured;
+  const [printing, setPrinting] = useState(false);
+  const locationName = useLocationName()(location);
+  const toBuilder = () =>
+    void navigate({ to: '/labels', search: { loc: location.id, places: place.id } });
   const label = useMutation({
     mutationFn: () => placeApi.label(place.id),
     onSuccess: async ({ code }) => {
@@ -592,10 +662,21 @@ function LabelRow({ place, location }: { place: PlaceView; location: LocationDet
           trailing={
             <IdChip code={place.shortCode} variant={place.labelPrinted ? 'tape' : 'quiet'} />
           }
-          onPress={() =>
-            void navigate({ to: '/labels', search: { loc: location.id, places: place.id } })
-          }
+          onPress={() => route.decide(() => setPrinting(true), toBuilder)}
         />
+        {viaWebhook ? (
+          <PrintToWebhookDialog
+            locationId={location.id}
+            locationName={locationName}
+            target={{ kind: 'place', id: place.id }}
+            name={place.isUnplaced ? t`Unplaced` : place.name}
+            code={place.shortCode}
+            path={place.path.slice(0, -1)}
+            isOpen={printing}
+            onOpenChange={setPrinting}
+            onPrintInBrowser={toBuilder}
+          />
+        ) : null}
         {blank}
         {everything}
       </>
@@ -665,6 +746,40 @@ function PlaceAttachment({ attachment: a }: { attachment: PlaceView['attachments
   );
 }
 
+/** #436: the furniture dialog for a place that is already there: no name, no own code. */
+function CompartmentsSheet({
+  place,
+  parentCode,
+  isOpen,
+  onClose,
+}: {
+  place: PlaceView;
+  parentCode: string | null;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const current = place.name;
+  return (
+    <Sheet
+      isOpen={isOpen}
+      onOpenChange={(o) => !o && onClose()}
+      title={
+        <Trans>
+          Add compartments to <bdi>{current}</bdi>
+        </Trans>
+      }
+    >
+      {({ close }) => (
+        <FurnitureForm
+          locationId={place.locationId}
+          existing={{ id: place.id, name: place.name, parentCode }}
+          onDone={close}
+        />
+      )}
+    </Sheet>
+  );
+}
+
 function RenameSheet({
   place,
   isOpen,
@@ -692,6 +807,8 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
   const [name, setName] = useState(place.name);
   const builtin = (PLACE_KINDS as readonly string[]).includes(place.kindKey);
   const [kind, setKind] = useState(place.kindKey);
+  // Its own icon, or null for its kind's.
+  const [icon, setIcon] = useState(place.icon);
   const [error, setError] = useState<string>();
   const save = useMutation({
     mutationFn: () =>
@@ -700,6 +817,7 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
         {
           ...(name.trim() !== place.name ? { name: name.trim() } : {}),
           ...(kind !== place.kindKey ? { kindKey: kind } : {}),
+          ...(icon !== place.icon ? { icon } : {}),
         },
         place.rowVersion,
       ),
@@ -714,7 +832,7 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
     const n = name.trim();
     if (!n) return setError(t`Give it a name, like Shelf A or Balcony.`);
     if (n.length > 120) return setError(t`Keep the name under 120 characters.`);
-    if (n === place.name && kind === place.kindKey) return onDone();
+    if (n === place.name && kind === place.kindKey && icon === place.icon) return onDone();
     save.mutate();
   };
   return (
@@ -748,6 +866,34 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
           }))}
         />
       ) : null}
+      <IconChoice
+        value={icon ?? ''}
+        preview={
+          <PlaceIcon
+            place={{
+              kindKey: kind,
+              icon,
+              kindIcon: kind === place.kindKey ? place.kindIcon : null,
+              isUnplaced: false,
+            }}
+          />
+        }
+        suggested={PLACE_ICONS}
+        isBusy={save.isPending}
+        onChange={setIcon}
+        actions={
+          icon ? (
+            <Button
+              variant="secondary"
+              size="small"
+              isDisabled={save.isPending}
+              onPress={() => setIcon(null)}
+            >
+              <Trans>Use the kind's icon</Trans>
+            </Button>
+          ) : null
+        }
+      />
       {save.error ? <Notice tone="danger">{errorText(save.error)}</Notice> : null}
       <DialogFooter>
         <Button variant="secondary" onPress={onDone}>

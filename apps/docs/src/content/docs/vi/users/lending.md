@@ -10,7 +10,7 @@ cách tương tự.
 ## Bật lên
 
 Cho mượn là một module: **Cài đặt địa điểm → Theo dõi gì → Cho mượn**. Nó là một phần của các bộ cài đặt
-**Hộ gia đình** và **Hoàn thành**. Vị trí Cá nhân của một tài khoản mới bắt đầu trên
+**Hộ gia đình** và **Đầy đủ**. Vị trí Cá nhân của một tài khoản mới bắt đầu trên
 **Thiết yếu**, nên bật nó ở đó nếu bạn cho mượn từ Cá nhân
 ([các module và bộ cài đặt](/vi/users/modules/)).
 

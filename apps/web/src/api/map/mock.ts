@@ -339,6 +339,11 @@ export function mapMockRoutes(state: MockState): MockRoute[] {
         });
       stored.rooms = new Map(b.rooms.map(({ id: rid, ...r }) => [rid, r]));
       stored.nodes = new Map(b.nodes.map(({ id: nid, ...n }) => [nid, n]));
+      // #484: the shape a place is drawn as, for its "Set up as a rack".
+      for (const x of state.inventory.places) {
+        if (x.locationId === id && stored.nodes.has(x.id))
+          x.mapModel = stored.nodes.get(x.id)?.model ?? null;
+      }
       stored.version = new Date().toISOString();
       return { version: stored.version };
     }),

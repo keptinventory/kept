@@ -32,12 +32,15 @@ const render = (state = seeded(), locale: 'en' | 'ar' = 'en') =>
 const year = new Date().getFullYear();
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   for (const t of toastQueue.visibleToasts) toastQueue.close(t.key);
 });
 
 describe("a vehicle's documents", () => {
   it('lists the licence due in 23 days and the insurance valid, with issue dates and costs', async () => {
+    // The day the sample car is written for: its dates move with today.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-10T09:00:00.000Z') });
     await render();
     const list = await screen.findByRole('list', { name: /^Documents of / });
     const rows = within(list).getAllByRole('listitem');

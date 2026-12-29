@@ -20,7 +20,7 @@ sidebar:
 في طرفية مضيف Proxmox VE، بصلاحيات root:
 
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 - **‏Default:** لا يسأل إلا عن التأكيد، بالإعدادات أدناه.
@@ -37,8 +37,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14
 نزّل السكربت و`SHA256SUMS` الخاص بالإصدار، وتحقّق، واقرأ، ثم شغّله:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh
-curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.7/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh
+curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.17/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS && bash kept.sh
 ```
 
@@ -85,7 +85,7 @@ cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
 
 ```sh
 var_unattended=yes var_ram=4096 var_ip=192.0.2.50/24 var_gateway=192.0.2.1 \
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+  bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 ```
 
 ## التشغيل الأول

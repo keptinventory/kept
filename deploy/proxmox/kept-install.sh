@@ -16,9 +16,12 @@
 #   /opt/kept/current              a link to the running release; an update switches it
 #   /opt/kept/node                 a link to Node, from nodejs.org
 #   /etc/kept/kept.env             Kept's settings (root's; Kept reads it)
-#   /etc/kept/config               Kept's keys and its database passwords (Kept's own)
+#   /etc/kept/config               Kept's keys and its database passwords (Kept's own), with a copy
+#                                  of the owner's for the nightly backup
 #   /etc/kept/owner                the database owner's password (root's alone)
 #   /var/lib/kept                  photos, documents and the rest of Kept's files
+#   /var/lib/kept-backups          empty, Kept's own: a place for its backups (Admin → Backups); Kept
+#                                  refuses one inside its files' folder
 #   /root/kept.creds               the address, the setup code and where the keys are
 #
 # Every download is pinned: Node and restic by their SHA-256, the Postgres repository by its key's
@@ -32,7 +35,7 @@ set -Eeuo pipefail
 umask 022
 
 # This release. Bumped with compose.yaml's image at each release (scripts/proxmox.test.mjs checks).
-KEPT_VERSION=1.14.7
+KEPT_VERSION=1.14.17
 REPO=keptinventory/kept
 
 # The release key (cosign.pub at the repository's root; scripts/proxmox.test.mjs checks the copy).
@@ -62,19 +65,19 @@ restic_sha256() {
 
 # PostgreSQL's repository (PGDG): its key by the SHA-256 the Dockerfile pins (fingerprint
 # B97B 0AFC AA1A 47F0 44F2 44A0 7FCC 7D46 ACCC 4CF8), and the versions in trixie-pgdg's index for
-# amd64 and arm64 (apt.postgresql.org, read 2026-11-11). An update installs newer pins, never older.
+# amd64 and arm64 (apt.postgresql.org, read 2026-12-29). An update installs newer pins, never older.
 # PGDG keeps only a few builds of each package in its index, so a pin drops out once newer ones
 # land (trixie-pgdg had 18.3, 18.4 and 18.6 on 2026-11-12, no 18.5). When a pin is gone, pg_pick
-# takes the newest build the index has above it: never an older one, and never another Postgres
-# major, since the major is in the package's name (postgresql-18). Its build is still checked by
-# apt against the repository's signed index. (PGDG's archive of old builds is not used: one
-# repository, one key.)
+# takes the newest build of the same version (pgvector 0.8.7-2, not 1.0.0), or else the newest the
+# index has above it: never an older one, and never another Postgres major, since the major is in
+# the package's name (postgresql-18). Its build is still checked by apt against the repository's
+# signed index. (PGDG's archive of old builds is not used: one repository, one key.)
 PGDG_KEY_SHA256=0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76
 PG_PACKAGES=(
-  postgresql-common=293.pgdg13+1
-  postgresql-client-18=18.6-1.pgdg13+2
-  postgresql-18=18.6-1.pgdg13+2
-  postgresql-18-pgvector=0.8.7-1.pgdg13+1
+  postgresql-common=294.pgdg13+2
+  postgresql-client-18=18.7-1.pgdg13+5
+  postgresql-18=18.7-1.pgdg13+5
+  postgresql-18-pgvector=0.8.7-1.pgdg13+2
 )
 
 PREFIX=/opt/kept
@@ -83,6 +86,7 @@ ENV_FILE=$ETC/kept.env
 CONFIG=$ETC/config
 OWNER=$ETC/owner
 DATA=/var/lib/kept
+BACKUPS=/var/lib/kept-backups
 LIB=/usr/local/lib/kept
 SOCKET=/var/run/postgresql
 PG_CLUSTER=main
@@ -181,9 +185,10 @@ base_packages() {
 }
 
 # The version to install for a pin, from the versions the repository offers: the pin itself if it
-# is there, or else the newest one above it. Nothing (and false) when every one is older.
+# is there, or else the newest build of the same upstream version (0.8.7-2 for 0.8.7-1, not 1.0.0),
+# or else the newest one above it. Nothing (and false) when every one is older.
 pg_pick() { # <pin> <available version>...
-  local pin=$1 best='' v
+  local pin=$1 best='' same='' v
   shift
   for v in "$@"; do
     if [[ $v == "$pin" ]]; then
@@ -193,10 +198,13 @@ pg_pick() { # <pin> <available version>...
   done
   for v in "$@"; do
     dpkg --compare-versions "$v" gt "$pin" || continue
+    if [[ ${v%%-*} == "${pin%%-*}" ]]; then
+      if [[ -z $same ]] || dpkg --compare-versions "$v" gt "$same"; then same=$v; fi
+    fi
     [[ -z $best ]] || dpkg --compare-versions "$v" gt "$best" || continue
     best=$v
   done
-  [[ -n $best ]] && echo "$best"
+  [[ -n $best ]] && echo "${same:-$best}"
 }
 
 # Each pinned package that is missing or older than its pin; never a downgrade (apt upgrade may
@@ -230,7 +238,7 @@ pg_packages() {
     # shellcheck disable=SC2046 # one word per version
     got=$(pg_pick "$ver" $(apt-cache madison "$name" | awk -F'|' '{ gsub(/ /, "", $2); print $2 }')) ||
       die "PostgreSQL's repository has no $name at $ver or newer (apt-cache madison $name)"
-    [[ $got == "$ver" ]] || note "$name $ver is no longer in PostgreSQL's repository: installing $got, the newest there"
+    [[ $got == "$ver" ]] || note "$name $ver is no longer in PostgreSQL's repository: installing $got"
     resolved+=("$name=$got")
     [[ $name != postgresql-common ]] || common=$name=$got
   done
@@ -310,7 +318,7 @@ user_and_folders() {
   install -d -m 0755 "$PREFIX" "$PREFIX/releases" "$LIB"
   # /etc/kept: root's, Kept may read in it; its keys folder is Kept's own; the owner's password root's.
   install -d -m 0750 -o root -g kept "$ETC"
-  install -d -m 0700 -o kept -g kept "$CONFIG" "$DATA"
+  install -d -m 0700 -o kept -g kept "$CONFIG" "$DATA" "$BACKUPS"
   install -d -m 0700 -o root -g root "$OWNER"
   # The container's ID on its Proxmox host (kept.sh passes it), for the backup line `update` prints.
   [[ -z ${KEPT_CTID:-} ]] || echo "$KEPT_CTID" >"$ETC/proxmox-ctid"
@@ -378,6 +386,11 @@ KEPT_SYSTEM_DATABASE_URL=postgres://kept_system@127.0.0.1:5432/kept
 KEPT_DB_APP_PASSWORD_FILE=$CONFIG/database/kept_app
 KEPT_DB_AUTH_PASSWORD_FILE=$CONFIG/database/kept_auth
 KEPT_DB_SYSTEM_PASSWORD_FILE=$CONFIG/database/kept_system
+# The database owner's login, for the nightly backup (a dump of every table), as in Compose. No
+# backup runs until an admin sets one up in Admin → Backups. Without these two lines Kept's own
+# backups can't run, and that page says so.
+KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept
+KEPT_DB_OWNER_PASSWORD_FILE=$CONFIG/database/kept_owner
 KEPT_LOG_FORMAT=json
 EOF
   # The address and the setup code, from Kept's own `kept init` (it checks the address and makes
@@ -427,8 +440,8 @@ WantedBy=multi-user.target
 EOF
 
   cat >/etc/systemd/system/kept.service <<EOF
-# Kept. Its migrations run first (as root, which hands them the owner login; Kept itself never
-# holds it), then the server on port 8080 as the user kept.
+# Kept. Its migrations run first (as root, which hands them the owner login), then the server on
+# port 8080 as the user kept.
 [Unit]
 Description=Kept
 After=network-online.target kept-bootstrap.service postgresql@18-$PG_CLUSTER.service
@@ -451,7 +464,7 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
-ReadWritePaths=$DATA $CONFIG
+ReadWritePaths=$DATA $CONFIG $BACKUPS
 
 [Install]
 WantedBy=multi-user.target
@@ -568,6 +581,8 @@ cmd_bootstrap() {
     KEPT_DB_AUTH_PASSWORD_FILE="$CONFIG/database/kept_auth" \
     KEPT_DB_SYSTEM_PASSWORD_FILE="$CONFIG/database/kept_system" \
     "$PREFIX/node/bin/node" "$PREFIX/current/apps/server/dist/cli/index.js" bootstrap
+  # Kept's copy of the owner's password, for the nightly backup (KEPT_DB_OWNER_PASSWORD_FILE).
+  install -m 0400 "$OWNER/kept_owner" "$CONFIG/database/kept_owner"
   chown -R kept:kept "$CONFIG"
   chown -R root:root "$OWNER"
   chmod -R go-rwx "$OWNER" "$CONFIG"

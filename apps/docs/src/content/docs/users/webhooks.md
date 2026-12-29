@@ -13,6 +13,8 @@ Owners and admins manage a location's webhooks in **Location settings → Webhoo
 webhook**, the address, and the events it takes. **Settings → Connections** lists the webhooks you
 manage across your locations.
 
+A location can also have one **label webhook**, an address that receives a label's data when someone presses **Print**. It is set up on its own page and is not one of the webhooks above: see [Label webhook](/users/label-webhook/).
+
 ## The events
 
 | Event | Sent when |
@@ -90,7 +92,7 @@ deliveries are forgotten.
 ## Your own webhook, for reminders
 
 Separate from a location's webhooks, **Settings → Me → Notifications** can add a webhook as one of
-your own channels, next to email, push, ntfy, Telegram and Apprise ([reminders](/users/reminders/)).
+your own channels, next to email, push, ntfy, Telegram, Apprise, Discord and Slack ([reminders](/users/reminders/)).
 It gets one POST per reminder (`reminder.due`) with ids, the reminder's kind, its source type and
 due date, the thing, place or location it's about, and a link back to Kept: no names or values.
 It is signed the same way, with a secret shown once.
@@ -102,7 +104,7 @@ marked **Failing since** and Kept emails you once. **Test** sends one now. You c
 
 Kept refuses to post to private addresses (such as `192.168.x.x`), so a webhook can't be aimed at a
 router or another service on the server's network. An instance admin can allow them in
-**Admin → Sign-up** (**Allow private addresses**), for a receiver you host yourself, such as Home
+**Admin → Settings → Allow private addresses**, for a receiver you host yourself, such as Home
 Assistant. The same switch lets an AI provider, a Homebox import and an OIDC sign-in reach that
 network, so turn it on knowing who can add those. See the
 [security model](/admin/security-model/#outbound-requests-ssrf).

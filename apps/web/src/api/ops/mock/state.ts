@@ -165,6 +165,7 @@ function settingsOf(scenario: OpsScenario): BackupSettingsView {
   if (scenario === 'unconfigured') {
     return {
       configured: false,
+      runner: 'ready',
       target: locked(null),
       passwordSet: locked(false),
       time: locked('02:30'),
@@ -176,6 +177,7 @@ function settingsOf(scenario: OpsScenario): BackupSettingsView {
     // Set by the environment (KEPT_BACKUP_DIR, KEPT_BACKUP_PASSWORD): locked, read-only.
     return {
       configured: true,
+      runner: 'ready',
       target: locked({ kind: 'dir', path: '/mnt/backup/kept' }, true),
       passwordSet: locked(true, true),
       time: locked('02:30'),
@@ -185,6 +187,7 @@ function settingsOf(scenario: OpsScenario): BackupSettingsView {
   }
   return {
     configured: true,
+    runner: 'ready',
     target: locked({
       kind: 's3',
       endpoint: 'https://s3.example.org',

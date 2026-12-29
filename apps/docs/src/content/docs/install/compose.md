@@ -15,7 +15,7 @@ Four steps, with no copy of the repository and no passwords to make:
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```
@@ -49,7 +49,7 @@ Hub as `keptinventory/kept`. `compose.yaml` runs the release it was published wi
 commented out. It also works on its own. To use it instead:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.full.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.full.yaml
 docker compose -f compose.full.yaml run --rm init
 echo COMPOSE_FILE=compose.full.yaml >> .env
 docker compose up -d
@@ -156,9 +156,11 @@ shares that container's network. Over the network every login needs its password
 the `db` service's port (no `ports:` on it): Kept reaches it over the compose network.
 
 Kept's containers run as a non-root user (uid 10001) with a read-only root filesystem, every Linux
-capability dropped and `no-new-privileges`. The `migrate` service holds the database owner's
-login; the serving container never sees it (the `kept-owner` volume isn't mounted there) until you
-give it one for the nightly backup ([backups](/admin/backups/#turning-it-on)). `init` is the one
+capability dropped and `no-new-privileges`. The `migrate` and `kept` services hold the database
+owner's login, its password read-only from the `kept-owner` volume, never in `kept-config`: `kept`
+runs the nightly backup ([the owner login](/admin/backups/#the-owner-login)). An install from
+before 1.13.0 with `KEPT_DB_OWNER_PASSWORD` in `.env` has that password in the `kept` container's
+environment instead (`docker inspect` shows it). `init` is the one
 exception to the non-root rule: it runs as root, with no network and only the capabilities that
 create `.env` in your folder and give it to you, and exits.
 

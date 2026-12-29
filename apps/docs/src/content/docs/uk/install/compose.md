@@ -15,7 +15,7 @@ Caddy для HTTPS і Ollama для локального ШІ постачают
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```
@@ -49,7 +49,7 @@ Hub як `keptinventory/kept`. `compose.yaml` запускає реліз, з я
 закоментоване. Він також працює самостійно. Щоб використати його замість цього:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/compose.full.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/compose.full.yaml
 docker compose -f compose.full.yaml run --rm init
 echo COMPOSE_FILE=compose.full.yaml >> .env
 docker compose up -d
@@ -127,7 +127,7 @@ docker compose run --rm migrate admin setup-code
 docker compose exec kept kept admin recovery-kit
 ```
 
-Admin → Status просить підтвердити набір відновлення, і Kept вимагає цього до першого
+Адміністрування → Статус просить підтвердити набір відновлення, і Kept вимагає цього до першого
 секретного значення, ключа ШІ або налаштування резервної копії. Див. [набір відновлення](/uk/admin/recovery-kit/).
 
 ## 5. Далі
@@ -137,7 +137,7 @@ Admin → Status просить підтвердити набір відновл
 - [Налаштуйте резервні копії](/uk/admin/backups/).
 - Пошта: встановіть `KEPT_SMTP_URL` (`smtp://` або `smtps://`, з обліковими даними) і `KEPT_SMTP_FROM` для
   скидання паролів, запрошень і нагадувань електронною поштою. Без них нагадування доходять до людей лише
-  в застосунку, а Admin → Status повідомляє, що пошту не налаштовано.
+  в застосунку, а Адміністрування → Статус повідомляє, що пошту не налаштовано.
 
 ## Що створює Compose
 
@@ -155,9 +155,9 @@ Admin → Status просить підтвердити набір відновл
 порт сервісу `db` (без `ports:` у нього): Kept дістається до нього через мережу compose.
 
 Контейнери Kept працюють від не-root користувача (uid 10001) з файловою системою кореня лише для читання, з усіма Linux-
-можливостями знятими та `no-new-privileges`. Сервіс `migrate` має логін власника бази даних;
-сервінговий контейнер ніколи його не бачить (том `kept-owner` туди не монтується), доки ви не
-дасте йому його для нічної резервної копії ([резервні копії](/uk/admin/backups/#увімкнення)). `init` — єдиний
+можливостями знятими та `no-new-privileges`. Сервіси `migrate` і `kept` мають логін власника бази даних,
+його пароль лише для читання з тому `kept-owner`, ніколи в `kept-config`: `kept` виконує нічне
+резервне копіювання ([логін власника](/uk/admin/backups/#увімкнення)). Інсталяція, зроблена до 1.13.0, з `KEPT_DB_OWNER_PASSWORD` у `.env` має цей пароль натомість у середовищі контейнера `kept` (`docker inspect` його показує). `init` — єдиний
 виняток із правила не-root: він працює від root, без мережі і лише з можливостями, які
 створюють `.env` у вашій теці і віддають його вам, і завершується.
 

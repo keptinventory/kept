@@ -105,6 +105,39 @@ describe('undo', () => {
     expect(await screen.findByText('Undone')).toBeInTheDocument();
   });
 
+  it('a link and a schedule change offer Undo on their history rows, as the server undoes them', async () => {
+    const state = ownerScenario();
+    const tv = state.inventory.things.find((x) => x.id === T.tv);
+    const rows = {
+      'thing.link': 'Linked HDMI cable',
+      'thing.unlink': 'Unlinked HDMI cable',
+      'schedule.create': 'Schedule added',
+      'schedule.update': 'Schedule changed',
+      'schedule.snooze': 'Schedule snoozed',
+      'schedule.unsnooze': 'Snooze cleared',
+      'schedule.skip': 'Next one skipped',
+    };
+    for (const action of Object.keys(rows))
+      recordEvent(
+        state.inventory,
+        { id: state.me.user.id, displayName: state.me.user.displayName },
+        {
+          action,
+          entity: { type: 'thing', id: T.tv },
+          locationId: tv?.locationId ?? IDS.home,
+          name: 'HDMI cable',
+          undo: () => {},
+        },
+      );
+    await renderApp('/activity', { state });
+    const list = await screen.findByRole('list', { name: 'Activity' }, { timeout: 3000 });
+    for (const summary of Object.values(rows))
+      expect(
+        await within(list).findByRole('button', { name: `Undo: ${summary}` }),
+        summary,
+      ).toBeInTheDocument();
+  });
+
   it('a viewer gets no Undo on history rows', async () => {
     await renderApp('/activity', { state: asRole('viewer') });
     await screen.findByRole('list', { name: 'Activity' }, { timeout: 3000 });

@@ -627,7 +627,7 @@ export type CalibrationBin = {
 export type Calibration = {
   n: number;
   bins: CalibrationBin[];
-  /** Expected calibration error: Σ (n_bin / n) · |accuracy − mean confidence|. */
+  /** Expected calibration error: Σ (n_bin / n) × |accuracy − mean confidence|. */
   ece: number | null;
   /** Mean of (confidence − correct)². */
   brier: number | null;

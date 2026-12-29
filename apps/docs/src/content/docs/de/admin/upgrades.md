@@ -17,6 +17,15 @@ docker compose up -d
 Dein eigener Build aus einem Checkout: `git pull`, `docker build -t kept:local .`, dann
 `docker compose up -d` mit `KEPT_IMAGE=kept:local`.
 
+Eine Antwort des Assistenten, ein Foto, das gerade gelesen wird, oder ein Stapel Aliase, der auf die
+KI wartet, wenn Kept stoppt, wird zurückgegeben, nicht verworfen: Die neue Version übernimmt es,
+sobald sie läuft, und die Antwort macht bei ihrem letzten Schritt weiter. Nur ein Absturz (der
+Container wird beendet, der Host verliert Strom) lässt diese Arbeit liegen, bis ihr Job abläuft, bei
+einer Antwort bis zu etwa 15 Minuten. Der `kept`-Dienst in `compose.yaml` gibt Kept 40 Sekunden zum
+Stoppen (`stop_grace_period`), nicht die üblichen 10 von Docker: Andere Arbeit, etwa ein Backup,
+braucht bis zu 30 Sekunden, um fertig zu werden. Wenn du eine eigene Compose-Datei pflegst, füge
+dieselbe Zeile hinzu.
+
 Eine Version kann auch `compose.yaml` ändern; die Release-Notes sagen dir das. Lade die Datei der
 Version über deine (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`,
 oder `compose.full.yaml`, falls du diese nutzt); `.env` bleibt wie sie ist.
@@ -28,6 +37,16 @@ auf 1.14.5, das nur `KEPT_IMAGE` ändert, behält die Datei von 1.14.4 bei, die
 `KEPT_HTTP_SIGN_IN_DAYS` oder `KEPT_EXTRA_ADDRESSES` nicht übergibt und `KEPT_TRUSTED_PROXIES` selbst
 setzt. Diese Zeilen in `.env` tun nichts, bis du die `compose.yaml` von 1.14.5 (oder
 `compose.full.yaml`) herunterlädst und `docker compose up -d` ausführst.
+
+### Sicherungen in Admin → Sicherungen einrichten (1.14.9)
+
+Ab 1.14.9 gibt `compose.yaml` dem `kept`-Dienst den Login des Datenbankbesitzers, den das nächtliche
+Backup braucht, sodass ein Bucket- oder SFTP-Ziel in Admin → Sicherungen eingerichtet wird, ohne dass
+sonst etwas zu ändern ist. Lade die `compose.yaml` von 1.14.9 (oder `compose.full.yaml`) herunter, um
+ihn zu bekommen ([oben](#einstellungen-die-die-neue-composeyaml-brauchen)); bis dahin zeigt
+Admin → Sicherungen "Sicherungen können noch nicht laufen". Eine `compose.override.yaml`, die den
+Besitzer-Login für Backups ergänzt hat, kann weg (sie schadet nicht, wenn sie bleibt); ihre
+Verzeichnis-Mounts bleiben.
 
 ### Caddy und Ollama nach compose.full.yaml verschoben
 
@@ -70,9 +89,9 @@ ein Einmal-`bootstrap`-Dienst legt die Logins bei jedem Start an. Eine früher i
 läuft wie bisher weiter: ihre fünf `KEPT_DB_*_PASSWORD`-Zeilen in `.env` werden wie angegeben
 verwendet ([eine Installation von vor 1.13.0](/de/install/compose/#eine-installation-von-vor-1130)).
 Zwei Dinge zu beachten: Ein leeres `KEPT_IMAGE` baut den Checkout nicht mehr (es führt die
-`compose.yaml` der Version wie genannt aus), und die `compose.override.yaml` des nächtlichen
-Backups liest das Passwort des Besitzers aus dem `kept-owner`-Volume, sobald `.env` es nicht mehr
-enthält ([Backups](/de/admin/backups/#aktivieren)).
+`compose.yaml` der Version wie genannt aus), und das Passwort des Besitzers wird aus dem
+`kept-owner`-Volume gelesen, sobald `.env` es nicht mehr enthält
+([der Besitzer-Login](/de/admin/backups/#aktivieren)).
 
 Der Einmal-`migrate`-Dienst führt zuerst `kept migrate` aus: die Migrationen laufen **einmal
 unter einer Datenbank-Sperre**, bevor die neue Version Anfragen entgegennimmt. Kepts Migrationen
@@ -100,13 +119,14 @@ Der Signaturschlüssel bleibt der gleiche, also funktioniert
 ### Wissen, dass es eine neue Version gibt
 
 Kept kann nach neuen Versionen suchen und ist **standardmäßig aus**. Eingeschaltet fragt es GitHub
-einmal am Tag nach der neuesten Version des Repositorys, aus dem sein Image gebaut wurde, und
+einmal am Tag, und einmal nach jedem Upgrade, nach der neuesten Version des Repositorys, aus dem sein Image gebaut wurde, und
 sendet nichts als die Anfrage (keine Versionsnummer, kein Instanz-Bezeichner). Nichts wird
 heruntergeladen oder installiert. `KEPT_UPDATE_CHECK=true` schaltet es ein und sperrt es ein;
 `false` sperrt es aus.
 
-Der Schalter liegt in Admin → Sign-up, unter "New versions". Admin → Status sagt "Kept X is
-available", wenn eine neuere Version existiert, und **Jetzt prüfen** fragt sofort nach.
+Der Schalter liegt in Admin → Einstellungen, unter "Neue Versionen". Admin → Status sagt "Kept X ist
+verfügbar", wenn eine neuere Version existiert, und **Jetzt prüfen** fragt sofort nach. Nach einem Upgrade verschwindet der Hinweis sofort, und
+Kept fragt innerhalb einer Stunde erneut.
 
 ## Der Snapshot vor jedem Upgrade
 
@@ -146,6 +166,12 @@ Von 1.14.4 zurück auf 1.14.3: Die Karte von 1.14.3 hat ein 1 m Minimum. Ein Rau
 Kantenlänge behält seine Größe, bis jemand in **Anordnen** auf **Erledigt** tippt, was ihn auf
 1 m speichert (oder ablehnt, falls er dann mit dem nächsten Raum überlappt). Um diese Größen zu
 behalten, ordne die Karte nicht an, bis du wieder auf 1.14.4 bist.
+
+Von 1.14.15 zurück auf 1.14.14: 1.14.14 kennt sechs Kanalarten, ohne Discord und Slack. Seine
+**Einstellungen → Profil → Benachrichtigungen** können keinen Discord- oder Slack-Kanal anzeigen,
+also lädt die Seite für alle nicht, die einen haben, und diese Kanäle senden nichts. Lass vor dem
+Zurückgehen alle ihre Discord- und Slack-Kanäle dort entfernen; auf 1.14.15 können sie sie wieder
+hinzufügen.
 
 ## Postgres-Major-Upgrades
 

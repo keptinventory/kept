@@ -24,7 +24,7 @@ Hộp: xem Vật chứa.
 
 **Gói yêu cầu bồi thường**: một tệp ZIP chứa báo cáo bảo hiểm kèm mọi hóa đơn, hóa đơn mua, ảnh và số.serial cho một sự cố, chia sẻ cho người bảo hiểm bằng liên kết tải xuống. [Báo cáo](/vi/users/reports/)
 
-**Ngăn**: một vị trí bên trong nội thất được tạo từ mẫu vị trí: một ô vuông, một kệ hoặc một ngăn kéo, với tên, nhãn riêng và, nếu thích, mã riêng. Các ngăn cạnh nhau có thể gộp thành một, và tách lại. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
+**Ngăn**: một vị trí bên trong nội thất được tạo từ mẫu vị trí: một ô vuông, một kệ hoặc một ngăn kéo, với tên, nhãn riêng và, nếu thích, mã riêng. Các ngăn cạnh nhau có thể gộp thành một, và tách lại. Chúng được tạo cùng đồ nội thất, hoặc thêm sau vào một vị trí chưa có ngăn. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn), [Thêm ngăn vào một vị trí](/vi/users/locations/#thêm-ngăn-vào-một-vị-trí)
 
 **Báo cáo tình trạng**: bản ghi về tình trạng nhà thuê khi bạn chuyển vào và khi chuyển ra, để tranh chấp tiền đặt cọc. [Báo cáo tình trạng](/vi/users/condition-reports/)
 
@@ -33,6 +33,10 @@ Hộp: xem Vật chứa.
 **Vật chứa**: đồ vật đựng đồ vật khác, như hộp hoặc túi. Các vật chứa lồng nhau, hộp trong hộp trên kệ. Vật chứa là đồ vật, không phải vị trí.
 
 **Kiểm kê**: đếm một vị trí, hoặc kiểm tra một hộp, đối chiếu với những gì Kept mong đợi ở đó. Mỗi lần kiểm kê đều được lưu, với những gì tìm thấy và những gì thiếu. Còn gọi là kiểm kê tồn kho. [Kiểm kê và kiểm kê tồn kho](/vi/users/counts/)
+
+## D
+
+**Bản nháp**: đồ vật do Chụp lưu khi chưa có tên và chưa được chấp nhận. Nó đợi trong Hộp thư đến cho đến khi được chấp nhận hoặc hủy bỏ. [Chụp và Hộp thư đến](/vi/users/everyday-use/#chụp-và-hộp-thư-đến)
 
 ## F
 
@@ -100,9 +104,9 @@ Hộp: xem Vật chứa.
 
 **Vị trí**: một phòng hoặc chỗ bên trong địa điểm: một tầng, một phòng, một kệ, một ngăn kéo. Hộp là vật chứa, không phải vị trí.
 
-**Mẫu vị trí**: nội thất và các ngăn của nó như một công thức: bố cục (ô vuông ngang và dọc, kệ hoặc ngăn kéo), các loại, tên và mẫu mã. Kept có kệ ô vuông, tủ sách, bộ ngăn kéo và kệ đựng; tài khoản tự thêm của mình tại **Cài đặt → Tài khoản → Mẫu → Nội thất**. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
+**Mẫu vị trí**: nội thất và các ngăn của nó như một công thức: bố cục (ô vuông ngang và dọc, kệ hoặc ngăn kéo), các loại, tên và mẫu mã. Kept có kệ ô vuông, tủ sách, bộ ngăn kéo và kệ đựng; tài khoản tự thêm của mình tại **Cài đặt → Tài khoản → Mẫu → Nội thất**. Mẫu tạo đồ nội thất mới, hoặc thêm ngăn vào một vị trí đã có. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
 
-**Bộ cài đặt sẵn**: tập mô-đun địa điểm bắt đầu với: Cốt lõi, Gia đình hoặc Toàn bộ. [Mô-đun và bộ cài đặt sẵn](/vi/users/modules/)
+**Bộ cài đặt sẵn**: tập mô-đun địa điểm bắt đầu với: Thiết yếu, Hộ gia đình hoặc Đầy đủ. [Mô-đun và bộ cài đặt sẵn](/vi/users/modules/)
 
 ## R
 
@@ -130,7 +134,7 @@ Hộp: xem Vật chứa.
 
 **Đồ vật**: bất cứ thứ gì bạn theo dõi: một cái khoan, một chiếc xe, một hộp cáp.
 
-**Thùng rác**: nơi đồ vật đã bỏ đợi 30 ngày. Thành viên trở lên khôi phục; quản trị xóa vĩnh viễn.
+**Thùng rác**: nơi đồ vật đã bỏ đợi 30 ngày. Thành viên trở lên khôi phục; quản trị xóa vĩnh viễn. Mã của một vị trí đã bỏ được dùng lại ngay; **Khôi phục** lấy lại từng mã, trừ khi thứ khác đã dùng mã đó.
 
 ## U
 
@@ -144,7 +148,7 @@ Hộp: xem Vật chứa.
 
 ## W
 
-**Có gì mới**: thẻ sau khi Kept cập nhật, với điểm nổi bật của bản phát hành đó, một lần mỗi người; **Trợ giúp** hiển thị lại. [Tham quan](/vi/users/first-run/#7-xem-hướng-dẫn)
+**Có gì mới**: thẻ sau khi Kept cập nhật, với điểm nổi bật của bản phát hành đó hoặc chỉ các bản sửa lỗi, một lần mỗi người; **Trợ giúp** hiển thị lại. [Tham quan](/vi/users/first-run/#7-xem-hướng-dẫn)
 
 ## Liên quan
 

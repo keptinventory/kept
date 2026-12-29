@@ -10,7 +10,7 @@ import { householdApi } from '@/api/household/queries';
 import type { Schedule, SnoozeBody } from '@/api/household/types';
 import { useOfferUndo } from '@/components/history/undo';
 import { useErrorText } from '@/components/page';
-import { decimalOf } from '@/components/services/fields';
+import { decimalOf, numberText } from '@/components/things/form-model';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -76,7 +76,8 @@ function SnoozeForm({ schedule: s, onClose }: { schedule: Schedule; onClose: () 
   );
   const tomorrow = addDays(access.today, 1);
   const [until, setUntil] = useState<string | null>(defaultSnoozeDate(s, access.today));
-  const [value, setValue] = useState(defaultSnoozeValue(s) ?? '');
+  // As the reader types it (#677), read back by decimalOf.
+  const [value, setValue] = useState(() => numberText(defaultSnoozeValue(s)));
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
 

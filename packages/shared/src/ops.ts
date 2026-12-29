@@ -139,6 +139,10 @@ export type BackupSettingsInput = z.infer<typeof BackupSettingsInput>;
 /** A setting with whether the environment fixes it (D186; the environment wins). */
 export type Locked<T> = { value: T; locked: boolean };
 
+/** `BackupSettingsView.runner`. */
+export const BACKUP_RUNNER_STATES = ['ready', 'no_owner_login'] as const;
+export type BackupRunner = (typeof BACKUP_RUNNER_STATES)[number] | null;
+
 /** A target as read back: every write-only field replaced by whether it is set. */
 export type BackupTargetView =
   | { kind: 'dir'; path: string }
@@ -169,6 +173,10 @@ export type BackupTargetView =
  */
 export type BackupSettingsView = {
   configured: boolean;
+  /** Whether the process that runs the jobs can back up, as it recorded at its last start:
+   * `no_owner_login` when it has no database owner login (a backup dumps the database as the
+   * owner); null before a worker of this version has started. */
+  runner: BackupRunner;
   target: Locked<BackupTargetView | null>;
   passwordSet: Locked<boolean>;
   time: Locked<string>;

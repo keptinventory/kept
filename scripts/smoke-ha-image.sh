@@ -11,7 +11,7 @@
 #      `Kept is at …` line; GET /api/v1/setup says it is the Home Assistant app;
 #   3. Postgres listens on 127.0.0.1 only, runs as `postgres`; Kept runs as 10001 and holds no
 #      SUPERVISOR_TOKEN; the link secret (#376) is Kept's own file, and a wrong one is refused;
-#   4. the third-party notices name the Postgres server and pgvector;
+#   4. the third-party notices name the Postgres server, pgvector and the web app's packages;
 #   5. backup_pre writes /data/backup/kept.pgdump (owned by postgres), and it stays; Kept's user
 #      can't read the owner login's password;
 #   6. a stop writes a fresh dump, takes under 10 s and Postgres logs a clean shutdown; a second
@@ -19,7 +19,18 @@
 #      database and prints no new setup code;
 #   7. restore: with /data/postgres gone, /data owned by root (as a restore leaves it) and a dump in
 #      /data/backup, the start restores it; a restore left unfinished (its marker) is done again;
-#      /data/backup, the start restores it: the instance set up before is still set up.
+#      /data/backup, the start restores it: the instance set up before is still set up;
+#   8. ssl on (#667), with the key root:root 0600 in a read-only /ssl, as the Let's Encrypt app
+#      writes it: Kept serves https from a copy only its user can read (/run/kept-tls), /ssl is left
+#      as it was, no log line holds the key; with the key file missing, the start stops and says
+#      which option and path.
+#   9. the app's AppArmor profile (homeassistant/kept/apparmor.txt), enforced (#778): Kept's user
+#      loads every native module in the image, makes a PDF as a report does, with Kept's fonts, and
+#      draws that PDF's first page as a floor plan's is. Node and its children only: the start
+#      script, Postgres and the backup run without the profile here. Needs a Docker with AppArmor
+#      and root to load the profile (GitHub's runners; not Docker Desktop): without them it is
+#      skipped, or fails with KEPT_SMOKE_APPARMOR=required (set on GitHub, by ci-local.sh and
+#      release/verify.sh).
 # BOOT_TIMEOUT (seconds, default 180) bounds each wait. Everything it creates is removed on exit.
 set -euo pipefail
 
@@ -30,6 +41,10 @@ BOOT_TIMEOUT=${BOOT_TIMEOUT:-180}
 run_id="kept-ha-smoke-$(date +%s)-$$"
 app=$run_id
 vol=$run_id-data
+ssl_vol=$run_id-ssl
+tls_tmp=
+aa_profile=
+aa_tmp=
 
 cleanup() {
   local rc=$?
@@ -38,7 +53,12 @@ cleanup() {
     docker logs --tail 60 "$app" >&2 2>&1 || true
   fi
   docker rm -f "$app" >/dev/null 2>&1 || true
-  docker volume rm "$vol" >/dev/null 2>&1 || true
+  docker volume rm "$vol" "$ssl_vol" >/dev/null 2>&1 || true
+  [[ -z $tls_tmp ]] || rm -rf "$tls_tmp"
+  if [[ -n $aa_tmp ]]; then
+    [[ -z $aa_profile ]] || sudo -n apparmor_parser -R "$aa_tmp/profile" >/dev/null 2>&1 || true
+    rm -rf "$aa_tmp"
+  fi
   if ((rc == 0)); then echo "smoke-ha: PASS ($image)"; else echo "smoke-ha: FAIL ($image)" >&2; fi
 }
 trap cleanup EXIT
@@ -68,24 +88,30 @@ step "the third-party notices"
 notices=$(docker run --rm --entrypoint cat "$image" /app/THIRD-PARTY-NOTICES.txt)
 grep -qE '^ +postgresql-18 ' <<<"$notices" || fail "the notices don't list postgresql-18"
 grep -qE '^ +postgresql-18-pgvector ' <<<"$notices" || fail "the notices don't list pgvector"
-echo "lists postgresql-18 and postgresql-18-pgvector"
+grep -qE '^ +react-aria-components@' <<<"$notices" || fail "the notices don't list the web app's packages"
+echo "lists postgresql-18, postgresql-18-pgvector and the web app's packages"
 
 docker volume create "$vol" >/dev/null
 on_data sh -c 'printf "%s\n" "{\"log_level\":\"info\",\"ssl\":false,\"certfile\":\"fullchain.pem\",\"keyfile\":\"privkey.pem\"}" >/data/options.json'
 
+# http, or https with the ssl option (step 8); start_args adds /ssl for that step.
+scheme=http
+start_args=()
 start() {
   # As the Supervisor runs an app: Docker's init, no capabilities added. SUPERVISOR_TOKEN is set
   # (to a value no Supervisor knows) so the check below proves Kept doesn't inherit it.
-  docker run -d --name "$app" --init -v "$vol:/data" -e SUPERVISOR_TOKEN=smoke-not-a-token \
+  docker run -d --name "$app" --init -v "$vol:/data" ${start_args[@]+"${start_args[@]}"} \
+    -e SUPERVISOR_TOKEN=smoke-not-a-token \
     -e KEPT_HA_TRUST_GROUPS=1 \
     -p 127.0.0.1::8080 "$image" >/dev/null
   port=$(docker port "$app" 8080/tcp | sed -n '1s/.*://p')
   [[ -n $port ]] || fail "no published port"
-  base="http://127.0.0.1:$port"
+  base="$scheme://127.0.0.1:$port"
   local t0=$SECONDS deadline=$((SECONDS + BOOT_TIMEOUT)) code=000
   while ((SECONDS < deadline)); do
     [[ $(docker inspect -f '{{.State.Running}}' "$app") == true ]] || fail "the app exited before /readyz answered"
-    code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' "$base/readyz" || true)
+    # -k: step 8's certificate is a throwaway one, signed by itself.
+    code=$(curl -sk -o /dev/null -m 2 -w '%{http_code}' "$base/readyz" || true)
     if [[ $code == 200 ]]; then
       echo "/readyz 200 on $base after $((SECONDS - t0)) s"
       return 0
@@ -108,6 +134,27 @@ stop() {
   grep -q '^app: stopped$' <<<"$logs" || fail "the start script did not finish its stop"
   echo "stopped in ${took}s, Postgres shut down cleanly"
 }
+
+find_kept_pid() {
+  docker exec "$app" node -e '
+    const fs = require("node:fs");
+    const pid = fs.readdirSync("/proc").find((p) => {
+      try {
+        return (
+          /^\d+$/.test(p) &&
+          p !== String(process.pid) &&
+          fs.readFileSync(`/proc/${p}/cmdline`, "utf8").includes("dist/main.js")
+        );
+      } catch {
+        return false;
+      }
+    });
+    process.stdout.write(pid ?? "");
+  '
+}
+# Kept's own environment, one variable a line: it changed its uid, so /proc/<pid>/environ needs
+# root with ptrace's capability (--privileged on this one exec).
+kept_env() { docker exec --privileged "$app" sh -c "tr '\0' '\n' </proc/$1/environ"; }
 
 step "first start"
 start
@@ -161,25 +208,9 @@ node -e '
   if (pgListen.some((l) => l !== "0100007F:1538")) fail(`Postgres listens on ${pgListen.join(", ")}`);
   console.log(`postgres uid ${pg.uid}, kept uid ${kept.uid} without SUPERVISOR_TOKEN, Postgres on 127.0.0.1:5432 only`);
 ' "$facts" || fail "process or listener check failed"
-# Kept's own environment: it changed its uid, so /proc/<pid>/environ needs root with ptrace's
-# capability (--privileged on this one exec).
-kept_pid=$(docker exec "$app" node -e '
-  const fs = require("node:fs");
-  const pid = fs.readdirSync("/proc").find((p) => {
-    try {
-      return (
-        /^\d+$/.test(p) &&
-        p !== String(process.pid) &&
-        fs.readFileSync(`/proc/${p}/cmdline`, "utf8").includes("dist/main.js")
-      );
-    } catch {
-      return false;
-    }
-  });
-  process.stdout.write(pid ?? "");
-')
+kept_pid=$(find_kept_pid)
 [[ -n $kept_pid ]] || fail "no kept process"
-docker exec --privileged "$app" sh -c "tr '\0' '\n' </proc/$kept_pid/environ" >/tmp/kept-ha-smoke-env.$$ || fail "can't read Kept's environment"
+kept_env "$kept_pid" >/tmp/kept-ha-smoke-env.$$ || fail "can't read Kept's environment"
 if grep -q '^SUPERVISOR_TOKEN=' /tmp/kept-ha-smoke-env.$$; then rm -f /tmp/kept-ha-smoke-env.$$; fail "the kept process holds SUPERVISOR_TOKEN"; fi
 grep -q '^KEPT_HA=1$' /tmp/kept-ha-smoke-env.$$ || { rm -f /tmp/kept-ha-smoke-env.$$; fail "the kept process has no KEPT_HA=1"; }
 grep -q '^KEPT_TRUSTED_PROXIES=172.30.32.2$' /tmp/kept-ha-smoke-env.$$ || { rm -f /tmp/kept-ha-smoke-env.$$; fail "Kept trusts more than the Supervisor"; }
@@ -270,3 +301,132 @@ on_data test ! -e /data/.restore-pending || fail "the marker is still there"
   fail "the restored-again instance is not set up"
 echo "restored again from the dump"
 stop
+
+step "ssl on, the key root's alone in a read-only /ssl, as the Let's Encrypt app writes it (#667)"
+command -v openssl >/dev/null || fail "openssl is needed to make the step's throwaway certificate"
+tls_tmp=$(mktemp -d)
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=homeassistant.local \
+  -keyout "$tls_tmp/privkey.pem" -out "$tls_tmp/fullchain.pem" >/dev/null 2>&1 ||
+  fail "openssl couldn't make the throwaway certificate"
+docker volume create "$ssl_vol" >/dev/null
+on_ssl() { docker run --rm -i -v "$ssl_vol:/ssl" --entrypoint sh "$image" -c "$1"; }
+on_ssl 'cat >/ssl/fullchain.pem && chown root:root /ssl/fullchain.pem && chmod 0644 /ssl/fullchain.pem' <"$tls_tmp/fullchain.pem"
+on_ssl 'cat >/ssl/privkey.pem && chown root:root /ssl/privkey.pem && chmod 0600 /ssl/privkey.pem' <"$tls_tmp/privkey.pem"
+ssl_state() { on_ssl 'stat -c "%n %U:%G %a" /ssl/fullchain.pem /ssl/privkey.pem && sha256sum /ssl/fullchain.pem /ssl/privkey.pem' </dev/null; }
+ssl_before=$(ssl_state)
+grep -qF '/ssl/privkey.pem root:root 600' <<<"$ssl_before" || fail "the test key isn't root:root 0600: $ssl_before"
+on_data sh -c 'printf "%s\n" "{\"log_level\":\"info\",\"ssl\":true,\"certfile\":\"fullchain.pem\",\"keyfile\":\"privkey.pem\"}" >/data/options.json'
+# Read-only, as the Supervisor maps it (config.yaml `map: ssl`).
+scheme=https start_args=(-v "$ssl_vol:/ssl:ro")
+start
+logs=$(docker logs "$app" 2>&1)
+grep -qF 'app: Kept is at https://homeassistant.local:8080' <<<"$logs" || fail "no https 'Kept is at …' line"
+copies=$(docker exec "$app" stat -c '%n %U:%G %a' /run/kept-tls /run/kept-tls/cert.pem /run/kept-tls/key.pem) ||
+  fail "no private copy in /run/kept-tls"
+[[ $copies == $'/run/kept-tls kept:kept 700\n/run/kept-tls/cert.pem kept:kept 400\n/run/kept-tls/key.pem kept:kept 400' ]] ||
+  fail "the private copies are: $copies"
+kept_pid=$(find_kept_pid)
+[[ -n $kept_pid ]] || fail "no kept process"
+tls_env=$(kept_env "$kept_pid" | grep '^KEPT_TLS_' | sort) || fail "can't read Kept's environment"
+[[ $tls_env == $'KEPT_TLS_CERT_FILE=/run/kept-tls/cert.pem\nKEPT_TLS_KEY_FILE=/run/kept-tls/key.pem' ]] ||
+  fail "Kept's TLS files are: $tls_env"
+if grep -q 'PRIVATE KEY' <<<"$logs"; then fail "the log holds the private key"; fi
+[[ $(ssl_state) == "$ssl_before" ]] || fail "/ssl changed: $(ssl_state)"
+echo "https from Kept's own copies (kept:kept 0400 in a 0700 folder); /ssl untouched"
+stop
+
+step "ssl on, with the key file missing: the start stops and says which"
+on_data sh -c 'printf "%s\n" "{\"log_level\":\"info\",\"ssl\":true,\"certfile\":\"fullchain.pem\",\"keyfile\":\"missing.pem\"}" >/data/options.json'
+docker run -d --name "$app" --init -v "$vol:/data" -v "$ssl_vol:/ssl:ro" "$image" >/dev/null
+deadline=$((SECONDS + BOOT_TIMEOUT))
+while [[ $(docker inspect -f '{{.State.Running}}' "$app") == true ]]; do
+  ((SECONDS < deadline)) || fail "the app is still running with the key file missing"
+  sleep 0.5
+done
+exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$app")
+logs=$(docker logs "$app" 2>&1)
+docker rm "$app" >/dev/null
+[[ $exit_code != 0 ]] || fail "the app exited 0 with the key file missing"
+grep -F 'keyfile' <<<"$logs" | grep -qF '/ssl/missing.pem' || fail "no line naming keyfile and /ssl/missing.pem"
+echo "stopped (exit $exit_code): $(grep -F 'keyfile' <<<"$logs" | head -1)"
+
+step "the AppArmor profile, enforced: native modules, a PDF, a PDF's picture (#778)"
+under_apparmor() {
+  aa_tmp=$(mktemp -d)
+  # Its own name, so a real app on this host keeps its profile.
+  sed "s/^profile kept /profile $run_id /" "$(dirname "$0")/../homeassistant/kept/apparmor.txt" >"$aa_tmp/profile"
+  grep -q "^profile $run_id " "$aa_tmp/profile" || fail "apparmor.txt has no 'profile kept' line"
+  # Set first: an interrupt while it loads still unloads it (cleanup).
+  aa_profile=$run_id
+  sudo -n apparmor_parser -r -K "$aa_tmp/profile" || fail "apparmor.txt doesn't load"
+  cat >"$aa_tmp/check.cjs" <<'JS'
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const fail = (m) => {
+  console.log(m);
+  process.exit(1);
+};
+const confinement = fs.readFileSync('/proc/self/attr/current', 'utf8').trim();
+if (!/^kept-ha-smoke-\S+ \(enforce\)$/.test(confinement)) fail(`not confined: ${confinement}`);
+
+// Every native module the image ships, so a new one the profile has no rule for fails here too.
+const store = '/app/node_modules/.pnpm';
+// pnpm links a package from several folders: each file counts once.
+const modules = [
+  ...new Set(
+    fs
+      .readdirSync(store, { recursive: true })
+      .filter((p) => p.endsWith('.node'))
+      .map((p) => fs.realpathSync(path.join(store, p))),
+  ),
+];
+if (modules.length < 3) fail(`only ${modules.length} native modules found: ${modules}`);
+const refused = [];
+for (const file of modules) {
+  try {
+    process.dlopen({ exports: {} }, file);
+  } catch (e) {
+    refused.push(`${path.basename(file)}: ${e.message}`);
+  }
+}
+if (refused.length > 0) fail(`native modules that don't load: ${refused.join('; ')}`);
+
+// Kept's own children: the report renderer with Kept's fonts, then the PDF reader on what it made.
+const server = '/app/apps/server';
+const dist = `${server}/dist`;
+const dir = fs.mkdtempSync('/tmp/smoke-');
+const run = (...args) => {
+  try {
+    return execFileSync(process.execPath, args, { stdio: 'pipe', encoding: 'utf8' });
+  } catch (e) {
+    return fail(`${path.basename(args[0])}: ${String(e.stderr).slice(0, 600)}`);
+  }
+};
+fs.writeFileSync(`${dir}/data.json`, '{}');
+fs.writeFileSync(`${dir}/smoke.typ`, '#set text(font: "IBM Plex Sans", fallback: false)\nKept');
+run(`${dist}/reports/render/child.mjs`, dir, `${dir}/smoke.typ`, `${server}/assets/fonts`);
+const pdf = fs.readFileSync(`${dir}/out.pdf`, 'latin1');
+if (!pdf.startsWith('%PDF-')) fail('no PDF');
+if (!pdf.includes('IBMPlexSans')) fail("the PDF doesn't use Kept's fonts");
+const page = JSON.parse(
+  run(`${dist}/files/pdf-worker.mjs`, '--render', `${dir}/out.pdf`, `${dir}/out.png`, '400', '1000'),
+);
+if (page.text !== 'Kept') fail(`the PDF reads '${page.text}'`);
+if (fs.readFileSync(`${dir}/out.png`, 'latin1').slice(1, 4) !== 'PNG') fail('no picture');
+console.log(`${modules.length} native modules load, a PDF and its picture are made`);
+JS
+  local out
+  out=$(docker run --rm -i --user 10001 --security-opt "apparmor=$aa_profile" --entrypoint node \
+    "$image" - <"$aa_tmp/check.cjs") || fail "under the AppArmor profile: $out"
+  echo "$out"
+}
+# Docker's own word for it: a daemon in a VM or without root can lack what this host has.
+if [[ $(docker info -f '{{.SecurityOptions}}' 2>/dev/null) == *name=apparmor* ]] &&
+  command -v apparmor_parser >/dev/null && sudo -n true 2>/dev/null; then
+  under_apparmor
+elif [[ ${KEPT_SMOKE_APPARMOR:-} == required ]]; then
+  fail "AppArmor can't be used on this host, and it is required"
+else
+  echo "skipped: Docker has no AppArmor here, or there is no root to load a profile with"
+fi

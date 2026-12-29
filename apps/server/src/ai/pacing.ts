@@ -106,6 +106,10 @@ export function readLimits(
 
 /** The longest the job sleeps in place; anything longer holds the work. */
 export const MAX_INLINE_WAIT_MS = 10_000;
+/** How many such sleeps one call takes before it holds instead (ai/call.ts admitCall), so a
+ * call may sleep up to `MAX_INLINE_SLEEPS × MAX_INLINE_WAIT_MS` before it is sent; the jobs
+ * that make calls count that in (jobs/policies.ts). */
+export const MAX_INLINE_SLEEPS = 3;
 
 export type PaceDecision =
   | { kind: 'go' }

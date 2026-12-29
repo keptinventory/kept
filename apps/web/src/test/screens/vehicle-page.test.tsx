@@ -37,7 +37,7 @@ const seeded = (patch?: (s: MockState) => void) => {
 };
 
 beforeEach(() => {
-  // The designs' day: October is the month "so far".
+  // The day the sample car is written for: October is the month "so far".
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
 });

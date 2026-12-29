@@ -36,8 +36,8 @@ const time = (iso: string, tag: string) =>
 
 function RunRow({ run }: { run: BackupRun }) {
   const f = useFormat();
-  const { locale: lang, digits } = usePrefs();
-  const locale = formatLocale(lang, digits);
+  const { locale: lang, digits, region } = usePrefs();
+  const locale = formatLocale(lang, digits, region);
   const size = useSize();
   const words = useRunWords();
   const why = words.explain(run);
@@ -92,7 +92,7 @@ export function BackupRuns() {
     const long = f.longDay(iso);
     return {
       key,
-      label: key === today ? t`Today · ${long}` : key === yesterday ? t`Yesterday · ${long}` : long,
+      label: key === today ? t`Today, ${long}` : key === yesterday ? t`Yesterday, ${long}` : long,
     };
   };
   return (

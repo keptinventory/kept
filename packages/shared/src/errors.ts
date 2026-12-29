@@ -157,6 +157,8 @@ export const ErrorCode = Object.freeze({
   backup_not_configured: 'backup_not_configured',
   /** A backup run (nightly, manual or pre-upgrade) already holds the lock. */
   backup_running: 'backup_running',
+  /** The process that runs the jobs has no database owner login, which a backup needs (409). */
+  backup_no_owner_login: 'backup_no_owner_login',
   /** The backup target can't be reached (a directory, a bucket or an SFTP server). */
   backup_target_unreachable: 'backup_target_unreachable',
   /** A backup password shorter than BACKUP_PASSWORD_MIN. */
@@ -176,6 +178,11 @@ export const ErrorCode = Object.freeze({
   /** 1.x (D248): the location's Paperless-ngx server didn't answer, refused its token, or
    * answered unlike Paperless (502); the body's `paperlessError` says which. */
   paperless_unreachable: 'paperless_unreachable',
+  /** kept#624: the label webhook's receiver refused or didn't answer a print or a test (502);
+   * the body's `reason` is a delivery code (`http_500`, `timeout`, ...), `status` its HTTP status. */
+  webhook_failed: 'webhook_failed',
+  /** kept#624: the object has no short code yet, so its label can't be printed (409). */
+  label_code_pending: 'label_code_pending',
   /** Postgres can't be reached: refused, ended, restarting, out of connections (503). Nothing
    * the request did; the same request works once the database is back. */
   database_unavailable: 'database_unavailable',
@@ -344,6 +351,7 @@ export const PORTABILITY_ERROR_MESSAGES: Readonly<Record<PortabilityErrorCode, s
 export type OpsErrorCode =
   | 'backup_not_configured'
   | 'backup_running'
+  | 'backup_no_owner_login'
   | 'backup_target_unreachable'
   | 'backup_password_weak'
   | 'home_assistant_backups'
@@ -357,6 +365,7 @@ export type OpsErrorCode =
 export const OPS_ERROR_MESSAGES: Readonly<Record<OpsErrorCode, string>> = Object.freeze({
   backup_not_configured: 'Backups are not set up yet.',
   backup_running: 'A backup is already running.',
+  backup_no_owner_login: "This server can't run backups yet: it has no database owner login.",
   backup_target_unreachable: "Kept can't reach the backup storage.",
   backup_password_weak: 'Use a backup password of at least 12 characters.',
   home_assistant_backups: "Home Assistant backs up Kept here; Kept's own backups are off.",
@@ -368,12 +377,17 @@ export const OPS_ERROR_MESSAGES: Readonly<Record<OpsErrorCode, string>> = Object
 });
 
 /** 1.x's integration error codes (D248). */
-export type IntegrationErrorCode = 'paperless_unreachable';
+export type IntegrationErrorCode =
+  | 'paperless_unreachable'
+  | 'webhook_failed'
+  | 'label_code_pending';
 
 /** The English sentence for each integration code (spread into the server's `MESSAGES`). */
 export const INTEGRATION_ERROR_MESSAGES: Readonly<Record<IntegrationErrorCode, string>> =
   Object.freeze({
     paperless_unreachable: "Paperless can't be reached.",
+    webhook_failed: "The label webhook didn't accept the label.",
+    label_code_pending: "This label has no short code yet, so it can't be printed.",
   });
 
 export type ApiError = { error: string; hint?: string; code: ErrorCode };

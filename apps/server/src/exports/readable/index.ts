@@ -9,6 +9,7 @@ import {
   type Lifecycle,
   naturalCompare,
   printedCode,
+  regionOfTag,
 } from '@kept/shared';
 import type pg from 'pg';
 import type { Pools } from '../../db/pools.js';
@@ -22,7 +23,7 @@ import {
   type ReportOptions,
   readThingsPage,
 } from '../../reports/gather.js';
-import { dirOf, intlLocaleOf } from '../../reports/locale.js';
+import { dirOf, intlLocaleOf, numbersLocaleOf } from '../../reports/locale.js';
 import type { RenderOptions } from '../../reports/render/render.js';
 import { prepareInventoryReport, renderPrepared } from '../../reports/service.js';
 import { gateFor } from '../../serialize/gates.js';
@@ -208,9 +209,14 @@ export async function buildReadableCopy(
   const lang = readableLocaleOf(options.locale);
   const words = readableWords(lang);
   const digits: Digits = lang === 'ar' ? options.digits : 'western';
-  const intlLocale = intlLocaleOf(lang);
+  // #500: the region rides in the tag (`en-DE`), from the person's profile at export time.
+  const region = regionOfTag(options.locale);
+  const intlLocale = intlLocaleOf(lang, region);
   const numberingSystem = digits === 'eastern' ? 'arab' : 'latn';
-  const nf = new Intl.NumberFormat(intlLocale, { numberingSystem, maximumFractionDigits: 3 });
+  const nf = new Intl.NumberFormat(numbersLocaleOf(lang, region), {
+    numberingSystem,
+    maximumFractionDigits: 3,
+  });
   const reportOptions: ReportOptions = {
     filters: {
       placeIds: [],
@@ -222,6 +228,7 @@ export async function buildReadableCopy(
     include: { photos: false, qr: false, money: true },
     locale: lang,
     digits,
+    region,
   };
   const checkpoint = hooks.checkpoint ?? (async () => {});
   const written: string[] = [];
@@ -344,7 +351,7 @@ export async function buildReadableCopy(
     const money = t.money;
     const price =
       money?.unitPrice && money.currency
-        ? formatMoney(money.unitPrice, money.currency, { locale: intlLocale, digits })
+        ? formatMoney(money.unitPrice, money.currency, { locale: lang, digits, region })
         : '';
     return {
       id: t.id,

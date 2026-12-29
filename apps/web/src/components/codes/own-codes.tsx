@@ -2,7 +2,8 @@
  * "Your codes" on a thing or a place (D208): the household's own
  * identifiers, as an extra way to find it, never a replacement for its short ID. Several per thing
  * or place; each unique in the location; scanned, searched and typed in the jump box like any
- * code. Codes that came with an import (CSV, Homebox) are listed too, read-only.
+ * code. Codes that came with an import (CSV, Homebox) are listed too, read-only, except that a
+ * Homebox asset ID can be removed (#507: someone who doesn't use their old Homebox labels).
  *
  * Adding, renaming and removing are `things.edit` (hidden for a viewer), and each
  * offers Undo (D150). A code the location already has says what has it, with a link; one the
@@ -130,6 +131,7 @@ function useRefresh(kind: CodeTargetKind, id: string, locationId: string) {
       qc.invalidateQueries({ queryKey: codeKeys.target(kind, id) }),
       qc.invalidateQueries({ queryKey: codeKeys.settings(locationId) }),
       qc.invalidateQueries({ queryKey: codeKeys.mismatches(locationId) }),
+      qc.invalidateQueries({ queryKey: codeKeys.homebox(locationId) }),
     ]);
   };
 }
@@ -166,7 +168,7 @@ function CodeList({
           id={id}
           locationId={locationId}
           code={c}
-          canEdit={canEdit && c.source === 'own'}
+          canEdit={canEdit && (c.source === 'own' || c.source === 'homebox')}
         />
       ))}
     </ul>
@@ -194,10 +196,19 @@ function CodeRow({
   const [busy, setBusy] = useState(false);
   const value = code.code;
 
+  const own = code.source === 'own';
   const remove = async () => {
     setBusy(true);
     try {
-      const done = await codeApi.remove(kind, id, value);
+      // A Homebox code goes through the location's removal: this one code of this thing or place.
+      const done = own
+        ? await codeApi.remove(kind, id, value)
+        : await codeApi.removeHomebox(
+            locationId,
+            kind === 'thing'
+              ? { thingIds: [id], codes: [value] }
+              : { placeIds: [id], codes: [value] },
+          );
       await refresh();
       offerUndo({ title: t`Removed ${value}` }, done.auditEvents, {
         ...(kind === 'thing' ? { thingId: id } : {}),
@@ -237,14 +248,16 @@ function CodeRow({
       </span>
       {canEdit ? (
         <span className="flex gap-1">
-          <Button
-            variant="ghost"
-            size="small"
-            aria-label={t`Change ${value}`}
-            onPress={() => setEditing(true)}
-          >
-            <PencilIcon className="size-4" />
-          </Button>
+          {own ? (
+            <Button
+              variant="ghost"
+              size="small"
+              aria-label={t`Change ${value}`}
+              onPress={() => setEditing(true)}
+            >
+              <PencilIcon className="size-4" />
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="small"

@@ -33,15 +33,15 @@ import { ScheduleSchema, ServiceRecordSchema } from './view.js';
 //
 // GET    /api/v1/schedules?locationId&state&subjectType&q&cursor&limit
 //                                         → {items: Schedule[], counts: {due, overdue}, next_cursor}
-// GET    /api/v1/things/:id/schedules · /api/v1/places/:id/schedules → {items: Schedule[]}
+// GET    /api/v1/things/:id/schedules, /api/v1/places/:id/schedules → {items: Schedule[]}
 // POST   /api/v1/schedules                    → 201 Schedule (400 schedule_interval_required)
 // PATCH  /api/v1/schedules/:id (If-Match)     → Schedule        schedule.update, undoable
 // DELETE /api/v1/schedules/:id (If-Match)     → 204             schedule.delete, undoable
 // POST   /api/v1/schedules/:id/complete (If-Match) → {serviceRecord, schedule}   undoable
 // POST   /api/v1/schedules/:id/snooze (If-Match) {untilDate} | {untilValue} | {} → Schedule
 //          (both 409 `conflict` on a one-off that is done, D247)
-// POST   /api/v1/schedules/:id/skip · …/unsnooze (If-Match) → Schedule           undoable
-// GET    /api/v1/things/:id/service-records · /api/v1/places/:id/service-records
+// POST   /api/v1/schedules/:id/skip, …/unsnooze (If-Match) → Schedule           undoable
+// GET    /api/v1/things/:id/service-records, /api/v1/places/:id/service-records
 //          ?q&f.when&f.vendor*&f.kind*&f.draft&not*&sort&dir&cursor&limit
 //                                         → {items: ServiceRecord[], next_cursor}, drafts first
 // POST   /api/v1/service-records              → 201 ServiceRecord (core; `completes` needs Schedules)
@@ -104,7 +104,8 @@ const Line = z
     path: ['consumedQuantity'],
   });
 
-const CreateScheduleBody = z.strictObject({
+/** Exported for the tools' field parity (tools/fields-parity.test.ts). */
+export const CreateScheduleBody = z.strictObject({
   id: Id.optional(),
   subject: SubjectBody,
   kind: z.enum(SCHEDULE_KINDS).optional(),
@@ -118,7 +119,7 @@ const CreateScheduleBody = z.strictObject({
   anchorOn: Day.optional(),
   anchorValue: Value.optional(),
 });
-const UpdateScheduleBody = z.strictObject({
+export const UpdateScheduleBody = z.strictObject({
   name: Name.optional(),
   everyMonths: z.number().int().min(1).max(600).nullable().optional(),
   everyUnits: Positive.nullable().optional(),
@@ -252,7 +253,8 @@ export async function scheduleRoutes(app: KeptApp, deps: InventoryDeps): Promise
   app.post(
     '/api/v1/schedules',
     { schema: { body: CreateScheduleBody, response: { 201: ScheduleSchema } } },
-    (req, reply) => write(req, reply, 201, (ctx) => createSchedule(ctx, req.body)),
+    (req, reply) =>
+      write(req, reply, 201, (ctx) => createSchedule(ctx, req.body, { undoable: true })),
   );
 
   app.patch(

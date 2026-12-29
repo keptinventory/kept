@@ -29,7 +29,7 @@ Il chart esegue la stessa immagine di Compose, con le stesse [variabili d'ambien
   strategia `Recreate`: un aggiornamento arresta il vecchio pod prima che inizi quello nuovo. Gli aggiornamenti rolling avvengono solo
   con lo storage file S3 e le chiavi in un segreto.
 - **I backup vengono eseguiti nel worker**, mai in un CronJob: lo stesso lavoro notturno di Compose, configurato
-  in Amministrazione → Backup o bloccato dai valori del chart.
+  in Admin → Backup o bloccato dai valori del chart.
 - **Suddividi web e worker** nelle Deployment è un'opzione; il worker è una singola replica.
 - **I volumi vengono mantenuti** con `helm uninstall`; elimina manualmente le richieste per rimuovere i dati.
 - `helm test` chiede a Kept in esecuzione `/readyz` e `/version`.

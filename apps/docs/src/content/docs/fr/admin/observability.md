@@ -26,9 +26,7 @@ en passant), donc un déploiement séparé n'a pas besoin de remplacer le contr�
 **Administration → Statut** montre ce qui nécessite une attention : le kit de récupération, le courrier, les tâches
 d'arrière-plan échouées, l'analyse des rappels, et les sauvegardes : l'âge de la sauvegarde, le dernier
 exercice de restauration, la gestion des versions du compartiment, l'espace disque, la version et ses
-migrations, la vérification de mise à jour, HTTPS et les connecteurs. Les alertes d'administration
-atteignent les administrateurs de l'instance dans l'application, par courrier et par notification
-push ; chacune est résolue lorsque sa cause disparaît.
+migrations, la vérification de mise à jour, HTTPS et les connecteurs. Les alertes d'administration sont listées dans **Administration → Alertes** et parviennent à chaque administrateur de l'instance sur les canaux qu'il a choisis ([notifications](/fr/admin/notifications/)) ; chacune est résolue lorsque sa cause disparaît.
 
 ## Métriques
 
@@ -45,7 +43,7 @@ variable depuis `.env`.
 | `kept_backup_last_success_timestamp_seconds` | quand la dernière bonne sauvegarde s'est terminée (0 avant la première) |
 | `kept_backup_last_run_status{status}` | 1 pour l'état de la dernière exécution terminée, 0 pour les autres |
 | `kept_disk_used_ratio{volume}` | quel est le taux d'utilisation du disque de données et d'un répertoire cible de sauvegarde |
-| `kept_update_available` | 1 quand la vérification de mise à jour a détecté une version plus récente |
+| `kept_update_available` | 1 quand la vérification de mise à jour a détecté une version plus récente que celle qui tourne |
 
 Aucun libellé ne contient jamais un chemin ou une cible. Une base de données qui ne peut pas répondre
 omet les lignes de sauvegarde, de disque et de mise à jour ; la collecte réussit néanmoins.

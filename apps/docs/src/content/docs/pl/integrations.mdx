@@ -1,0 +1,17 @@
+---
+title: 'Integracje: importy, powiadomienia, logowanie i AI'
+sidebar:
+  label: Integracje
+description: 'Integracje Kept dla homelaba na własnym serwerze: import z Homebox i LubeLogger, CSV, poczta przychodząca, ntfy, Telegram, Apprise, OIDC, OpenAI, Anthropic, Ollama, MCP.'
+---
+
+import IntegrationList from '../../../components/landing/IntegrationList.astro';
+import { Image } from 'astro:assets';
+import integrations from '../../../assets/landing/kept-integrations.webp';
+
+Co Kept przyjmuje, kogo powiadamia, jak ludzie się logują i z czym rozmawia.
+Po jednym wpisie na każdą integrację, ze stroną, która ją konfiguruje. Wszystko tutaj jest w Kept już dziś.
+
+<Image src={integrations} alt="Kept pośrodku, połączony w obie strony z Home Assistant i Paperless-ngx; importy z Homebox, LubeLogger i arkuszy kalkulacyjnych; powiadomienia przez ntfy, Telegram, Slack, Discord, Matrix, Signal, e-mail i webhooki; serwer MCP Kept dla Claude i ChatGPT; modele AI od OpenAI, Anthropic, Gemini, Groq, OpenRouter i Ollama" widths={[800, 1600]} sizes="(min-width: 50rem) 48rem, 100vw" loading="eager" />
+
+<IntegrationList />

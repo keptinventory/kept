@@ -1,4 +1,4 @@
-import type { ActiveSourceType, OccurrenceKind } from '@kept/shared';
+import { type ActiveSourceType, type OccurrenceKind, regionTags, usualRegion } from '@kept/shared';
 import type { MailLocale } from '../mail/messages.js';
 
 // How a reminder reads, in each language Kept mails in (D204; L113): the one wording the email
@@ -40,8 +40,10 @@ export type StaleMeter = {
 };
 
 export type ReminderWords = {
-  /** The Intl tag dates and numbers are written in (Arabic keeps Western digits, as all mail). */
+  /** The Intl tag dates are written in (Arabic keeps Western digits, as all mail). */
   tag: string;
+  /** The Intl tag numbers are written in: the region's way (#500), else `tag`. */
+  numbers: string;
   /** One sentence, no full stop: the thing, what is due and when. */
   headline: (f: ReminderFacts) => string;
   /** A short label: the calendar event's and a push notification's title, before the name. */
@@ -74,27 +76,35 @@ const where = (tag: string) => (f: ReminderFacts) =>
     ? f.locationName
     : [f.subject.path, f.locationName].filter((p): p is string => !!p).join(separator(tag));
 
-type Phrase = (name: string, when: string, f: ReminderFacts) => string;
+/** `tag` is the one dates are written in, for a phrase that writes another date itself. */
+type Phrase = (name: string, when: string, f: ReminderFacts, tag: string) => string;
+
+/** A language's words, and the same words for other tags (a region's, #500). */
+type Speaker = ReminderWords & { as: (tag: string, numbers: string) => ReminderWords };
 
 /** Builds a language's words from its phrases: `when` is the date (or reading) already written. */
 function words(
-  tag: string,
+  base: string,
   on: (f: ReminderFacts, day: string) => string,
   at: (value: string) => string,
   headlines: Record<ActiveSourceType, Partial<Record<OccurrenceKind, Phrase>> & { any: Phrase }>,
   labels: Record<ActiveSourceType, (f: ReminderFacts) => string>,
-): ReminderWords {
-  const when = (f: ReminderFacts) =>
-    f.dueOn ? on(f, longDay(tag, f.dueOn)) : at(reading(tag, f.dueValue, f.unit));
-  return {
-    tag,
-    headline: (f) => {
-      const table = headlines[f.sourceType];
-      return (table[f.kind] ?? table.any)(f.subject.name, when(f), f);
-    },
-    label: (f) => labels[f.sourceType](f),
-    where: where(tag),
+): Speaker {
+  const build = (tag: string, numbers: string): ReminderWords => {
+    const when = (f: ReminderFacts) =>
+      f.dueOn ? on(f, longDay(tag, f.dueOn)) : at(reading(numbers, f.dueValue, f.unit));
+    return {
+      tag,
+      numbers,
+      headline: (f) => {
+        const table = headlines[f.sourceType];
+        return (table[f.kind] ?? table.any)(f.subject.name, when(f), f, tag);
+      },
+      label: (f) => labels[f.sourceType](f),
+      where: where(tag),
+    };
   };
+  return { ...build(base, base), as: build };
 }
 
 /** A document's title, else its kind in words, else `fallback`. */
@@ -117,9 +127,9 @@ const stale =
     read: (meter: string, n: string, day: string) => string,
     due: (meter: string, n: string, when: string) => string,
   ): Phrase =>
-  (n, w, f) => {
+  (n, w, f, written = tag) => {
     const meter = f.meter?.label ? quote(f.meter.label) : kinds[f.meter?.kind ?? 'custom'];
-    return f.meter?.readOn ? read(meter, n, longDay(tag, f.meter.readOn)) : due(meter, n, w);
+    return f.meter?.readOn ? read(meter, n, longDay(written, f.meter.readOn)) : due(meter, n, w);
   };
 
 // Expiring documents' kinds (@kept/shared DOCUMENT_KINDS), for a document without a title.
@@ -186,6 +196,22 @@ const ES_DOCS: Record<string, string> = {
   inspection: 'La inspección',
   lease: 'El arrendamiento',
   contract: 'El contrato',
+};
+const ZH_DOCS: Record<string, string> = {
+  registration: '登记证',
+  insurance: '保险单',
+  licence: '牌照许可',
+  inspection: '年检记录',
+  lease: '租赁合同',
+  contract: '合同',
+};
+const PL_DOCS: Record<string, string> = {
+  registration: 'Dowód rejestracyjny',
+  insurance: 'Ubezpieczenie',
+  licence: 'Licencja',
+  inspection: 'Przegląd',
+  lease: 'Umowa najmu',
+  contract: 'Umowa',
 };
 
 const EN = words(
@@ -573,16 +599,134 @@ const ES = words(
   },
 );
 
-export const REMINDER_WORDS: Record<MailLocale, ReminderWords> = {
+const ZH = words(
+  'zh-CN',
+  (f, day) => (f.sourceType === 'registration' ? `需在 ${day} 前` : `于 ${day}`),
+  (v) => `达到 ${v} 时`,
+  {
+    schedule: {
+      any: (n, w, f) => `「${n}」的${f.title ?? '保养计划'}${w}到期`,
+      overdue: (n, w, f) => `「${n}」的${f.title ?? '保养计划'}已${w}逾期`,
+    },
+    warranty: {
+      any: (n, w, f) => `「${n}」${provider(f, (p) => `（${p}）`)}的保修${w}到期`,
+    },
+    registration: {
+      any: (n, w, f) => `「${n}」${provider(f, (p) => `（${p}）`)}的保修${w}完成注册`,
+    },
+    document: {
+      any: (n, w, f) => `「${n}」的${docTitle(f, ZH_DOCS, '文档')}${w}到期`,
+      overdue: (n, w, f) => `「${n}」的${docTitle(f, ZH_DOCS, '文档')}已${w}过期`,
+    },
+    loan: { any: (n, w) => `「${n}」应${w}归还` },
+    thing_expiry: {
+      any: (n, w) => `「${n}」${w}到期`,
+      overdue: (n, w) => `「${n}」已${w}过期`,
+    },
+    stock: { any: (n, w) => `「${n}」库存${w}偏低` },
+    reading_stale: {
+      any: stale(
+        'zh-CN',
+        { distance: '里程表', hours: '计时表', custom: '表计' },
+        (l) => `「${l}」`,
+        (m, n, day) => `「${n}」上的${m}上次记录读数是在 ${day}`,
+        (m, n, w) => `「${n}」上的${m}${w}需要更新读数`,
+      ),
+    },
+  },
+  {
+    schedule: (f) => f.title ?? '待办保养',
+    warranty: () => '保修到期',
+    registration: () => '注册保修',
+    document: (f) => docTitle(f, ZH_DOCS, '文档到期'),
+    loan: () => '待归还',
+    thing_expiry: () => '物品到期',
+    reading_stale: () => '需更新读数',
+    stock: () => '库存偏低',
+  },
+);
+
+// Polish: a name is always written as given (the nominative), so it stands before a colon or in
+// brackets, never where Polish would decline it; no verb agrees with it either.
+const PL = words(
+  'pl',
+  (f, day) => (f.sourceType === 'registration' ? `do ${day}` : day),
+  (v) => `przy ${v}`,
+  {
+    schedule: {
+      any: (n, w, f) => `${f.title ?? 'Serwis'} (${n}): do wykonania ${w}`,
+      overdue: (n, w, f) => `${f.title ?? 'Serwis'} (${n}): termin minął ${w}`,
+    },
+    warranty: {
+      any: (n, w, f) => `${n}: gwarancja${provider(f, (p) => ` (${p})`)} kończy się ${w}`,
+    },
+    registration: {
+      any: (n, w, f) => `${n}: zarejestruj gwarancję${provider(f, (p) => ` (${p})`)} ${w}`,
+    },
+    document: {
+      any: (n, w, f) => `${docTitle(f, PL_DOCS, 'Dokument')} (${n}): wygasa ${w}`,
+      overdue: (n, w, f) => `${docTitle(f, PL_DOCS, 'Dokument')} (${n}): ważność wygasła ${w}`,
+    },
+    loan: { any: (n, w) => `${n}: termin zwrotu minął ${w}` },
+    thing_expiry: {
+      any: (n, w) => `${n}: data ważności mija ${w}`,
+      overdue: (n, w) => `${n}: data ważności minęła ${w}`,
+    },
+    stock: { any: (n, w) => `${n}: niski zapas od ${w}` },
+    reading_stale: {
+      any: stale(
+        'pl',
+        { distance: 'Licznik przebiegu', hours: 'Licznik motogodzin', custom: 'Licznik' },
+        (l) => `„${l}”`,
+        (m, n, day) => `${m} (${n}): ostatni odczyt ${day}`,
+        (m, n, w) => `${m} (${n}): termin odczytu ${w}`,
+      ),
+    },
+  },
+  {
+    schedule: (f) => f.title ?? 'Termin serwisu',
+    warranty: () => 'Koniec gwarancji',
+    registration: () => 'Zarejestruj gwarancję',
+    document: (f) => docTitle(f, PL_DOCS, 'Dokument wygasa'),
+    loan: () => 'Termin zwrotu',
+    thing_expiry: () => 'Data ważności',
+    reading_stale: () => 'Potrzebny odczyt',
+    stock: () => 'Niski zapas',
+  },
+);
+
+export const REMINDER_WORDS: Record<MailLocale, Speaker> = {
   ar: AR,
   de: DE,
   en: EN,
   es: ES,
   fr: FR,
   it: IT,
+  pl: PL,
   uk: UK,
   vi: VI,
+  zh: ZH,
 };
+
+const regional = new Map<string, ReminderWords>();
+
+/**
+ * A reminder's words in `locale`, its dates and numbers written for `region` (#500): the
+ * language's own words for its usual region or none. Arabic keeps Western digits, as all mail.
+ */
+export function reminderWords(locale: MailLocale, region?: string | null): ReminderWords {
+  const speaker = REMINDER_WORDS[locale];
+  if (!region || region === usualRegion(locale)) return speaker;
+  const { words, numbers } = regionTags(locale, region, 'western');
+  if (words === speaker.tag && numbers === speaker.numbers) return speaker;
+  const key = `${locale}/${region}`;
+  let w = regional.get(key);
+  if (!w) {
+    w = speaker.as(words, numbers);
+    regional.set(key, w);
+  }
+  return w;
+}
 
 /** The calendar event's title and a push notification's: "Boiler service, Kitchen". */
 export function shortTitle(w: ReminderWords, f: ReminderFacts): string {
@@ -612,6 +756,18 @@ export const REMINDER_COUNT: Record<MailLocale, (n: number) => string> = {
   es: (n) => (n === 1 ? '1 recordatorio' : `${n} recordatorios`),
   fr: (n) => (n === 1 ? '1 rappel' : `${n} rappels`),
   it: (n) => `${n} promemoria`,
+  pl: (n) => {
+    const count = new Intl.NumberFormat('pl').format(n);
+    switch (new Intl.PluralRules('pl').select(n)) {
+      case 'one':
+        return `${count} przypomnienie`;
+      case 'many':
+        return `${count} przypomnień`;
+      default:
+        // few (2 to 4, 22 to 24, never 12 to 14) and a fraction (1,5) read the same.
+        return `${count} przypomnienia`;
+    }
+  },
   uk: (n) => {
     switch (new Intl.PluralRules('uk').select(n)) {
       case 'one':
@@ -622,4 +778,5 @@ export const REMINDER_COUNT: Record<MailLocale, (n: number) => string> = {
     }
   },
   vi: (n) => `${n} lời nhắc`,
+  zh: (n) => `${n} 条提醒`,
 };

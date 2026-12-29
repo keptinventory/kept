@@ -18,6 +18,8 @@ export type Val =
   | { t: 'path'; v: string[]; isNew?: boolean }
   | { t: 'num'; v: number; unit?: string }
   | { t: 'date'; v: string }
+  /** An instant shown as its day and time (a fill's taken_at, #746). */
+  | { t: 'at'; v: string }
   | { t: 'money'; amount: string; currency: string }
   | { t: 'yes'; v: boolean }
   | { t: 'list'; v: string[] }
@@ -32,17 +34,71 @@ export type Val =
   | { t: 'condition'; v: Condition }
   /** update_place (#313): a place kind's key (a built-in one is named in the reader's words). */
   | { t: 'placeKind'; v: string }
+  /** update_place: its own icon (`lucide:bed-double`), or null: back to its kind's. */
+  | { t: 'icon'; v: string | null }
   /** update_place: how the places inside it are listed. */
   | { t: 'childOrder'; v: 'name' | 'custom' }
   /** update_place: one step up or down in its parent's Custom order. */
   | { t: 'step'; v: 'up' | 'down' }
   /** update_place (#238): furniture turned, its top to the right or left, renumbered or not. */
   | { t: 'turn'; v: 'right' | 'left'; renumber: boolean }
+  /** update_place (#436): furniture's size, as it is (`before`) or will be: its kind, columns
+   * and rows; after, where new ones go, whether it would take compartments out (refused: that is
+   * done on the furniture's page), and Renumber or Keep the codes. */
+  | {
+      t: 'layout';
+      kind?: 'grid' | 'levels' | 'drawers';
+      rows?: number;
+      columns?: number;
+      /** Where new ones go: rows (bottom, top), columns (right, left), or both when both grow. */
+      addAt?: { axis: 'rows' | 'cols' | 'both'; at: 'end' | 'start' };
+      fewer?: boolean;
+      renumber?: boolean;
+    }
+  /** update_place (#436): compartments added from a template, as the model sent it (a key, an id
+   * or a name) and only what it gave; `has` marks a place that has compartments already (Kept
+   * will refuse it, so the card holds Confirm back). */
+  | {
+      t: 'addCompartments';
+      from: string;
+      count?: number;
+      orientation?: 'upright' | 'side';
+      codePattern?: string | null;
+      has?: boolean;
+    }
   /** create_place (#372): the room's width and length on the map, in whole centimetres. */
   | { t: 'roomSize'; w: number; d: number }
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
    * them, #499), or null: off its unit. */
-  | { t: 'rack'; at: { u: number; face: 'front' | 'rear'; full: boolean } | null };
+  | { t: 'rack'; at: { u: number; face: 'front' | 'rear'; full: boolean } | null }
+  /** update_place (#484): a rack's numbering, width (inches) and mount. */
+  | { t: 'numbering'; v: 'bottom' | 'top' }
+  | { t: 'rackWidth'; v: 19 | 10 }
+  | { t: 'mount'; v: 'floor' | 'wall' }
+  /** add_thing, update_thing, update_place (#484): the boxes of a real size the call sets, in
+   * millimetres: a box it clears is null, one it leaves alone is absent. */
+  | { t: 'realSize'; outside?: SizeBox | null; inside?: SizeBox | null };
+
+type SizeBox = { w: number; d: number; h: number };
+
+/** A tool's size (#484): its outside and inside, each `[w, d, h]` in millimetres, null to clear
+ * one, as a row's value showing only what changes; undefined when the tool sent neither. */
+function realSize(outside: unknown, inside: unknown): Val | undefined {
+  if (outside === undefined && inside === undefined) return undefined;
+  const box = (b: unknown): SizeBox | null | undefined => {
+    if (b === null) return null;
+    return Array.isArray(b) && b.length === 3 && b.every((n) => typeof n === 'number')
+      ? { w: b[0] as number, d: b[1] as number, h: b[2] as number }
+      : undefined;
+  };
+  const o = box(outside);
+  const i = box(inside);
+  return {
+    t: 'realSize',
+    ...(o !== undefined ? { outside: o } : {}),
+    ...(i !== undefined ? { inside: i } : {}),
+  };
+}
 
 export type FieldKey =
   | 'from'
@@ -62,6 +118,7 @@ export type FieldKey =
   | 'person'
   | 'due'
   | 'kind'
+  | 'icon'
   | 'endsOn'
   | 'term'
   | 'provider'
@@ -73,6 +130,7 @@ export type FieldKey =
   | 'amount'
   | 'cost'
   | 'full'
+  | 'missedBefore'
   | 'value'
   | 'until'
   | 'delta'
@@ -97,10 +155,16 @@ export type FieldKey =
   | 'order'
   | 'step'
   | 'turn'
+  | 'layout'
+  | 'addCompartments'
   | 'size'
   | 'places'
   | 'rack'
   | 'rackUnits'
+  | 'numbering'
+  | 'rackWidth'
+  | 'mount'
+  | 'realSize'
   | 'damaged'
   | 'takenBackBy';
 
@@ -213,6 +277,24 @@ export function rowsOf(p: Proposal): CardRow[] {
   const push = (key: FieldKey, after: Val | undefined, before?: Val) => {
     if (after) fields.push(before ? { key, after, before } : { key, after });
   };
+  /** Gear in a rack (#373): its height and where it is mounted, from update_thing's fields or
+   * move_thing's arguments (#547), so the card shows what the call sets (D179). */
+  const pushRack = (src: Record<string, unknown>) => {
+    if ('rack_units' in src) {
+      const n = src.rack_units;
+      push('rackUnits', typeof n === 'number' ? { t: 'text', v: `${n}U` } : { t: 'text', v: '' });
+    }
+    if ('rack_at' in src) {
+      const at = rec(src.rack_at);
+      push('rack', {
+        t: 'rack',
+        at:
+          typeof at.u === 'number' && (at.face === 'front' || at.face === 'rear')
+            ? { u: at.u, face: at.face, full: at.full !== false }
+            : null,
+      });
+    }
+  };
   const text = (v: unknown): Val | undefined => {
     const s = str(v);
     return s ? { t: 'text', v: s } : undefined;
@@ -284,6 +366,7 @@ export function rowsOf(p: Proposal): CardRow[] {
         if (min !== undefined) add('keepAtLeast', { t: 'num', v: min });
         add('manual', text(item.manual_url));
         add('acquiredFrom', text(item.acquired_from));
+        add('realSize', realSize(item.size, item.inside));
         const custom = Object.entries(rec(item.custom)).map(([k, v]) => `${k}: ${String(v)}`);
         add('custom', custom.length ? { t: 'list', v: custom } : undefined);
         add('notes', text(item.notes));
@@ -312,6 +395,8 @@ export function rowsOf(p: Proposal): CardRow[] {
       const to = a.to_container_id ?? a.to_place_id;
       push('from', pathOf(b.container_id ?? b.place_id));
       push('to', pathOf(to));
+      // #547: the unit it goes in at, when the move gives one.
+      pushRack(a);
       const n = num(a.quantity);
       const of = num(b.quantity);
       const toLocation = ref(to)?.path[0];
@@ -352,21 +437,10 @@ export function rowsOf(p: Proposal): CardRow[] {
       const custom = rec(f.custom);
       for (const [k, v] of Object.entries(custom))
         push('custom', { t: 'text', v: `${k}: ${v === null ? '' : String(v)}` });
+      // #484: its real size, outside and inside.
+      push('realSize', realSize(f.size, f.inside));
       // #373: gear in a rack, its height and where it is mounted.
-      if ('rack_units' in f) {
-        const n = f.rack_units;
-        push('rackUnits', typeof n === 'number' ? { t: 'text', v: `${n}U` } : { t: 'text', v: '' });
-      }
-      if ('rack_at' in f) {
-        const at = rec(f.rack_at);
-        push('rack', {
-          t: 'rack',
-          at:
-            typeof at.u === 'number' && (at.face === 'front' || at.face === 'rear')
-              ? { u: at.u, face: at.face, full: at.full !== false }
-              : null,
-        });
-      }
+      pushRack(f);
       // #348: its purchase, each part it changes (null clears one).
       if ('purchase' in f) {
         const buy = rec(f.purchase);
@@ -399,13 +473,114 @@ export function rowsOf(p: Proposal): CardRow[] {
         v === 'name' || v === 'custom' ? { t: 'childOrder', v } : undefined;
       if ('name' in f) push('name', text(f.name), text(b.name));
       if ('kind' in f) push('kind', kind(f.kind), kind(b.kind));
+      if ('icon' in f) {
+        const own = str(b.icon);
+        push(
+          'icon',
+          { t: 'icon', v: str(f.icon) ?? null },
+          own ? { t: 'icon', v: own } : undefined,
+        );
+      }
       if ('parent_id' in f) push('under', inside(f.parent_id), inside(b.parent_id));
       if ('child_order' in f) push('order', order(f.child_order), order(b.child_order));
       for (const [k, v] of Object.entries(rec(f.custom)))
         push('custom', { t: 'text', v: `${k}: ${v === null ? '' : String(v)}` });
+      push('realSize', realSize(f.outside, f.inside));
+      // #484: a rack set up or changed, each part it sets as it was (nothing: not a rack yet).
+      if ('rack' in f) {
+        const r = rec(f.rack);
+        const was = b.rack === null || b.rack === undefined ? null : rec(b.rack);
+        const units = (v: unknown): Val | undefined =>
+          typeof v === 'number' ? { t: 'text', v: `${v}U` } : undefined;
+        const numbering = (v: unknown): Val | undefined =>
+          v === 'bottom' || v === 'top' ? { t: 'numbering', v } : undefined;
+        const width = (v: unknown): Val | undefined =>
+          v === 19 || v === 10 ? { t: 'rackWidth', v } : undefined;
+        const mount = (v: unknown): Val | undefined =>
+          v === 'floor' || v === 'wall' ? { t: 'mount', v } : undefined;
+        push('rackUnits', units(r.units), units(was?.units));
+        push('numbering', numbering(r.numbering), numbering(was?.numbering));
+        push('rackWidth', width(r.width), width(was?.width));
+        push('mount', mount(r.mount), mount(was?.mount));
+      }
       if (a.move === 'up' || a.move === 'down') push('step', { t: 'step', v: a.move });
       if (a.turn === 'right' || a.turn === 'left')
         push('turn', { t: 'turn', v: a.turn, renumber: a.renumber === true });
+      // #436: the size it will have against the size it has (`before`), where new ones go, and
+      // whether it would take compartments out, which no tool does (it is refused).
+      if (a.layout && typeof a.layout === 'object') {
+        const count = (v: unknown) =>
+          typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined;
+        type Kind = 'grid' | 'levels' | 'drawers';
+        const kindOf = (v: unknown): Kind | undefined =>
+          v === 'grid' || v === 'levels' || v === 'drawers' ? v : undefined;
+        const l = rec(a.layout);
+        const was = b.layout && typeof b.layout === 'object' ? rec(b.layout) : null;
+        const before = was
+          ? { kind: kindOf(was.kind), columns: count(was.columns), rows: count(was.rows) }
+          : null;
+        const kind = kindOf(l.kind) ?? before?.kind;
+        const columns = count(l.columns) ?? (kind && kind !== 'grid' ? 1 : before?.columns);
+        const rows = count(l.rows) ?? before?.rows;
+        const at = l.add_at === 'end' || l.add_at === 'start' ? l.add_at : undefined;
+        const more = (n: number | undefined, m: number | undefined) =>
+          n !== undefined && m !== undefined && n > m;
+        const fewer = (n: number | undefined, m: number | undefined) =>
+          n !== undefined && m !== undefined && n < m;
+        const grows = before
+          ? { rows: more(rows, before.rows), cols: more(columns, before.columns) }
+          : null;
+        const axis = grows
+          ? grows.rows && grows.cols
+            ? 'both'
+            : grows.rows
+              ? 'rows'
+              : grows.cols
+                ? 'cols'
+                : undefined
+          : at
+            ? l.columns !== undefined && l.rows === undefined
+              ? 'cols'
+              : 'rows'
+            : undefined;
+        const size = (k: Kind | undefined, c: number | undefined, r: number | undefined) => ({
+          ...(k ? { kind: k } : {}),
+          ...(c ? { columns: c } : {}),
+          ...(r ? { rows: r } : {}),
+        });
+        push(
+          'layout',
+          {
+            t: 'layout',
+            ...size(kind, columns, rows),
+            ...(axis ? { addAt: { axis, at: at ?? 'end' } } : {}),
+            ...(before && (fewer(rows, before.rows) || fewer(columns, before.columns))
+              ? { fewer: true }
+              : {}),
+            renumber: a.renumber === true,
+          },
+          before ? { t: 'layout', ...size(before.kind, before.columns, before.rows) } : undefined,
+        );
+      }
+      // #436: Add compartments, the template as the model sent it with the fields beside it; the
+      // card only knows whether the place has compartments already (the other refusals come from
+      // the server on Confirm).
+      if (typeof a.template === 'string') {
+        // A name that isn't readable text still gets its row (the card says "No template").
+        const from = str(a.template) ?? '';
+        const count = num(a.count);
+        const orientation =
+          a.orientation === 'upright' || a.orientation === 'side' ? a.orientation : undefined;
+        const pattern = a.code_pattern;
+        push('addCompartments', {
+          t: 'addCompartments',
+          from,
+          ...(count !== undefined ? { count } : {}),
+          ...(orientation ? { orientation } : {}),
+          ...(typeof pattern === 'string' || pattern === null ? { codePattern: pattern } : {}),
+          ...(b.has_layout === true ? { has: true } : {}),
+        });
+      }
       return [{ ...base, verb: 'change', target: target(a.place_id), fields }];
     }
     case 'turn_into_boxes': {
@@ -547,12 +722,20 @@ export function rowsOf(p: Proposal): CardRow[] {
       return [{ ...base, verb: 'service', target: target(a.thing_id ?? a.place_id), fields }];
     }
     case 'log_fuel': {
+      // #746: when the fill happened, to the minute, when the call says (else it's now).
+      const at = str(a.taken_at);
+      if (at) push('when', { t: 'at', v: at });
       const amount = num(a.amount);
       if (amount !== undefined)
         push('amount', { t: 'num', v: amount, ...(str(a.unit) ? { unit: str(a.unit) } : {}) });
       push('cost', money(a.cost));
       if (typeof a.full === 'boolean') push('full', { t: 'yes', v: a.full });
+      if (typeof a.missed_before === 'boolean')
+        push('missedBefore', { t: 'yes', v: a.missed_before });
+      // #745: the station, by the name the fill is logged with.
+      push('vendor', text(a.vendor));
       if (num(a.reading) !== undefined) push('reading', { t: 'num', v: num(a.reading) as number });
+      push('notes', text(a.note));
       return [{ ...base, verb: 'fuel', target: target(a.thing_id), fields }];
     }
     case 'tag_things': {

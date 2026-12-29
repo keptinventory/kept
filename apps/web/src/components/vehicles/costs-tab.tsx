@@ -1,6 +1,6 @@
 /**
  * A vehicle's Costs tab (D26, D188): the last six
- * full months as stacked bars by category (fuel · service and parts · fees and insurance), with a
+ * full months as stacked bars by category (fuel, service and parts, fees and insurance), with a
  * direct label on each month a service was done; the totals, the cost per km over the distance
  * the readings give, the fuel's monthly average; and the current month "so far", outside the bars
  * and never compared with a full month (D188). "Show as table" gives the same numbers.
@@ -39,8 +39,8 @@ export function useCostCategoryLabels(): Record<CostCategory, string> {
 
 /** Month names in the reader's language and digits ("Apr", "April 2026", "Apr–Sep 2026"). */
 function useMonths() {
-  const { locale, digits } = usePrefs();
-  const tag = formatLocale(locale, digits);
+  const { locale, digits, region } = usePrefs();
+  const tag = formatLocale(locale, digits, region);
   const at = (m: string) => new Date(`${m}-01T00:00:00Z`);
   const short = new Intl.DateTimeFormat(tag, { month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -76,8 +76,8 @@ function Costs({ report }: { report: CostReport }) {
   const meter = useMainMeter();
   const unitOf = useMeterUnit();
   const { moduleOn } = useThingCtx();
-  const { locale, digits } = usePrefs();
-  const compact = new Intl.NumberFormat(formatLocale(locale, digits), {
+  const { locale, digits, region } = usePrefs();
+  const compact = new Intl.NumberFormat(formatLocale(locale, digits, region), {
     notation: 'compact',
     maximumFractionDigits: 1,
   });

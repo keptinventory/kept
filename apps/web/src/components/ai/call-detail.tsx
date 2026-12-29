@@ -68,9 +68,9 @@ function CallDetail({ id }: { id: string }) {
 
 /** "2.1 s". */
 function useSeconds(): (ms: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (ms) =>
-    new Intl.NumberFormat(formatLocale(locale, digits), {
+    new Intl.NumberFormat(formatLocale(locale, digits, region), {
       style: 'unit',
       unit: 'second',
       unitDisplay: 'short',
@@ -123,7 +123,7 @@ export function CallFields({ call }: { call: AiCall }) {
         {fmt.dateTime(call.at)}
         <span className="text-small text-ink-2">
           <Trans>
-            · attempt {fmt.num(call.attempt)} of request{' '}
+            , attempt {fmt.num(call.attempt)} of request{' '}
             <bdi dir="ltr" className="font-mono text-[12.5px]">
               {call.requestId}
             </bdi>
@@ -139,10 +139,10 @@ export function CallFields({ call }: { call: AiCall }) {
       <Field label={<Trans>Where and who</Trans>}>
         {call.location ? (
           <Trans>
-            <bdi>{call.location.name}</bdi> · {person}
+            <bdi>{call.location.name}</bdi>, {person}
           </Trans>
         ) : (
-          <Trans>No location · {person}</Trans>
+          <Trans>No location, {person}</Trans>
         )}
       </Field>
       <Field label={<Trans>Paid by</Trans>}>
@@ -172,7 +172,7 @@ export function CallFields({ call }: { call: AiCall }) {
         {call.sent ? (
           <>
             <Trans>
-              {n(call.tokens.input)} in · {n(call.tokens.output)} out
+              {n(call.tokens.input)} in, {n(call.tokens.output)} out
             </Trans>
             {call.tokens.reasoning ? (
               <>
@@ -244,13 +244,13 @@ export function CallFields({ call }: { call: AiCall }) {
             {approx(call.cost.amount, call.cost.currency)}
             <span className="text-small text-ink-2">
               {call.cost.source === 'provider' ? (
-                <Trans>· reported by the provider</Trans>
+                <Trans>, reported by the provider</Trans>
               ) : call.cost.source === 'price_table_later' ? (
-                <Trans>· from the price table, added later</Trans>
+                <Trans>, from the price table, added later</Trans>
               ) : call.cost.priceVersion !== null ? (
-                <Trans>· from the price table (version {fmt.num(call.cost.priceVersion)})</Trans>
+                <Trans>, from the price table (version {fmt.num(call.cost.priceVersion)})</Trans>
               ) : (
-                <Trans>· from the price table</Trans>
+                <Trans>, from the price table</Trans>
               )}
             </span>
           </>
@@ -278,7 +278,7 @@ function Attempts({ attempts }: { attempts: AiCall[] }) {
           .map((a) => (
             <li key={a.id} className="text-small text-ink-2">
               <Trans>
-                Attempt {fmt.num(a.attempt)} · {fmt.dateTime(a.at)} · {outcome(a.outcome)}
+                Attempt {fmt.num(a.attempt)}, {fmt.dateTime(a.at)}, {outcome(a.outcome)}
               </Trans>
             </li>
           ))}

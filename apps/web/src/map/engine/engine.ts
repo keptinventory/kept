@@ -782,11 +782,25 @@ export class MapEngine {
         if (isMesh(o)) o.userData = { pick };
       });
     }
-    body.updateMatrixWorld(true);
-    const top = new THREE.Box3().setFromObject(body).max.y;
+    // #484: a thing with a real size is drawn at it, standing at its middle: a drawn block
+    // stretches to it, a model scales evenly to the largest that fits inside it (never stretched).
+    let shown: THREE.Object3D = body;
+    if (it.size) {
+      const sized = new THREE.Group();
+      sized.add(body);
+      const sx = it.size.w / m.w;
+      const sy = it.size.h / (m.h ?? m.top ?? 0.3);
+      const sz = it.size.d / m.d;
+      const k = Math.min(sx, sy, sz);
+      if (real) sized.scale.set(k, k, k);
+      else sized.scale.set(sx, sy, sz);
+      shown = sized;
+    }
+    shown.updateMatrixWorld(true);
+    const top = new THREE.Box3().setFromObject(shown).max.y;
     wrap.userData.top = top;
     wrap.userData.body = body;
-    wrap.add(body);
+    wrap.add(shown);
     const flags = this.info.flags(it.id);
     flags.forEach((kind, i) => {
       const pin = new THREE.Group();
@@ -886,7 +900,7 @@ export class MapEngine {
     g.position.set(r.x + it.x + f.w / 2, this.baseY(it), r.z + it.z + f.d / 2);
     g.rotation.y = -(it.rot * Math.PI) / 180;
     // #138: in the plan view a wall thing is a strip along its wall.
-    const d = mapModel(it.model).d;
+    const d = it.size?.d ?? mapModel(it.model).d;
     if (this.s.planView && it.hang !== undefined && d > STRIP) {
       g.scale.set(1, 1, STRIP / d);
       const back = turnOffset(0, -(d - STRIP) / 2, it.rot);

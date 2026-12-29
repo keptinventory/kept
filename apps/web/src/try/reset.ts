@@ -9,6 +9,7 @@
 import {
   DIGITS_KEY,
   LOCALE_KEY,
+  PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_KEY,
   PLACE_TREE_WIDTH_KEY,
   SIDEBAR_KEY,
@@ -25,6 +26,7 @@ const KEEP = new Set([
   SIDEBAR_KEY,
   PLACE_TREE_KEY,
   PLACE_TREE_WIDTH_KEY,
+  PLACE_TREE_BESIDE_KEY,
   'kept.map.quality',
 ]);
 

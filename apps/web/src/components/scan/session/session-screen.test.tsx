@@ -7,7 +7,14 @@
  * The camera is a fake stream and the decode loop is replaced: the test feeds what "the scanner
  * read". The phone's store is the real `MemoryStore`; the server's batch resolve is a stub.
  */
-import type { Role, SnapLocation, SnapPlace, SnapshotPage, SnapThing } from '@kept/shared';
+import type {
+  ModuleId,
+  Role,
+  SnapLocation,
+  SnapPlace,
+  SnapshotPage,
+  SnapThing,
+} from '@kept/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -81,7 +88,7 @@ const code = (c: string, thingId: string) => ({
   isPrimary: true,
 });
 
-async function phone(role: Role = 'member') {
+async function phone(role: Role = 'member', modules: ModuleId[] = ['labels', 'counts']) {
   const store = new MemoryStore();
   const location: SnapLocation = {
     id: HOME,
@@ -90,7 +97,7 @@ async function phone(role: Role = 'member') {
     timezone: 'Africa/Cairo',
     languages: ['en'],
     role,
-    effectiveModules: ['labels'],
+    effectiveModules: modules,
     unplacedPlaceId: UNPLACED,
     suggestRadiusM: 150,
   };
@@ -442,7 +449,7 @@ describe('a hidden Personal', () => {
           timezone: 'Africa/Cairo',
           languages: ['en'],
           role: 'owner',
-          effectiveModules: ['labels'],
+          effectiveModules: ['labels', 'counts'],
           unplacedPlaceId: PERSONAL_UNPLACED,
           suggestRadiusM: 150,
         },
@@ -479,6 +486,83 @@ describe('a hidden Personal', () => {
     await render({ store: await withPersonal('member') });
     await screen.findByRole('heading', { name: 'Start a session' });
     expect(await screen.findByRole('radio', { name: 'All of Personal' })).toBeInTheDocument();
+  });
+});
+
+describe('Counts off (#506)', () => {
+  it('offers packing and moving, and no count', async () => {
+    await render({ store: await phone('member', ['labels']) });
+    await screen.findByRole('heading', { name: 'Start a session' });
+    expect(await screen.findByRole('radio', { name: /^Pack into/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Move to/ })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /^Count/ })).not.toBeInTheDocument();
+  });
+
+  it('won’t start a count from a link to one', async () => {
+    await render({
+      store: await phone('member', ['labels']),
+      start: { mode: 'count', target: { kind: 'place', id: STUDY } },
+    });
+    await screen.findByRole('heading', { name: 'Start a session' });
+    expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+  });
+
+  it('says Counts are off when a place label scanned to count is where they are off', async () => {
+    // Home has Counts off; the garage, another location, has them on, so counting is offered.
+    const GARAGE = '01926f00-0000-7000-8000-00000000e0d1';
+    const store = await phone('member', ['labels']);
+    await store.applySnapshot({
+      asOf: '2026-10-20T10:00:01.000Z',
+      payloadVersion: 1,
+      minPayloadVersion: 1,
+      locations: [
+        ...(await store.locations()),
+        {
+          id: GARAGE,
+          name: 'Garage',
+          kind: 'house',
+          timezone: 'Africa/Cairo',
+          languages: ['en'],
+          role: 'member',
+          effectiveModules: ['labels', 'counts'],
+          unplacedPlaceId: '01926f00-0000-7000-8000-00000000e0d2',
+          suggestRadiusM: 150,
+        },
+      ],
+      types: { hash: 'h', items: [] },
+      changes: {
+        places: [],
+        things: [],
+        codes: [
+          {
+            code: 'K1TCHN',
+            locationId: HOME,
+            thingId: null,
+            placeId: KITCHEN,
+            state: 'assigned',
+            isPrimary: true,
+          },
+        ],
+        legacyCodes: [],
+      },
+      removed: [],
+      revokedLocationIds: [],
+      nextCursor: 'c2',
+      complete: true,
+    });
+    await render({ store });
+    await screen.findByRole('heading', { name: 'Start a session' });
+    expect(await screen.findByRole('radio', { name: /^Count/ })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Scan its label' }));
+    await read(qr('K1TCHN'));
+    expect(await screen.findByText('Counts are off there')).toBeInTheDocument();
+    expect(screen.queryByText('Scan a place or a box')).not.toBeInTheDocument();
+  });
+
+  it('tells a viewer there is nothing to do', async () => {
+    await render({ store: await phone('viewer', ['labels']) });
+    expect(await screen.findByText('Counts are off')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Start a session' })).not.toBeInTheDocument();
   });
 });
 

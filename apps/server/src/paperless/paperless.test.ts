@@ -323,6 +323,8 @@ describe('the Paperless client', () => {
     expect(kindOf('чек-лист', [])).toBe('document');
     expect(kindOf('Comprobante de domicilio', [])).toBe('document');
     expect(kindOf('Банківський рахунок', [])).toBe('document');
+    expect(kindOf('Rachunek bankowy', [])).toBe('document');
+    expect(kindOf(null, ['Rachunki bankowe'])).toBe('document');
     // The kinds beside them still read.
     expect(kindOf('Ticket', [])).toBe('receipt');
     expect(kindOf('Чек', [])).toBe('receipt');
@@ -339,6 +341,20 @@ describe('the Paperless client', () => {
     expect(kindOf('Bảo hành máy khoan', [])).toBe('warranty_doc');
     expect(kindOf('Sách hướng dẫn', [])).toBe('manual');
     expect(kindOf('Biên lai', [])).toBe('receipt');
+    expect(kindOf('冰箱电子发票', [])).toBe('invoice');
+    expect(kindOf('电钻保修卡', [])).toBe('warranty_doc');
+    expect(kindOf('洗衣机说明书', [])).toBe('manual');
+    expect(kindOf('超市购物小票', [])).toBe('receipt');
+    expect(kindOf('Karta gwarancyjna', [])).toBe('warranty_doc');
+    expect(kindOf(null, ['dom', 'Gwarancje'])).toBe('warranty_doc');
+    expect(kindOf('Instrukcja obsługi', [])).toBe('manual');
+    expect(kindOf('Podręcznik', [])).toBe('manual');
+    expect(kindOf('Faktura VAT', [])).toBe('invoice');
+    expect(kindOf('Rachunek za prąd', [])).toBe('invoice');
+    expect(kindOf('Paragon fiskalny', [])).toBe('receipt');
+    expect(kindOf('Pokwitowanie', [])).toBe('receipt');
+    expect(kindOf('Dowód zakupu', [])).toBe('receipt');
+    expect(kindOf('Dowód osobisty', [])).toBe('document'); // an identity card, not a proof
   });
 
   it("doesn't take one syllable of a Vietnamese word for the word", () => {
@@ -380,6 +396,37 @@ describe('the connection', () => {
     const after = await audit(['paperless_connection']);
     expect(after.at(-1)).toMatchObject({ action: 'paperless.update' });
     expect(JSON.stringify(after.at(-1)?.diff)).not.toContain('token_changed');
+  });
+
+  it('never sends the saved token to another address: it asks for it again (SEC-1c)', async () => {
+    ok(await connect(ibrahim));
+    const other = new FakePaperless();
+    await other.start();
+    try {
+      // Another admin moves the connection without the token. Nothing reaches the new address.
+      const moved = await connect(bruce, { url: other.url, token: undefined });
+      expect(moved.statusCode).toBe(400);
+      expect(moved.json()).toMatchObject({
+        code: 'validation',
+        hint: expect.stringMatching(/^token:/),
+      });
+      expect(other.requests).toEqual([]);
+      expect((ok(await paperless(ibrahim)) as Json).connection).toMatchObject({ url: fake.url });
+      expect((await audit(['paperless_connection'])).map((a) => a.action)).toEqual([
+        'paperless.connect',
+      ]);
+
+      // With a token the address changes, and only that token is sent there.
+      other.token = 'e'.repeat(40);
+      expect(ok(await connect(bruce, { url: other.url, token: other.token }))).toMatchObject({
+        url: other.url,
+      });
+      expect(new Set(other.requests.map((r) => r.headers.authorization))).toEqual(
+        new Set([`Token ${other.token}`]),
+      );
+    } finally {
+      await other.stop();
+    }
   });
 
   it('refuses a connection that fails to sign in, saying why, and saves nothing', async () => {

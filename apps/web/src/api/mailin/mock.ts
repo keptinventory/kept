@@ -48,7 +48,14 @@ export function mailinMockRoutes(state: MockState): MockRoute[] {
       if (refused) return refused;
       const b = body as MailboxBody;
       const saved = storeOf(state).get(id);
-      const password = b?.password ?? saved?.password;
+      // The saved password stays with the server and user it was saved for, as on the server.
+      const box = saved?.mailbox;
+      const same =
+        box?.host === b?.host &&
+        box?.port === (b?.port ?? PORTS[b?.security]) &&
+        box?.security === b?.security &&
+        box?.username === b?.username;
+      const password = b?.password ?? (same ? saved?.password : undefined);
       if (!b?.host || !b.username || !b.folder || !password)
         return err(400, 'validation', 'The request is not valid.');
       if (b.host === 'fail.example')

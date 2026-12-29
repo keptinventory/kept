@@ -1,4 +1,4 @@
-import { longDay, REMINDER_COUNT, REMINDER_WORDS, type ReminderFacts } from '../notify/words.js';
+import { longDay, REMINDER_COUNT, type ReminderFacts, reminderWords } from '../notify/words.js';
 import {
   type Message,
   type MessageContext,
@@ -232,6 +232,39 @@ const WORDS: Record<MailLocale, Words> = {
       footnote: 'Gli altri canali non sono interessati.',
     },
   },
+  pl: {
+    where: 'Gdzie',
+    open: 'Otwórz w Kept',
+    openKept: 'Otwórz Kept',
+    digestSubject: (count, day) => `Kept: ${count} na ${day}`,
+    digestIntro: (day) => `Co ma termin lub wygasa – stan na ${day}:`,
+    reminderFootnote: (url) =>
+      `Otrzymujesz tę wiadomość, bo masz włączony ten rodzaj przypomnień. Możesz to zmienić w sekcji Ustawienia → Ja → Powiadomienia: ${url}`,
+    digestFootnote: (url) =>
+      `To podsumowanie przychodzi raz dziennie, o wybranej przez Ciebie godzinie. Możesz to zmienić w sekcji Ustawienia → Ja → Powiadomienia: ${url}`,
+    // After „w roli” (the genitive), as the Polish invitation says it.
+    role: { admin: 'administratora', member: 'członka', viewer: 'przeglądającego' },
+    ended: {
+      subject: (member, location) => `${member} nie ma już dostępu do lokalizacji „${location}”`,
+      body: (member, location, role, day) =>
+        `Dostęp użytkownika ${member} do lokalizacji „${location}” w roli ${role} wygasł ${day}, zgodnie z ustaloną datą zakończenia.`,
+      footnote:
+        'Otrzymujesz tę wiadomość jako właściciel lokalizacji. Aby przywrócić dostęp, zaproś tę osobę ponownie w ustawieniach lokalizacji.',
+    },
+    test: {
+      subject: 'Kept: powiadomienie testowe',
+      body: 'To jest powiadomienie testowe wysłane z sekcji Ustawienia → Ja → Powiadomienia. Przypomnienia, które chcesz dostawać e-mailem, będą przychodzić na ten adres.',
+      footnote: 'Poza tym nic się nie zmieniło.',
+    },
+    failing: {
+      subject: 'Kept: Twój webhook nie odpowiada',
+      body: (name) =>
+        `Przez mniej więcej dobę nie udało się dostarczyć przypomnienia do Twojego webhooka „${name}”. Webhook ani razu nie odpowiedział, więc przypomnienia do niego nie docierają.`,
+      next: 'Sprawdź, czy adres jest poprawny i czy usługa pod tym adresem działa, a potem wyślij powiadomienie testowe z sekcji Ustawienia → Ja → Powiadomienia.',
+      action: 'Otwórz ustawienia powiadomień',
+      footnote: 'Nie dotyczy to Twoich pozostałych kanałów.',
+    },
+  },
   uk: {
     where: 'Де',
     open: 'Відкрити в Kept',
@@ -294,6 +327,37 @@ const WORDS: Record<MailLocale, Words> = {
       next: 'Kiểm tra xem địa chỉ có đúng và bên nhận đang chạy không, sau đó gửi thử từ Cài đặt → Tôi → Thông báo.',
       action: 'Mở cài đặt thông báo',
       footnote: 'Các kênh khác của bạn không bị ảnh hưởng.',
+    },
+  },
+  zh: {
+    where: '位置',
+    open: '在 Kept 中打开',
+    openKept: '打开 Kept',
+    digestSubject: (count, day) => `Kept：${day} 共有 ${count}`,
+    digestIntro: (day) => `截至 ${day} 即将到期与待处理的事项：`,
+    reminderFootnote: (url) =>
+      `你收到此邮件是因为你已启用此类提醒。可在「设置 → 我 → 通知」中调整接收项：${url}`,
+    digestFootnote: (url) =>
+      `此每日摘要会在你设定的时间每天发送一次。可在「设置 → 我 → 通知」中更改：${url}`,
+    role: { admin: '管理员', member: '成员', viewer: '查看者' },
+    ended: {
+      subject: (member, location) => `${member} 对「${location}」的访问权限已到期`,
+      body: (member, location, role, day) =>
+        `${member} 作为${role}对「${location}」的访问权限已于设定的截止日期（${day}）结束。`,
+      footnote: '作为空间所有者你会收到此通知。如需重新授权，请在空间设置中再次发送邀请。',
+    },
+    test: {
+      subject: 'Kept：测试通知',
+      body: '这是你在「设置 → 我 → 通知」中发送的测试邮件。你选择通过邮件接收的提醒将发送至此邮箱。',
+      footnote: '没有更改其他任何设置。',
+    },
+    failing: {
+      subject: 'Kept：你的 Webhook 无响应',
+      body: (name) =>
+        `Kept 在过去约一天内尝试向你的 Webhook ${name} 投递提醒，但始终未收到响应，目前提醒无法送达该地址。`,
+      next: '请检查地址是否正确以及接收端是否正常运行，然后在「设置 → 我 → 通知」中发送测试通知。',
+      action: '打开通知设置',
+      footnote: '你的其他通知渠道不受影响。',
     },
   },
 };
@@ -367,6 +431,16 @@ const SUMMARY: Record<MailLocale, SummaryWords> = {
     footnote:
       'Ricevi questo messaggio una volta al mese per l’IA pagata dal tuo account o dalla tua chiave. Disattivalo in Impostazioni → Profilo → Notifiche.',
   },
+  pl: {
+    // The month comes in the nominative („wrzesień 2026”), which „za” takes as it is.
+    subject: (month) => `Kept: użycie AI za ${month}`,
+    line: (month, calls, tokens, cost) =>
+      `Użycie AI za ${month} – wywołania: ${calls}, tokeny: ${tokens}${cost ? `, koszt ≈ ${cost}` : ''}.`,
+    unknown: (n) => `Wywołania bez ceny: ${n}. Koszt ich nie uwzględnia.`,
+    action: 'Zobacz użycie AI',
+    footnote:
+      'Otrzymujesz tę wiadomość raz w miesiącu. Dotyczy użycia AI, za które płaci Twoje konto lub Twój własny klucz. Możesz ją wyłączyć w sekcji Ustawienia → Ja → Powiadomienia.',
+  },
   uk: {
     subject: (month) => `Kept: ШІ, ${month}`,
     line: (month, calls, tokens, cost) =>
@@ -385,6 +459,15 @@ const SUMMARY: Record<MailLocale, SummaryWords> = {
     footnote:
       'Bạn nhận được thông báo này mỗi tháng một lần về AI do tài khoản hoặc khóa riêng của bạn trả tiền. Tắt nó trong Cài đặt → Tôi → Thông báo.',
   },
+  zh: {
+    subject: (month) => `Kept：${month} AI 用量月报`,
+    line: (month, calls, tokens, cost) =>
+      `${month} AI 用量：${calls} 次调用，${tokens} token${cost ? `，约 ${cost}` : ''}。`,
+    unknown: (n) => `另有 ${n} 次调用未配置单价，因此未计入费用。`,
+    action: '查看 AI 用量',
+    footnote:
+      '针对由你的账号或自有密钥计费的 AI 调用，每月发送一次此摘要。可在「设置 → 我 → 通知」中关闭。',
+  },
 };
 
 /** "September 2026" in `tag`, from YYYY-MM. */
@@ -398,9 +481,12 @@ function monthName(tag: string, month: string): string {
 
 function summary(locale: MailLocale, m: Of<'ai-summary'>, ctx: MessageContext): Message {
   const w = SUMMARY[locale];
-  const tag = REMINDER_WORDS[locale].tag;
-  const n = (v: number | string) => new Intl.NumberFormat(tag).format(Number(v) || 0);
-  const money = new Intl.NumberFormat(tag, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const { tag, numbers } = reminderWords(locale, ctx.region);
+  const n = (v: number | string) => new Intl.NumberFormat(numbers).format(Number(v) || 0);
+  const money = new Intl.NumberFormat(numbers, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
   const cost = m.cost.length
     ? m.cost.map((c) => `${c.currency} ${money.format(Number(c.amount) || 0)}`).join(' + ')
     : null;
@@ -416,17 +502,21 @@ function summary(locale: MailLocale, m: Of<'ai-summary'>, ctx: MessageContext): 
   };
 }
 
-function lines(locale: MailLocale, f: ReminderFacts): { headline: string; where: string } {
-  const w = REMINDER_WORDS[locale];
+function lines(
+  locale: MailLocale,
+  f: ReminderFacts,
+  ctx: MessageContext,
+): { headline: string; where: string } {
+  const w = reminderWords(locale, ctx.region);
   return { headline: w.headline(f), where: `${WORDS[locale].where}: ${w.where(f)}` };
 }
 
 function table(locale: MailLocale): NotifyTable {
   const t = WORDS[locale];
-  const tag = REMINDER_WORDS[locale].tag;
+  const tagOf = (ctx: MessageContext) => reminderWords(locale, ctx.region).tag;
   return {
     reminder: (m, ctx: MessageContext): Message => {
-      const { headline, where } = lines(locale, m.item);
+      const { headline, where } = lines(locale, m.item, ctx);
       return {
         subject: headline,
         paragraphs: [`${headline}.`, where],
@@ -435,13 +525,13 @@ function table(locale: MailLocale): NotifyTable {
       };
     },
     'reminder-digest': (m, ctx) => {
-      const day = longDay(tag, m.day);
+      const day = longDay(tagOf(ctx), m.day);
       return {
         subject: t.digestSubject(REMINDER_COUNT[locale](m.items.length), day),
         paragraphs: [
           t.digestIntro(day),
           ...m.items.map((f) => {
-            const { headline, where } = lines(locale, f);
+            const { headline, where } = lines(locale, f, ctx);
             return `${headline}. ${where}. ${page(ctx, f.link)}`;
           }),
         ],
@@ -449,10 +539,10 @@ function table(locale: MailLocale): NotifyTable {
         footnote: t.digestFootnote(page(ctx, SETTINGS)),
       };
     },
-    'membership-ended': (m) => ({
+    'membership-ended': (m, ctx) => ({
       subject: t.ended.subject(m.memberName, m.locationName),
       paragraphs: [
-        t.ended.body(m.memberName, m.locationName, t.role[m.role], longDay(tag, m.endedOn)),
+        t.ended.body(m.memberName, m.locationName, t.role[m.role], longDay(tagOf(ctx), m.endedOn)),
       ],
       footnote: t.ended.footnote,
     }),
@@ -479,6 +569,8 @@ export const NOTIFY_MESSAGES: Record<MailLocale, NotifyTable> = {
   es: table('es'),
   fr: table('fr'),
   it: table('it'),
+  pl: table('pl'),
   uk: table('uk'),
   vi: table('vi'),
+  zh: table('zh'),
 };

@@ -36,7 +36,15 @@ export function LegacyPicker({
         {candidates.map((c) => (
           <li key={`${c.kind}:${c.id}`}>
             <Button
-              onPress={() => onOpen({ kind: c.kind, id: c.id, locationId: c.locationId ?? '' })}
+              onPress={() =>
+                onOpen({
+                  kind: c.kind,
+                  id: c.id,
+                  locationId: c.locationId ?? '',
+                  // #484: a rack at a free unit opens at that unit.
+                  ...(c.unit ? { unit: c.unit } : {}),
+                })
+              }
               className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[10px] border border-line bg-surface px-3 py-2 text-start outline-none data-focus-visible:outline-2 data-focus-visible:outline-info data-hovered:bg-sunken [&_svg]:size-5"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-sunken text-ink-2">

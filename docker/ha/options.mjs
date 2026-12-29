@@ -112,6 +112,8 @@ export function appEnv({ options, info, self }) {
     const cert = text(opts.certfile) || 'fullchain.pem';
     const key = text(opts.keyfile) || 'privkey.pem';
     if (SSL_FILE.test(cert) && SSL_FILE.test(key) && !cert.includes('..') && !key.includes('..')) {
+      // The files in /ssl: kept-ha-start copies them for Kept's user and points these at the
+      // copies (#667), since the key is often root's alone.
       env.KEPT_TLS_CERT_FILE = `${SSL_DIR}/${cert}`;
       env.KEPT_TLS_KEY_FILE = `${SSL_DIR}/${key}`;
     } else {

@@ -580,7 +580,7 @@ export const GalleryIcon = (p: IconProps) => (
   </Svg>
 );
 
-/** No connection: capture's "Offline · 8 waiting to sync". */
+/** No connection: capture's "Offline, 8 waiting to sync". */
 export const CloudOffIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M7 18h9.5a3.5 3.5 0 0 0 1-6.9A5 5 0 0 0 8.1 9 4.5 4.5 0 0 0 7 18Z" />

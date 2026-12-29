@@ -16,7 +16,7 @@ Funziona su un telefono senza segnale, che è la maggior parte del giorno del tr
 
 ## Attivalo
 
-**Trasloco** fa parte del preset **Completa**. Per qualsiasi altro luogo, un proprietario o amministratore attiva
+**Trasloco** fa parte del preset **Completo**. Per qualsiasi altro luogo, un proprietario o amministratore attiva
 **Trasloco** in **Impostazioni del luogo → Cosa monitorare**. Necessita di **Etichette e codici QR**,
 che ogni preset ha. La sua voce, **Trasloco**, viene poi mostrata nella barra laterale (su un telefono, sotto
 **Altro**).

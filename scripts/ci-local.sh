@@ -17,7 +17,8 @@
 # prod-boot eval portability backup perf e2e images ha unraid release-dry-run proxmox
 # (`pnpm lint` already runs scripts/check-logical-css.mjs and scripts/check-i18n.mjs, the web
 # catalogues holding every source message, through Lingui's API in memory. `catalogues` runs the
-# real `lingui extract` CLI into a scratch copy and fails on a new msgid or an empty translation.)
+# real `lingui extract --clean` CLI into a scratch copy and fails on a new msgid, an empty
+# translation, or a catalogue that differs from what the extract writes.)
 #
 # `eval` runs the extraction, assistant and search evaluations on the mock provider (the
 # committed synthetic set, the `households` seed), always; a real extraction run only when
@@ -166,8 +167,9 @@ step_install() { pnpm install --frozen-lockfile; }
 
 step_lint() { pnpm lint; }
 
-# `lingui extract` into a scratch copy of the catalogues; a new msgid, or an empty
-# translation in any language, fails (scripts/check-i18n-extract.mjs).
+# `lingui extract --clean` into a scratch copy of the catalogues; a new msgid, an empty
+# translation in any language, or a committed catalogue that isn't byte for byte what the extract
+# writes (order, obsolete entries) fails (scripts/check-i18n-extract.mjs).
 step_catalogues() { node scripts/check-i18n-extract.mjs; }
 
 step_typecheck() { pnpm typecheck; }
@@ -661,7 +663,7 @@ step_images() {
   # On GitHub each architecture has its own native runner (ci.yml's images-amd64 and
   # images-arm64): build and smoke in full the runner's own platform, with no emulation.
   if [[ -n ${CI:-} ]]; then
-    docker buildx build --build-arg "REVISION=$revision" -t kept:ci --load .
+    bash scripts/retry-download.sh docker buildx build --build-arg "REVISION=$revision" -t kept:ci --load .
     bash scripts/smoke-image.sh kept:ci
     # The Compose install from compose.yaml alone, on the same image.
     bash scripts/smoke-compose.sh kept:ci
@@ -679,7 +681,7 @@ step_images() {
 
 # The Home Assistant app's image (D272, D273): built for this machine's platform (the runner's on
 # GitHub; arm64 natively on the laptop), smoked (scripts/smoke-ha-image.sh: first start, the setup
-# code, backup_pre/_post, a clean stop, a restore from the dump), then driven by Playwright through
+# code, backup_pre/_post, a clean stop, a restore from the dump, the AppArmor profile), then driven by Playwright through
 # the ingress mimic (scripts/ha-ingress-e2e.sh: a proxy at the Supervisor's address, a prefix,
 # its frame).
 step_ha() {
@@ -687,9 +689,10 @@ step_ha() {
   local revision tag=kept-ha:ci platform=()
   revision=$(git rev-parse HEAD)
   [[ -n ${CI:-} ]] || platform=(--platform linux/arm64)
-  docker buildx build ${platform[@]+"${platform[@]}"} --target ha --build-arg "REVISION=$revision" \
-    -t "$tag" --load .
-  bash scripts/smoke-ha-image.sh "$tag"
+  bash scripts/retry-download.sh docker buildx build ${platform[@]+"${platform[@]}"} --target ha \
+    --build-arg "REVISION=$revision" -t "$tag" --load .
+  # GitHub's runners have AppArmor: there the app's profile must be tried, never skipped (#778).
+  KEPT_SMOKE_APPARMOR=${CI:+required} bash scripts/smoke-ha-image.sh "$tag"
   if [[ -n ${CI:-} && $(uname -s) == Linux ]]; then
     pnpm --filter @kept/web exec playwright install --with-deps chromium
   else

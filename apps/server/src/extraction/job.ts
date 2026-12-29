@@ -7,7 +7,7 @@
  *
  * 1. **Claim** (one short transaction): the extraction, locked; gone or no longer writable → done.
  *    Only `queued`, `paused_budget`, `waiting_provider` (a re-sent pause) and a `running` one left
- *    behind by a crashed worker (untouched for the job's 150 s expiry) run; anything else was
+ *    behind by a crashed worker (untouched for the job's expiry, JOB_POLICIES.extract) run; anything else was
  *    superseded or replayed. AI capture must be effective in the location and allowed to the
  *    person (`ai.capture`), else `no_provider`: the capture stays an ordinary draft (D19). On, but
  *    with no provider resolving: `waiting_provider` / `no_provider` until one is connected. Then
@@ -31,6 +31,16 @@
  *      after the last retry, `failed`.
  *    - a final failure → `failed` with the outcome as the reason (`truncated`, `schema_invalid`,
  *      `refused`…): the inbox shows "Couldn't read this photo" with Retry.
+ *    - a THING answer whose every object was dropped → `failed`, `no_object` (D409, #649), with
+ *      the dropped paths in `result`; an empty list from the model itself succeeds with nothing
+ *      applied and `found: 0` ("AI found nothing in this photo").
+ * 5. **Kept stopping** (#688, `stopping`): right after the claim, before the call, or during it
+ *    (aborted and settled), the photo is handed back: `queued` (`interrupted`) and sent again for
+ *    now in one transaction, for the next process to read at once. The job carries the attempts
+ *    spent so far, so a hand-back gives no new ones, and the hand-back count: past
+ *    MAX_HAND_BACKS (jobs/hand-back.ts) a stop is a retryable failure. Nothing of this run is
+ *    written after it. A crash hands nothing back: the `running` row waits out the job's expiry (claim).
+ *    A room's merge (room/finish.ts) is not cut short: pg-boss's stop timeout bounds it.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -45,7 +55,7 @@ import {
 import type pg from 'pg';
 import sharp from 'sharp';
 import { FOREVER } from '../ai/breaker.js';
-import type { CallResult, ImageInput } from '../ai/call.js';
+import { type CallResult, type ImageInput, INTERRUPTED, isInterrupted } from '../ai/call.js';
 import { toDbTime } from '../ai/db-run.js';
 import { type Extracted, extract } from '../ai/extract.js';
 import type { AiDeps } from '../ai/routes.js';
@@ -57,15 +67,23 @@ import type { Pools } from '../db/pools.js';
 import { type Scope, withScope } from '../db/scope.js';
 import { lockBlobKeys } from '../files/blob-locks.js';
 import { defineJob, type JobDefinition, type JobMeta } from '../jobs/boss.js';
-import { JOB_POLICIES } from '../jobs/policies.js';
+import {
+  attemptOf,
+  type HandBackData,
+  mayHandBack,
+  nextHandBack,
+  retriesLeft,
+  withHandBacks,
+} from '../jobs/hand-back.js';
+import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import { endPlanRead, planTurnOf, renderPdfForPlan, writePlanRead } from '../map/floor-plans.js';
 import { finishRoom } from '../room/finish.js';
 import { checkRoom } from '../room/objects.js';
 import { derivativeKey, type FileStorage, originalKey } from '../storage/blob-store.js';
 import { LIMIT_INPUT_PIXELS, VARIANT_SIZES } from '../storage/derivatives.js';
-import { type ApplyResult, apply, type ExtractionRow } from './apply.js';
-import { type CheckContext, type Checked, check } from './checks.js';
+import { type ApplyResult, apply, type ExtractionRow, typeNames } from './apply.js';
+import { atModelIndex, type CheckContext, type Checked, check, keptObjects } from './checks.js';
 import { openDuplicate } from './duplicates.js';
 import { MAX_RECEIPT_PAGES, partsFor, type SourceFile } from './image.js';
 import { PROMPT_VERSIONS, promptFor, THING_MANY_VERSION } from './prompts/index.js';
@@ -83,8 +101,16 @@ export type ExtractionJobDeps = {
   pools: Pick<Pools, 'app' | 'system'>;
   ai: AiDeps | null;
   files: FileStorage | null;
-  /** Sends `extract` again for `startAfter`, on the given scoped transaction (a pause). */
-  sendLater: (client: pg.ClientBase, extractionId: string, startAfter: Date) => Promise<void>;
+  /** Sends `extract` again for `startAfter`, on the given scoped transaction (a pause or a
+   * hand-back), with the hand-back count and attempts spent (#688) when there are any. */
+  sendLater: (
+    client: pg.ClientBase,
+    extractionId: string,
+    startAfter: Date,
+    carry?: Required<HandBackData>,
+  ) => Promise<void>;
+  /** Aborted when Kept begins a graceful stop (#688): the photo is handed back (handBack). */
+  stopping?: AbortSignal;
   log: { info: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void };
   /** Re-crop a receipt's display to the paper the model outlined. Off in the worker: a
    * real run (Groq, 2026-09-29) outlined [0, 0, 0.7, 0.6] for a receipt filling the photo, which
@@ -100,7 +126,9 @@ export type RunOutcome =
   /** A room photo read: its objects wait for the capture's other photos (room/finish.ts). */
   | { status: 'read'; callId: string; objects: number }
   | { status: 'paused_budget' | 'waiting_provider'; until: Date; reason: string; resent: boolean }
-  | { status: 'failed'; reason: string };
+  | { status: 'failed'; reason: string }
+  /** Kept is stopping (#688): back to `queued` and sent again for the next process. */
+  | { status: 'handed_back' };
 
 /** Waiting for a provider to be connected: no end of its own, and nothing is sent again. */
 const waitingForProvider = (): RunOutcome => ({
@@ -132,6 +160,8 @@ type Claimed = {
   thingId: string | null;
   /** THING (#209): the account's tags the model may pick from, most used first. */
   tags: string[];
+  /** THING, ROOM (#785): the type names the model may pick from. */
+  types: string[];
   /** PLAN (D266): the quarter turn the plan is read at. */
   planTurn: number;
 };
@@ -351,6 +381,9 @@ async function claim(
             [ex.location_id],
           )
         : { rows: [] };
+    // #785: and the types, so a hint is a name the household has.
+    const types =
+      ex.mode === 'thing' || ex.mode === 'room' ? await typeNames(client, ex.location_id) : [];
     const planTurn = ex.floor_plan_id ? await planTurnOf(client, ex.floor_plan_id) : 0;
     return {
       ex,
@@ -361,6 +394,7 @@ async function claim(
       thingId,
       planTurn,
       tags: tags.map((r) => r.name),
+      types,
       checkCtx: {
         timezone: loc[0]?.timezone ?? 'UTC',
         languages,
@@ -370,11 +404,8 @@ async function claim(
   });
 }
 
-/** Whether pg-boss runs this job again after a throw. */
-const retriesLeft = (job: JobMeta | undefined) =>
-  job !== undefined && job.retryCount < job.retryLimit;
-
-/** Step 4 for a failure: back to `queued` and a throw while retries remain, else `failed`. */
+/** Step 4 for a failure: back to `queued` and a throw while retries remain, else `failed`.
+ * `result`: what the answer was, for a failure after an answer (`no_object`'s dropped paths). */
 async function fail(
   deps: ExtractionJobDeps,
   scope: Scope,
@@ -383,13 +414,36 @@ async function fail(
   retryable: boolean,
   job: JobMeta | undefined,
   callId: string | null,
+  result?: unknown,
 ): Promise<RunOutcome> {
   const again = retryable && retriesLeft(job);
   await withScope(deps.pools.app, scope, (_tx, client) =>
-    setStatus(client, id, { status: again ? 'queued' : 'failed', reason, callId }),
+    setStatus(client, id, { status: again ? 'queued' : 'failed', reason, callId, result }),
   );
   if (again) throw new RetryExtraction(reason);
   return { status: 'failed', reason };
+}
+
+/** What a pause's re-send keeps from earlier hand-backs (#688): the count and the attempts spent
+ * before this job, as they came (the pause itself spends none). Nothing when there were none. */
+const carried = (job: JobMeta | undefined): Required<HandBackData> | undefined =>
+  (job?.handBacks ?? 0) > 0 || (job?.spent ?? 0) > 0
+    ? { handBacks: job?.handBacks ?? 0, spent: job?.spent ?? 0 }
+    : undefined;
+
+/** Step 5: Kept is stopping. Back to `queued` and sent again for now, unless a re-run
+ * superseded it meanwhile; the caller returns at once. */
+async function handBack(
+  deps: ExtractionJobDeps,
+  scope: Scope,
+  id: string,
+  job: JobMeta | undefined,
+): Promise<RunOutcome> {
+  await withScope(deps.pools.app, scope, async (_tx, client) => {
+    const ours = await setStatus(client, id, { status: 'queued', reason: INTERRUPTED });
+    if (ours) await deps.sendLater(client, id, new Date(), nextHandBack(job));
+  });
+  return { status: 'handed_back' };
 }
 
 async function readBlob(files: FileStorage, key: string): Promise<Buffer> {
@@ -518,6 +572,10 @@ async function runOne(
   const claimed = await claim(deps, scope, extractionId);
   if ('status' in claimed) return claimed;
   const { ex } = claimed;
+  // Past MAX_HAND_BACKS a stop is an ordinary retryable failure (the cut call's `interrupted`).
+  const handsBack = mayHandBack(job);
+  // A stop before the parts are made (blob reads, a floor plan's page): nothing more is done.
+  if (deps.stopping?.aborted && handsBack) return handBack(deps, scope, ex.id, job);
   const ai = deps.ai as AiDeps;
   const mode: ExtractionMode = ex.mode;
   const plan = mode === 'plan';
@@ -570,11 +628,14 @@ async function runOne(
       ...(parts.documentText !== undefined ? { documentText: parts.documentText } : {}),
       meter: claimed.meter,
       ...(mode === 'thing' && !many && claimed.tags.length > 0 ? { tags: claimed.tags } : {}),
+      ...(claimed.types.length > 0 ? { types: claimed.types } : {}),
     };
     image = parts.images[0];
     const prompt = invoice
       ? serviceInvoicePrompt(promptCtx)
       : promptFor(mode, promptCtx, many ? THING_MANY_VERSION : undefined);
+    // A stop while the parts were made: the photo isn't sent.
+    if (deps.stopping?.aborted && handsBack) return await handBack(deps, scope, ex.id, job);
     const rt = await ai.runtime(scope);
     result = await extract(rt, {
       mode,
@@ -584,10 +645,11 @@ async function runOne(
       userId: scope.userId,
       links: { extractionId: ex.id, ...(claimed.thingId ? { thingId: claimed.thingId } : {}) },
       requestId: (job?.id ?? `extract:${ex.id}`).slice(0, 64),
-      attempt: Math.min(20, (job?.retryCount ?? 0) + 1),
+      attempt: attemptOf(job),
       jobId: job?.id ?? ex.id,
       ...(invoice ? { schema: 'service-invoice' as const } : {}),
       ...(many ? { schema: 'thing-many' as const } : {}),
+      ...(deps.stopping ? { signal: deps.stopping } : {}),
     });
   } catch (e) {
     if (e instanceof RetryExtraction) throw e;
@@ -598,6 +660,8 @@ async function runOne(
     throw e;
   }
 
+  // Cut short by the stop: the call is settled, and the next process reads the photo again.
+  if (isInterrupted(result) && handsBack) return handBack(deps, scope, ex.id, job);
   switch (result.status) {
     case 'no_provider':
       // The provider went between the claim and the call (removed, or its key rejected): the
@@ -618,12 +682,15 @@ async function runOne(
           until: paused.until,
           callId: paused.callId ?? null,
         });
-        if (ours && !endless) await deps.sendLater(client, ex.id, paused.until);
+        if (ours && !endless) await deps.sendLater(client, ex.id, paused.until, carried(job));
       });
       return { status, until: result.until, reason: result.reason, resent: !endless };
     }
-    case 'failed':
-      return fail(deps, scope, ex.id, result.outcome, result.retryable, job, result.callId);
+    case 'failed': {
+      // A stop past MAX_HAND_BACKS says so, rather than the ledger's `timeout`.
+      const reason = isInterrupted(result) ? INTERRUPTED : result.outcome;
+      return fail(deps, scope, ex.id, reason, result.retryable, job, result.callId || null);
+    }
     case 'ok':
       break;
   }
@@ -684,6 +751,29 @@ async function runOne(
     if (!stored) return { status: 'skipped', why: 'not_runnable' };
     return { status: 'read', callId: ok.callId, objects: read.objects.length };
   }
+  const promptVersion = invoice
+    ? SERVICE_INVOICE_VERSION
+    : many
+      ? THING_MANY_VERSION
+      : PROMPT_VERSIONS[mode];
+  const value = ok.value.value as { objects?: { bbox?: ExtraObject['bbox'] }[] };
+  // THING (D409): a box only tells several things apart; an answer that kept none of the things
+  // it named fails, with the dropped paths, where an empty list from the model succeeds.
+  const things =
+    mode === 'thing' && Array.isArray(value.objects)
+      ? keptObjects(value.objects, ok.value.dropped, many)
+      : null;
+  if (things?.none) {
+    return fail(deps, scope, ex.id, 'no_object', false, job, ok.callId, {
+      mode,
+      promptVersion,
+      attachmentIds: sent.attachmentIds,
+      dropped: [
+        ...ok.value.dropped.map((path) => ({ path, reason: 'schema' as const })),
+        ...things.dropped,
+      ],
+    });
+  }
   const done = await withScope(deps.pools.app, scope, async (tx, client) => {
     // A re-run may have superseded this attempt while the model was reading.
     const { rows } = await client.query<{ status: string }>(
@@ -691,19 +781,29 @@ async function runOne(
       [ex.id],
     );
     if (rows[0]?.status !== 'running') return null;
-    const value = ok.value.value as { objects?: unknown[] };
-    const objects = many && Array.isArray(value.objects) ? value.objects : null;
+    const objects = many && things ? things.objects : null;
     const checked = check(
       mode as Exclude<CaptureMode, 'room'>,
       (objects ? { objects: objects.slice(0, 1) } : value) as never,
       ok.value.dropped,
       claimed.checkCtx,
     );
+    // The checks' own drops name the object they read by its index in the model's answer, as
+    // the parse's do; the things dropped for want of a box go after the parse's.
+    const schemaCount = ok.value.dropped.length;
+    const first = things?.indexes[0];
+    if (first !== undefined && first !== 0) {
+      checked.dropped.splice(
+        schemaCount,
+        Number.POSITIVE_INFINITY,
+        ...atModelIndex(checked.dropped.slice(schemaCount), first),
+      );
+    }
+    checked.dropped.splice(schemaCount, 0, ...(things?.dropped ?? []));
     // The other objects, each checked as a capture of its own; split into drafts after commit.
     const extras: ExtraObject[] = (objects ?? []).slice(1).flatMap((o) => {
       const c = check('thing', { objects: [o] } as never, [], claimed.checkCtx);
-      const bbox = (o as { bbox?: ExtraObject['bbox'] }).bbox;
-      return c.mode === 'thing' && bbox ? [{ bbox, fields: c.fields }] : [];
+      return c.mode === 'thing' && o.bbox ? [{ bbox: o.bbox, fields: c.fields }] : [];
     });
     const applyCtx = { tx, client, scope, requestId: job?.id ?? ex.id };
     const applied = await apply(applyCtx, ex, checked, sent);
@@ -726,12 +826,13 @@ async function runOne(
       callId: ok.callId,
       result: {
         mode,
-        promptVersion: invoice
-          ? SERVICE_INVOICE_VERSION
-          : many
-            ? THING_MANY_VERSION
-            : PROMPT_VERSIONS[mode],
-        ...(extras.length > 0 ? { found: extras.length + 1 } : {}),
+        promptVersion,
+        // How many things the answer named, when not one: none found, or the split's count.
+        ...(things?.objects.length === 0
+          ? { found: 0 }
+          : extras.length > 0
+            ? { found: extras.length + 1 }
+            : {}),
         attachmentIds: sent.attachmentIds,
         fields: checked.fields,
         dropped: checked.dropped,
@@ -784,25 +885,35 @@ export function extractionJobs(deps: SystemJobDeps): JobDefinition[] {
         const app = deps.pools.app;
         if (!app) throw new Error('extract job: the worker has no kept_app pool');
         // runJob() holds this scoped transaction open, unused, while each step commits on its
-        // own connection; the model call may take up to 80 s.
-        await client.query(`SET LOCAL idle_in_transaction_session_timeout = '180s'`);
+        // own connection; the model call waits as long as its provider says (#610).
+        await client.query(
+          `SET LOCAL idle_in_transaction_session_timeout = '${heldTransactionSeconds(EXTRACT_JOB)}s'`,
+        );
         const send = deps.sendTenant;
         const outcome = await runExtraction(
           {
             pools: { app, system: deps.pools.system },
             ai: deps.ai ?? null,
             files: deps.files ?? null,
-            sendLater: async (c, id, startAfter) => {
+            sendLater: async (c, id, startAfter, carry) => {
               if (!send) throw new Error('extract job: the worker cannot send jobs');
-              await send(c, EXTRACT_JOB, { extractionId: id }, { startAfter });
+              await send(c, EXTRACT_JOB, { extractionId: id, ...carry }, { startAfter });
             },
             log: deps.log,
+            ...(deps.stopping ? { stopping: deps.stopping } : {}),
           },
           scope,
           extractionId.toLowerCase(),
-          job,
+          withHandBacks(job, data),
         );
-        deps.log.info({ extractionId, outcome: outcome.status }, 'extraction ran');
+        deps.log.info(
+          {
+            extractionId,
+            outcome: outcome.status,
+            ...(outcome.status === 'failed' ? { reason: outcome.reason } : {}),
+          },
+          'extraction ran',
+        );
       },
     }),
   ];

@@ -9,7 +9,7 @@ sidebar:
 
 ## Запуск під Compose
 
-Більшість команд потребують облікового запису власника бази даних (`KEPT_OWNER_DATABASE_URL`), який має лише одноразова служба `migrate`; контейнер обслуговування його ніколи не має. Його точка входу — `kept`, тож:
+Більшість команд потребують облікового запису власника бази даних (`KEPT_OWNER_DATABASE_URL`). Його має одноразова служба `migrate`, а також служба `kept` з `compose.yaml` версії 1.14.9 (для нічного резервного копіювання). Точка входу `migrate` — `kept`, тож:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -17,9 +17,9 @@ docker compose run --rm migrate admin <command>
 
 Два види команд потребують томів контейнера обслуговування:
 
-- `recovery-kit` читає ключі з тому конфігурації і друкує їх навіть без бази даних: `docker compose exec kept kept admin recovery-kit`. З `KEPT_OWNER_DATABASE_URL` (нижче) він також має резервний репозиторій, його пароль і його облікові дані.
+- `recovery-kit` читає ключі з тому конфігурації і друкує їх навіть без бази даних: `docker compose exec kept kept admin recovery-kit`. З обліковим записом власника (`compose.yaml` версії 1.14.9) він також має резервний репозиторій, його пароль і його облікові дані.
 - `token create` потребує ключів і облікових записів обслуговування, які має контейнер `kept`: `docker compose exec kept kept admin token create …` ([нижче](#токен-із-сервера)).
-- `rotate-key`, `backup`, `restore` і `export` потребують ключів або файлів, а також облікового запису власника. Дайте службі `kept` `KEPT_OWNER_DATABASE_URL` у `compose.override.yaml` ([як для резервних копій](/uk/admin/backups/#увімкнення)), потім запустіть їх в одноразовому контейнері: `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
+- `rotate-key`, `backup`, `restore` і `export` потребують ключів або файлів, а також облікового запису власника, який має служба `kept` ([логін власника](/uk/admin/backups/#увімкнення)). Запустіть їх в одноразовому контейнері: `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Команди
 

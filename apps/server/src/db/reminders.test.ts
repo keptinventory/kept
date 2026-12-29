@@ -146,6 +146,66 @@ describe("a person's channels, devices, choices and centre", () => {
     expect((await pgError(channel(ibrahim.userId, 'apprise'))).code).toBe('23514');
   });
 
+  it('holds a Discord or Slack channel only with its sealed URL, at most 3 of each (#611)', async () => {
+    const sealed = (kind: string) =>
+      as(bruce, (c) =>
+        c.query(
+          `INSERT INTO public.notification_channels (user_id, kind, config_ciphertext, key_version)
+           VALUES ($1, $2, '{"v": 1}'::jsonb, 1)`,
+          [bruce, kind],
+        ),
+      );
+    expect((await pgError(channel(bruce, 'discord'))).constraint).toBe(
+      'notification_channels_config_chk',
+    );
+    for (const kind of ['discord', 'slack']) {
+      for (let i = 0; i < 3; i++) await sealed(kind);
+      expect((await pgError(sealed(kind))).constraint).toBe('notification_channels_relay_cap');
+    }
+  });
+
+  it('has gone_at (0192): the person reads it, only the senders set and clear it (#611)', async () => {
+    const [row] = await as(
+      bruce,
+      async (c) =>
+        (
+          await c.query<{ id: string; gone_at: Date | null }>(
+            `INSERT INTO public.notification_channels (user_id, kind, config_ciphertext, key_version)
+             VALUES ($1, 'discord', '{"v": 1}'::jsonb, 1) RETURNING id, gone_at`,
+            [bruce],
+          )
+        ).rows,
+    );
+    expect(row?.gone_at).toBeNull();
+    const id = row?.id as string;
+    expect(
+      (
+        await pgError(
+          as(bruce, (c) =>
+            c.query('UPDATE public.notification_channels SET gone_at = now() WHERE id = $1', [id]),
+          ),
+        )
+      ).code,
+    ).toBe('42501');
+    await asSystem((c) =>
+      c.query('UPDATE public.notification_channels SET gone_at = now() WHERE id = $1', [id]),
+    );
+    const seen = await as(
+      bruce,
+      async (c) =>
+        (
+          await c.query<{ gone_at: Date | null }>(
+            'SELECT gone_at FROM public.notification_channels WHERE id = $1',
+            [id],
+          )
+        ).rows[0],
+    );
+    expect(seen?.gone_at).not.toBeNull();
+    await asSystem((c) =>
+      c.query('UPDATE public.notification_channels SET gone_at = NULL WHERE id = $1', [id]),
+    );
+  });
+
   it('keeps push endpoints to HTTPS', async () => {
     const add = (endpoint: string) =>
       as(bruce, (c) =>
@@ -198,6 +258,11 @@ describe("a person's channels, devices, choices and centre", () => {
     expect((await pgError(choose(bruce, null, 'ai_summary'))).constraint).toBe(
       'notification_preferences_uq',
     );
+    // Admin alerts (#612, 0195): account-level too.
+    expect((await pgError(choose(bruce, ibrahim.locationId, 'admin_alert'))).constraint).toBe(
+      'notification_preferences_account_chk',
+    );
+    await choose(bruce, null, 'admin_alert');
   });
 
   it("hides a location's notifications once the person loses it, and lets them mark read only", async () => {

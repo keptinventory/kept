@@ -3,12 +3,12 @@
 # Docker (Postgres, Node and Kept run under systemd inside the container). Run it as root in the
 # Proxmox VE host's shell:
 #
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh)"
 #
 # Or read it first: download this file and the release's SHA256SUMS, check, then run it:
 #
-#   curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.7/deploy/proxmox/kept.sh
-#   curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.7/SHA256SUMS
+#   curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.17/deploy/proxmox/kept.sh
+#   curl -fsSLO https://github.com/keptinventory/kept/releases/download/v1.14.17/SHA256SUMS
 #   sha256sum -c --ignore-missing SHA256SUMS && bash kept.sh
 #
 # What it does on the host: checks the host, asks (Default: nothing but the confirmation;
@@ -46,7 +46,7 @@
 set -Eeuo pipefail
 
 # This release. Bumped with compose.yaml's image at each release (scripts/proxmox.test.mjs checks).
-KEPT_VERSION=1.14.7
+KEPT_VERSION=1.14.17
 REPO=keptinventory/kept
 
 # The release key (cosign.pub at the repository's root; scripts/proxmox.test.mjs checks the copy).

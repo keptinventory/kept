@@ -1,6 +1,6 @@
 /**
  * Semantic search's notes (D200, D206): when the server searched by words
- * only, Search says why, quietly, above the results: "Semantic search paused · keyword results"
+ * only, Search says why, quietly, above the results: "Semantic search paused, keyword results"
  * (a cap, until when), the provider's limit, the server's embeddings off, or "Searched by name
  * only" with the way to Settings → AI where the Search model is chosen (#368). Nothing when meaning
  * was searched too. Offline, search runs on the
@@ -25,14 +25,14 @@ export function SemanticNote({ semantic }: { semantic: SemanticState | null | un
       <span>
         {semantic.state === 'paused' ? (
           until ? (
-            <Trans>Semantic search paused until {until} · keyword results</Trans>
+            <Trans>Semantic search paused until {until}, keyword results</Trans>
           ) : (
-            <Trans>Semantic search paused · keyword results</Trans>
+            <Trans>Semantic search paused, keyword results</Trans>
           )
         ) : semantic.state === 'waiting' ? (
-          <Trans>Semantic search is waiting for the AI provider · keyword results</Trans>
+          <Trans>Semantic search is waiting for the AI provider, keyword results</Trans>
         ) : semantic.state === 'off' ? (
-          <Trans>Semantic search is off on this server · keyword results</Trans>
+          <Trans>Semantic search is off on this server, keyword results</Trans>
         ) : (
           <Trans>
             Searched by name only: no embeddings model is set, so "laptop" won't find a MacBook Pro.{' '}

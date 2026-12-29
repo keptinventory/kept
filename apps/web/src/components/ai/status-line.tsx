@@ -2,8 +2,8 @@
  * AI's state in one line (D206):
  *
  * - `useWaitingText(status)`: the progress line's words while work waits on the provider, never a
- *   banner: "Waiting for Groq · about 20 s", "Groq isn't answering · retrying at 14:05", and "Groq
- *   rejected the key · Replace key" (managers) or "AI isn't working here · ask Alfred" (others).
+ *   banner: "Waiting for Groq, about 20 s", "Groq isn't answering, retrying at 14:05", and "Groq
+ *   rejected the key, Replace key" (managers) or "AI isn't working here, ask Alfred" (others).
  * - `<KeyTrouble>`: the same for a rejected key or a provider that's down, as a notice on AI
  *   settings, with "Replace key" for managers.
  * - `<PaidByLine>`: who pays for AI in a location, for members and viewers ("AI here is paid by
@@ -24,7 +24,7 @@ const secondsUntil = (iso: string, now = Date.now()) =>
 
 /**
  * The progress line for work held by the provider (`status.waitingProvider`), or null when
- * nothing waits. A rate limit is "Waiting for Groq · about 20 s"; it is not a pause.
+ * nothing waits. A rate limit is "Waiting for Groq, about 20 s"; it is not a pause.
  */
 export function useWaitingText(): (status: AiStatus) => string | null {
   const { t } = useLingui();
@@ -39,16 +39,16 @@ export function useWaitingText(): (status: AiStatus) => string | null {
       case 'rate_limited':
       case 'limits': {
         const secs = fmt.num(secondsUntil(w.until));
-        return t`Waiting for ${provider} · about ${secs} s`;
+        return t`Waiting for ${provider}, about ${secs} s`;
       }
       case 'provider_down': {
         const at = clock(w.until);
-        return t`${provider} isn't answering · retrying at ${at}`;
+        return t`${provider} isn't answering, retrying at ${at}`;
       }
       case 'auth': {
-        if (s.canManage) return t`${provider} rejected the key · Replace key`;
+        if (s.canManage) return t`${provider} rejected the key. Replace key`;
         const who = s.manager?.displayName;
-        return who ? t`AI isn't working here · ask ${who}` : t`AI isn't working here`;
+        return who ? t`AI isn't working here, ask ${who}` : t`AI isn't working here`;
       }
     }
   };
@@ -104,13 +104,13 @@ export function PaidByLine({
   );
 }
 
-/** "Waiting for an AI provider · Connect one in Settings → AI" (or who to ask). */
+/** "Waiting for an AI provider. Connect one in Settings → AI" (or who to ask). */
 export function WaitingForProvider({ canManage }: { canManage: boolean }) {
   return (
     <p className="m-0 text-small text-ink-2 [text-wrap:pretty]">
       {canManage ? (
         <Trans>
-          Waiting for an AI provider ·{' '}
+          Waiting for an AI provider.{' '}
           <Link
             to="/settings/ai"
             className="font-semibold text-ink underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-info"
@@ -119,7 +119,7 @@ export function WaitingForProvider({ canManage }: { canManage: boolean }) {
           </Link>
         </Trans>
       ) : (
-        <Trans>Waiting for an AI provider · ask an admin to connect one</Trans>
+        <Trans>Waiting for an AI provider, ask an admin to connect one</Trans>
       )}
     </p>
   );

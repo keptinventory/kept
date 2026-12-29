@@ -177,8 +177,12 @@ function PlaceKindEditor({
   const [nameError, setNameError] = useState<string | null>(null);
   const [fieldTarget, setFieldTarget] = useState<FieldSheetTarget | null>(null);
   const [policyField, setPolicyField] = useState<ResolvedField | null>(null);
+  // A place shows its kind's icon, so the places read again too.
   const refresh = () =>
-    qc.invalidateQueries({ queryKey: inventoryKeys.placeKinds(scope.accountId) });
+    Promise.all([
+      qc.invalidateQueries({ queryKey: inventoryKeys.placeKinds(scope.accountId) }),
+      qc.invalidateQueries({ queryKey: inventoryKeys.places.all }),
+    ]);
   const dirty = draftName.trim() !== name || icon !== kind.icon;
   const save = useMutation({
     mutationFn: () =>
@@ -220,7 +224,7 @@ function PlaceKindEditor({
           </h2>
           <p className="m-0 text-small text-ink-2">
             {isOriginal ? (
-              <Trans>Built in · Customise it to rename it or give it fields</Trans>
+              <Trans>Built in. Customise it to rename it or give it fields</Trans>
             ) : (
               <Trans>Your account's own kind</Trans>
             )}

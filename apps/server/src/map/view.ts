@@ -12,6 +12,7 @@ import {
   RACK_FACES,
   RACK_MOUNTS,
   RACK_NUMBERINGS,
+  readSize,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -21,7 +22,9 @@ import { locationModuleSet } from '../http/modules.js';
 import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
 import { requireMembership } from '../locations/access.js';
 import { placeOrderSql, thingNameSql } from '../places/order.js';
+import { BoxSchema } from '../places/sizes.js';
 import { layoutOf as furnitureLayout } from '../templates/furniture-view.js';
+import { typeKeySql } from '../types/graph.js';
 
 // GET /api/v1/locations/:id/map (1.x, D237): everything the location map draws and its card and
 // list show, in one read under the caller's row-level security.
@@ -143,6 +146,9 @@ export const MapViewSchema = z.object({
           ),
         })
         .nullable(),
+      /** A thing's real outside (#484), whole millimetres, so the map draws it at its size; null
+       * for a place and a thing with none. */
+      size: BoxSchema.nullable(),
     }),
   ),
   things: z.array(
@@ -210,6 +216,8 @@ type ThingRow = {
   /** Gear in a rack (#373): its height in units and its position. */
   rack_units?: number | null;
   rack_at?: unknown;
+  /** Its real size (#484). */
+  size?: unknown;
 };
 
 export type NodeRow = {
@@ -307,8 +315,8 @@ export async function placeRows(client: pg.ClientBase, locationId: string): Prom
 export async function thingRows(client: pg.ClientBase, locationId: string): Promise<ThingRow[]> {
   const { rows } = await client.query<ThingRow>(
     `SELECT t.id, t.name, t.place_id, t.container_id, t.quantity::text AS quantity,
-            coalesce(ty.builtin_key,
-                     (SELECT pt.builtin_key FROM public.types pt WHERE pt.id = ty.parent_id))
+            coalesce(${typeKeySql('ty')},
+                     (SELECT ${typeKeySql('pt')} FROM public.types pt WHERE pt.id = ty.parent_id))
               AS type_key,
             CASE WHEN ty.builtin_key IS NULL THEN ty.name END AS type_name,
             (coalesce('container' = ANY (kept.type_capabilities(t.type_id)), false)
@@ -317,7 +325,7 @@ export async function thingRows(client: pg.ClientBase, locationId: string): Prom
             ${shownCodeSql('thing_id', 't.id')} AS short_code,
             ${labelPrintedSql('thing_id', 't.id')} AS label_printed,
             EXISTS (SELECT 1 FROM public.map_nodes n WHERE n.thing_id = t.id) AS on_map,
-            t.rack_units::float8 AS rack_units, t.rack_at
+            t.rack_units::float8 AS rack_units, t.rack_at, t.size
        FROM public.things t
        LEFT JOIN public.types ty ON ty.id = t.type_id
       WHERE t.location_id = $1 AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'
@@ -358,7 +366,7 @@ export async function attentionOf(
               trim_scale(r.min_quantity)::text AS min
          FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
         WHERE t.location_id = $1 AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'
-          AND t.quantity < r.min_quantity
+          AND t.review_state <> 'draft' AND t.quantity < r.min_quantity
         ORDER BY r.thing_id LIMIT ${ATTENTION_CAP}`,
       [locationId],
     );
@@ -636,6 +644,7 @@ export async function mapView(tx: Tx, client: pg.ClientBase, locationId: string)
       layout: nodeLayout(p.id),
       ...(furniture.get(p.id) ?? noFurniture),
       rack: racks.get(p.id) ?? null,
+      size: null,
     });
   }
   const outThings: MapView['things'] = [];
@@ -662,6 +671,7 @@ export async function mapView(tx: Tx, client: pg.ClientBase, locationId: string)
         layout: nodeLayout(t.id),
         ...noFurniture,
         rack: null,
+        size: readSize(t.size)?.outside ?? null,
       });
     }
     if (outThings.length >= THING_CAP) {

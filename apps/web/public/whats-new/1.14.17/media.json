@@ -1,0 +1,14 @@
+{
+  "new-shop.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "new-shop.webp",
+    "webm": "new-shop.webm"
+  },
+  "place-icon.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "place-icon.webp",
+    "webm": "place-icon.webm"
+  }
+}

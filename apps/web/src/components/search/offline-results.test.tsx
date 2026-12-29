@@ -1,6 +1,6 @@
 /**
  * Search offline (step-3 DoD: "findable offline"): the Things group answers
- * from the phone's copy, "on this phone · as of last sync", with captures still waiting to sync
+ * from the phone's copy, "on this phone, as of last sync", with captures still waiting to sync
  * ("ID pending"), Arabic folding and aliases, and where each thing is. Documents keep "need a
  * connection". The store is the real `MemoryStore` (open.ts is stood in for: jsdom has no
  * IndexedDB); the server is never asked.

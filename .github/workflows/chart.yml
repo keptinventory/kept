@@ -1,0 +1,76 @@
+# The Helm chart of a release whose images are out but whose chart isn't: scripts/publish-chart.sh
+# packages it from the release's tag, pushes it to GHCR and signs it with the release key. By hand
+# (Run workflow, on main) after release.yml stopped at the chart and re-running its failed jobs
+# can't finish it (docs/runbooks/release.md). It builds nothing and changes no image or git tag.
+#
+# Secrets: the release's COSIGN_PRIVATE_KEY and COSIGN_PASSWORD.
+#
+# Every action is pinned by commit SHA with its tag in a comment.
+name: chart
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A release whose image is published, e.g. 1.14.16 (no v)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Never beside a release.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # The key is for main's own scripts only.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # GHCR: the chart and its signature
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release's tag and origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+
+      # helm and cosign at the pinned versions, checksum-verified (scripts/tools.sh).
+      - run: bash scripts/tools.sh fetch cosign helm
+
+      - name: Registry logins
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          printf '%s' "$TOKEN" | "$(bash scripts/tools.sh path helm)" registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: The signing key, to a file only this job can read
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$COSIGN_PRIVATE_KEY" >"$RUNNER_TEMP/cosign.key"
+          echo "KEPT_COSIGN_KEY=$RUNNER_TEMP/cosign.key" >>"$GITHUB_ENV"
+
+      - name: scripts/publish-chart.sh
+        env:
+          VERSION: ${{ inputs.version }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          KEPT_RELEASE_TLOG: ${{ github.event.repository.private == false && '1' || '' }}
+        run: bash scripts/publish-chart.sh "$VERSION"
+
+      - name: Remove the key and the logins
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/cosign.key"
+          docker logout ghcr.io || true
+          helm=$(bash scripts/tools.sh path helm 2>/dev/null) && "$helm" registry logout ghcr.io || true

@@ -21,9 +21,10 @@ import type {
 import { inventoryApi } from '@/api/inventory/queries';
 import { LabelTape } from '@/components/id-chip';
 import { Notice, Pill } from '@/components/page';
-import { CurrencyPicker, RegistryPicker } from '@/components/things/pickers';
+import { CurrencyPicker, type OpenName, RegistryPicker } from '@/components/things/pickers';
 import { useMoney } from '@/components/things/values';
 import { Button } from '@/components/ui/button';
+import { useConfirm } from '@/components/ui/confirm';
 import { DatePicker } from '@/components/ui/date-picker';
 import { TextField } from '@/components/ui/text-field';
 import { amountText, readAmount } from '@/lib/amount';
@@ -48,6 +49,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
   const { t } = useLingui();
   const money = useMoney();
   const { run, busy } = useInboxRun();
+  const confirm = useConfirm();
   const r = item.receipt;
   const accountId = location?.ownerAccountId ?? '';
   const vendors = useQuery({
@@ -59,11 +61,14 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
   const known = (vendors.data?.items ?? []).find(
     (v) => !!seen && normalize(v.name) === normalize(seen),
   );
-  const [vendorId, setVendorId] = useState<string | null>(null);
+  /** Undefined until one is picked here (the recognised one shows); null once it is emptied. */
+  const [vendorId, setVendorId] = useState<string | null | undefined>(undefined);
+  const [openShop, setOpenShop] = useState<OpenName>(null);
   const [newVendor, setNewVendor] = useState(seen);
   const [vendorMode, setVendorMode] = useState<'existing' | 'new' | null>(null);
   const mode = vendorMode ?? (known ? 'existing' : 'new');
-  const chosenVendor = vendorId ?? (mode === 'existing' ? (known?.id ?? null) : null);
+  const chosenVendor =
+    vendorId !== undefined ? vendorId : mode === 'existing' ? (known?.id ?? null) : null;
   const [purchasedOn, setPurchasedOn] = useState<string | null>(r?.purchasedOn ?? null);
   const [currency, setCurrency] = useState<string | null>(r?.currency ?? null);
   const [total, setTotal] = useState(() => amountText(r?.total));
@@ -108,7 +113,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
   const links = Object.values(lines).filter((l) => l.action === 'link').length;
   const blockedReason: Blocked =
     blocked ??
-    (mode === 'existing' && !chosenVendor
+    (mode === 'existing' && (!chosenVendor || openShop)
       ? t`Choose the shop.`
       : mode === 'new' && !newVendor.trim()
         ? t`Type the shop's name.`
@@ -150,8 +155,26 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
       done: t`Accepted the receipt`,
     });
   };
+  const discard = async () => {
+    if (blocked) return;
+    const ok = await confirm({
+      title: t`Discard this receipt?`,
+      // A confirmed purchase (a page added to it, or read again) is kept by the server (#728).
+      body:
+        r?.reviewState === 'confirmed'
+          ? t`The purchase stays as it is, with its photos. This can't be undone.`
+          : t`Its photos and what was read from them go too. This can't be undone.`,
+      confirmLabel: t`Discard`,
+      destructive: true,
+    });
+    if (ok)
+      void run(() => captureApi.inboxDiscard(item.id, item.rowVersion), {
+        done: t`Discarded the receipt`,
+      });
+  };
   useItemKeys(item.id, {
     accept,
+    drop: () => void discard(),
     link_receipt_line: () => {
       const radio =
         linesRef.current?.querySelector<HTMLInputElement>('input[type="radio"]:checked') ??
@@ -211,6 +234,15 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
               <Trans>Accept the receipt</Trans>
             )}
           </Button>
+          <Button
+            size="small"
+            variant="secondary"
+            isDisabled={!!blocked}
+            aria-keyshortcuts="D"
+            onPress={() => void discard()}
+          >
+            <Trans>Discard</Trans>
+          </Button>
           <BlockedReason reason={blockedReason} />
         </>
       }
@@ -226,7 +258,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
       ) : null}
       <p className="m-0 inline-flex items-center gap-1.5 text-small text-violet">
         <SuggestedMark className="size-3.5" />
-        <Trans>Suggested · read from the receipt. Check it before you accept.</Trans>
+        <Trans>Suggested, read from the receipt. Check it before you accept.</Trans>
       </p>
       <div className="grid gap-3 @lg:grid-cols-2">
         <div className="grid gap-2">
@@ -237,6 +269,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
                 accountId={accountId}
                 value={chosenVendor}
                 onChange={setVendorId}
+                onOpenName={setOpenShop}
                 label={t`Shop`}
               />
               <button

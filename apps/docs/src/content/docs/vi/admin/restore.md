@@ -15,7 +15,7 @@ Kept chỉ khôi phục **vào cơ sở dữ liệu mới, rỗng**, kiểm tra 
    docker compose run --rm --no-deps --entrypoint kept kept admin backup --list
    ```
 
-   Điều này chạy CLI trong một container `kept` chạy một lần, có volume dữ liệu, khóa, đăng nhập chủ sở hữu từ `compose.override.yaml` của bạn, và cài đặt sao lưu (của `.env`, hoặc những cài đặt đã lưu trong Quản trị → Sao lưu; xem [sao lưu](/vi/admin/backups/#bật-lên)).
+   Điều này chạy CLI trong một container `kept` chạy một lần, có volume dữ liệu, khóa, đăng nhập chủ sở hữu (`compose.yaml` cung cấp nó từ 1.14.9), và cài đặt sao lưu (của `.env`, hoặc những cài đặt đã lưu trong Quản trị → Sao lưu; xem [sao lưu](/vi/admin/backups/#bật-lên)).
 
 2. **Tạo cơ sở dữ liệu rỗng** bên cạnh cái đang hoạt động, với tư cách siêu người dùng cơ sở dữ liệu:
 

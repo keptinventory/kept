@@ -33,6 +33,12 @@ describe('summaries (#140)', () => {
     }
   });
 
+  it('says compartments were added to a place (#436)', () => {
+    const s = summarise(ev('place.add_compartments'), { name: 'Cupboard' });
+    expect(s.summaryKey).toBe('place.add_compartments');
+    expect(s.summary).toBe('Added compartments to Cupboard');
+  });
+
   it('has English for every key and every line', () => {
     for (const key of SUMMARY_KEYS) {
       expect(englishOf(key, { name: 'Desk lamp', count: '2', action: 'x.y' }), key).toBeTruthy();
@@ -192,6 +198,37 @@ describe('arrangements in words (#140)', () => {
         ),
       ),
     ).toEqual(['map.resize {"name":"Corner desk"}', 'map.resize {"name":"Shelf 2"}']);
+    // A shelving unit's new size or shelves (#485), and a change from it, by its code.
+    expect(
+      text(
+        arrangeLines(
+          [n('shelf', { model: 'shelving_unit' })],
+          [n('shelf', { model: 'shelving_unit_120x60x200_4' })],
+          names,
+        ),
+      ),
+    ).toEqual(['map.resize {"name":"Shelf 2"}']);
+    expect(
+      text(
+        arrangeLines(
+          [n('shelf', { model: 'shelving_unit_120x60x200_4' })],
+          [n('shelf', { model: 'bookcase' })],
+          names,
+        ),
+      ),
+    ).toEqual([
+      'map.shape {"name":"Shelf 2","from":"shelving_unit","to":"bookcase","vocab":"model"}',
+    ]);
+    // A kitchen island's new size (#569), by its code.
+    expect(
+      text(
+        arrangeLines(
+          [n('shelf', { model: 'kitchen_island' })],
+          [n('shelf', { model: 'kitchen_island_240x100x92' })],
+          names,
+        ),
+      ),
+    ).toEqual(['map.resize {"name":"Shelf 2"}']);
     // The web says a shape by its code, so the numbers stay out of it.
     expect(
       text(

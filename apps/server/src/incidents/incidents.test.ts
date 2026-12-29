@@ -511,6 +511,8 @@ describe('the insurance report', () => {
         scope: { locationId: home.id },
         asOf: '2026-09-30',
         locale: 'en',
+        // #500: written for the United Kingdom; English's usual region is the United States.
+        region: 'GB',
       });
       const text = pdfText(pdf);
       expect(text).toContain('Insurance report');
@@ -541,6 +543,34 @@ describe('the insurance report', () => {
     });
   });
 
+  it.skipIf(!hasPoppler)(
+    'writes day-first for a profile locale of en-GB with no region chosen (#500)',
+    async () => {
+      await own(
+        db,
+        `UPDATE public.user_profiles SET locale = 'en-GB', region = NULL
+                      WHERE user_id = $1`,
+        [ibrahim.userId],
+      );
+      const { pdf } = await insurance(ibrahim, {
+        scope: { locationId: home.id },
+        asOf: '2026-09-30',
+      });
+      expect(pdfText(pdf)).toContain('As of 30 Sept 2026');
+      await own(db, `UPDATE public.user_profiles SET region = 'DE' WHERE user_id = $1`, [
+        ibrahim.userId,
+      ]);
+      const de = pdfText((await insurance(ibrahim, { scope: { locationId: home.id } })).pdf);
+      expect(de).toContain('38.000,00');
+      await own(
+        db,
+        `UPDATE public.user_profiles SET locale = 'en', region = NULL
+                      WHERE user_id = $1`,
+        [ibrahim.userId],
+      );
+    },
+  );
+
   it.skipIf(!hasPoppler)('adds a converted total, labelled with the rate date', async () => {
     await own(
       db,
@@ -553,6 +583,7 @@ describe('the insurance report', () => {
       asOf: '2026-09-30',
       reportCurrency: 'EGP',
       locale: 'en',
+      region: 'GB',
     });
     // 38,000 EGP + 1,200 USD × 48.5 = 96,200 EGP.
     expect(pdfText(pdf)).toMatch(/In EGP:\s+EGP 96,200\.00 \(at the rates of 1 Sept 2026\)/);

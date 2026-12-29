@@ -3,11 +3,12 @@
 //
 // Run by the Dockerfile's `notices` stage, once per architecture, against the image's own pruned
 // node_modules: `pnpm licenses list` on a laptop names the laptop's platform binaries and the
-// tooling the prune removes, so it is the wrong list. The file names every npm package
-// the image ships with its licence and the licence's full text (the package's own LICENSE/NOTICE
-// files; for a package that ships none, the standard text of the licence its package.json names),
-// then Node.js, restic and the Debian packages with theirs. The build copies it to
-// /app/THIRD-PARTY-NOTICES.txt; the release attaches it.
+// tooling the prune removes, so it is the wrong list. The web app's packages are compiled into its
+// bundle, so the build stage lists them first (`--collect`, below) and this reads that list
+// (`--web`). The file names every npm package the image ships with its licence and the licence's
+// full text (the package's own LICENSE/NOTICE files; for a package that ships none, the standard
+// text of the licence its package.json names), then Node.js, restic and the Debian packages with
+// theirs. The build copies it to /app/THIRD-PARTY-NOTICES.txt; the release attaches it.
 //
 // It is also the image's licence scan: a shipped package whose licence is off the runtime
 // allowlist in scripts/check-licences.mjs (D151, D187) fails the build, with the same rules and
@@ -16,11 +17,16 @@
 //   node third-party-notices.mjs --store <node_modules/.pnpm> --out <file>
 //     [--version <kept version>] [--arch <amd64|arm64>]
 //     [--texts <dir>]...                          standard licence texts, <dir>/<SPDX id>[.txt]
-//     [--node-licence <file> --node-version <v>]  Node.js's LICENSE (not in the base image)
+//     [--node-licence <file> --node-version <v>]  Node.js's LICENSE (/usr/local/LICENSE)
 //     [--restic-licence <file> --restic-version <v>]
 //     [--dpkg <tsv>] [--dpkg-docs <dir>]          `dpkg-query -W -f '${Package}\t${Version}\n'`,
 //                                                 and /usr/share/doc for each one's copyright
 //     [--extra <name>|<licence>|<file>]...        anything else shipped (the report's fonts)
+//     [--web <json>]                              the web app's packages, from --collect
+//
+//   node third-party-notices.mjs --collect <app directory> --out <json>
+//     [--also <name>]...                          a dev dependency whose code ships too
+//                                                 (Tailwind's base styles are in the stylesheet)
 import {
   existsSync,
   lstatSync,
@@ -30,7 +36,7 @@ import {
   renameSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { classify, EXCEPTIONS, RUNTIME_ALLOWED } from './check-licences.mjs';
 
@@ -99,9 +105,59 @@ export function readStore(store) {
       dir,
     });
   }
-  return [...byId.values()].sort(
+  return sorted(byId);
+}
+
+const sorted = (byId) =>
+  [...byId.values()].sort(
     (a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version),
   );
+
+/** The directory Node would load `name` from, asked for by the package in `from`. */
+function resolvePackage(from, name) {
+  for (let dir = from; ; dir = dirname(dir)) {
+    const at = join(dir, 'node_modules', ...name.split('/'));
+    if (existsSync(join(at, 'package.json'))) return realpathSync(at);
+    if (dirname(dir) === dir) return null;
+  }
+}
+
+/**
+ * What an app is bundled from: its dependencies, the dev dependencies named in `also`, and
+ * everything those depend on, sorted. Kept's own packages are followed, not listed. The bundler
+ * drops some of it (types, build tools), and naming one too many does no harm. Peer dependencies
+ * aren't followed: the app has to list the ones it uses.
+ */
+export function readClosure(app, also = []) {
+  const seen = new Set();
+  const byId = new Map();
+  const visit = (dir, extra = []) => {
+    if (seen.has(dir)) return;
+    seen.add(dir);
+    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    if (dir.split(sep).includes('node_modules')) {
+      byId.set(`${pkg.name}@${pkg.version}`, {
+        name: pkg.name,
+        version: pkg.version,
+        licence: licenceOf(pkg),
+        repository: repoOf(pkg),
+        files: licenceFilesIn(dir),
+      });
+    }
+    const optional = pkg.optionalDependencies ?? {};
+    for (const name of new Set([
+      ...Object.keys(pkg.dependencies ?? {}),
+      ...Object.keys(optional),
+      ...extra,
+    ])) {
+      const found = resolvePackage(dir, name);
+      if (found) visit(found);
+      else if (!(name in optional))
+        throw new Error(`${name}, which ${pkg.name} needs, isn't installed`);
+    }
+  };
+  visit(realpathSync(app), also);
+  return sorted(byId);
 }
 
 /** The scan: the packages as the `pnpm licenses list --json` report classify() expects. */
@@ -159,7 +215,8 @@ const key = (text) => norm(text).replace(/\s+/g, ' ');
  */
 export function render(opts) {
   const {
-    packages,
+    packages: server,
+    web = [],
     version = '0.0.0-dev',
     arch = 'unknown',
     node = null,
@@ -169,6 +226,8 @@ export function render(opts) {
     extras = [],
     textDirs = [],
   } = opts;
+  // One of each: a package both use (zod) is named in both lists, and its text comes once.
+  const packages = sorted(new Map([...server, ...web].map((p) => [`${p.name}@${p.version}`, p])));
   const out = [];
   const line = (s = '') => out.push(s);
   const section = (title) => {
@@ -182,8 +241,10 @@ export function render(opts) {
   line();
   line('Kept itself is licensed under the GNU Affero General Public License v3.0 only');
   line('(/app/LICENSE). This file lists the third-party software the image ships beside it, each');
-  line("with its licence's full text. It is generated at build time from the image's own files");
-  line('(scripts/third-party-notices.mjs), so it lists exactly what this architecture ships.');
+  line(
+    "with its licence's full text. It is generated at build time (scripts/third-party-notices.mjs)",
+  );
+  line("from the image's own files and the packages the web app is built from.");
   line();
   line('Contents');
   if (node) line('  1. Node.js');
@@ -208,9 +269,23 @@ export function render(opts) {
   }
 
   section(`3. npm packages (${packages.length})`);
-  line('In /app/node_modules. Each is shipped unmodified, as published to the npm registry.');
+  line(
+    `The server's (${server.length}), in /app/node_modules. Each is shipped unmodified, as published to`,
+  );
+  line('the npm registry.');
   line();
-  for (const p of packages) line(`  ${p.name}@${p.version}  ${p.licence}`);
+  for (const p of server) line(`  ${p.name}@${p.version}  ${p.licence}`);
+  if (web.length > 0) {
+    line();
+    line(
+      `The web app's (${web.length}): what the files in /app/apps/web/dist are built from. They are bundled`,
+    );
+    line(
+      'and minified together, and some, such as type definitions and build tools, leave nothing in the bundle.',
+    );
+    line();
+    for (const p of web) line(`  ${p.name}@${p.version}  ${p.licence}`);
+  }
 
   const notes = specialNotes(packages);
   if (notes.length > 0) {
@@ -322,29 +397,51 @@ export function specialNotes(packages) {
         'compiled into it carry their own licences, listed by its upstream projects:',
         `${p.repository ?? 'https://github.com/Myriad-Dreamin/typst.ts'} and https://github.com/typst/typst.`,
       ]);
+    } else if (p.name === 'zxing-wasm') {
+      notes.push([
+        `zxing-wasm@${p.version} (${p.licence}): the barcode reader is zxing-cpp compiled to WebAssembly,`,
+        'under the Apache License 2.0, with libzueci in it (see the other files, below). Source:',
+        'https://github.com/zxing-cpp/zxing-cpp.',
+      ]);
     }
   }
   return notes;
 }
 
 function parseArgs(argv) {
-  const opts = { texts: [], extra: [] };
+  const opts = { texts: [], extra: [], also: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) throw new Error(`unexpected argument: ${a}`);
     const name = a.slice(2);
     const value = argv[++i];
     if (value === undefined) throw new Error(`${a} needs a value`);
-    if (name === 'texts' || name === 'extra') opts[name].push(value);
+    if (Array.isArray(opts[name])) opts[name].push(value);
     else opts[name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = value;
   }
   return opts;
 }
 
+/** Written whole or not at all. */
+function write(file, text) {
+  const tmp = join(dirname(file), `.${Date.now()}.notices.tmp`);
+  writeFileSync(tmp, text);
+  renameSync(tmp, file);
+}
+
 function main(argv) {
   const o = parseArgs(argv);
+  if (o.collect) {
+    if (!o.out) throw new Error('--out is required');
+    const found = readClosure(o.collect, o.also);
+    write(o.out, `${JSON.stringify(found, null, 2)}\n`);
+    console.log(`notices: ${found.length} packages behind ${o.collect} → ${o.out}`);
+    return 0;
+  }
   if (!o.store || !o.out) throw new Error('--store and --out are required');
-  const packages = readStore(o.store);
+  const server = readStore(o.store);
+  const web = o.web ? JSON.parse(readFileSync(o.web, 'utf8')) : [];
+  const packages = [...server, ...web];
   const result = scan(packages);
   for (const e of result.excepted) {
     console.log(`  excepted  ${e.name}@${e.versions}  ${e.licence}: ${e.reason}`);
@@ -365,7 +462,8 @@ function main(argv) {
         .sort((a, b) => a.name.localeCompare(b.name))
     : [];
   const text = render({
-    packages,
+    packages: server,
+    web,
     version: o.version,
     arch: o.arch,
     node: o.nodeLicence
@@ -382,14 +480,12 @@ function main(argv) {
     }),
     textDirs: o.texts,
   });
-  const tmp = join(dirname(o.out), `.${Date.now()}.notices.tmp`);
-  writeFileSync(tmp, text);
-  renameSync(tmp, o.out);
+  write(o.out, text);
   const missing = [...new Set(packages.filter((p) => p.files.length === 0).map((p) => p.licence))]
     .flatMap(idsOf)
     .filter((id) => !standardText(id, o.texts));
   console.log(
-    `notices: ${packages.length} npm packages, all allowed; ${dpkg.length} Debian packages; ${(text.length / 1024).toFixed(0)} KiB → ${o.out}`,
+    `notices: ${server.length} npm packages and ${web.length} of the web app, all allowed; ${dpkg.length} Debian packages; ${(text.length / 1024).toFixed(0)} KiB → ${o.out}`,
   );
   if (missing.length > 0) {
     console.error(`notices: no standard text for ${[...new Set(missing)].join(', ')} (--texts)`);

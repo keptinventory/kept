@@ -21,7 +21,7 @@ import { useOfferUndo } from '@/components/history/undo';
 import { DocumentIcon, ShareIcon } from '@/components/icons';
 import { LoadingRows, useErrorText } from '@/components/page';
 import { useThingCtx } from '@/components/things/context';
-import { westernNumber } from '@/components/things/form-model';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { todayIn, useHouseholdDone } from '@/components/things/household';
 import { PendingFiles, useAttachAll } from '@/components/things/pending-files';
 import { useAttachmentFile } from '@/components/things/purchase-section';
@@ -102,8 +102,8 @@ function WarrantyForm({
   const [ends, setEnds] = useState<Ends>(
     w ? (w.lifetime ? 'lifetime' : w.endsOn ? 'date' : 'term') : 'term',
   );
-  const [months, setMonths] = useState(
-    String(w?.termMonths ?? (w ? '' : (defaults?.termMonths ?? ''))),
+  const [months, setMonths] = useState(() =>
+    numberText(w?.termMonths ?? (w ? '' : (defaults?.termMonths ?? ''))),
   );
   const [endsOn, setEndsOn] = useState<string | null>(w?.endsOn ?? null);
   const [contact, setContact] = useState(w?.claimContact ?? '');
@@ -128,8 +128,9 @@ function WarrantyForm({
     }
     const body: CreateWarrantyBody = { kind, startsOn };
     if (ends === 'term') {
-      const n = Number(westernNumber(months).trim());
-      if (!Number.isInteger(n) || n < 1 || n > 600) {
+      // Read in the reader's format (#677): "1.000" is a thousand in German, never one.
+      const n = parseNumber(months);
+      if (n === null || !Number.isInteger(n) || n < 1 || n > 600) {
         setError({ field: 'months', text: t`A whole number of months, from 1 to 600.` });
         return;
       }

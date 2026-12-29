@@ -1,6 +1,6 @@
 /**
  * Paperless-ngx's types (1.x, D248), as `apps/server/src/paperless/routes.ts` answers them. The
- * API token is write-only: sent in a PUT, never answered.
+ * API token is write-only: sent in a PUT, never answered, and needed again when the address changes.
  */
 
 /** Why a call to Paperless failed (`paperlessError` on a 400 or 502, `error` on a check). */

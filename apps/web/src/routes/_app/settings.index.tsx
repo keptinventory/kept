@@ -302,7 +302,7 @@ function SessionRow({ session }: { session: DeviceSession }) {
             <Trans>Signed in {since}</Trans>
           ) : (
             <Trans>
-              Active {active} · signed in {since}
+              Active {active}, signed in {since}
             </Trans>
           )}
           {session.ipAddress ? (

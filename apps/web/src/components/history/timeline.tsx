@@ -9,11 +9,11 @@
  * pagination; history has no search or filters of its own). Each shows who, when, the one-line
  * summary and every changed field as before → after. What the server withheld stays withheld:
  * money you may not see arrives as `hidden` and reads "hidden" (never a value, never "empty"); a
- * secret reads "changed · value not recorded" (D110). A thing that moved in from a location you
+ * secret reads "changed, value not recorded" (D110). A thing that moved in from a location you
  * can't see is its own row, "Moved in from another location", with no old path (D183). A thing's
  * AI calls (D206) are rows of their own, with the AI line (components/ai/ai-history-row.tsx).
  */
-import { printedCode, SUMMARY_LINES_INLINE } from '@kept/shared';
+import { formatBox, printedCode, readSize, type Size, SUMMARY_LINES_INLINE } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -25,9 +25,11 @@ import { AiHistoryRow } from '@/components/ai/ai-history-row';
 import { ActivityIcon, BoxIcon, LockIcon } from '@/components/icons';
 import { ListSurface } from '@/components/list-surface';
 import { Avatar, EmptyState, Pill, Section } from '@/components/page';
+import { IconValue } from '@/components/type-icon';
 import { Button } from '@/components/ui/button';
 import { addressOf } from '@/lib/address';
 import { sep, useBytes, useFormat } from '@/lib/format';
+import { useLengths } from '@/lib/units';
 import { cn } from '@/lib/utils';
 import { fieldShown, isNewValue } from './fields';
 import {
@@ -127,7 +129,7 @@ function useThingUndoable(subject: HistorySubject, historyAt: number): Set<strin
 // ----- rows ------------------------------------------------------------------------------------
 
 /**
- * "Today · Mon 19 Oct" above the first event of each day. Returns, per event id, the heading to
+ * "Today, Mon 19 Oct" above the first event of each day. Returns, per event id, the heading to
  * show before it (only the first event of a day has one).
  */
 export function useDayHeadings(events: HistoryEvent[]): Map<string, string> {
@@ -145,7 +147,7 @@ export function useDayHeadings(events: HistoryEvent[]): Map<string, string> {
     const long = f.longDay(e.at);
     out.set(
       e.id,
-      key === today ? t`Today · ${long}` : key === yesterday ? t`Yesterday · ${long}` : long,
+      key === today ? t`Today, ${long}` : key === yesterday ? t`Yesterday, ${long}` : long,
     );
   }
   return out;
@@ -447,7 +449,7 @@ function Change({
         ) : 'changed' in change ? (
           <span className="inline-flex items-center gap-1 text-ink-3 [&_svg]:size-3.5">
             <LockIcon aria-hidden="true" />
-            <Trans>changed · value not recorded</Trans>
+            <Trans>changed, value not recorded</Trans>
           </span>
         ) : isNewValue(change.before) ? (
           // New is new (#140): a field set from nothing shows what it got, no "empty →".
@@ -540,6 +542,19 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const DECIMAL = /^-?\d+(\.\d+)?$/;
 
+/** A real size (#484) as the reader reads one: "33 × 39 × 33 cm", and its inside. */
+function SizeValue({ size }: { size: Size }) {
+  const { t } = useLingui();
+  const { tag, system } = useLengths();
+  const insideBox = size.inside ? formatBox(size.inside, tag, system) : '';
+  return (
+    <span className="inline-flex flex-wrap gap-x-2 tabular-nums">
+      {size.outside ? <span>{formatBox(size.outside, tag, system)}</span> : null}
+      {size.inside ? <span>{t`Inside ${insideBox}`}</span> : null}
+    </span>
+  );
+}
+
 function Value({
   field,
   value,
@@ -560,6 +575,12 @@ function Value({
     </span>
   );
   if (value === null || value === undefined || value === '') return empty;
+  // #484: a real size, its outside and inside, in the reader's units and digits.
+  if (field === 'size' && typeof value === 'object' && !Array.isArray(value)) {
+    const s = readSize(value);
+    if (!s) return empty;
+    return <SizeValue size={s} />;
+  }
   if (Array.isArray(value)) {
     if (value.length === 0) return empty;
     return (
@@ -575,6 +596,8 @@ function Value({
   // A label's short ID reads as printed on the tape: "3CB-8WN", monospace, left to right.
   if (field === 'short_code' && typeof value === 'string')
     return <span className="ltr font-mono text-[13px]">{printedCode(value)}</span>;
+  // A place's, a location's, a type's or a place kind's icon: shown, not spelled out.
+  if (field === 'icon' && typeof value === 'string') return <IconValue icon={value} />;
   if (typeof value === 'string') {
     // Amounts, quantities and dates follow the reader's digits (D143); text stays as written.
     if ((money || field === 'quantity') && DECIMAL.test(value))

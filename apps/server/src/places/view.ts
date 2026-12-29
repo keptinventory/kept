@@ -5,6 +5,7 @@ import {
   DERIVED_STATES,
   type DerivedState,
   FIELD_KINDS,
+  RACK_MOUNTS,
   tsQuery,
 } from '@kept/shared';
 import type pg from 'pg';
@@ -27,8 +28,18 @@ import {
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { customForView, type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
-import { FurnitureViewSchema, furnitureViewOf } from '../templates/furniture-view.js';
+import {
+  addCompartmentsOffer,
+  FurnitureViewSchema,
+  furnitureViewOf,
+} from '../templates/furniture-view.js';
+import { drawnAsRack } from '../templates/rack-setup.js';
 import { RackViewSchema, rackViewOf } from '../templates/rack-view.js';
+import {
+  templateIdOfLayout,
+  templatePictures,
+  withTemplateFallback,
+} from '../templates/template-picture.js';
 import {
   isAll,
   ThingTagSchema,
@@ -37,7 +48,11 @@ import {
   tagsOfRow,
   tagsSql,
 } from '../things/tag-sql.js';
+import { typeKeySql } from '../types/graph.js';
+import { placeCoverAttachmentSql, placeCoverFileSql, placeTemplateIdSql } from './cover-sql.js';
+import { kindIconSql } from './kind-icon-sql.js';
 import { placeOrderSql, thingNameSql } from './order.js';
+import { insideOfPlace, PlaceInsideSchema, SizeSchema, sizeForView } from './sizes.js';
 
 // What the API shows of places (D45, D118, D160): the shapes of the web contract
 // (apps/web/src/api/inventory/types.ts: PlaceNode, PlaceView, PlaceContents, ThingRow), plus the
@@ -65,6 +80,8 @@ export const PlaceNodeSchema = z.object({
   name: z.string(),
   kindKey: z.string(),
   icon: z.string().nullable(),
+  /** Its kind's icon where the kind is the account's own (kind-icon-sql.ts); null: a built-in. */
+  kindIcon: z.string().nullable(),
   sort: z.number().int(),
   isUnplaced: z.boolean(),
   /** The primary short ID, for the place's `/p/<short-id>` address (D208); null until one exists. */
@@ -77,6 +94,10 @@ export const PlaceNodeSchema = z.object({
   boxCount: z.number().int(),
   /** How the places inside it are ordered: A to Z, or its own order (places/order.ts). */
   childOrder: z.enum(CHILD_ORDERS),
+  /** #435: its cover photo's thumbnail (places/cover-sql.ts), or null: its kind's icon shows. */
+  thumbUrl: z.string().nullable(),
+  /** #432: `thumbUrl` is the picture of the template it was made from (it has no cover yet). */
+  thumbFromTemplate: z.literal(true).optional(),
 });
 export type PlaceNode = z.infer<typeof PlaceNodeSchema>;
 
@@ -140,6 +161,8 @@ const AttachmentViewSchema = z.object({
   subject: z.object({ placeId: z.uuid() }),
   /** What people named it (#183); null shows its role. */
   name: z.string().nullable().optional(),
+  /** #435: a room photo still under review (only its reviewers see it): never the cover. */
+  inReview: z.literal(true).optional(),
   createdBy: z.object({ displayName: z.string() }),
   rowVersion: z.number().int(),
 });
@@ -152,6 +175,8 @@ export const PlaceViewSchema = z.object({
   name: z.string(),
   kindKey: z.string(),
   icon: z.string().nullable(),
+  /** As a node's: its kind's icon where the kind is the account's own. */
+  kindIcon: z.string().nullable(),
   isUnplaced: z.boolean(),
   childOrder: z.enum(CHILD_ORDERS),
   path: z.array(PathStepSchema),
@@ -163,11 +188,32 @@ export const PlaceViewSchema = z.object({
   secrets: z.array(SecretSummarySchema),
   counts: z.object({ places: z.number().int(), things: z.number().int() }),
   attachments: z.array(AttachmentViewSchema),
+  /** #435: which of its photos (in `attachments`) is its cover, or null (places/cover-sql.ts). */
+  coverId: z.uuid().nullable(),
   /** Furniture made from a place template (#238): its grid as it stands and its compartments;
    * null for any other place. */
   furniture: FurnitureViewSchema.nullable(),
   /** A rack (#373): its units and the gear in it, or null. */
   rack: RackViewSchema.nullable(),
+  /** #436: the place can take compartments (its first own code is `{parent}`); null: the server
+   * would refuse (the Unplaced area, a floor, a room, a rack, furniture, a compartment). */
+  addCompartments: z.object({ parentCode: z.string().nullable() }).nullable(),
+  /** Its real size as given (#484): furniture's outside, any place's inside; null: none. */
+  size: SizeSchema.nullable(),
+  /** Its inside: its own, or, for a compartment, its furniture's (#484); null: not known. */
+  inside: PlaceInsideSchema.nullable(),
+  /** #484: drawn on the map as a rack shape and not set up yet: the rack it stands for. */
+  drawnAsRack: z.object({ units: z.number().int(), mount: z.enum(RACK_MOUNTS) }).nullable(),
+  /** #432: furniture made from one of the account's templates that has no photo of its own yet:
+   * the template's picture, shown marked as a placeholder (templates/template-picture.ts); null
+   * otherwise. A real photo always wins. */
+  templatePicture: z
+    .object({
+      templateId: z.uuid(),
+      thumbUrl: z.string().nullable(),
+      displayUrl: z.string().nullable(),
+    })
+    .nullable(),
   rowVersion: z.number().int(),
 });
 export type PlaceView = z.infer<typeof PlaceViewSchema>;
@@ -220,14 +266,18 @@ export type PlaceRow = {
   isUnplaced: boolean;
   childOrder: ChildOrder;
   custom: Record<string, unknown>;
+  /** Its real size as stored (#484), or null. */
+  size: unknown;
+  /** Furniture's or a rack's layout as stored (#238, #373), or null. */
+  layout: unknown;
   deletedAt: Date | null;
   trashBatchId: string | null;
   rowVersion: number;
 };
 
 const PLACE_COLUMNS = `p.id, p.location_id, l.owner_account_id, p.parent_id, p.name, p.kind_key,
-  p.icon, p.sort, p.is_unplaced, p.child_order, p.custom, p.deleted_at, p.trash_batch_id,
-  p.row_version`;
+  p.icon, p.sort, p.is_unplaced, p.child_order, p.custom, p.size, p.layout, p.deleted_at,
+  p.trash_batch_id, p.row_version`;
 
 type RawPlace = {
   id: string;
@@ -241,6 +291,8 @@ type RawPlace = {
   is_unplaced: boolean;
   child_order: ChildOrder;
   custom: Record<string, unknown>;
+  size: unknown;
+  layout: unknown;
   deleted_at: Date | null;
   trash_batch_id: string | null;
   row_version: number;
@@ -258,6 +310,8 @@ const placeRowOf = (r: RawPlace): PlaceRow => ({
   isUnplaced: r.is_unplaced,
   childOrder: r.child_order,
   custom: r.custom ?? {},
+  size: r.size ?? null,
+  layout: r.layout ?? null,
   deletedAt: r.deleted_at,
   trashBatchId: r.trash_batch_id,
   rowVersion: r.row_version,
@@ -310,7 +364,7 @@ export async function unplacedOf(client: pg.ClientBase, locationId: string): Pro
 // ---------------------------------------------------------------------------------------------
 
 const NODE_COLUMNS = `p.id, p.parent_id, p.name, p.kind_key, p.icon, p.sort, p.is_unplaced,
-  p.child_order,
+  p.child_order, ${kindIconSql('p')} AS kind_icon,
   (SELECT sc.code FROM public.short_ids sc
     WHERE sc.place_id = p.id AND sc.is_primary AND sc.state = 'assigned' LIMIT 1) AS short_code,
   (SELECT count(*) FROM public.things t
@@ -320,7 +374,9 @@ const NODE_COLUMNS = `p.id, p.parent_id, p.name, p.kind_key, p.icon, p.sort, p.i
   p.created_at,
   (SELECT count(*) FROM public.things t
     WHERE t.place_id = p.id AND t.deleted_at IS NULL
-      AND ${isContainerSql('t.id', 't.type_id')})::int AS box_count`;
+      AND ${isContainerSql('t.id', 't.type_id')})::int AS box_count,
+  ${placeCoverFileSql('p.id')} AS cover_file_id,
+  ${placeTemplateIdSql('p')} AS template_id`;
 
 type RawNode = {
   id: string;
@@ -328,6 +384,7 @@ type RawNode = {
   name: string;
   kind_key: string;
   icon: string | null;
+  kind_icon: string | null;
   sort: number;
   is_unplaced: boolean;
   short_code: string | null;
@@ -336,14 +393,20 @@ type RawNode = {
   created_at: Date;
   box_count: number;
   child_order: ChildOrder;
+  cover_file_id: string | null;
+  template_id: string | null;
 };
 
-const nodeOf = (r: RawNode): PlaceNode => ({
+const nodeOf = (
+  r: RawNode,
+  thumb: { thumbUrl: string | null; fromTemplate: boolean },
+): PlaceNode => ({
   id: r.id,
   parentId: r.parent_id,
   name: r.name,
   kindKey: r.kind_key,
   icon: r.icon,
+  kindIcon: r.kind_icon,
   sort: r.sort,
   isUnplaced: r.is_unplaced,
   shortCode: r.short_code,
@@ -352,17 +415,45 @@ const nodeOf = (r: RawNode): PlaceNode => ({
   createdAt: r.created_at.toISOString(),
   boxCount: r.box_count,
   childOrder: r.child_order,
+  thumbUrl: thumb.thumbUrl,
+  ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
 });
 
+/** The nodes of `rows`, each with its cover's signed thumbnail (#435), read in one go. */
+async function nodesOf(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  rows: readonly RawNode[],
+): Promise<PlaceNode[]> {
+  const keys = files
+    ? await thumbKeysOf(
+        client,
+        rows.map((r) => r.cover_file_id),
+      )
+    : new Map();
+  // #432: a place with no cover shows its template's picture, read once for the whole list.
+  const thumbs = await withTemplateFallback(
+    client,
+    files,
+    rows.map((r) => ({ ...r, templateId: r.template_id })),
+    (r) => thumbUrlOf(files, keys, r.cover_file_id),
+  );
+  return rows.map((r, i) => nodeOf(r, thumbs[i] as (typeof thumbs)[number]));
+}
+
 /** Every live place of a location, flat (`parentId` makes the tree), in the tree's order. */
-export async function placeNodes(client: pg.ClientBase, locationId: string): Promise<PlaceNode[]> {
+export async function placeNodes(
+  client: pg.ClientBase,
+  locationId: string,
+  files: FileStorage | null,
+): Promise<PlaceNode[]> {
   const { rows } = await client.query<RawNode>(
     `SELECT ${NODE_COLUMNS} FROM public.places p
       WHERE p.location_id = $1 AND p.deleted_at IS NULL
       ORDER BY ${placeOrderSql('p')}`,
     [locationId],
   );
-  return rows.map(nodeOf);
+  return nodesOf(client, files, rows);
 }
 
 /** How many boxes the tree shows under one place; `boxCount` says how many more there are. */
@@ -413,7 +504,13 @@ export async function boxNodes(client: pg.ClientBase, locationId: string): Promi
 // Place kinds and their fields (D160)
 // ---------------------------------------------------------------------------------------------
 
-export type PlaceKind = { id: string; key: string; archivedAt: Date | null };
+export type PlaceKind = {
+  id: string;
+  key: string;
+  archivedAt: Date | null;
+  /** Its icon where it is the account's own; null for a built-in, which the app draws itself. */
+  ownIcon: string | null;
+};
 
 /**
  * The place kind a key names in a location: the location's owner account's own kind, else the
@@ -424,14 +521,23 @@ export async function placeKindOf(
   ownerAccountId: string | null,
   key: string,
 ): Promise<PlaceKind | null> {
-  const { rows } = await client.query<{ id: string; key: string; archived_at: Date | null }>(
-    `SELECT k.id, k.key, k.archived_at FROM public.place_kinds k
+  const { rows } = await client.query<{
+    id: string;
+    key: string;
+    archived_at: Date | null;
+    own_icon: string | null;
+  }>(
+    `SELECT k.id, k.key, k.archived_at,
+            CASE WHEN k.owner_account_id IS NOT NULL THEN k.icon END AS own_icon
+       FROM public.place_kinds k
       WHERE k.key = $2 AND (k.owner_account_id = $1 OR k.owner_account_id IS NULL)
       ORDER BY k.owner_account_id NULLS LAST LIMIT 1`,
     [ownerAccountId, key],
   );
   const row = rows[0];
-  return row ? { id: row.id, key: row.key, archivedAt: row.archived_at } : null;
+  return row
+    ? { id: row.id, key: row.key, archivedAt: row.archived_at, ownIcon: row.own_icon }
+    : null;
 }
 
 type RawField = {
@@ -554,11 +660,43 @@ async function attachmentsOf(
     `${ATTACHMENT_SELECT} WHERE a.place_id = $1 ORDER BY a.sort, a.created_at, a.id`,
     [placeId],
   );
+  const { rows: inReview } = await client.query<{ id: string }>(
+    'SELECT id FROM public.attachments WHERE place_id = $1 AND in_review',
+    [placeId],
+  );
+  const reviewed = new Set(inReview.map((r) => r.id));
   return (await attachmentViews(client, files, rows)).map((a) => ({
     ...a,
+    ...(reviewed.has(a.id) ? { inReview: true as const } : {}),
     subject: { placeId },
     createdBy: { displayName: a.createdBy.displayName || 'A former member' },
   }));
+}
+
+/** The picture of the template a piece of furniture was made from, as its placeholder (#432). */
+async function placeholderOf(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  placeId: string,
+): Promise<PlaceView['templatePicture']> {
+  const { rows } = await client.query<{ layout: unknown }>(
+    'SELECT layout FROM public.places WHERE id = $1',
+    [placeId],
+  );
+  const templateId = templateIdOfLayout(rows[0]?.layout);
+  if (!templateId) return null;
+  const picture = (await templatePictures(client, files, [templateId])).get(templateId);
+  return picture
+    ? { templateId, thumbUrl: picture.thumbUrl, displayUrl: picture.displayUrl }
+    : null;
+}
+
+async function addCompartmentsOf(
+  client: pg.ClientBase,
+  place: PlaceRow,
+): Promise<PlaceView['addCompartments']> {
+  const offer = await addCompartmentsOffer(client, place);
+  return offer.ok ? { parentCode: offer.parentCode } : null;
 }
 
 /** GET /api/v1/places/:id: the whole view, gated for the caller (money in custom, secrets). */
@@ -572,13 +710,15 @@ export async function placeView(
   const gate = await gateFor(tx, place.locationId, scope);
   const kind = await placeKindOf(client, place.ownerAccountId, place.kindKey);
   const fields = await kindFields(client, kind);
-  const { rows } = await client.query<{ places: number; things: number }>(
+  const { rows } = await client.query<{ places: number; things: number; cover_id: string | null }>(
     `SELECT (SELECT count(*) FROM public.places c
               WHERE c.parent_id = $1 AND c.deleted_at IS NULL)::int AS places,
             (SELECT count(*) FROM public.things t
-              WHERE t.place_id = $1 AND t.deleted_at IS NULL)::int AS things`,
+              WHERE t.place_id = $1 AND t.deleted_at IS NULL)::int AS things,
+            ${placeCoverAttachmentSql('$1::uuid')} AS cover_id`,
     [place.id],
   );
+  const attachments = await attachmentsOf(client, files, place.id);
   return {
     id: place.id,
     locationId: place.locationId,
@@ -586,6 +726,7 @@ export async function placeView(
     name: place.name,
     kindKey: place.kindKey,
     icon: place.icon,
+    kindIcon: kind?.ownIcon ?? null,
     isUnplaced: place.isUnplaced,
     childOrder: place.childOrder,
     path: await pathOfPlace(client, place.id),
@@ -594,9 +735,16 @@ export async function placeView(
     custom: customForView(gate, fields, place.custom),
     secrets: await secretsOf(client, gate, place.id, fields),
     counts: { places: rows[0]?.places ?? 0, things: rows[0]?.things ?? 0 },
-    attachments: await attachmentsOf(client, files, place.id),
+    attachments,
+    coverId: rows[0]?.cover_id ?? null,
     furniture: await furnitureViewOf(client, place.id),
     rack: await rackViewOf(client, place.id),
+    addCompartments: await addCompartmentsOf(client, place),
+    size: sizeForView(place.size),
+    inside: await insideOfPlace(client, place.id),
+    drawnAsRack: await drawnAsRack(client, place.id),
+    // #432: only while it has no cover of its own (#435's rule): a real photo always wins.
+    templatePicture: rows[0]?.cover_id ? null : await placeholderOf(client, files, place.id),
     rowVersion: place.rowVersion,
   };
 }
@@ -727,11 +875,13 @@ export async function placeContents(
   }
 
   const sort = query.sort ?? 'name';
-  // Grouped by type: typed things first, by built-in key or name, untyped ones last. By tag: under
-  // the first tag A to Z, untagged ones last (things/tag-sql.ts).
+  // Grouped by type: typed things first, by name or built-in key, then the type's id, so a
+  // customised copy and its built-in, same key, stay apart (#546); untyped ones last. By tag:
+  // under the first tag A to Z, untagged ones last (things/tag-sql.ts).
   const g =
     query.group === 'type'
-      ? `CASE WHEN ty.id IS NULL THEN '1' ELSE '0' || coalesce(ty.builtin_key, lower(ty.name)) END`
+      ? `CASE WHEN ty.id IS NULL THEN '1'
+              ELSE '0' || coalesce(lower(ty.name), ${typeKeySql('ty')}) || ' ' || ty.id::text END`
       : query.group === 'tag'
         ? tagGroupSql('t.id')
         : `''`;
@@ -762,7 +912,7 @@ export async function placeContents(
             ${shownCodeSql('thing_id', 't.id')} AS short_code,
             ${labelPrintedSql('thing_id', 't.id')} AS label_printed,
             ty.id AS type_id, ty.icon AS type_icon, ty.name AS type_name,
-            ty.builtin_key AS type_builtin_key,
+            ${typeKeySql('ty')} AS type_builtin_key,
             (SELECT a.file_id FROM public.attachments a
                JOIN public.file_derivatives d ON d.file_id = a.file_id AND d.variant = 'thumb'
               WHERE a.thing_id = t.id AND a.role = 'photo'
@@ -815,7 +965,7 @@ export async function placeContents(
     })),
   );
   return {
-    places: placeRows.map(nodeOf),
+    places: await nodesOf(client, files, placeRows),
     things: {
       items,
       next_cursor:

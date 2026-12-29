@@ -17,6 +17,14 @@ docker compose up -d
 Your own build from a checkout instead: `git pull`, `docker build -t kept:local .`, then
 `docker compose up -d` with `KEPT_IMAGE=kept:local`.
 
+An assistant reply, a photo being read or an alias batch that is waiting on the AI when Kept stops
+is handed back, not dropped: the new version picks it up as soon as it runs, and the reply carries
+on from its last step. Only a crash (the container killed, the host losing power) leaves that work
+until its job expires, up to about 15 minutes for a reply. The `kept` service in `compose.yaml`
+gives Kept 40 seconds to stop (`stop_grace_period`), not Docker's usual 10: other work, such as a
+backup, may take up to 30 seconds to finish. If you keep your own compose file, add the same
+line.
+
 A release can change `compose.yaml` too; its notes say so. Download the release's file over yours
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, or
 `compose.full.yaml` if you run that one); `.env` stays as it is.
@@ -27,6 +35,15 @@ A release can change `compose.yaml` too; its notes say so. Download the release'
 changes `KEPT_IMAGE` keeps 1.14.4's file, which doesn't pass `KEPT_HTTP_SIGN_IN_DAYS` or
 `KEPT_EXTRA_ADDRESSES` and sets `KEPT_TRUSTED_PROXIES` itself. Those lines in `.env` do nothing until
 you download 1.14.5's `compose.yaml` (or `compose.full.yaml`) and run `docker compose up -d`.
+
+### Backups set up from Admin → Backups (1.14.9)
+
+From 1.14.9, `compose.yaml` gives the `kept` service the database owner's login, which the nightly
+backup needs, so a bucket or SFTP target is set up in Admin → Backups with nothing else to change.
+Download 1.14.9's `compose.yaml` (or `compose.full.yaml`) to get it
+([above](#settings-that-need-the-new-composeyaml)); until then Admin → Backups says "Backups can't
+run yet". A `compose.override.yaml` that added the owner login for backups can go (it does no harm
+if it stays); its directory mounts stay.
 
 ### Caddy and Ollama moved to compose.full.yaml
 
@@ -67,8 +84,8 @@ Since 1.13.0 `compose.yaml` needs no copy of the repository and no database pass
 is: its five `KEPT_DB_*_PASSWORD` lines in `.env` are used as given
 ([an install from before 1.13.0](/install/compose/#an-install-from-before-1130)). Two things to
 know: an empty `KEPT_IMAGE` no longer builds the checkout (it runs the release `compose.yaml`
-names), and the nightly backup's `compose.override.yaml` reads the owner's password from the
-`kept-owner` volume once `.env` no longer holds it ([backups](/admin/backups/#turning-it-on)).
+names), and the owner's password is read from the `kept-owner` volume once `.env` no longer holds
+it ([the owner login](/admin/backups/#the-owner-login)).
 
 The one-shot `migrate` service runs `kept migrate` first: the migrations apply **once, under a
 database lock**, before the new version serves a request. Kept's migrations only add (a column or
@@ -91,13 +108,14 @@ works as before ([Verify a release](/admin/verify-release/)).
 
 ### Knowing there's a new version
 
-Kept can check for new versions, and it is **off by default**. On, it asks GitHub once a day for
-the latest release of the repository its image was built from, sending nothing but the request (no
+Kept can check for new versions, and it is **off by default**. On, it asks GitHub once a day, and
+once after each upgrade, for the latest release of the repository its image was built from, sending nothing but the request (no
 version, no instance identifier). Nothing is downloaded or installed. `KEPT_UPDATE_CHECK=true`
 turns it on and locks it; `false` locks it off.
 
-The switch is in Admin → Sign-up, under "New versions". Admin → Status says "Kept X is available"
-when a newer release exists, and its **Check now** asks at once.
+The switch is in Admin → Settings, under "New versions". Admin → Status says "Kept X is available"
+when a newer release exists, and its **Check now** asks at once. After an upgrade the notice goes at once, and Kept
+asks again within the hour.
 
 ## The snapshot before every upgrade
 
@@ -134,6 +152,11 @@ Kept records each release's migrations in the database, and checks at start:
 From 1.14.4 back to 1.14.3: 1.14.3's map has a 1 m minimum. A room under 1 m a side keeps its size
 until someone taps **Done** in **Arrange**, which saves it at 1 m (or refuses, if that makes it
 overlap the next room). To keep those sizes, don't arrange the map until you are back on 1.14.4.
+
+From 1.14.15 back to 1.14.14: 1.14.14 knows six channel kinds, without Discord and Slack. Its
+**Settings → Me → Notifications** can't show a Discord or Slack channel, so for anyone who has one
+the page fails to load, and those channels send nothing. Before rolling back, have each person
+remove their Discord and Slack channels there; they can add them again on 1.14.15.
 
 ## Postgres major upgrades
 

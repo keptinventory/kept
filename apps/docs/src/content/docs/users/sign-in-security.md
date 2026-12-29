@@ -70,7 +70,11 @@ These are refused by the server, whatever the screen shows:
   two-factor and you have no passkey, the authenticator app stays on. Add a passkey first. The
   same way, your last passkey stays while such a location relies on it and the app is off.
 - **Adding a passkey or the app before your address is confirmed**, when this Kept sends mail.
-  Sign in once with a link sent to the address, then try again.
+  The notice offers **Email me a sign-in link**. Open the link in the same browser, while you're
+  still signed in there: it only confirms the address, and your password, passkeys and sessions
+  stay. A link opened anywhere else (another browser or device, or after signing out) confirms
+  it too, but also removes the account's password, passkeys and other sessions, so nobody who set
+  them up before the address's owner keeps a way in. Then try again.
 
 ## The app lock is not a passkey
 

@@ -1,5 +1,5 @@
 import type { ReportLocale } from '../labels.js';
-import { dirOf, intlLocaleOf, numberingOf, sepOf } from '../locale.js';
+import { dirOf, intlLocaleOf, numberingOf, numbersLocaleOf, sepOf } from '../locale.js';
 import { PDF_WORDS } from '../words/index.js';
 import type { GatheredMove, MoveReportOptions } from './gather.js';
 
@@ -61,9 +61,10 @@ export function buildMoveView(
 ): MoveView {
   const w = PDF_WORDS[options.locale].move;
   const sep = sepOf(options.locale);
-  const intl = intlLocaleOf(options.locale);
+  const intl = intlLocaleOf(options.locale, options.region);
+  const numbers = numbersLocaleOf(options.locale, options.region);
   const numberingSystem = numberingOf(options.locale, options.digits);
-  const nf = new Intl.NumberFormat(intl, { numberingSystem, maximumFractionDigits: 3 });
+  const nf = new Intl.NumberFormat(numbers, { numberingSystem, maximumFractionDigits: 3 });
   const when = new Intl.DateTimeFormat(intl, {
     dateStyle: 'long',
     timeStyle: 'short',

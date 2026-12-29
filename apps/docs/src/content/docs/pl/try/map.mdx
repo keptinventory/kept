@@ -1,0 +1,23 @@
+---
+title: Wypróbuj mapę
+description: "Mapa 3D Kept w przeglądarce, z przykładowym domem: piętra, pomieszczenia, półki i pudełka oraz pinezki przy tym, czego brakuje, co jest pożyczone albo ma termin. Nic się nie zapisuje."
+template: splash
+---
+
+import TryMap from '../../../../components/try-map/TryMap.astro';
+
+<TryMap lang="pl" />
+
+## Co wypróbować
+
+- Stuknij pomieszczenie, półkę albo pudełko: karta mówi, gdzie jest i co jest w środku. **Szczegóły** pokazują resztę: typ i tagi, przy niektórych przedmiotach zdjęcie oraz kod QR etykiety.
+- **Zawartość: …** pod mapą wymienia przedmioty z każdego pomieszczenia. Znajdź przedmiot po nazwie albo po krótkim identyfikatorze z etykiety, wybierz piętro lub przełącz na **Wymaga uwagi**. Kod widać jako bursztynową taśmę tylko na przedmiotach z wydrukowaną etykietą.
+- **Rzut** pokazuje widok prosto z góry. Przyciski pięter (**P**, **1**, **D**) przełączają w górę i w dół; **Wszystkie** układa je jedno na drugim.
+- **Niski zapas**, **Pożyczone komuś** i **Wkrótce termin** włączają i wyłączają swoje pinezki.
+- **Zmień układ**: przeciągaj przedmioty, przytrzymaj podłogę pomieszczenia i przeciągnij ją w inne miejsce (jego zawartość przejdzie razem z nią), zmień rozmiar pomieszczenia za bursztynowy narożnik, narysuj pomieszczenie. **Umieść na…** stawia mały przedmiot na biurku albo półce. **Gotowe** zachowuje zmiany do opuszczenia strony i proponuje **Cofnij**; **Anuluj** najpierw pyta.
+- Wyłącz **Szczegółowe modele**, a mapa nie pobierze żadnych modeli.
+
+To ta sama mapa, którą ma Kept, z tymi samymi modelami. [Mapa lokalizacji](/pl/users/location-map/)
+wyjaśnia, skąd prawdziwa lokalizacja bierze piętra i pomieszczenia. Cała aplikacja z przykładowym
+gospodarstwem domowym: [Wypróbuj Kept](/pl/try/kept/). Aby uruchomić Kept na własnym serwerze,
+zacznij od [Instalacja z Docker Compose](/pl/install/compose/).

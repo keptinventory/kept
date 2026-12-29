@@ -55,7 +55,7 @@ import HomeAssistantButton from '../../../../components/HomeAssistantButton.astr
 | الخيار | ماذا |
 |---|---|
 | عنوان Kept | ضعه عندما لا يُحلّل `homeassistant.local` على شبكتك، أو تغير المنفذ. `http(s)://host[:port]`, بدون مسار. |
-| https على منفذ Kept | يخدم المنفذ عبر https بشهادة Home Assistant من `/ssl` (من تطبيقات DuckDNS أو Let's Encrypt). أعد تشغيل التطبيق بعد تجديد الشهادة. |
+| https على منفذ Kept | يخدم المنفذ عبر https بشهادة Home Assistant من `/ssl` (من تطبيقات DuckDNS أو Let's Encrypt). يمكن أن يبقى المفتاح مقروءًا لـ root وحده: عند كل تشغيل يُنسخ الملفان إلى مكان لا يقرؤه إلا Kept. أعد تشغيل التطبيق بعد تجديد الشهادة. |
 | HSTS | `on` بشكل افتراضي. `off` عندما يكون Home Assistant نفسه، أو تطبيق آخر على ذلك المضيف، على http عادي: يغطي HSTS في Kept اسم المضيف على كل المنافذ، بما في ذلك 8123 ([HSTS](/ar/install/reverse-proxy/#hsts)). |
 | مدة تسجيل الدخول عبر http | فارغ: 12 ساعة، لا يُجدّد. أيام يستمر تسجيل الدخول عبر http عادي، من 1 إلى 30، يُجدّد عند الاستخدام. لا تأثير عند تفعيل https؛ التكلفة في [البقاء على شبكتك](/ar/install/home-network/#البقاء-على-شبكتك). |
 | عناوين إضافية | عناوين أخرى يجيب عليها هذا Kept، مفصولة بفواصل، مثل `http://192.0.2.20:8080`. فارغ: واحد. تُضاف إلى عناوين Home Assistant الخاصة، وليس بدلاً منها ([عنوان واحد أو أكثر](/ar/install/home-network/#أكثر-من-عنوان-واحد)). |
@@ -94,4 +94,4 @@ import HomeAssistantButton from '../../../../components/HomeAssistantButton.astr
 
 هذا التطبيق يشغّل Kept؛ التكامل منفصل يجلبه إلى Home Assistant ([التطبيق والتكامل](/ar/users/home-assistant/#التطبيق-والتكامل)).
 
-ثبّت [التكامل الخاص بـ Kept](/ar/users/home-assistant/) عبر HACS وأعد تشغيل Home Assistant: يظهر Kept مكتشفًا في **الإعدادات → الأجهزة والخدمات**. أضفه، ثم اسمح له في Kept (**الإعدادات → الربط**). لا رمز لتنسخه ولا حاجة إلى https: يتواصل Kept وHome Assistant عبر الشبكة الداخلية لـ Home Assistant.
+ثبّت [التكامل الخاص بـ Kept](/ar/users/home-assistant/) عبر HACS وأعد تشغيل Home Assistant: يظهر Kept مكتشفًا في **الإعدادات → الأجهزة والخدمات**. أضفه، ثم اسمح له في Kept (**الإعدادات → الربط**). لا رمز لتنسخه ولا حاجة إلى https: يتواصل Kept وHome Assistant عبر الشبكة الداخلية لـ Home Assistant ([الإعداد من التطبيق](/ar/users/home-assistant/#الإعداد-من-التطبيق)).

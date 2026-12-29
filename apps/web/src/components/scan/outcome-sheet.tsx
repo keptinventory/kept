@@ -6,7 +6,7 @@
  *
  * - open (a Kept code) → the caller has already opened it; only an old label shows here (5c);
  * - claim → claim-sheet.tsx; several old labels → legacy-picker.tsx; a product → barcode-sheet.tsx;
- * - not in your Kept · not on this phone · not a Kept label → what it is, Scan again, Done.
+ * - not in your Kept, not on this phone, not a Kept label → what it is, Scan again, Done.
  *
  * A code read from its printed text with no QR (#303) answers here only when it can't simply
  * open: `PrintedCodeAnswer`.
@@ -100,6 +100,7 @@ export type AnswerProps = {
   onOpen: (target: ScanTarget) => void;
   onAgain: () => void;
   onDone: () => void;
+  /** An op was queued, or a label claimed online: sync now. */
   onQueued?: () => void;
   /** A blank label scanned from a place's "Add a label" (#329): that place is offered first. */
   forPlace?: string | undefined;
@@ -180,7 +181,7 @@ export function ScanAnswer(props: AnswerProps) {
               {d.path.length ? (
                 <bdi className="text-small text-ink-3">
                   {d.path
-                    .map((s) => s.name ?? placeName({ name: '', isUnplaced: true }))
+                    .map((s) => placeName({ name: s.name, isUnplaced: s.name === null }))
                     .join(' › ')}
                 </bdi>
               ) : null}
@@ -289,7 +290,7 @@ export function PrintedCodeAnswer({
           {described.path.length ? (
             <bdi className="text-small text-ink-3 [overflow-wrap:anywhere]">
               {described.path
-                .map((s) => s.name ?? placeName({ name: '', isUnplaced: true }))
+                .map((s) => placeName({ name: s.name, isUnplaced: s.name === null }))
                 .join(' › ')}
             </bdi>
           ) : null}

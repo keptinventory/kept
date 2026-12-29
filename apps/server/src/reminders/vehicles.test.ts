@@ -154,7 +154,7 @@ describe('the stale-reading nudge', () => {
   });
 
   it('nudges again a period later while no reading comes, and its words keep the reading day', async () => {
-    const readOn = await read(odometer, 52_340, { days: 31 });
+    await read(odometer, 52_340, { days: 31 });
     await runScan(deps());
     // A month passes with no reading: everything moves 30 days into the past, the reading (now
     // 61 days old) and the reminder it opened.
@@ -171,7 +171,15 @@ describe('the stale-reading nudge', () => {
         WHERE source_id = $1`,
       [odometer],
     );
-    const older = plusDays(readOn, -30);
+    // The reading's own day in Cairo after the move, not readOn minus 30: across a change of
+    // clocks (Egypt's summer time) the same instant 30 days earlier can fall on a different day.
+    const older = (
+      await own<{ d: string }>(
+        `SELECT (taken_at AT TIME ZONE 'Africa/Cairo')::date::text AS d
+           FROM public.meter_readings WHERE meter_id = $1`,
+        [odometer],
+      )
+    )[0]?.d as string;
     const { closed } = await runScan(deps());
     expect(closed.superseded).toBe(1);
     const open = (await occurrences(odometer)).filter((o) => o.state === 'open');

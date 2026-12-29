@@ -1,7 +1,7 @@
 /**
  * Secret fields (D116, D175): kept in their own encrypted store, never in the thing's row.
  * "Reveal" (only when the field's policy lets you) shows the value for 30 seconds with
- * "Revealed · logged", then hides it again, and at once if you leave the page or switch away.
+ * "Revealed, logged", then hides it again, and at once if you leave the page or switch away.
  * Copy is allowed and logged as copied. Setting a value is write-only: "Replace" never shows
  * the old one. The first secret value on an instance needs the recovery kit acknowledged (D193).
  */
@@ -145,7 +145,7 @@ function SecretRow({
     try {
       await copyText(revealed.value);
       await thingApi.copied(thing.id, summary.fieldKey).catch(() => undefined);
-      toast({ title: t`Copied · logged`, tone: 'ok' });
+      toast({ title: t`Copied, logged`, tone: 'ok' });
     } catch {
       toast({ title: t`Couldn't copy`, tone: 'danger' });
     }
@@ -184,7 +184,7 @@ function SecretRow({
         </span>
         {revealed ? (
           <Pill tone="info" icon={<EyeIcon />}>
-            <Trans>Revealed · logged</Trans>
+            <Trans>Revealed, logged</Trans>
           </Pill>
         ) : null}
       </div>
@@ -219,7 +219,7 @@ function SecretRow({
             </Button>
           ) : (
             <span className="text-small text-ink-3">
-              <Trans>Secret · you can't reveal this one</Trans>
+              <Trans>Secret, you can't reveal this one</Trans>
             </span>
           )}
         </div>

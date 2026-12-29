@@ -33,6 +33,7 @@ import {
   route,
   sessionGate,
 } from '../../mock/kit';
+import { pt } from '../../portability/mock/state';
 import { capturePaths as p } from '../paths';
 import {
   type CandidateMatch,
@@ -108,6 +109,20 @@ export function inboxRoutes(state: MockState): MockRoute[] {
               model: t.model,
               colour: t.colour,
               serial: t.serial,
+              notes: t.notes ?? null,
+              barcode: t.barcode,
+              condition: t.condition,
+              aliases: t.aliases,
+              belongsTo: t.belongsTo,
+              manualUrl: t.manualUrl,
+              expiresOn: t.expiresOn,
+              keepAtLeast:
+                pt(state).stockRules.find((r) => r.thingId === t.id)?.minQuantity ?? null,
+              acquiredFrom: t.acquiredFrom,
+              size: t.size ?? null,
+              customSet: Object.values(t.custom ?? {}).filter(
+                (v) => v !== null && v !== '' && !(Array.isArray(v) && v.length === 0),
+              ).length,
               photos: photos ?? [],
               fieldStatus: fieldStatus ?? {},
             },
@@ -413,6 +428,17 @@ export function inboxRoutes(state: MockState): MockRoute[] {
       const put = snapshot(item, t);
       if (t) t.deletedAt = now();
       resolve(item, 'discarded');
+      if (item.kind === 'receipt' && item.receipt) {
+        // The server deletes a receipt's draft purchase and keeps a confirmed one (#728); either
+        // way its currency question goes with it.
+        const gone = item.receipt.purchaseId;
+        if (item.receipt.reviewState !== 'confirmed') {
+          inv().purchases = inv().purchases.filter((x) => x.id !== gone);
+          for (const th of inv().things) if (th.purchase?.purchaseId === gone) th.purchase = null;
+        }
+        for (const other of cap().inbox)
+          if (!other.resolvedAt && other.receipt?.purchaseId === gone) resolve(other, 'discarded');
+      }
       if (!t) return {};
       const event = recordEvent(inv(), state.me.user, {
         action: 'thing.trash',

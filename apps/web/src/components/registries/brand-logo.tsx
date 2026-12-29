@@ -1,5 +1,5 @@
 /**
- * A brand's logo and, for its account's owners and admins, Add · Replace · Remove
+ * A brand's logo and, for its account's owners and admins, Add, Replace, Remove
  * (./brand-logo.household.tsx, loaded on demand). While it loads, or offline before its first
  * load, the brand's icon shows and the actions stay out.
  */

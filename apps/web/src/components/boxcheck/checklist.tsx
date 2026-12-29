@@ -67,10 +67,10 @@ export function Checklist({
                         <span className="flex items-center gap-1 text-small text-ink-3 [&_svg]:size-4">
                           <BoxIcon />
                           {line.inside === null
-                            ? t`Box inside · not opened`
+                            ? t`Box inside, not opened`
                             : plural(line.inside, {
-                                one: 'Box inside · # thing, not opened',
-                                other: 'Box inside · # things, not opened',
+                                one: 'Box inside, # thing, not opened',
+                                other: 'Box inside, # things, not opened',
                               })}
                         </span>
                       ) : counted(line) && !ticked ? (
@@ -132,7 +132,7 @@ export function FoundElsewhere({
   return (
     <section aria-label={t`Found here, from elsewhere`} className="grid gap-1.5">
       <h2 className="m-0 font-semibold text-[12.5px] text-ink-3 uppercase tracking-[0.06em]">
-        <Trans>Found here · moves into this box</Trans>
+        <Trans>Found here, moves into this box</Trans>
       </h2>
       <ul className="m-0 grid list-none overflow-hidden rounded-xl border border-line bg-surface p-0">
         {items.map((it) => (

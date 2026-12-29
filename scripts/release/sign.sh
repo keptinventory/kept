@@ -32,13 +32,30 @@ release_sign_digest() { # <ref@digest> [--recursive]
   note "signed and verified: $ref"
 }
 
-release_verify_signature() { # <ref>
+# Signs, unless this run resumes an earlier one that already did.
+release_ensure_signed() { # <ref@digest> [--recursive]
+  if [[ -n ${resume:-} ]] && cosign_verifies "$1"; then
+    note "already signed by an earlier run, and verified: $1"
+    return 0
+  fi
+  release_sign_digest "$@"
+}
+
+cosign_verifies() { # <ref>
   local flags=()
   [[ ${KEPT_RELEASE_TLOG:-} == 1 ]] || flags+=(--insecure-ignore-tlog)
-  "$cosign" verify --key "$cosign_pub" ${flags[@]+"${flags[@]}"} $(cosign_registry_flags) "$1" >"$work/verify.json" 2>"$work/verify.log" || {
-    cat "$work/verify.log" >&2
-    die "cosign verify failed for $1"
-  }
+  "$cosign" verify --key "$cosign_pub" ${flags[@]+"${flags[@]}"} $(cosign_registry_flags) "$1" >"$work/verify.json" 2>"$work/verify.log"
+}
+
+# Up to 4 tries: a registry can answer "not found" for what it was just sent (1.14.16's chart).
+release_verify_signature() { # <ref>
+  local try delay=${KEPT_RELEASE_RETRY_DELAY:-15}
+  for try in 1 2 3 4; do
+    cosign_verifies "$1" && return 0
+    ((try == 4)) || sleep $((delay * try))
+  done
+  cat "$work/verify.log" >&2
+  die "cosign verify failed for $1"
 }
 
 release_tags() {

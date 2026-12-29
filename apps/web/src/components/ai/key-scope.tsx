@@ -1,7 +1,7 @@
 /**
  * "Where your key lives" (D206), in words, with no location picker:
  * there are no per-location keys. And "Using": per task, the provider, the model and where
- * it comes from ("Photos and receipts: Groq · qwen/qwen3.8-27b · from your account"), or "Search:
+ * it comes from ("Photos and receipts: Groq, qwen/qwen3.8-27b, from your account"), or "Search:
  * keyword only (no embeddings model)".
  */
 import type { EmbeddingsSource } from '@kept/shared';

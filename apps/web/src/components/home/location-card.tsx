@@ -129,7 +129,11 @@ export function LocationCard({
       </span>
       <span className="grid min-w-0 content-start gap-2 px-3 pt-3 pb-[13px]">
         <span className="flex items-center gap-2 font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">
-          <KindIcon kind={location.kind} className="size-[18px] shrink-0 text-ink-2" />
+          <KindIcon
+            kind={location.kind}
+            icon={location.icon}
+            className="size-[18px] shrink-0 text-ink-2"
+          />
           <span className="min-w-0">{nameOf(location)}</span>
           {location.require2fa ? <LockIcon className="size-4 shrink-0 text-ink-3" /> : null}
           <ChevronEndIcon className="ms-auto size-[18px] shrink-0 text-ink-3" />
@@ -137,7 +141,7 @@ export function LocationCard({
         <span className="-mt-1 text-[13px] text-ink-2">
           {personal ? (
             things === 0 ? (
-              <Trans>Only you · nothing yet · captures with no location land here</Trans>
+              <Trans>Only you, nothing yet. Captures with no location land here</Trans>
             ) : (
               <Trans>Only you</Trans>
             )

@@ -23,6 +23,7 @@ import { EmptyState, ErrorState, List, LoadingRows, Notice, useErrorText } from 
 import { Sheet } from '@/components/places/sheet';
 import type { AccountScope } from '@/components/registries/api';
 import { dayIn } from '@/components/schedules/access';
+import { decimalOf, numberText } from '@/components/things/form-model';
 import { CurrencyPicker } from '@/components/things/pickers';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -32,36 +33,33 @@ import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
-import { usePrefs } from '@/lib/prefs';
+import { currentFormatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 
 /** `fx_rates.rate` is numeric(18,8): up to 10 whole digits and 8 decimals, above 0. */
 const RATE = /^(\d{1,10})(?:\.(\d{1,8}))?$/;
 
 /**
- * What a person typed as a rate, canonical ("48.6500" → "48.65"), or null. Eastern Arabic and
- * Persian digits, and `٫` or `,` as the decimal point, are read too.
+ * What a person typed as a rate, canonical ("48.6500" → "48.65"), or null. Read in the reader's
+ * format (`decimalOf`, #677): "1.350" is 1350 in German and "48,65" its decimal comma; Eastern
+ * Arabic and Persian digits with `٫` everywhere.
  */
-export function parseRate(input: string): string | null {
-  const s = input
-    .trim()
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[٫,]/g, '.');
-  const m = RATE.exec(s);
-  if (!m) return null;
-  const int = (m[1] ?? '0').replace(/^0+(?=\d)/, '');
-  const frac = (m[2] ?? '').replace(/0+$/, '');
-  const out = frac ? `${int}.${frac}` : int;
+export function parseRate(input: string, locale: string = currentFormatLocale()): string | null {
+  const out = decimalOf(input, locale);
+  if (!out || !RATE.test(out)) return null;
   return /[1-9]/.test(out) ? out : null;
 }
 
-/** A rate in the reader's digits, every decimal kept (Intl's default would round to 3). */
-function useRateText() {
-  const { locale, digits } = usePrefs();
+/**
+ * A rate in the reader's digits and region's separators (#500), every decimal kept (Intl's
+ * default would round to 3). Exported for its test.
+ */
+export function useRateText() {
+  const { locale, digits, region } = usePrefs();
+  const tag = numberLocale(locale, digits, region);
   return (rate: string) => {
     const decimals = rate.split('.')[1]?.length ?? 0;
     try {
-      return new Intl.NumberFormat(locale, {
+      return new Intl.NumberFormat(tag, {
         numberingSystem: /^ar/.test(locale) && digits === 'eastern' ? 'arab' : 'latn',
         maximumFractionDigits: decimals,
       })
@@ -110,7 +108,7 @@ function RateForm({
   const existing = editing.mode === 'edit' ? editing.rate : null;
   const [from, setFrom] = useState<string | null>(existing?.fromCcy ?? null);
   const [to, setTo] = useState<string | null>(existing?.toCcy ?? null);
-  const [rate, setRate] = useState(existing?.rate ?? '');
+  const [rate, setRate] = useState(() => numberText(existing?.rate));
   const [validFrom, setValidFrom] = useState<string | null>(
     existing?.validFrom ?? dayIn(undefined),
   );
@@ -315,7 +313,7 @@ export function ExchangeRatesTab({ scope }: { scope: AccountScope }) {
                       </span>
                       <span className="text-small text-ink-2">
                         <Trans>
-                          From {day} · by <bdi>{who}</bdi>
+                          From {day}, by <bdi>{who}</bdi>
                         </Trans>
                       </span>
                     </span>

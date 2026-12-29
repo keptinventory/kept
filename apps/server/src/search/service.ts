@@ -1,6 +1,7 @@
 import {
   type DerivedState,
   normalize,
+  parseRackAddress,
   type SemanticState,
   searchVariants,
   type VendorKind,
@@ -17,6 +18,8 @@ import { shownFilter } from '../locations/hidden.js';
 import { gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { SIGNED_URL_TTL_SECONDS } from '../storage/signed-url.js';
+import { isRealCode, resolveRackAddress } from '../templates/rack-address.js';
+import { withTemplateFallback } from '../templates/template-picture.js';
 import { isAll, type ThingTag, tagsOfRow } from '../things/tag-sql.js';
 import { type DocumentItem, searchDocuments } from './documents.js';
 import {
@@ -103,7 +106,13 @@ export type SearchResult = {
     name: string;
     kindKey: string;
     icon: string | null;
+    /** Its kind's icon where the kind is the account's own; null: a built-in. */
+    kindIcon: string | null;
     path: PathStep[];
+    /** #484: found by a unit's address: the unit, as the rack numbers it. */
+    unit?: number;
+    /** #435: its cover photo's thumbnail, or null. */
+    thumbUrl: string | null;
   }[];
   people: { id: string; displayName: string; ownerAccountId: string }[];
   vendors: { id: string; name: string; kind: VendorKind; ownerAccountId: string }[];
@@ -332,6 +341,21 @@ export async function search(
   const terms = termsOf(query.q);
   const kind = query.kind;
   const withQ = terms.raw !== '';
+  // #484: a unit's address finds the gear in that unit and the rack, opened at that unit, for
+  // every rack with that code; never when the text is a real code, serial or barcode (D403).
+  const addresses =
+    withQ &&
+    parseRackAddress(terms.raw) !== null &&
+    !(await isRealCode(client, terms.raw, terms.code, terms.legacy))
+      ? await resolveRackAddress(client, terms.raw)
+      : [];
+  const unitOf = new Map(addresses.map((a) => [a.rackId, a.unit]));
+  if (addresses.length > 0) {
+    terms.address = {
+      thingIds: addresses.flatMap((a) => (a.gearId ? [a.gearId] : [])),
+      placeIds: addresses.map((a) => a.rackId),
+    };
+  }
   const wants = (k: NonNullable<SearchQuery['kind']>) => !kind || kind === k;
   const others = kind ? (query.limit ?? GROUP_MAX) : FIRST_OTHERS;
 
@@ -393,16 +417,37 @@ export async function search(
   const suggestions =
     nothing && withQ && !query.cursor ? await didYouMean(client, terms, { location }) : [];
 
+  const placeKeys =
+    files && places.length > 0
+      ? await thumbKeysOf(
+          client,
+          places.map((pl) => pl.cover_file_id),
+        )
+      : new Map();
+  // #432: a place with no cover shows its template's picture, read once for every hit.
+  const placeThumbs = await withTemplateFallback(
+    client,
+    files,
+    places.map((pl) => ({ ...pl, templateId: pl.template_id })),
+    (pl) => thumbUrlOf(files, placeKeys, pl.cover_file_id),
+  );
   return {
     things,
-    places: places.map((pl) => ({
-      id: pl.id,
-      locationId: pl.location_id,
-      name: pl.name,
-      kindKey: pl.kind_key,
-      icon: pl.icon,
-      path: pathOf(pl.path),
-    })),
+    places: places.map((pl, i) => {
+      const thumb = placeThumbs[i] ?? { thumbUrl: null, fromTemplate: false };
+      return {
+        id: pl.id,
+        locationId: pl.location_id,
+        name: pl.name,
+        kindKey: pl.kind_key,
+        icon: pl.icon,
+        kindIcon: pl.kind_icon,
+        path: pathOf(pl.path),
+        thumbUrl: thumb.thumbUrl,
+        ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
+        ...(unitOf.has(pl.id) ? { unit: unitOf.get(pl.id) as number } : {}),
+      };
+    }),
     people: people.map((x) => ({
       id: x.id,
       displayName: x.display_name,

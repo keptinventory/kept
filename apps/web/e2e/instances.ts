@@ -38,6 +38,10 @@ export const INSTANCES = {
   // preview against the print, "Printed OK?" and the duplicate-sheet offer, on a seeded instance
   // of its own.
   labels: { name: 'labels', port: 8202, seed: true },
+  // Printing a label to the webhook (e2e/label-webhook.spec.ts, kept#624): each project makes a
+  // location of its own and a receiver of its own on 127.0.0.1; the spec lets the instance reach
+  // private addresses (`ssrf_allow_private`) first, on a seeded instance of its own.
+  labelWebhook: { name: 'label-webhook', port: 8205, seed: true },
   // Moving a room in the map's Arrange (e2e/map-arrange.spec.ts, #301): each project arranges a
   // location it makes, on a seeded instance of its own.
   map: { name: 'map', port: 8204, seed: true },

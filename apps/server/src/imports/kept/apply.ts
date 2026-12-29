@@ -1,6 +1,13 @@
-import { type ExportEntity, type ImportEntityType, MODULE_IDS } from '@kept/shared';
+import {
+  type ExportEntity,
+  type ImportEntityType,
+  MODULE_IDS,
+  type ModuleId,
+  sheetCheck,
+} from '@kept/shared';
 import type pg from 'pg';
 import { type EntityDef, entityDef, type Field, fieldsOf } from '../../exports/registry.js';
+import { MAX_PER_ACCOUNT } from '../../labels/sheets.js';
 import { adoptCode, type CodeOutcome, type ImportedCode } from './codes.js';
 import { type IdMap, importedId, isUuid } from './ids.js';
 
@@ -89,6 +96,9 @@ export const APPLY_ORDER: readonly ExportEntity[] = [
   // Version 6 (1.14, #170): kits, after the things that are kits and their parts.
   'kits',
   'kit-parts',
+  // #389: the account's label sheets and printers, matched by name.
+  'label-templates',
+  'printer-profiles',
 ];
 
 /**
@@ -108,6 +118,8 @@ export const REGISTRY_ENTITIES: ReadonlySet<ExportEntity> = new Set([
   'templates',
   'template-locations',
   'fx-rates',
+  'label-templates',
+  'printer-profiles',
 ]);
 
 /** Not written: own_code_counters moves only through kept.next_own_code(), which skips a number
@@ -363,6 +375,8 @@ async function matchOrMake(
   def: EntityDef,
   row: Row,
   find: () => Promise<string | null>,
+  /** Why a row that matched nothing can't be made here, or null when it can. */
+  refuse?: () => Promise<string | null>,
 ): Promise<Applied> {
   const oldId = String(row.id);
   const mine = c.ids.of(oldId);
@@ -374,6 +388,8 @@ async function matchOrMake(
     c.ids.match(oldId, found);
     return { status: 'matched', newId: found };
   }
+  const reason = refuse ? await refuse() : null;
+  if (reason) return { status: 'skipped', reason };
   return writeGeneric(c, def, row);
 }
 
@@ -451,6 +467,12 @@ async function applyPersonContact(c: ApplyCtx, def: EntityDef, row: Row): Promis
   return writeGeneric(c, def, row);
 }
 
+/** An icon reference, as locations_icon_chk takes it (#393). */
+const ICON_REF = /^(lucide|tabler|kept):[a-z0-9-]+$/;
+
+/** Modules added after exports began, before exports named the modules they knew (#506). */
+const MODULES_SINCE_EXPORTS_KNEW: readonly ModuleId[] = ['counts'];
+
 /** The location row: its settings onto the new location (what kept_app may change), and its
  * modules (the row's `modules`). Name, kind, timezone and currency were chosen with the target. */
 async function applyLocation(c: ApplyCtx, def: EntityDef, row: Row): Promise<Applied> {
@@ -465,6 +487,7 @@ async function applyLocation(c: ApplyCtx, def: EntityDef, row: Row): Promise<App
     'long_unseen_months',
     'keep_room_photos',
     'languages',
+    'icon',
   ];
   const fields = fieldsOf(def).filter((f) => settable.includes(f.column) && f.name in row);
   const { rows } = await c.client.query<{ col: string }>(
@@ -479,15 +502,29 @@ async function applyLocation(c: ApplyCtx, def: EntityDef, row: Row): Promise<App
     if (!allowed.has(f.column)) continue;
     const v = row[f.name];
     if (f.column === 'languages' && (!Array.isArray(v) || v.length === 0)) continue;
+    // #393: an icon the CHECK would refuse is left out, and the location keeps its own.
+    if (
+      f.column === 'icon' &&
+      v !== null &&
+      !(typeof v === 'string' && v.length <= 80 && ICON_REF.test(v))
+    ) {
+      continue;
+    }
     vals.push(f.kind === 'json' ? JSON.stringify(v) : v);
     sets.push(`"${f.column}" = $${vals.length}`);
   }
   if (sets.length > 0) {
     await c.client.query(`UPDATE public.locations SET ${sets.join(', ')} WHERE id = $1`, vals);
   }
-  const modules = Array.isArray(row.modules)
-    ? row.modules.filter((m): m is string => (MODULE_IDS as readonly string[]).includes(String(m)))
-    : null;
+  const ours = (list: unknown[]) =>
+    list.filter((m): m is string => (MODULE_IDS as readonly string[]).includes(String(m)));
+  const modules = Array.isArray(row.modules) ? ours(row.modules) : null;
+  // Only the modules the export knew about are set (#506): one it never heard of keeps the
+  // target's own switch (or its preset). An export made before `modulesKnown` knew every module
+  // but Counts.
+  const known = Array.isArray(row.modulesKnown)
+    ? ours(row.modulesKnown)
+    : MODULE_IDS.filter((m) => !MODULES_SINCE_EXPORTS_KNEW.includes(m));
   if (modules) {
     await c.client.query(
       `INSERT INTO public.location_modules (location_id, module, enabled, enabled_at)
@@ -498,7 +535,7 @@ async function applyLocation(c: ApplyCtx, def: EntityDef, row: Row): Promise<App
              enabled_at = CASE WHEN excluded.enabled AND NOT location_modules.enabled THEN now()
                                WHEN excluded.enabled THEN location_modules.enabled_at END
        WHERE location_modules.enabled IS DISTINCT FROM excluded.enabled`,
-      [c.locationId, [...MODULE_IDS], modules],
+      [c.locationId, known, modules],
     );
   }
   return { status: 'matched', newId: c.locationId };
@@ -647,6 +684,86 @@ export async function finishMove(
 }
 
 /**
+ * The Inbox items the imported drafts wait on (#730). An export carries a thing's and a
+ * purchase's `review_state`, not the Inbox's open decisions (registry.ts), so a draft would come
+ * in with nothing to accept it by: each draft thing gets an open `draft` item (naming its
+ * purchase when that is a draft too, as `draft_thing`'s do, so Accept confirms it), and
+ * each draft purchase no such thing holds (a receipt capture's) an open `receipt` item. A capture's
+ * draft and a connection's are the same rows; the item's source (a token of the old server) and
+ * an extraction's suggestions don't travel. All in one batch, the run's, created by the importing
+ * person. `ON CONFLICT DO NOTHING` (inbox_open_subject_uq): a resumed run opens nothing twice.
+ * A draft in the trash gets its item too, as a discard leaves it (inbox/service.ts): the Inbox
+ * hides it while the draft is in the trash and shows it again once restored; and its draft
+ * purchase is that draft's, not a receipt to review.
+ * Answers how many it opened.
+ */
+export async function openImportedDrafts(
+  client: pg.ClientBase,
+  locationId: string,
+  batchId: string,
+): Promise<number> {
+  const drafts = await client.query(
+    `INSERT INTO public.inbox_items (location_id, kind, thing_id, purchase_id, batch_id, created_by)
+     SELECT t.location_id, 'draft', t.id, p.id, $2, kept.current_user_id()
+       FROM public.things t
+       LEFT JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id
+       LEFT JOIN public.purchases p ON p.id = pl.purchase_id AND p.review_state = 'draft'
+      WHERE t.location_id = $1 AND t.review_state = 'draft'
+      ORDER BY t.created_at, t.id
+     ON CONFLICT DO NOTHING`,
+    [locationId, batchId],
+  );
+  const receipts = await client.query(
+    `INSERT INTO public.inbox_items (location_id, kind, purchase_id, batch_id, created_by)
+     SELECT p.location_id, 'receipt', p.id, $2, kept.current_user_id()
+       FROM public.purchases p
+      WHERE p.location_id = $1 AND p.review_state = 'draft'
+        AND NOT EXISTS (
+          SELECT 1 FROM public.purchase_lines pl
+            JOIN public.things t ON t.purchase_line_id = pl.id
+           WHERE pl.purchase_id = p.id AND t.review_state = 'draft')
+      ORDER BY p.created_at, p.id
+     ON CONFLICT DO NOTHING`,
+    [locationId, batchId],
+  );
+  return (drafts.rowCount ?? 0) + (receipts.rowCount ?? 0);
+}
+
+/** Why a sheet template or printer profile of the export can't be made in the account, or
+ * null. */
+async function refuseLabelSetup(
+  c: ApplyCtx,
+  entity: 'label-templates' | 'printer-profiles',
+  table: string,
+  row: Row,
+): Promise<string | null> {
+  const { rows } = await c.client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public."${table}" WHERE owner_account_id = $1`,
+    [c.accountId],
+  );
+  if ((rows[0]?.n ?? 0) >= MAX_PER_ACCOUNT) {
+    return `the account keeps at most ${MAX_PER_ACCOUNT} of these`;
+  }
+  if (entity === 'printer-profiles') return null;
+  const n = (k: string) => (typeof row[k] === 'number' ? (row[k] as number) : Number.NaN);
+  const check = sheetCheck({
+    name: String(row.name ?? ''),
+    page: { w: n('pageW'), h: n('pageH') },
+    cols: n('cols'),
+    rows: n('rows'),
+    cell: { w: n('cellW'), h: n('cellH') },
+    gap: { x: n('gapX'), y: n('gapY') },
+    margin: {
+      top: n('marginTop'),
+      bottom: n('marginBottom'),
+      left: n('marginLeft'),
+      right: n('marginRight'),
+    },
+  });
+  return check.ok ? null : `its figures don't add up to its page (${check.problems.join(', ')})`;
+}
+
+/**
  * Writes one row of `entity`. Throws when the database refuses it (the caller rolls the row's
  * savepoint back and reports it).
  */
@@ -681,6 +798,19 @@ export async function applyRow(c: ApplyCtx, entity: ExportEntity, row: Row): Pro
           [c.accountId, row.name, row.appliesTo === 'place' ? 'place' : 'thing'],
         ),
       );
+    case 'label-templates':
+    case 'printer-profiles':
+      // Matched by name, like the account's other registries: importing into an account that
+      // already has "Hall laser printer" keeps its own calibration. One that matches nothing is
+      // made only under the account's cap, and a sheet only when its figures add up, as the
+      // routes require (labels/sheets.ts).
+      return matchOrMake(
+        c,
+        def,
+        row,
+        () => findInAccount(c, byName(def.table), [c.accountId, row.name]),
+        () => refuseLabelSetup(c, entity, def.table, row),
+      );
     case 'people':
       return matchOrMake(c, def, row, () =>
         findInAccount(c, byName('people', 'display_name'), [c.accountId, row.displayName]),
@@ -695,6 +825,14 @@ export async function applyRow(c: ApplyCtx, entity: ExportEntity, row: Row): Pro
       return applyCode(c, row);
     case 'condition-reports':
       return applyConditionReport(c, def, row);
+    case 'attachments':
+      // #432: a template's picture comes only with a template this import made. A template it
+      // matched to one already here keeps its own picture: changing that is for the admins of
+      // every location it is shared with (D177, D399), not for whoever imports.
+      if (typeof row.placeTemplateId === 'string' && c.ids.isMatched(row.placeTemplateId)) {
+        return { status: 'skipped', reason: 'the picture of a template already here' };
+      }
+      return writeGeneric(c, def, row);
     case 'map-nodes':
       return applyMapNode(c, def, row);
     case 'moves':

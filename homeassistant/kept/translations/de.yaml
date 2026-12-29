@@ -106,7 +106,7 @@ configuration:
     description: >-
       true lässt die Registrierung offen, false schließt sie (nur Einladungen); die
       Admin-Einstellung zeigt sich dann als gesperrt. Nicht gesetzt: ein Admin entscheidet in Kept
-      (Admin → Registrierung).
+      (Admin → Einstellungen).
   max_file_mb:
     name: Upload-Limit (MB)
     description: >-

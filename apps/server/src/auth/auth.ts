@@ -28,6 +28,7 @@ import {
   type OidcInvites,
 } from './oidc.js';
 import {
+  bindLinkToSession,
   claimUnverifiedAccount,
   EMAIL_OTP_PATHS,
   keptSecurity,
@@ -347,6 +348,10 @@ export function createAuth(deps: AuthDeps) {
   // The gate looks sessions up through the finished instance; hooks run only after createAuth
   // returns, so the late binding is safe.
   let lookup: ((headers: Headers) => Promise<SessionLike | null>) | undefined;
+  const lookupSession = (headers: Headers): Promise<SessionLike | null> => {
+    if (!lookup) throw new Error('auth instance not initialised');
+    return lookup(headers);
+  };
 
   const extraAddresses = env.KEPT_EXTRA_ADDRESSES ?? [];
   const auth = betterAuth({
@@ -491,22 +496,11 @@ export function createAuth(deps: AuthDeps) {
         origin: publicUrl.origin,
         // Kept's passkey sign-in names no account, so the credential must be discoverable; and
         // every passkey Kept adds verified its user (Face ID, a fingerprint, a PIN), so any of
-        // them can stand in for two-factor where a location asks for it.
+        // them can stand in for two-factor where a location asks for it. With 'required', Better
+        // Auth refuses a passkey without it, both when it is added and at sign-in (since 1.7.16).
         authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-        registration: {
-          // The browser was asked for user verification; the server checks it happened.
-          afterVerification: ({ verification }) => {
-            if (!verification.registrationInfo?.userVerified) {
-              throw new APIError('BAD_REQUEST', {
-                message: 'Add a passkey that unlocks with Face ID, a fingerprint or a PIN.',
-                code: 'USER_VERIFICATION_REQUIRED',
-              });
-            }
-          },
-        },
         authentication: {
-          // Better Auth verifies with requireUserVerification: false; record whether UV
-          // happened so a passkey with UV can count as two factors.
+          // What the session's two factors rest on is what this passkey did, not the setting.
           afterVerification: ({ ctx, verification }) => {
             rememberPasskeyVerification(ctx.context, verification.authenticationInfo.userVerified);
           },
@@ -530,6 +524,16 @@ export function createAuth(deps: AuthDeps) {
           // way and the mail goes out in the background, so neither the body nor the timing
           // says which addresses have accounts.
           const found = await ctx?.context.internalAdapter.findUserByEmail(email);
+          // D392 (#558): asked for from a session of this very account, the link is bound to it.
+          // Done before `found` decides, so a signed-in caller's timing doesn't tell whether an
+          // address has an account.
+          if (ctx) {
+            await bindLinkToSession(
+              ctx,
+              { pool, getSession: lookupSession },
+              { email, token, expiresInSeconds: MAGIC_LINK_SECONDS },
+            );
+          }
           if (!found) return;
           // Better Auth's own `url` points at its GET verify endpoint; Kept's page POSTs instead.
           const url = linkUrl(env.KEPT_PUBLIC_URL, '/auth/confirm', token);
@@ -551,10 +555,7 @@ export function createAuth(deps: AuthDeps) {
         backupCodeUsed,
         enrolmentNeedsVerifiedEmail: deps.enrolmentNeedsVerifiedEmail ?? false,
         ...(deps.revokeTokensOnClaim ? { revokeTokensOnClaim: deps.revokeTokensOnClaim } : {}),
-        getSession: (headers) => {
-          if (!lookup) throw new Error('auth instance not initialised');
-          return lookup(headers);
-        },
+        getSession: lookupSession,
       }),
     ],
   });

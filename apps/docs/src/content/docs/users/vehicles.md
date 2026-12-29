@@ -62,6 +62,12 @@ A schedule is a reminder to do something again, by date or by reading.
   and it is due again.
 - Due and overdue schedules appear in Home's **Needs you**, and in the calendar feed and the
   notification centre. See reminders and notifications.
+- **Adding a schedule can be undone** for 7 days, until it is changed or done. A
+  [connected app or a personal token](/users/mcp-clients/) adds and changes schedules too: the tools
+  `create_schedule` and `update_schedule`, or `POST /api/v1/schedules` and
+  `PATCH /api/v1/schedules/{id}` (with `If-Match` from the list's `rowVersion`). `active: false`
+  turns one off; neither deletes one, except that an app or token may undo its own add while
+  nothing has touched it since.
 
 ## Fuel (Complete preset)
 
@@ -73,6 +79,16 @@ odometer, the pump receipt, a note, and the station — a new station is added t
 you save. **I missed a fill-up before this one** marks a gap, so consumption stays right:
 consumption is measured from one full fill to the next, and shows again after two full fills with
 odometer readings.
+
+Each fill in the list has **Edit** and **Remove** (under **More** on a phone), for the person who
+logged it and the location's owner and admins:
+
+- **Edit** opens the same form, filled in. Saving changes only what you changed, and offers
+  **Undo**. The odometer can be corrected, not emptied; its photo stays as it was.
+- **Remove** asks first, then offers **Undo**. The fill's odometer reading goes with it.
+
+The assistant and MCP clients can log a fill the same way (`log_fuel`), with the station, when
+it happened, a missed fill and a note.
 
 ## Units
 

@@ -24,7 +24,7 @@ Một chủ sở hữu hoặc quản trị viên của địa điểm:
 2. **Địa chỉ Paperless**: địa chỉ bạn mở Paperless, ví dụ `https://paperless.example.com` (một đường dẫn như `/paperless` cũng được).
 3. **Token API**, sau đó **Kết nối**. Kept đăng nhập trước và nói lý do nếu không được: token bị từ chối, địa chỉ không phản hồi như Paperless, phiên bản quá cũ.
 
-Khi đã kết nối, trang hiển thị phiên bản của Paperless và số tài liệu đã liên kết. **Kiểm tra kết nối** hỏi Paperless lại. Để thay đổi token, nhập token mới và **Lưu**; để trống để giữ token đã lưu.
+Khi đã kết nối, trang hiển thị phiên bản của Paperless và số tài liệu đã liên kết. **Kiểm tra kết nối** hỏi Paperless lại. Để thay đổi token, nhập token mới và **Lưu**; để trống để giữ token đã lưu. Nếu bạn đổi địa chỉ, hãy nhập lại token: Kept không bao giờ gửi token đã lưu đến một địa chỉ mới.
 
 ## Liên kết tài liệu
 

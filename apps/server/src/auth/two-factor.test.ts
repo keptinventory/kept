@@ -285,10 +285,19 @@ describe('two-factor on every sign-in method', () => {
       expect(session).toMatchObject({ userId: user.userId, mfa: true, mfaPending: false });
     });
 
-    it('without user verification is a pending session', async () => {
-      const session = await resolve(await passkeySignIn(false));
-      expect(session).toMatchObject({ userId: user.userId, mfa: false, mfaPending: true });
-      expect(gateSession(session)).toMatchObject({ ok: false, code: 'mfa_required' });
+    it('without user verification is refused, and makes no session', async () => {
+      const sessions = async () =>
+        (
+          await db.pools.auth.query(
+            'SELECT count(*)::int AS n FROM auth.session WHERE user_id = $1',
+            [user.userId],
+          )
+        ).rows[0].n;
+      const before = await sessions();
+      await expect(passkeySignIn(false)).rejects.toMatchObject({
+        body: { code: 'AUTHENTICATION_FAILED' },
+      });
+      expect(await sessions()).toBe(before);
     });
   });
 

@@ -50,7 +50,7 @@ export function UsageTotals({ usage }: { usage: AiUsage }) {
           value={tokens(allTokens)}
           note={
             <Trans>
-              {tokens(totals.tokens.input)} in · {tokens(totals.tokens.output)} out
+              {tokens(totals.tokens.input)} in, {tokens(totals.tokens.output)} out
             </Trans>
           }
         />

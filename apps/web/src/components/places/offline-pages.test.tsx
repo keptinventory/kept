@@ -223,3 +223,50 @@ describe('a place page offline', () => {
     ]);
   });
 });
+
+describe('a rack offline (#484)', () => {
+  const RACK = '01926f00-0000-7000-8000-0000000c0e01';
+  const SWITCH = '01926f00-0000-7000-8000-0000000d0e01';
+  const NAS = '01926f00-0000-7000-8000-0000000d0e02';
+
+  it("reads its elevation from the phone's copy, with nothing to change it", async () => {
+    const store = open.store as MemoryStore;
+    const page = firstPage({ nextCursor: 'cursor-rack' });
+    const garage = page.changes.places.find((x) => x.id === GARAGE);
+    page.changes = {
+      places: [
+        {
+          ...(garage as NonNullable<typeof garage>),
+          id: RACK,
+          parentId: GARAGE,
+          name: 'Wall rack',
+          rack: { kind: 'rack', units: 6, width: 19, numbering: 'bottom', mount: 'wall' },
+        },
+      ],
+      things: [
+        snapThing(SWITCH, HOME, 'Switch', {
+          placeId: RACK,
+          rackUnits: 1,
+          rackAt: { rackId: RACK, u: 5, face: 'front', full: true },
+        }),
+        // A position given in another rack doesn't count here.
+        snapThing(NAS, HOME, 'NAS', {
+          placeId: RACK,
+          rackUnits: 2,
+          rackAt: { rackId: GARAGE, u: 1, face: 'front', full: true },
+        }),
+      ],
+      codes: [],
+      legacyCodes: [],
+    };
+    await store.applySnapshot(page);
+    await offline(`/p/${RACK}`);
+    await screen.findByRole('heading', { name: 'Wall rack' }, { timeout: 3000 });
+    expect(screen.getByText('6 units, U1 at the bottom')).toBeInTheDocument();
+    const rows = within(screen.getByRole('list', { name: 'Rack' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(rows).toEqual(['U6Empty', 'U5Switch', 'U1–U4Empty']);
+    expect(screen.queryByRole('button', { name: /Move|Change|Put something/ })).toBeNull();
+  });
+});

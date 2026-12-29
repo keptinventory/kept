@@ -47,7 +47,7 @@ Ogni utente ha un luogo **Personale** fin dall'inizio: è solo tuo (nessun membr
 3. **Cosa monitorare.** Tre preset:
    - **Essenziali**: ricerca di oggetti: stanze, scatole, etichette e ricerca.
    - **Famiglia**: aggiunge ricevute e garanzie, promemori, prestiti, documenti e veicoli.
-   - **Completa**: aggiunge carburante, oggetti che esaurisci, password e codici, trasferimento di casa, e "Connetti ChatGPT o Claude".
+   - **Completo**: aggiunge carburante, oggetti che esaurisci, password e codici, trasferimento di casa, e "Connetti ChatGPT o Claude".
 
 Il fuso orario e la valuta provengono dal tuo browser. Modificali, e attiva o disattiva i singoli moduli nelle **Impostazioni del luogo** (**Generali** e **Cosa monitorare**). Disattivare un modulo lo nasconde; nulla viene cancellato.
 
@@ -85,16 +85,27 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 
 **Impostazioni → Profilo → Aspetto** contiene le scelte di visualizzazione del dispositivo, applicate prima che la pagina venga disegnata:
 
-- **Lingua**: arabo, francese, inglese, italiano, spagnolo, tedesco, ucraino o vietnamita.
+- **Lingua**: arabo, cinese semplificato, francese, inglese, italiano, polacco, spagnolo, tedesco, ucraino o vietnamita.
   Apri l'elenco, oppure digita per trovarne uno: il suo nome stesso, il suo nome in inglese o nella lingua che stai usando, e piccoli errori di battitura sono accettati (`german`, `deutsch` e `francais` funzionano tutti). L'arabo dispone l'intera applicazione da destra a sinistra. Le pagine di accesso hanno lo stesso selettore. Finché non ne scegli una, Kept segue la lingua del browser. Le email e i promemoria seguono l'ultima lingua che hai scelto.
 - **Cifre in arabo**: occidentali (0123) o orientali (٠١٢٣), mostrati solo quando la lingua è arabo.
   Gli ID brevi e i numeri di serie rimangono sempre in cifre occidentali.
-- **Regione**: **Stati Uniti** (29 ott) o **Regno Unito** (29 ott, 29/10/2026), mostrato solo quando la lingua è inglese.
-  In spagnolo, numeri e date seguono la regione del browser: un browser impostato sul Messico scrive
-  `1,234,567.5`, uno impostato sulla Spagna `1.234.567,5`.
-- **Gli importi** si leggono come li scrive la tua lingua. Dove la virgola è il separatore decimale,
-  come in italiano, `1.234` è milleduecentotrentaquattro e `12,50` è dodici e mezzo. Un importo che
+- **Regione**: per quale regione si scrivono date, numeri e importi, in ogni lingua e a parte da
+  essa: l'inglese con la Germania scrive `10.11.2026` e `1.234,50`, e ogni parola resta in inglese.
+  Apri l'elenco o digita per trovarne una; ogni regione mostra la data di oggi e un importo scritti
+  a modo suo, e i nomi sono nella tua lingua. **Automatica**, la prima dell'elenco e
+  quella predefinita, non salva una regione tua: l'app scrive secondo la regione del browser quando
+  il browser è nella tua lingua (inglese nel Regno Unito, spagnolo in Messico), altrimenti secondo
+  la regione abituale della tua lingua (gli Stati Uniti per l'inglese, l'Egitto per l'arabo), e le
+  email e i PDF secondo la regione abituale della tua lingua. La regione scelta è salvata nel tuo
+  account, così ogni dispositivo, le email, i promemoria e i PDF scrivono date e numeri allo stesso
+  modo; Kept non ne salva mai una da solo. Il selettore di date scrive le date nell'ordine della
+  tua lingua per la regione (inglese per la Germania: 10/11/2026). L'arabo mantiene la sua scelta di cifre in ogni
+  regione.
+- **Gli importi** si leggono come li scrive la tua regione. Dove la virgola è il separatore decimale,
+  come in Italia, `1.234` è milleduecentotrentaquattro e `12,50` è dodici e mezzo. Un importo che
   si può leggere in due modi, come `0.125`, viene rifiutato invece che indovinato.
+  Le quantità, i campi numerici, le letture dei contatori, le pianificazioni, i tassi di cambio e
+  i prezzi e i limiti dell'IA si leggono allo stesso modo.
 - **Formato data**: **Predefinito** (29 ott, con l'anno soltanto per altri anni), 29 ott 2026,
   29/10/2026 o 2026-10-29 (come li scrive il Regno Unito). Ogni scelta mostra la data odierna scritta in quel modo, nella tua regione. Le date di acquisto e
   di garanzia mostrano sempre l'anno.
@@ -105,6 +116,7 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
   contachilometri in miglia. Ciò che hai salvato non cambia mai: le misure restano in centimetri e le letture come le
   hai inserite. Un contachilometri ha la sua unità: vedi [Veicoli](/it/users/vehicles/#unità).
 - **Larghezza del contenuto**: **Centrato** o **Tutta larghezza**, su schermi di almeno 768 px.
+- **Albero dei posti**: **Su schermi larghi** (accanto alla pagina da 1280 px, dentro la pagina sotto) o **Sempre accanto** (da 768 px con la barra laterale compressa, da 1024 px con la barra aperta), su schermi di almeno 768 px.
 
 ## 7. Fai il tour
 
@@ -112,18 +124,18 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 
 | Capitolo | Cosa mostra |
 |---|---|
-| Nozioni di base | Home, i tuoi luoghi, Scansione, Ricerca, e dove si trova tutto il resto |
+| Le basi | Home, i tuoi luoghi, Scansione, Ricerca, e dove si trova tutto il resto |
 | Oggetti e posti | aggiunta a un luogo, cosa vi si trova, e la pagina di un oggetto e le sue schede |
 | Grafo e mappa 3D | l'interruttore Lista, Griglia, Grafo, Tabella, Mappa (Tabella su un computer), il grafo in 2D o 3D, 3D o piano, spilli, piani e Disponi, dove una stanza si sposta insieme al suo contenuto |
-| Acquisizione e In arrivo | scegli cosa acquisire, l'otturatore, e verificare cosa Kept ha letto |
+| Acquisizione e in arrivo | scegli cosa acquisire, l'otturatore, e verificare cosa Kept ha letto |
 | Scansione | una sessione di scansione: conta, imballa o spostati, dove, e cosa cambia Finish |
 | Ricerca ed etichette | il campo di ricerca, le visualizzazioni salvate, Seleziona (sposta, stampa etichette, sposta nel cestino), stampa etichette e Scansione, che può mettere un'etichetta vuota su un posto che hai |
-| Spostamento | avvio di uno spostamento, le sue scatole, e dove si trovano |
-| Prestito | ciò che è prestato, Segna come restituito, e Presta su un oggetto |
-| Pianificazione e promemori | un nuovo programma, cosa è scaduto, Completa, e come raggiungerti i promemori |
+| Trasloco | avvio di uno spostamento, le sue scatole, e dove si trovano |
+| Prestiti | ciò che è prestato, Segna come restituito, e Presta su un oggetto |
+| Pianificazioni e promemoria | un nuovo programma, cosa è scaduto, Completa, e come raggiungerti i promemori |
 | Documenti e garanzie | la biblioteca dei documenti, ciò che sta scadendo, aggiunta di un file, richieste |
 | Veicoli e carburante | l'elenco dei veicoli, registrazione di una lettura o un servizio, i servizi che puoi aprire, e carburante |
-| Importazione ed esportazione | da dove proviene un importazione, il file, e l'esportazione |
+| Importa ed esporta | da dove proviene un importazione, il file, e l'esportazione |
 | Impostazioni e condivisione | notifiche, i tuoi luoghi, invita persone, cosa monitorare |
 
 - In alto: quanti capitoli sono completati, con una barra sottile, e **Fai il tour**. Quando alcuni sono completati, legge **Continua il tour** e riprende dal primo capitolo non ancora finito.
@@ -139,9 +151,10 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 
 Alcuni suggerimenti una tantum appaiono la prima volta che utilizzi Acquisisci, Scansione, i valori suggeriti dell'In arrivo o le Etichette.
 
-Dopo l'aggiornamento di Kept, **Novità di Kept** mostra i punti salienti di quella versione, una volta per versione per ogni persona, su ogni dispositivo: una per diapositiva, con un'immagine o un breve clip, il suo titolo e una riga.
-**Avanti** e **Indietro**, i puntini, le frecce o uno scorrimento spostano tra di esse; l'ultima diapositiva **Ho capito** la rimuove, e **Aiuto → Novità** la mostra nuovamente.
-I clip vengono riprodotti silenziati e possono essere messi in pausa; con il movimento ridotto attivato, rimangono fermi finché non premi **Riproduci**. Offline, una diapositiva mostra l'icona della sezione al posto dell'immagine. Non viene mai mostrato su un nuovo account, o sopra Acquisisci o Scansione. I punti salienti sono in inglese in ogni lingua, con un link alle note complete della versione su GitHub.
+Dopo l'aggiornamento di Kept, **Novità di Kept** mostra cosa è cambiato, una volta per versione per ogni persona, su ogni dispositivo. In alto c'è **Aggiornato alla** con la nuova versione, poi **dalla** versione che usavi prima, quando Kept la conosce.
+I punti salienti della versione sono schede su una sola schermata, ognuna con un'immagine o l'icona della sua sezione, un titolo e una riga; toccane una per aprire la sua diapositiva, con un breve clip quando c'è. **Avanti** e **Indietro**, i puntini, le frecce o uno scorrimento spostano tra le diapositive, e **Tutto in evidenza** torna alle schede.
+Una versione di sole correzioni mostra **Correzioni e piccoli miglioramenti**. Se hai saltato delle versioni, **Anche dalla** le elenca sotto la nuova; aprilo per i punti salienti e le note di ciascuna. **Ho capito** chiude la scheda, e **Aiuto → Novità** la mostra di nuovo.
+I clip vengono riprodotti silenziati e possono essere messi in pausa; con il movimento ridotto attivato, rimangono fermi finché non premi **Riproduci**. Offline, una scheda mostra l'icona della sezione al posto dell'immagine. Non viene mai mostrato su un nuovo account, o sopra Acquisisci o Scansione. I punti salienti sono in inglese in ogni lingua, con un link alle note complete della versione su GitHub.
 
 :::tip[Tieni le chiavi]
 Prima della prima chiave IA, valore segreto o backup, Kept attende finché l'amministratore dell'istanza non salva il

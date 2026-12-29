@@ -2,7 +2,7 @@
  * The sync status line (D36, D148, D188): what the phone's queue and copy
  * are doing, in one quiet line that appears only when there is something to say.
  *
- * - "Offline · 12 waiting to sync", or "Offline · as of last sync, 14:02" (D188). The queue holds
+ * - "Offline, 12 waiting to sync", or "Offline, as of last sync, 14:02" (D188). The queue holds
  *   more than captures (a label claim, a move, "seen"), so it never says "captures";
  * - on iOS, "Open to finish syncing (12)": the queue moves only while Kept is open (D36);
  * - "Update Kept to finish syncing" / "…ask your admin" when the server refused the queue (D148);
@@ -87,7 +87,7 @@ export function SyncStatus() {
   const { t } = useLingui();
   const status = useSyncStatus();
   const offline = useOffline();
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const [announcement, setAnnouncement] = useState('');
   const lastWaiting = useRef<number | null>(null);
 
@@ -103,7 +103,7 @@ export function SyncStatus() {
   const lines: { key: string; tone: PillTone; text: ReactNode }[] = [];
   const notices: SyncNotice[] = [];
   if (status) {
-    const time = status.asOf ? asOfTime(status.asOf, formatLocale(locale, digits)) : null;
+    const time = status.asOf ? asOfTime(status.asOf, formatLocale(locale, digits, region)) : null;
     if (status.problem === 'client_outdated')
       lines.push({ key: 'outdated', tone: 'warn', text: t`Update Kept to finish syncing.` });
     else if (status.problem === 'server_outdated')
@@ -124,9 +124,9 @@ export function SyncStatus() {
         tone: 'neutral',
         text:
           waiting > 0
-            ? t`Offline · ${queue}`
+            ? t`Offline, ${queue}`
             : time
-              ? t`Offline · as of last sync, ${time}`
+              ? t`Offline, as of last sync, ${time}`
               : t`Offline`,
       });
     else if (waiting > 0 && appleMobile())

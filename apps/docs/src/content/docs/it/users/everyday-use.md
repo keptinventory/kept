@@ -25,6 +25,47 @@ Su un computer (una finestra larga almeno 1024 pixel), la **Tabella** di un luog
 Dettagli completi: [oggetti](/it/users/things/).
 
 La pagina di un oggetto ha le sue foto, il suo nome e il suo **ID**, il percorso completo, e sezioni per ciò che tiene traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Prestiti**, **Richieste**, **Collegamenti**, **Pianificazioni** e **Cronologia**. Le sezioni il cui modulo è disattivato nel luogo non appaiono.
+
+## Acquisire e In arrivo
+
+**Acquisisci**, la scheda centrale sul telefono, salva un oggetto dalla sua foto nel posto indicato
+dall'etichetta in alto. Salvato senza nome, parte come bozza e attende in In arrivo; con un
+fornitore di IA, Kept gli dà un nome dalla foto. Un'acquisizione a cui hai dato un nome viene salvata
+così com'è, e i valori che l'IA legge per lei attendono in In arrivo come suggerimenti.
+
+### Cosa vuol dire Bozza
+
+Un oggetto acquisito senza nome è segnato come **Bozza**: salvato, nel suo posto, con la sua foto
+e il suo ID breve, ma non ancora accettato. Finché non viene accettato, attende in **In arrivo**, i totali di
+**Home** e di **Statistiche** lo lasciano fuori, e la ricerca lo elenca con il filtro **Bozza**.
+Modificarlo nella sua pagina non lo completa; lo fa In arrivo.
+
+### Completare un'acquisizione in In arrivo
+
+1. **Apri In arrivo**: la scheda dopo **Acquisisci** sul telefono, oppure **In arrivo** nella barra
+   laterale. **Bozze** mostra solo le acquisizioni che vi attendono.
+2. **Sceglila.** Su un computer, sceglila nell'elenco e si apre accanto. Sul telefono, ogni acquisizione è
+   una scheda dell'elenco.
+3. **Controlla i campi.** Una bozza senza nome appare come **Oggetto senza nome**: **Modifica**,
+   scrivi il nome, poi **Salva**. I valori che l'IA ha letto ma non ha compilato attendono come
+   suggerimenti: **Conferma** o **Rifiuta**, uno per uno. **Sposta** e **Imposta tipo** correggono
+   posto e tipo; sul telefono questi e **Scarta** sono sotto **Altro**.
+4. **Accetta** o **Scarta**. **Accetta** la completa, quando ha un nome e ogni suggerimento è
+   confermato o rifiutato; anche **Salva** dopo **Modifica** la completa. **Scarta** la sposta nel
+   cestino con le sue foto, dove si può ripristinare per 30 giorni.
+
+Per completarne diverse insieme, selezionale, poi **Accetta i nomi**. Le bozze senza nome, o con
+valori da confermare, restano da controllare.
+
+### Bozze da un'app collegata
+
+Un'[app collegata](/it/users/mcp-clients/), come un assistente che legge le email dei tuoi acquisti, può aggiungere
+oggetti come bozze con `draft_thing` invece di aggiungerli subito. Ognuno aspetta in In arrivo come
+un'acquisizione, con una riga che dice quale connessione l'ha aggiunto, e il negozio, la data, il
+prezzo e le note che ha letto. Controllali, poi **Accetta** per aggiungere l'oggetto con il suo
+acquisto, o **Scarta**. Finché non accetti, il suo acquisto non conta in **Statistiche**. La scheda mostra anche gli altri campi che ha impostato, come quantità, dimensioni, scadenza o tag, e rimanda alla pagina dell'oggetto per i campi propri del suo tipo. Una garanzia, un prestito o una pianificazione aggiunti a una bozza non risultano in scadenza e non mandano promemoria finché non la accetti. Ciò che
+un'app ha scritto appare come testo, esattamente come l'ha scritto.
+
 ## ID brevi ed etichette
 
 Dettagli completi: [ID brevi ed etichette](/it/users/short-ids/).
@@ -43,6 +84,8 @@ Dettagli completi: [ricerca](/it/users/search/).
 ## Spostare gli oggetti
 
 - **Sposta** su un oggetto sceglie il nuovo posto o la nuova scatola. Spostare in un altro luogo a cui appartieni avvisa chi ne perderà di vista.
+- **Sposta** su un oggetto, o su più oggetti con **Seleziona**, offre tutte le scatole, anche una scatola dentro un'altra. In un luogo con più di 2.000 scatole dice **Non sono elencate tutte le scatole. Cerca per nome per trovare le altre.**
+- In **Sposta**, la × in **Luogo** o in **Stanza, punto o scatola** svuota il campo e apre il suo elenco, così le lettere successive cercano il nuovo; svuotare **Luogo** svuota anche il posto. **Scansiona un’etichetta** accanto al posto legge l'etichetta di un posto o di una scatola, e **Sposta qui** è pronto: scansiona la scatola, **Sposta**, scansiona lo scaffale, **Sposta qui**. Un'etichetta di un altro luogo viene rifiutata finché non scegli quel luogo o svuoti prima **Luogo**.
 - **Il vassoio**: **Prendi** diversi oggetti (dal loro menu, o scansionando), poi apri la destinazione e **Sposta qui**, oppure **Scansiona la destinazione**. Il vassoio resta con te anche offline.
 - **Controllo scatola** su una scatola: spunta ciò che c'è (con un conteggio per "trovati 4 di 6"), aggiungi **Trovato qualcos'altro**, e tutto ciò che resta non spuntato diventa *non è qui*.
 - **Segna come visto** e **Non è qui** mantengono onesto il "visto l'ultima volta", così un oggetto che nessuno ha visto da un po' appare su Home.
@@ -50,7 +93,7 @@ Dettagli completi: [ricerca](/it/users/search/).
 
 ## Veicoli e macchine
 
-Qualsiasi oggetto il cui tipo è misurato (un'auto, un generatore, una caldaia) ha i **Contatori**: registra una lettura, registra un'assistenza, imposta pianificazioni per data o per lettura, e registra il carburante. I **Veicoli** (Household e Complete) raccolgono i veicoli in un solo posto, ognuno con schede per panoramica, letture, assistenze, documenti, costi e, su Complete, carburante.
+Qualsiasi oggetto il cui tipo è misurato (un'auto, un generatore, una caldaia) ha i **Contatori**: registra una lettura, registra un'assistenza, imposta pianificazioni per data o per lettura, e registra il carburante. I **Veicoli** (Famiglia e Completo) raccolgono i veicoli in un solo posto, ognuno con schede per panoramica, letture, assistenze, documenti, costi e, su Completo, carburante.
 
 Dettagli completi: [veicoli e macchine](/it/users/vehicles/).
 

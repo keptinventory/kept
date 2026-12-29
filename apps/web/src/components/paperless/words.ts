@@ -25,5 +25,22 @@ export function usePaperlessErrorWords() {
   };
 }
 
+/** An address as the server saves it: no trailing `/api` or `/` (paperlessRoot). */
+const rootOf = (raw: string): string => {
+  try {
+    const url = new URL(raw.trim());
+    url.pathname = url.pathname
+      .replace(/\/+$/, '')
+      .replace(/\/api$/i, '')
+      .replace(/\/+$/, '');
+    return url.href.replace(/\/+$/, '');
+  } catch {
+    return raw.trim();
+  }
+};
+
+/** Whether the typed address is the saved one (the token stays with it). */
+export const sameAddress = (saved: string, typed: string) => rootOf(saved) === rootOf(typed);
+
 /** Whether an address is plain http (the page warns: the token travels unencrypted). */
 export const isPlainHttp = (url: string) => /^\s*http:\/\//i.test(url);

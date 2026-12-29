@@ -3,13 +3,13 @@
  * sort, the sort's direction, its grouping, and its layout where it has one) behind one compact
  * button at the end of the filter strip's row, never a row of their own.
  *
- *   [search box] [chips…] [+ Filter] [Views ▾] [⇅ Name · by type]
+ *   [search box] [chips…] [+ Filter] [Views ▾] [⇅ Name, by type]
  *
- * The button names the current state ("Name", "Name · by type", "Changed · photos"); on a narrow
+ * The button names the current state ("Name", "Name, by type", "Changed, photos"); on a narrow
  * phone it keeps the icon and the sort's name, never cut short. It opens a React Aria menu (a
  * popover from 768 px, a bottom sheet on phones): a Sort list with a check mark, the direction
  * (A to Z / Z to A for words, Newest first / Oldest first for dates), then Group and Layout, and
- * a grid's Size (Small · Medium · Large, #139) where the list offers one.
+ * a grid's Size (Small, Medium, Large, #139) where the list offers one.
  * Arrow keys move, Enter or Space chooses, Escape closes and focus returns to the button.
  *
  * Everything is URL state (lib/url-state.ts): `sort`, `dir`, `group`, `view` and `size`. Choosing a

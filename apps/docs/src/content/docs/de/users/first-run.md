@@ -61,9 +61,9 @@ einen eigenen Standort. Wähle **Dein erstes Zuhause erstellen** (oder **Neuer S
    Jeder Standort hat auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben. **Überspringen** behält nur
    Ohne Ort.
 3. **Was erfasst wird.** Drei Voreinstellungen:
-   - **Basis**: Gegenstände finden: Räume, Boxen, Etiketten und Suche.
+   - **Basis**: Gegenstände finden: Räume, Kisten, Etiketten und Suche.
    - **Haushalt**: ergänzt Quittungen und Garantien, Erinnerungen, Ausleihen, Unterlagen und Fahrzeuge.
-   - **Erledigen**: ergänzt Kraftstoff, Gegenstände, die zur Neige gehen, Passwörter und Codes, Umzug und
+   - **Vollständig**: ergänzt Kraftstoff, Was zur Neige geht, Passwörter und Codes, Umzug und
      "ChatGPT oder Claude verbinden".
 
 Zeitzone und Währung kommen aus deinem Browser. Ändere sie und schalte einzelne Module ein oder aus in den
@@ -75,7 +75,7 @@ blendet es aus; nichts wird gelöscht.
 Der schnellste Weg ist **Erfassen**, der mittlere Tab auf dem Handy: richte die Kamera aus, drücke den Auslöser, und
 der Gegenstand wird dort gespeichert, wo der Ortschip oben steht. Ein Name ist beim Erfassen optional:
 mit einem verbundenen KI-Anbieter benennt Kept ihn anhand des Fotos; ohne einen warten unbenannte Gegenstände im
-**Eingang** auf einen Namen. Auf einem Computer fügt **Hier hinzufügen** auf einem Raum oder einer Box über ein Formular einen Gegenstand hinzu.
+**Eingang** auf einen Namen. Auf einem Computer fügt **Hier hinzufügen** auf einem Raum oder einer Kiste über ein Formular einen Gegenstand hinzu.
 [Alltägliche Nutzung](/de/users/everyday-use/) deckt Erfassen, Etiketten und den Rest ab.
 
 ## 5. Leute einladen
@@ -120,31 +120,42 @@ nimmt höchstens 20 davon auf.
 
 **Einstellungen → Profil → Anzeige** enthält die Anzeigeoptionen des Geräts, die angewendet werden, bevor die Seite gezeichnet wird:
 
-- **Sprache**: العربية, Deutsch, English, Español, Français, Italiano, Українська oder Tiếng Việt.
+- **Sprache**: العربية, Deutsch, English, Español, Français, Italiano, Polski, Українська, Tiếng Việt oder 简体中文.
   Öffne die Liste oder tippe, um eine zu finden: ihren eigenen Namen, ihren Namen auf Englisch oder in der Sprache, die du
   verwendest, und kleine Tippfehler sind in Ordnung (`german`, `deutsch` und `francais` funktionieren alle). Arabisch legt die ganze App von rechts
   nach links aus. Die Anmeldeseiten haben denselben Auswähler. Bis du eine wählst, folgt Kept der Sprache des Browsers. E-Mails und Erinnerungen folgen der Sprache, die du zuletzt gewählt hast.
 - **Ziffern auf Arabisch**: Westlich (0123) oder Östlich (٠١٢٣), nur angezeigt, während die Sprache Arabisch ist.
   Kurze IDs und Seriennummern bleiben immer bei westlichen Ziffern.
-- **Region**: **Vereinigte Staaten** (Oct 29) oder **Vereinigtes Königreich** (29 Oct, 29/10/2026), nur angezeigt, während die Sprache
-  Englisch ist.
-  Spanisch folgt bei Zahlen und Datumsangaben der Region des Browsers: Ein auf Mexiko eingestellter
-  Browser schreibt `1,234,567.5`, einer auf Spanien `1.234.567,5`.
-- **Beträge** werden so gelesen, wie deine Sprache sie schreibt. Wo das Komma das Dezimalzeichen ist,
-  wie im Deutschen, ist `1.234` eintausendzweihundertvierunddreißig und `12,50` zwölfeinhalb. Ein
+- **Region**: für welche Region Daten, Zahlen und Beträge geschrieben werden, in jeder Sprache und
+  unabhängig von ihr: Englisch mit Deutschland schreibt `10.11.2026` und `1.234,50`, und jedes Wort
+  bleibt Englisch. Öffne die Liste oder tippe, um eine zu finden; jede Region zeigt das heutige
+  Datum und einen Betrag auf ihre Weise, und die Namen stehen in deiner Sprache. **Automatisch**, als Erstes in der
+  Liste und voreingestellt, speichert keine eigene Region: Die App schreibt nach der Region des
+  Browsers, wenn der Browser in deiner Sprache ist (Englisch im Vereinigten Königreich, Spanisch
+  in Mexiko), sonst nach der üblichen Region deiner Sprache (die Vereinigten Staaten für Englisch,
+  Ägypten für Arabisch), E-Mails und PDFs nach der üblichen Region deiner Sprache. Eine gewählte
+  Region wird in deinem Konto gespeichert, also schreiben jedes Gerät, E-Mails, Erinnerungen und
+  PDFs Daten und Zahlen gleich; Kept speichert nie von selbst eine. Die Datumsauswahl tippt Daten
+  in der Reihenfolge deiner Sprache für die Region (Englisch für Deutschland: 10/11/2026). Arabisch behält seine Ziffernwahl in jeder Region.
+- **Beträge** werden so gelesen, wie deine Region sie schreibt. Wo das Komma das Dezimalzeichen ist,
+  wie in Deutschland, ist `1.234` eintausendzweihundertvierunddreißig und `12,50` zwölfeinhalb. Ein
   Betrag, der sich auf zwei Arten lesen lässt, etwa `0.125`, wird abgelehnt statt geraten.
+  Mengen, Zahlenfelder, Zählerstände, Zeitpläne, Wechselkurse sowie KI-Preise und -Limits werden
+  genauso gelesen.
 - **Datumsformat**: **Standard** (29 Oct, mit dem Jahr nur für andere Jahre), 29 Oct 2026,
   29/10/2026 oder 2026-10-29 (so, wie das Vereinigte Königreich sie schreibt). Jede Wahl zeigt das heutige Datum
   auf diese Weise, in deiner Region. Kauf- und
   Garantiedaten zeigen immer das Jahr.
 - **Design**: **System** (folgt der hellen oder dunklen Einstellung des Geräts), **Hell** oder **Dunkel**.
 - **Einheiten**: **Metrisch** oder **Imperial**, gespeichert in deinem Konto statt auf dem Gerät, sodass jedes
-  Gerät ihr folgt. Imperial zeigt Raumgrößen, Möbelgrößen, die Höhe eines Dings an einer Wand und
+  Gerät ihr folgt. Imperial zeigt Raumgrößen, Möbelgrößen, die Höhe eines Gegenstands an einer Wand und
   die Größen des Etikettenmaterials in Fuß und Zoll, den Kraftstoffverbrauch in mpg oder mi/kWh, und ein
   Fahrzeug, das du hinzufügst, bekommt einen Kilometerzähler in Meilen. Was du gespeichert hast, ändert sich nie:
   Größen bleiben in Zentimetern und Ablesungen so, wie du sie eingegeben hast. Ein Kilometerzähler hat seine
   eigene Einheit: siehe [Fahrzeuge](/de/users/vehicles/#einheiten).
 - **Inhaltsbreite**: **Zentriert** oder **Volle Breite**, auf Bildschirmen 768 px und breiter.
+- **Ortsbaum**: **Auf breiten Bildschirmen** (neben der Seite ab 1280 px, darunter in der Seite) oder **Immer
+  daneben** (ab 768 px mit eingeklappter Seitenleiste, ab 1024 px mit offener), auf Bildschirmen 768 px und breiter.
 
 ## 7. Eine Tour machen
 
@@ -154,16 +165,16 @@ Schritten:
 | Kapitel | Was es zeigt |
 |---|---|
 | Grundlagen | Home, deine Standorte, Scan, Suche und wo alles andere ist |
-| Gegenstände & Plätze | zu einem Standort hinzufügen, was darin ist, und die Seite eines Gegenstands sowie ihre Tabs |
+| Gegenstände & Orte | zu einem Standort hinzufügen, was darin ist, und die Seite eines Gegenstands sowie ihre Tabs |
 | Graph & 3D-Karte | die Liste, Raster, Graph, Tabelle, Karte umschalten (Tabelle am Computer), der Graph in 2D oder 3D, 3D oder Grundriss, Pins, Etagen und Anordnen, wo ein Raum sich mit dem mitbewegt, was darin ist |
 | Erfassen & Eingang | auswählen, was du erfasst, den Auslöser und das Überprüfen dessen, was Kept gelesen hat |
 | Scannen | eine Scan-Sitzung: zählen, packen oder verschieben, wo, und was Beenden ändert |
 | Suche & Etiketten | das Suchfeld, gespeicherte Ansichten, Auswählen (verschieben, Etiketten drucken, In den Papierkorb verschieben), Etiketten drucken und Scannen, womit du ein leeres Etikett auf einen Ort, den du hast, setzen kannst |
-| Umzug | einen Umzug starten, seine Boxen und wo sie sind |
-| Ausleihen | was ausgeliehen ist, Zurückgegeben markieren und Ausleihen an einem Gegenstand |
+| Umzug | einen Umzug starten, seine Kartons und wo sie sind |
+| Verleihen | was ausgeliehen ist, Zurückgegeben markieren und Ausleihen an einem Gegenstand |
 | Zeitpläne & Erinnerungen | ein neuer Zeitplan, was fällig ist, Erledigen und wie Erinnerungen dich erreichen |
 | Unterlagen & Garantien | die Unterlagenbibliothek, was abläuft, eine Datei hinzufügen, Schadensfälle |
-| Fahrzeuge & Kraftstoff | die Fahrzeugliste, das Protokollieren eines Messwerts oder einer Wartung, die Wartungen, die du öffnen kannst, und Kraftstoff |
+| Fahrzeuge & Tanken | die Fahrzeugliste, das Protokollieren eines Messwerts oder einer Wartung, die Wartungen, die du öffnen kannst, und Kraftstoff |
 | Import & Export | woher ein Import kommt, die Datei und das Exportieren |
 | Einstellungen & Teilen | Benachrichtigungen, deine Standorte, Leute einladen, was erfasst wird |
 
@@ -192,14 +203,21 @@ Standorte eingeschaltet ist, und ein Betrachter bekommt keine Schritte, die etwa
 Ein paar einmalige Hinweise erscheinen auch beim ersten Mal, wenn du Erfassen, Scannen, die vorgeschlagenen Werte des Eingangs
 oder Etiketten verwendest.
 
-Nach dem Aktualisieren von Kept zeigt **Neu in Kept** die Highlights dieser Version, einmal pro Version
-für jede Person, auf jedem Gerät: eins pro Slide, mit einem Bild oder einem kurzen Clip, seinem Titel und einer
-Zeile. **Weiter** und **Zurück**, die Punkte, die Pfeiltasten oder ein Wischen bewegen zwischen ihnen; das **Verstanden**
-der letzten Slide legt es weg, und **Hilfe → Was ist neu** zeigt es wieder an. Clips spielen stumm und
-können pausiert werden; wenn reduzierte Bewegung eingeschaltet ist, bleiben sie unbewegt, bis du auf **Abspielen** drückst. Offline
-zeigt ein Slide anstelle seines Bildes das Symbol seines Abschnitts. Es wird nie auf einem neuen Konto oder über
-Erfassen oder Scannen angezeigt. Die Highlights sind in jeder Sprache auf Englisch, mit einem Link zu den vollständigen Release-Notes
-auf GitHub.
+Nach dem Aktualisieren von Kept zeigt **Neu in Kept**, was sich geändert hat, einmal pro Version
+für jede Person, auf jedem Gerät. Oben steht **Aktualisiert auf** mit der neuen Version, darunter
+**von** der Version, die du vorher benutzt hast, wenn Kept sie kennt. Das Wichtigste der Version
+steht auf Karten auf einem Bildschirm, jede mit einem Bild oder dem Symbol ihres Abschnitts, einem
+Titel und einer Zeile; tippe auf eine, um ihre Slide zu öffnen, mit einem kurzen Clip, wo es einen
+gibt. **Weiter** und **Zurück**, die Punkte, die Pfeiltasten oder ein Wischen bewegen zwischen den
+Slides, und **Alles Wichtige** führt zurück zu den Karten. Eine Version nur mit Korrekturen zeigt
+**Fehlerbehebungen und kleine Verbesserungen**. Hast du Versionen übersprungen, listet
+**Außerdem seit** sie unter der neuen auf; öffne es für das Wichtigste und die Versionshinweise
+jeder einzelnen. **Verstanden** legt die Karte weg, und **Hilfe → Was ist neu** zeigt sie wieder
+an. Clips spielen stumm und können pausiert werden; wenn reduzierte Bewegung eingeschaltet ist,
+bleiben sie unbewegt, bis du auf **Abspielen** drückst. Offline zeigt eine Karte anstelle ihres
+Bildes das Symbol ihres Abschnitts. Es wird nie auf einem neuen Konto oder über Erfassen oder
+Scannen angezeigt. Die Highlights sind in jeder Sprache auf Englisch, mit einem Link zu den
+vollständigen Release-Notes auf GitHub.
 
 :::tip[Bewahre die Schlüssel auf]
 Bevor der erste KI-Schlüssel, geheime Wert oder Backup, Kept wartet, bis der Instanzadministrator die

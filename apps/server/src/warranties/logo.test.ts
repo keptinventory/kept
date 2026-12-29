@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
-import { createLocation, type Loc, own as ownOf } from '../../test/things.js';
+import { createLocation, createThing, type Loc, own as ownOf } from '../../test/things.js';
 
 // Brand logos (0057, 0058): an account's admins set one from a PNG,
 // JPEG, WebP or SVG, and Kept keeps only the PNG it renders; whoever sees the brand reads it.
@@ -137,6 +137,67 @@ describe('brand logos', () => {
     );
     expect((await putLogo(ibrahim, huge, 'image/svg+xml')).statusCode).toBe(415);
     expect(hits).toBe(0);
+  });
+
+  // #556: the brand list and a thing's brand say whether there is a logo, and its version for
+  // the image's address, so every place a brand shows can draw it without asking for a 404.
+  it('the brand list and a thing’s brand carry hasLogo and the logo’s version', async () => {
+    const [plain] = await own<{ id: string }>(
+      `INSERT INTO public.brands (owner_account_id, name) VALUES ($1, 'Bosch') RETURNING id`,
+      [home.accountId],
+    );
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#06c' } })
+      .png()
+      .toBuffer();
+    const set = await putLogo(ibrahim, png);
+    expect(set.statusCode, set.body).toBe(200);
+    const version = set.json().sha256 as string;
+
+    const list = await call(t, `/api/v1/accounts/${home.accountId}/brands`, { as: louis });
+    expect(list.statusCode, list.body).toBe(200);
+    const items = list.json().items as { id: string; hasLogo?: boolean; logoVersion?: unknown }[];
+    expect(items.find((b) => b.id === brand)).toMatchObject({
+      hasLogo: true,
+      logoVersion: version,
+    });
+    expect(items.find((b) => b.id === plain?.id)).toMatchObject({
+      hasLogo: false,
+      logoVersion: null,
+    });
+    // The brand itself says the same.
+    expect((await call(t, `/api/v1/brands/${brand}`, { as: louis })).json()).toMatchObject({
+      hasLogo: true,
+      logoVersion: version,
+    });
+
+    const withLogo = await createThing(t, ibrahim, home, { name: 'Fridge', brandId: brand });
+    const without = await createThing(t, ibrahim, home, { name: 'Drill', brandId: plain?.id });
+    const thingOf = async (id: string) =>
+      (await call(t, `/api/v1/things/${id}`, { as: louis })).json();
+    expect((await thingOf(withLogo.id)).brand).toEqual({
+      id: brand,
+      name: 'Toshiba',
+      hasLogo: true,
+      logoVersion: version,
+    });
+    expect((await thingOf(without.id)).brand).toEqual({
+      id: plain?.id,
+      name: 'Bosch',
+      hasLogo: false,
+      logoVersion: null,
+    });
+    // The address carries the version: the current one caches for a day, an older one (a page
+    // still holding ?v= of a replaced logo) is answered but never cached as that version.
+    const current = await call(t, `/api/v1/brands/${brand}/logo?v=${version}`, { as: louis });
+    expect(current.statusCode).toBe(200);
+    expect(current.headers['cache-control']).toBe('private, max-age=86400, must-revalidate');
+    const stale = await call(t, `/api/v1/brands/${brand}/logo?v=${'0'.repeat(64)}`, { as: louis });
+    expect(stale.statusCode).toBe(200);
+    expect(stale.headers['cache-control']).toBe('no-store');
+    // Someone outside the account sees neither the list nor the logo.
+    const outside = await call(t, `/api/v1/accounts/${home.accountId}/brands`, { as: alfred });
+    expect(outside.statusCode).not.toBe(200);
+    expect((await getLogo(alfred)).statusCode).toBe(404);
   });
 
   // catalogue: DELETE /api/v1/brands/:id/logo

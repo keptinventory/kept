@@ -19,6 +19,20 @@
       "purpose": "maskable"
     }
   ],
+  "shortcuts": [
+    {
+      "name": "Scan",
+      "short_name": "Scan",
+      "url": "/scan",
+      "icons": [{ "src": "/shortcut-scan-96.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Scan session",
+      "short_name": "Scan session",
+      "url": "/scan-session",
+      "icons": [{ "src": "/shortcut-scan-session-96.png", "sizes": "96x96", "type": "image/png" }]
+    }
+  ],
   "share_target": {
     "action": "/share",
     "method": "POST",

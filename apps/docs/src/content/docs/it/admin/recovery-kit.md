@@ -34,8 +34,8 @@ docker compose exec kept kept admin recovery-kit
 
 Stampa sul terminale; non viene scritto nulla da nessuna parte. `--format html` dà la pagina stampabile,
 e `--out <file>` la scrive in un file leggibile solo da te. Le chiavi vengono stampate anche quando il database
-è spento; la parte del backup richiede il login del proprietario del database (`KEPT_OWNER_DATABASE_URL`, il
-`compose.override.yaml` che [backup](/it/admin/backups/#come-attivarlo) usa lo fornisce), e senza di esso
+è spento; la parte del backup richiede il login del proprietario del database (`KEPT_OWNER_DATABASE_URL`, che
+il servizio `kept` possiede: [il login del proprietario](/it/admin/backups/#come-attivarlo)), e senza di esso
 il kit dice che manca. Con quel login, la stampa conta come download (qui sotto) ed è auditata.
 
 Dal web: **Admin → Stato → Kit di ripristino → Scarica il kit di ripristino**, come amministratore dell'istanza, solo su
@@ -61,7 +61,7 @@ docker compose exec kept kept admin rotate-key
 ```
 
 Rende attuale una nuova chiave e riavvolge ogni segreto memorizzato sotto di essa. Ha bisogno del login del proprietario
-del database, quindi il servizio `kept` deve avere `KEPT_OWNER_DATABASE_URL` (il `compose.override.yaml` che
-[backup](/it/admin/backups/#come-attivarlo) usa lo fornisce). Indica cosa impostare se gestisci tu le chiavi.
+del database, quindi il servizio `kept` deve avere `KEPT_OWNER_DATABASE_URL`
+([il login del proprietario](/it/admin/backups/#come-attivarlo)). Indica cosa impostare se gestisci tu le chiavi.
 La vecchia chiave passa nell'elenco delle ritirate, così i backup fatti prima della
 rotazione si aprono ancora: scarica un nuovo kit dopo.

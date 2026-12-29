@@ -1,0 +1,198 @@
+---
+title: Home Assistant
+description: "Kept w Home Assistant: czujniki tego, co jest po terminie, ma termin i wygasa, odczyt i następny serwis każdego pojazdu, kalendarz oraz odczyty licznika przebiegu wysyłane z powrotem."
+---
+
+import { Image } from 'astro:assets';
+import diagramLight from '../../../../assets/diagrams/home-assistant-light.svg';
+import diagramDark from '../../../../assets/diagrams/home-assistant-dark.svg';
+
+Integracja Kept dla [Home Assistant](https://www.home-assistant.io/) pokazuje, co w każdej
+lokalizacji wymaga Twojej uwagi, i wysyła odczyty z powrotem, np. przebieg, który zna już
+integracja samochodu. Czyta Kept za pomocą [tokenu osobistego](/pl/users/mcp-clients/#utwórz-token-osobisty).
+
+Integracja: [keptinventory/kept-homeassistant](https://github.com/keptinventory/kept-homeassistant),
+instalowana przez [HACS](https://hacs.xyz/) jako niestandardowe repozytorium.
+
+Opcjonalnie: tylko jeśli już używasz [Home Assistant](https://www.home-assistant.io/installation/).
+Bez niego Kept działa tak samo.
+
+## Aplikacja i integracja
+
+<Image src={diagramLight} alt="Kept na Twoim serwerze lub jako aplikacja Home Assistant oraz integracja Kept w Home Assistant: integracja czyta Kept co 5 minut i wysyła odczyty z powrotem, a jej czujniki, kalendarz i akcje zasilają pulpity, automatyzacje i kalendarz" class="kd-only-light" />
+<Image src={diagramDark} alt="Kept na Twoim serwerze lub jako aplikacja Home Assistant oraz integracja Kept w Home Assistant: integracja czyta Kept co 5 minut i wysyła odczyty z powrotem, a jej czujniki, kalendarz i akcje zasilają pulpity, automatyzacje i kalendarz" class="kd-only-dark" />
+
+- **Aplikacja** uruchamia Kept na Home Assistant OS ([zainstaluj ją](/pl/install/home-assistant/)).
+  Kept na Twoim własnym serwerze działa tak samo.
+- **Integracja** wprowadza Kept do Home Assistant: czujniki, kalendarz i akcje. Tylko integracja
+  może dodawać encje, więc aplikacja tego nie zrobi.
+- **Z aplikacją nic nie kopiujesz:** Home Assistant sam znajduje aplikację Kept i prosi o
+  połączenie, a Ty zezwalasz na nie w Kept. Nie tworzysz tokenu i nie potrzebujesz https
+  ([Konfiguracja z aplikacji](#konfiguracja-z-aplikacji)).
+
+## Zanim zaczniesz
+
+| Potrzebujesz | Dlaczego |
+|---|---|
+| **Home Assistant 2026.10 lub nowszy** | Integracja jest pod niego budowana i z nim testowana |
+| **HACS** w Home Assistant | Instaluje integrację. [Pobierz HACS](https://hacs.xyz/docs/use/download/download/) ([czego wymaga](https://hacs.xyz/docs/use/download/prerequisites/)) |
+| **Kept 1.8.0 lub nowszy** | Dodaje podsumowanie, które czytają czujniki |
+| **Token osobisty** | Aplikacja tworzy tokeny tylko przez HTTPS ([HTTPS](/pl/install/https/)); w sieci domowej przez `http` [utwórz go na serwerze](/pl/admin/cli/#token-wydany-na-serwerze) |
+| **Home Assistant ma dostęp do Kept** | Ta sama sieć, VPN taki jak Tailscale albo adres publiczny. Sprawdź to: otwórz adres Kept na maszynie, na której działa Home Assistant |
+
+## Co dostajesz
+
+Każda lokalizacja jest w Home Assistant urządzeniem:
+
+| Encja | Co pokazuje |
+|---|---|
+| **Po terminie**, **Termin**, **Wygasające** | Liczby z ekranu **Start** w Kept. Atrybut `items` zawiera pierwsze 10, od najpilniejszych |
+| **Pożyczone komuś**, **Pożyczone od kogoś** | Otwarte pożyczenia. Tylko tam, gdzie włączone jest Pożyczanie |
+| **Niepewne**, **Dawno niewidziane** | Przedmioty, których miejsce jest wątpliwe albo których nie widziano przez liczbę miesięcy ustawioną dla lokalizacji |
+| **Niski zapas** | Przedmioty poniżej swojego minimum. Tylko tam, gdzie włączone są Zapasy |
+| **Bez miejsca**, **Przedmioty** | Na początku wyłączone; włącz je w Home Assistant |
+| **Terminy** (kalendarz) | Każda pozycja z dniem terminu jako wydarzenie całodniowe |
+
+Żadna liczba nie obejmuje szkiców, dopóki nie zostaną zaakceptowane.
+
+Każdy pojazd (przedmiot z licznikiem, w sekcji **Pojazdy**) jest urządzeniem w swojej lokalizacji:
+
+| Encja | Co pokazuje |
+|---|---|
+| **Odczyt** | Ostatni odczyt w km, mi lub godzinach |
+| **Następny serwis** | Dzień, na który przypada, albo szacunek Kept na podstawie Twoich odczytów |
+| **Następny serwis przy** | Odczyt, przy którym przypada |
+
+Lokalizacja lub pojazd dodane później w Kept pojawią się po ponownym wczytaniu integracji.
+
+## Konfiguracja z aplikacji
+
+Gdy [aplikacja Kept](/pl/install/home-assistant/) działa w tym samym Home Assistant, nie tworzysz
+ani nie kopiujesz tokenu i nie potrzebujesz https.
+
+1. **Zainstaluj** integrację przez HACS (krok 2 w sekcji [Konfiguracja](#konfiguracja)) i uruchom
+   ponownie Home Assistant.
+2. **Dodaj ją.** **Ustawienia → Urządzenia oraz usługi** pokazuje Kept jako wykryty. Dodaj go i potwierdź.
+3. **Zezwól w Kept.** Home Assistant pokazuje kod i czeka. Otwórz Kept (panel boczny też
+   zadziała) w sekcji **Ustawienia → Połączenia**: **Home Assistant prosi o połączenie** pokazuje ten
+   sam kod. Kliknij **Zezwól**, zaznacz lokalizacje i wybierz, co może robić, tak jak przy tokenie.
+4. **Gotowe.** Home Assistant kończy sam i podaje wersję Twojego Kept oraz lokalizacje.
+
+Co dostaje Home Assistant: zwykły token osobisty o nazwie **Home Assistant**, utworzony przez
+Ciebie i działający w Twoim imieniu, dla zaznaczonych lokalizacji. Trafia z Kept do Home Assistant
+przez wewnętrzną sieć Home Assistant i nigdy nie pojawia się na żadnej stronie. Unieważnisz go w
+sekcji **Ustawienia → Połączenia**. Prośba, na którą nikt nie zezwoli w ciągu 10 minut, wygasa:
+zacznij od nowa w Home Assistant.
+Kept tworzy token dopiero wtedy, gdy Home Assistant go odbiera: jeśli Home Assistant wcześniej przestanie czekać albo Kept uruchomi się ponownie, token nie powstaje.
+
+## Konfiguracja
+
+1. **Utwórz token.** W Kept: **Ustawienia → Połączenia → Nowy token**. Zaznacz lokalizacje, które
+   ma widzieć Home Assistant. **Tylko odczyt** wystarczy dla czujników i kalendarza; **Odczyt i
+   zmiany** pozwala też akcjom opisanym niżej wysyłać odczyty i oznaczać harmonogramy jako
+   wykonane. Aplikacja tworzy tokeny tylko wtedy, gdy Kept działa przez `https`
+   ([HTTPS](/pl/install/https/)); przez `http` token tworzy osoba, która zarządza serwerem, poleceniem
+   [`kept admin token create`](/pl/admin/cli/#token-wydany-na-serwerze).
+2. **Zainstaluj.** W HACS: **⋮ → Niestandardowe repozytoria** ([jak](https://hacs.xyz/docs/faq/custom_repositories/)): dodaj
+   `https://github.com/keptinventory/kept-homeassistant`, typ **Integracja**. Zainstaluj **Kept**
+   i uruchom ponownie Home Assistant.
+3. **Dodaj ją.** **Ustawienia → Urządzenia oraz usługi → Dodaj integrację → Kept**. Wpisz adres Kept
+   (`https://kept.example.org`) i token. Wyłącz **Sprawdzaj certyfikat HTTPS** tylko dla
+   certyfikatu z własnym podpisem we własnej sieci.
+4. **Sprawdź.** Następny krok podaje wersję Twojego Kept i lokalizacje, do których sięga token.
+   **Zatwierdź** je dodaje.
+
+Co mówi konfiguracja, gdy coś jest nie tak:
+
+| Komunikat | Co zrobić |
+|---|---|
+| Nie można połączyć się z Kept | Sprawdź adres i to, czy Home Assistant ma dostęp do tego hosta |
+| To nie jest Kept | Adres odpowiada, ale coś innego: strona proxy, inna aplikacja |
+| Ten adres przekierowuje na HTTPS | Użyj adresu `https://`, który podaje |
+| Certyfikat HTTPS nie jest zaufany | Użyj zaufanego certyfikatu albo wyłącz sprawdzanie dla certyfikatu z własnym podpisem |
+| HTTPS nie zadziałało | Kept działa na tym porcie przez zwykłe `http`: użyj `http://` |
+| Kept odrzucił token | Token został unieważniony, wygasł albo jest źle wpisany: utwórz nowy |
+| Ten Kept nie udostępnia podsumowania | Zaktualizuj Kept |
+
+**Konfiguruj** przy integracji pozwala wybrać, które lokalizacje tokenu pokazać i jak często czytać
+Kept (co 5 minut; od 1 do 60). Gdy token zostanie unieważniony lub wygaśnie, Home Assistant poprosi
+o nowy.
+
+## Na pulpicie
+
+Identyfikatory encji powstają z nazw w Kept. Dla lokalizacji o nazwie **Home** i samochodu o nazwie
+**Corolla**: `sensor.home_overdue`, `sensor.home_due`, `sensor.home_expiring`,
+`sensor.home_lent_out`, `sensor.home_low_stock`, `calendar.home_due_dates`,
+`sensor.corolla_reading`, `sensor.corolla_next_service`. Swoje sprawdzisz w sekcji **Ustawienia →
+Urządzenia oraz usługi → Kept**.
+
+[Karta kafelka](https://www.home-assistant.io/dashboards/tile/) dla każdej liczby albo jedna
+[karta encji](https://www.home-assistant.io/dashboards/entities/):
+
+```yaml
+type: entities
+title: Kept, Home
+entities:
+  - sensor.home_overdue
+  - sensor.home_due
+  - sensor.home_expiring
+  - sensor.home_lent_out
+  - sensor.home_low_stock
+  - sensor.corolla_next_service
+```
+
+Kalendarz **Terminy** pojawia się w panelu **Kalendarz** w Home Assistant.
+
+## Akcje
+
+**Kept: Zapisz odczyt** (`kept.log_reading`) wysyła odczyt dla pojazdu (albo licznika, po jego
+identyfikatorze: `meter_id` czujnika **Odczyt**). W Kept widać go jako odczyt z Home Assistant. Kept
+odrzuca odczyt niższy od poprzedniego, a akcja kończy się błędem z powodem podanym przez Kept; skok,
+który Kept uzna za mało prawdopodobny, czeka na sprawdzenie w Odebranych.
+
+**Kept: Oznacz harmonogram jako wykonany** (`kept.complete_schedule`) oznacza harmonogram jako
+wykonany w danym dniu (dziś, w strefie czasowej lokalizacji) i zapisuje serwis, a dla harmonogramu
+według licznika także odczyt. Jednorazowy harmonogram jest wtedy wykonany i znika z liczb; ponowne
+oznaczenie kończy się błędem.
+
+Obie wymagają tokenu **Odczyt i zmiany**.
+
+### Przebieg samochodu wysyłany do Kept
+
+Gdy licznik przebiegu samochodu nie zmienia się od 10 minut (samochód stoi zaparkowany):
+
+```yaml
+alias: Odometer to Kept
+triggers:
+  - trigger: state
+    entity_id: sensor.my_car_odometer
+    for: "00:10:00"
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state | is_number }}"
+actions:
+  - action: kept.log_reading
+    data:
+      device_id: YOUR_KEPT_VEHICLE_DEVICE_ID
+      value: "{{ trigger.to_state.state | float }}"
+mode: queued
+```
+
+`sensor.my_car_odometer` to czujnik integracji Twojego samochodu. W edytorze automatyzacji wybierz
+pojazd Kept w polu **Pojazd** akcji, a `device_id` uzupełni się samo. Wysyłaj odczyt w jednostce
+licznika pojazdu w Kept.
+
+## Aktualizacja lub usunięcie
+
+- **Aktualizacja:** nowe wydanie pojawia się w sekcji **Ustawienia → Aktualizacje** (dodaje je tam
+  HACS). Zainstaluj je i uruchom ponownie Home Assistant.
+- **Usunięcie:** **Ustawienia → Urządzenia oraz usługi → Kept → ⋮ → Usuń**, potem usuń **Kept** w
+  HACS i uruchom ponownie. Unieważnij token w Kept: **Ustawienia → Połączenia**.
+
+## Co czyta
+
+Co kilka minut, z tokenem: `GET /api/v1/summary` (liczby dla każdej lokalizacji),
+`GET /api/v1/vehicles` i pierwszą stronę `GET /api/v1/agenda`. Kalendarz czyta
+`GET /api/v1/agenda` dla wyświetlanych dni. Akcje używają `POST /api/v1/meters/{id}/readings`
+i `POST /api/v1/schedules/{id}/complete`. Token widzi tylko swoje lokalizacje i nigdy więcej, niż
+możesz zobaczyć Ty. To samo podsumowanie zasila [widżety pulpitu](/pl/users/dashboards/).

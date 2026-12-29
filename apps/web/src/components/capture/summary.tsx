@@ -95,7 +95,7 @@ export function CaptureSummary({
           {shots.map((s) => (
             <li
               key={s.key}
-              className="relative grid aspect-square place-items-center overflow-hidden rounded-[10px] bg-sunken text-ink-3"
+              className="relative grid grid-cols-1 grid-rows-1 aspect-square place-items-center overflow-hidden rounded-[10px] bg-sunken text-ink-3"
             >
               {s.thumb ? (
                 <img src={s.thumb} alt="" className="size-full object-cover" />
@@ -104,7 +104,7 @@ export function CaptureSummary({
               )}
               <span
                 role="img"
-                aria-label={s.waiting ? t`Waiting · ID pending` : t`Synced`}
+                aria-label={s.waiting ? t`Waiting, ID pending` : t`Synced`}
                 className={`absolute end-0.5 bottom-0.5 grid size-5 place-items-center rounded-full border border-line bg-surface [&_svg]:size-3 ${s.waiting ? 'text-ink-2' : 'text-ok'}`}
               >
                 {s.waiting ? <ClockIcon /> : <CheckIcon strokeWidth="3" />}

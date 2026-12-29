@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Kept versiegelt jeden geheimen Wert, den es speichert (AI-Schlüssel, und die Geheimnisse, die du bei Dingen aufbewahrst, wie beispielsweise das WLAN-Passwort eines Routers), mit `KEPT_SECRET_KEY`, und signiert Sitzungen mit `KEPT_AUTH_SECRET`. Weder befindet sich etwas davon in der Datenbank noch im Backup, und das absichtlich: wer dein Backup bekommt, soll dadurch nicht an deine Geheimnisse gelangen. Die andere Seite davon: **ohne den Schlüssel stellt eine Wiederherstellung alles wieder her außer den geheimen Werten und AI-Schlüsseln, die für immer unlesbar bleiben.**
+Kept versiegelt jeden geheimen Wert, den es speichert (AI-Schlüssel, und die Geheimnisse, die du bei Gegenständen aufbewahrst, wie beispielsweise das WLAN-Passwort eines Routers), mit `KEPT_SECRET_KEY`, und signiert Sitzungen mit `KEPT_AUTH_SECRET`. Weder befindet sich etwas davon in der Datenbank noch im Backup, und das absichtlich: wer dein Backup bekommt, soll dadurch nicht an deine Geheimnisse gelangen. Die andere Seite davon: **ohne den Schlüssel stellt eine Wiederherstellung alles wieder her außer den geheimen Werten und AI-Schlüsseln, die für immer unlesbar bleiben.**
 
 Das Wiederherstellungskit ist alles, was du benötigst, um Kept aus seinem Backup wiederherzustellen. Bewahre es in einem Passwort-Manager oder auf Papier auf, irgendwo sicher, wo es nicht zusammen mit dem Server verlorengehen würde.
 
@@ -33,7 +33,7 @@ docker compose exec kept kept admin recovery-kit
 Es wird im Terminal ausgegeben; nichts wird irgendwo geschrieben. `--format html` gibt die druckbare Seite,
 und `--out <file>` schreibt sie in eine Datei, die nur du lesen kannst. Die Schlüssel werden auch ausgegeben, wenn die Datenbank
 nicht verfügbar ist; der Backup-Teil benötigt den Login des Datenbankbesitzers (`KEPT_OWNER_DATABASE_URL`, 
-die `compose.override.yaml`, die [Datensicherungen](/de/admin/backups/#aktivieren) verwendet, gibt den Login), und ohne ihn
+den der `kept`-Dienst hat: [der Besitzer-Login](/de/admin/backups/#aktivieren)), und ohne ihn
 sagt das Kit, dass es fehlt. Mit diesem Login zählt die Ausgabe als Download (unten) und wird geprüft.
 
 Über das Web: **Admin → Status → Wiederherstellungskit → Wiederherstellungskit herunterladen**, 
@@ -64,7 +64,7 @@ docker compose exec kept kept admin rotate-key
 
 macht einen neuen Schlüssel aktuell und wickelt jedes gespeicherte Geheimnis darin neu ein. 
 Es benötigt den Login des Datenbankbesitzers, sodass der `kept`-Dienst `KEPT_OWNER_DATABASE_URL` 
-haben muss (die `compose.override.yaml`, die [Datensicherungen](/de/admin/backups/#aktivieren) verwendet, gibt den Login). 
+haben muss ([der Besitzer-Login](/de/admin/backups/#aktivieren)). 
 Es sagt, was du setzen müsstest, wenn du die Schlüssel selbst verwaltest. 
 Der alte Schlüssel zieht in die Liste der zurückgezogenen Schlüssel ein, sodass Backups, die vor der 
 Rotation erstellt wurden, weiterhin geöffnet werden können: lade danach ein neues Kit herunter.

@@ -12,8 +12,9 @@ import {
 } from '../audit/undo.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { lockLayout, type NewRoomRect } from '../map/service.js';
+import { freedFields, freeOwnCodes } from '../places/freed-codes.js';
 import { gateFor } from '../serialize/gates.js';
-import { undoFurniture } from '../templates/furniture.js';
+import { undoAddCompartments, undoFurniture } from '../templates/furniture.js';
 import { undoFurnitureCreate } from '../templates/place-templates.js';
 import { undoFields } from '../things/undo.js';
 
@@ -31,8 +32,8 @@ import { undoFields } from '../things/undo.js';
 //   window and never reaches these, except furniture made from a place template (#238), whose
 //   one Undo takes its compartments with it, and a room made with its size (#372), whose one
 //   Undo takes its rectangle off the map with it;
-// - place.turn, place.merge_compartments, place.split: furniture's compartments (#238,
-//   templates/furniture.ts).
+// - place.turn, place.merge_compartments, place.split, place.change_layout, place.add_compartments
+//   (#436): furniture's compartments (#238, templates/furniture.ts).
 // Secret-class diffs are never undoable (audited() writes them without a window, and the route
 // refuses them), and registry events (account-level) never reach the route. There is no redo.
 
@@ -316,14 +317,17 @@ async function undoPlaceCreate(args: UndoArgs): Promise<void> {
      RETURNING deleted_at`,
     [id, trashBatchId],
   );
+  // As every place's trash: its own codes are freed, for Restore to take back (#436).
+  const freed = freedFields(await freeOwnCodes(client, [id]));
   await args.audit({
     action: 'place.trash',
     entity: { type: 'place', id },
-    before: { deleted_at: null, trash_batch_id: null, ...(map ? { map } : {}) },
+    before: { deleted_at: null, trash_batch_id: null, ...(map ? { map } : {}), ...freed.before },
     after: {
       deleted_at: stamped[0]?.deleted_at ?? new Date(),
       trash_batch_id: trashBatchId,
       ...(map ? { map: null } : {}),
+      ...freed.after,
     },
   });
 }
@@ -352,6 +356,11 @@ async function undoReadingCreate(args: UndoArgs): Promise<void> {
   });
 }
 
+/** Undo of a split or a layout change: the compartments it made go to the trash as one batch,
+ * and their codes freed are recorded (`removed_batch`, `freed_codes`), so a Restore from the
+ * Trash takes them back (places/freed-codes.ts). */
+const freeingUndo = (args: UndoArgs) => undoFurniture(args, { recordFreedCodes: true });
+
 let registered = false;
 
 /** Registers the step-3 handlers no area's routes register (idempotent; undo/routes.ts). */
@@ -365,6 +374,10 @@ export function registerStep3Undo(): void {
   // #238 (1.14.4): furniture turned, its compartments merged or split.
   registerUndo('place.turn', undoFurniture);
   registerUndo('place.merge_compartments', undoFurniture);
-  registerUndo('place.split', undoFurniture);
+  // Their undo takes out what they made: the codes freed are recorded for a Restore.
+  registerUndo('place.split', freeingUndo);
+  // #436: its layout changed.
+  registerUndo('place.change_layout', freeingUndo);
+  registerUndo('place.add_compartments', undoAddCompartments);
   registerUndo('reading.create', undoReadingCreate);
 }

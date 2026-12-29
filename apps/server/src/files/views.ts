@@ -84,6 +84,8 @@ export type AttachmentView = {
   name: string | null;
   /** A purchase's receipt whose file is also the thing's own under Paperwork (#348). */
   alsoInPaperwork?: true;
+  /** #435: a room photo still under review (a thing's or a place's page marks it). */
+  inReview?: true;
   createdBy: { displayName: string };
   /** For PATCH's If-Match (D156). Not in the web contract's type yet; additive. */
   rowVersion: number;
@@ -218,8 +220,13 @@ export const ATTACHMENT_SELECT = `SELECT a.id, a.location_id, a.file_id, a.url,
   FROM public.attachments a
   LEFT JOIN public.user_profiles up ON up.user_id = a.created_by`;
 
-/** SQL: the attachment `a` has no subject, so it is the location's own (D155). */
-export const LOCATION_OWN_SQL = SUBJECT_COLUMNS.map(([c]) => `a.${c} IS NULL`).join(' AND ');
+/** SQL: the attachment `a` has no subject, so it is the location's own (D155). A furniture
+ * template's picture (#432) has its template as its subject, and is no document of the
+ * location's; the attachment routes never show or change one. */
+export const LOCATION_OWN_SQL = [
+  ...SUBJECT_COLUMNS.map(([c]) => `a.${c} IS NULL`),
+  'a.place_template_id IS NULL',
+].join(' AND ');
 
 export function subjectOf(r: AttachmentRow): AttachmentSubject {
   for (const [column, key] of SUBJECT_COLUMNS) {

@@ -55,6 +55,8 @@ export const inventoryPaths = {
   placeConvertToContainer: (id: string) => `${V1}/places/${seg(id)}/convert-to-container`,
   placeConvertChildren: (id: string) => `${V1}/places/${seg(id)}/convert-children-to-containers`,
   placeReorder: (id: string) => `${V1}/places/${seg(id)}/reorder`,
+  /** #694: the floors at the top of a location, a step or a drag. */
+  floorReorder: (locationId: string) => `${V1}/locations/${seg(locationId)}/floors/reorder`,
   /** #238: furniture and its compartments from a place template, in one step. */
   placesFromTemplate: (locationId: string) =>
     `${V1}/locations/${seg(locationId)}/places/from-template`,
@@ -62,6 +64,9 @@ export const inventoryPaths = {
   placeTurn: (id: string) => `${V1}/places/${seg(id)}/turn`,
   placeMergeCompartments: (id: string) => `${V1}/places/${seg(id)}/merge-compartments`,
   placeSplitCompartment: (id: string) => `${V1}/places/${seg(id)}/split-compartment`,
+  placeChangeLayout: (id: string) => `${V1}/places/${seg(id)}/change-layout`,
+  /** #436: a plain place made into furniture with compartments → `{place}`. */
+  placeAddCompartments: (id: string) => `${V1}/places/${seg(id)}/add-compartments`,
   /** GET `?locationId`: the account's place templates usable there. */
   placeTemplates: `${V1}/place-templates`,
   placeTemplate: (id: string) => `${V1}/place-templates/${seg(id)}`,
@@ -87,6 +92,10 @@ export const inventoryPaths = {
   thingLinks: (id: string) => `${V1}/things/${seg(id)}/links`,
   thingLink: (linkId: string) => `${V1}/thing-links/${seg(linkId)}`,
   thingConvertToPlace: (id: string) => `${V1}/things/${seg(id)}/convert-to-place`,
+  /** #503: a thing's photos in a new order; the first is its cover. */
+  thingPhotoOrder: (id: string) => `${V1}/things/${seg(id)}/photo-order`,
+  /** #435: a place's photos in a new order; the first is its cover. */
+  placePhotoOrder: (id: string) => `${V1}/places/${seg(id)}/photo-order`,
   code: (code: string) => `${V1}/codes/${seg(code)}`,
 
   // ----- moves (task 15) -----
@@ -188,10 +197,13 @@ export const METHODS: Record<keyof typeof inventoryPaths, readonly Method[]> = {
   typeFieldArchive: ['POST'],
   placeConvertChildren: ['POST'],
   placeReorder: ['POST'],
+  floorReorder: ['POST'],
   placesFromTemplate: ['POST'],
   placeTurn: ['POST'],
   placeMergeCompartments: ['POST'],
   placeSplitCompartment: ['POST'],
+  placeChangeLayout: ['POST'],
+  placeAddCompartments: ['POST'],
   placeTemplates: ['GET'],
   placeTemplate: ['PATCH', 'DELETE'],
   accountPlaceTemplates: ['GET', 'POST'],
@@ -235,6 +247,8 @@ export const METHODS: Record<keyof typeof inventoryPaths, readonly Method[]> = {
   thingLinks: ['POST'],
   thingLink: ['DELETE'],
   thingConvertToPlace: ['POST'],
+  thingPhotoOrder: ['PUT'],
+  placePhotoOrder: ['PUT'],
   code: ['GET'],
   movePreview: ['POST'],
   move: ['POST'],

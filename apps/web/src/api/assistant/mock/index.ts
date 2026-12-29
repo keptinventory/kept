@@ -351,6 +351,15 @@ export function assistantMockRoutes(state: MockState): MockRoute[] {
           x.result = { added, eventIds };
           x.audit = { eventId: eventIds[eventIds.length - 1] as string, until: daysAhead(7) };
           results.push({ id: x.id, status: 'confirmed', audit: { ...x.audit, eventIds } });
+        } else if (
+          x.tool === 'move_thing' &&
+          (x.args.rack_units !== undefined || x.args.rack_at !== undefined)
+        ) {
+          // #547, as the server: the move's event, then the rack position's.
+          const eventIds = [newId(), newId()];
+          x.status = 'confirmed';
+          x.audit = { eventId: eventIds[0] as string, until: daysAhead(7) };
+          results.push({ id: x.id, status: 'confirmed', audit: { ...x.audit, eventIds } });
         } else {
           x.status = 'confirmed';
           const eventId = newId();

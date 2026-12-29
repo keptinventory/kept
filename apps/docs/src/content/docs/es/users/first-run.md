@@ -118,19 +118,29 @@ tiene como máximo 20 de ellas.
 
 **Configuración → Yo → Visualización** guarda las opciones de visualización del dispositivo, aplicadas antes de que se dibuje la página:
 
-- **Idioma**: العربية, Deutsch, English, Español, Français, Italiano, Українська o Tiếng Việt.
+- **Idioma**: العربية, Deutsch, English, Español, Français, Italiano, Polski, Українська, Tiếng Việt o 简体中文.
   Abre la lista, o escribe para encontrar uno: su propio nombre, su nombre en inglés o en el idioma que estés
   usando, y los pequeños errores tipográficos están bien (`german`, `deutsch` y `francais` funcionan todos). El árabe diseña toda la aplicación
   de derecha a izquierda. Las páginas de inicio de sesión tienen el mismo selector. Hasta que elijas uno, Kept sigue el idioma del navegador. Los correos y los recordatorios siguen el idioma que elegiste por última vez.
 - **Dígitos en árabe**: Occidentales (0123) u orientales (٠١٢٣), mostrados solo mientras el idioma es árabe.
   Los ID cortos y los números de serie siempre se mantienen en dígitos occidentales.
-- **Región**: **Estados Unidos** (29 oct) o **Reino Unido** (29 oct, 29/10/2026), mostrado solo
-  mientras el idioma es inglés.
-  En español, los números y las fechas siguen la región del navegador: un navegador configurado
-  para México escribe `1,234,567.5` y uno para España `1.234.567,5`.
-- **Los importes** se leen como los escribe tu idioma. Donde la coma es el separador decimal, como en
+- **Región**: para qué región se escriben las fechas, los números y los importes, en cualquier
+  idioma y aparte de él: el inglés con Alemania escribe `10.11.2026` y `1.234,50`, y todas las
+  palabras siguen en inglés. Abre la lista o escribe para encontrar una; cada región muestra la
+  fecha de hoy y un importe escritos a su manera, y los nombres están en tu idioma. **Automática**, la primera de la
+  lista y la predeterminada, no guarda una región propia: la aplicación escribe según la región
+  del navegador cuando el navegador está en tu idioma (inglés en el Reino Unido, español en
+  México) y, si no, según la región habitual de tu idioma (Estados Unidos para el inglés, Egipto
+  para el árabe); los correos y los PDF, según la región habitual de tu idioma. La región que
+  elijas se guarda en tu cuenta, así que cada dispositivo, los correos, los recordatorios y los
+  PDF escriben las fechas y los números igual; Kept nunca guarda una por sí solo. El selector de
+  fechas las escribe en el orden de tu idioma para la región (inglés para Alemania: 10/11/2026).
+  El árabe conserva su elección de dígitos en cualquier región.
+- **Los importes** se leen como los escribe tu región. Donde la coma es el separador decimal, como en
   España, `1.234` es mil doscientos treinta y cuatro y `12,50` es doce y medio. Un importe que se
   puede leer de dos maneras, como `0.125`, se rechaza en lugar de adivinarse.
+  Las cantidades, los campos numéricos, las lecturas de contadores, los horarios, los tipos de
+  cambio y los precios y límites de la IA se leen igual.
 - **Formato de fecha**: **Predeterminado** (29 oct, con el año solo para otros años), 29 oct 2026,
   29/10/2026 o 2026-10-29 (como los escribe el Reino Unido). Cada opción muestra la fecha de hoy
   escrita así, en tu región. Las fechas de compra y
@@ -143,6 +153,8 @@ tiene como máximo 20 de ellas.
   se quedan en centímetros y las lecturas como las introdujiste. Un odómetro tiene su propia unidad: consulta
   [Vehículos](/es/users/vehicles/#unidades).
 - **Ancho del contenido**: **Centrado** o **Ancho completo**, en pantallas de 768 px o más anchas.
+- **Árbol de lugares**: **En pantallas anchas** (al lado de la página desde 1280 px, dentro de ella por debajo)
+  o **Siempre al lado** (desde 768 px con la barra lateral contraída, desde 1024 px con ella abierta), en pantallas de 768 px o más anchas.
 
 ## 7. Toma el tour
 
@@ -151,19 +163,19 @@ pasos cada uno:
 
 | Capítulo | Qué muestra |
 |---|---|
-| Aspectos básicos | Inicio, tus ubicaciones, Escanear, Buscar, y dónde está todo lo demás |
-| Objetos y lugares | añadir a una ubicación, qué contiene, y la página de un objeto y sus pestañas |
-| Gráfico y mapa 3D | el conmutador Lista, Cuadrícula, Gráfico, Tabla, Mapa (Tabla en una computadora), el gráfico en 2D o 3D, 3D o planta, pines, pisos y Organizar, donde una sala se mueve con lo que contiene |
-| Capturar y Bandeja de entrada | elegir qué capturar, el obturador, y revisar lo que Kept leyó |
-| Escaneo | una sesión de escaneo: contar, empacar o mover, dónde, y qué cambia Finalizar |
-| Búsqueda y etiquetas | el campo de búsqueda, vistas guardadas, Seleccionar (mover, imprimir etiquetas, Mover a la papelera), imprimir etiquetas y Escanear, que puede poner una etiqueta en blanco en un lugar que tengas |
+| Básicos | Inicio, tus ubicaciones, Escanear, Buscar, y dónde está todo lo demás |
+| Objetos & lugares | añadir a una ubicación, qué contiene, y la página de un objeto y sus pestañas |
+| Gráfico & mapa 3D | el conmutador Lista, Cuadrícula, Gráfico, Tabla, Mapa (Tabla en una computadora), el gráfico en 2D o 3D, 3D o planta, pines, pisos y Organizar, donde una sala se mueve con lo que contiene |
+| Capturar y bandeja de entrada | elegir qué capturar, el obturador, y revisar lo que Kept leyó |
+| Escaneando | una sesión de escaneo: contar, empacar o mover, dónde, y qué cambia Finalizar |
+| Búsqueda & etiquetas | el campo de búsqueda, vistas guardadas, Seleccionar (mover, imprimir etiquetas, Mover a la papelera), imprimir etiquetas y Escanear, que puede poner una etiqueta en blanco en un lugar que tengas |
 | Mudanza | iniciar una mudanza, sus cajas, y dónde están |
 | Préstamos | qué está prestado, Marcar como devuelto, y Prestar un objeto |
-| Horarios y recordatorios | un nuevo horario, qué vence, Completo, y cómo te llegan los recordatorios |
-| Documentación y garantías | la biblioteca de documentación, qué está por vencer, añadir un archivo, reclamaciones |
-| Vehículos y combustible | la lista de vehículos, registrar una lectura o un servicio, los servicios que puedes abrir, y combustible |
-| Importación y exportación | de dónde proviene una importación, el archivo, y exportar |
-| Configuración y uso compartido | notificaciones, tus ubicaciones, invitar a personas, qué seguir |
+| Horarios & recordatorios | un nuevo horario, qué vence, Completo, y cómo te llegan los recordatorios |
+| Documentos y garantías | la biblioteca de documentación, qué está por vencer, añadir un archivo, reclamaciones |
+| Vehículos & combustible | la lista de vehículos, registrar una lectura o un servicio, los servicios que puedes abrir, y combustible |
+| Importar y exportar | de dónde proviene una importación, el archivo, y exportar |
+| Configuración y compartir | notificaciones, tus ubicaciones, invitar a personas, qué seguir |
 
 Solo se muestran los capítulos que tienes: el capítulo de un módulo se muestra mientras está activado en una de tus
 ubicaciones, y un espectador no recibe pasos que cambien nada.
@@ -191,14 +203,21 @@ ubicaciones, y un espectador no recibe pasos que cambien nada.
 Algunas sugerencias de una sola vez también aparecen la primera vez que usas Capturar, Escanear, los valores
 sugeridos de la Bandeja de entrada o las Etiquetas.
 
-Después de que Kept se actualice, **Qué hay de nuevo en Kept** muestra los aspectos destacados de esa versión, una vez por versión
-para cada persona, en todos los dispositivos: uno por diapositiva, con una imagen o un clip corto, su título y una
-línea. **Siguiente** y **Atrás**, los puntos, las teclas de flecha o un deslizamiento se mueven entre ellos; el
-**Entendido** de la última diapositiva la oculta, y **Ayuda → Qué hay de nuevo** la muestra de nuevo. Los clips se reproducen en silencio y
-se pueden pausar; con el movimiento reducido activado, se quedan quietos hasta que presiones **Reproduce**. Sin conexión, una
-diapositiva muestra el icono de su sección en lugar de su imagen. Nunca se muestra en una cuenta nueva, ni sobre
-Capturar o Escanear. Los aspectos destacados están en inglés en todos los idiomas, con un enlace a las notas de
-la versión completas en GitHub.
+Después de que Kept se actualice, **Qué hay de nuevo en Kept** muestra lo que cambió, una vez por
+versión para cada persona, en todos los dispositivos. Arriba dice **Actualizado a** con la nueva
+versión y, debajo, **desde** la versión que usabas antes, cuando Kept la conoce. Los aspectos
+destacados de la versión son tarjetas en una sola pantalla, cada una con una imagen o el icono de su
+sección, un título y una línea; toca una para abrir su diapositiva, con un clip corto donde lo haya.
+**Siguiente** y **Atrás**, los puntos, las teclas de flecha o un deslizamiento se mueven entre
+diapositivas, y **Todos los aspectos destacados** vuelve a las tarjetas. Una versión solo de
+correcciones dice **Correcciones y pequeñas mejoras**. Si te saltaste versiones, **También desde**
+las lista bajo la nueva; ábrelo para ver los aspectos destacados y las notas de cada una.
+**Entendido** oculta la tarjeta, y **Ayuda → Qué hay de nuevo** la muestra de nuevo. Los clips se
+reproducen en silencio y se pueden pausar; con el movimiento reducido activado, se quedan quietos
+hasta que presiones **Reproduce**. Sin conexión, una tarjeta muestra el icono de su sección en lugar
+de su imagen. Nunca se muestra en una cuenta nueva, ni sobre Capturar o Escanear. Los aspectos
+destacados están en inglés en todos los idiomas, con un enlace a las notas completas de la versión
+en GitHub.
 
 :::tip[Guarda las claves]
 Antes de la primera clave de IA, valor secreto o copia de seguridad, Kept espera hasta que el administrador de la instancia haya guardado el

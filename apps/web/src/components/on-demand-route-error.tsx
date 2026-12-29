@@ -42,6 +42,12 @@ export function AccountRouteError(props: ErrorComponentProps) {
   return <OnDemandError {...props} title={t`Account`} />;
 }
 
+/** The printer test page (#389), which reads the account's sheets and printers. */
+export function LabelTestRouteError(props: ErrorComponentProps) {
+  const { t } = useLingui();
+  return <OnDemandError {...props} title={t`Test page`} />;
+}
+
 export function AiRouteError(props: ErrorComponentProps) {
   const { t } = useLingui();
   return <OnDemandError {...props} title={t`AI`} />;

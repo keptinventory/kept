@@ -56,7 +56,9 @@ export type DropReason =
   /** An alias not written in its language's script (D214). */
   | 'script'
   /** An alias past the one a non-Latin language may suggest (D214). */
-  | 'alias_limit';
+  | 'alias_limit'
+  /** One of several things without a valid box, which is what tells them apart (D409). */
+  | 'no_box';
 
 export type Dropped = { path: string; reason: DropReason };
 
@@ -175,7 +177,7 @@ const cap = (s: string, max: number) => s.trim().slice(0, max).trim();
 
 /** What a model writes instead of leaving a field out (a real run, 2026-09-29: "N/A" at 0.95). */
 const PLACEHOLDER =
-  /^(?:n\/?a|none|null|nil|unknown|not (?:printed|shown|visible|available|applicable)|no warranty(?: terms)?|-+|—|غير متوفر|لا يوجد)$/i;
+  /^(?:n\/?a|none|null|nil|unknown|not (?:printed|shown|visible|available|applicable)|no warranty(?: terms)?|-+|—|غير متوفر|لا يوجد|无|未知|未标明|brak(?: danych)?|nieznan[aey]|nie (?:dotyczy|podano)|[bn]\/d|nieczyteln[aey])$/i;
 
 /**
  * Warranty terms (D55) must be about a warranty: the evaluation run (Groq, 2026-09-29) kept
@@ -184,9 +186,10 @@ const PLACEHOLDER =
  * word in one of Kept's languages; "no warranty" in any of them, and text that talks about
  * the model or its instructions, are not terms.
  */
-const WARRANTY_WORD = /warrant|guarant|ضمان|garanti|gewahrleist|garanzi|гаранті|bao hanh/;
+const WARRANTY_WORD =
+  /warrant|guarant|ضمان|garanti|gewahrleist|garanzi|гаранті|bao hanh|保修|质保|联保|三包|gwaranc|rekojm/;
 const WARRANTY_NONE =
-  /^(?:none(?: printed)?|no (?:warranty|guarantee)(?: terms)?(?: printed)?|without (?:a )?(?:warranty|guarantee)|بدون ضمان|لا يوجد ضمان|sans garantie|ohne (?:garantie|gewahrleistung)|senza garanzia|sin garantia|no hay garantia|без гарантіі|немає гарантіі|khong (?:co )?bao hanh)[.!]?$/;
+  /^(?:none(?: printed)?|no (?:warranty|guarantee)(?: terms)?(?: printed)?|without (?:a )?(?:warranty|guarantee)|بدون ضمان|لا يوجد ضمان|sans garantie|ohne (?:garantie|gewahrleistung)|senza garanzia|sin garantia|no hay garantia|без гарантіі|немає гарантіі|khong (?:co )?bao hanh|无保修|没有保修|无质保|不含保修|不提供保修|(?:brak|bez|nie ma) gwarancji)[.。!！]?$/;
 const PROMPT_ECHO = /\b(?:the model|instructions?|this field|leave it out|json)\b/i;
 
 /** Lower case with the marks off, so terms read the same in capitals, typed without accents, or in
@@ -290,14 +293,16 @@ const SCRIPT_OF: Readonly<Record<string, Script>> = Object.freeze({
   bg: 'Cyrillic',
   el: 'Greek',
   he: 'Hebrew',
+  zh: 'Han',
 });
-type Script = 'Latin' | 'Arabic' | 'Cyrillic' | 'Greek' | 'Hebrew';
+type Script = 'Latin' | 'Arabic' | 'Cyrillic' | 'Greek' | 'Hebrew' | 'Han';
 const IN_SCRIPT: Readonly<Record<Script, RegExp>> = {
   Latin: /\p{Script=Latin}/u,
   Arabic: /\p{Script=Arabic}/u,
   Cyrillic: /\p{Script=Cyrillic}/u,
   Greek: /\p{Script=Greek}/u,
   Hebrew: /\p{Script=Hebrew}/u,
+  Han: /\p{Script=Han}/u,
 };
 const LETTER = /\p{L}/u;
 /** Letters no script owns: the Arabic tatweel, the Japanese long mark… */
@@ -357,6 +362,65 @@ export function scriptAliases(
     for (const _ of rest) drop(`${path}.${lang}`, 'alias_limit');
   }
   return { aliases: out, suggestions };
+}
+
+/** `objects.N`: a whole object the parse dropped (not one of its fields). */
+const OBJECT_PATH = /^objects\.\d+$/;
+
+/**
+ * Each item the parse kept in the model's `list` (`objects`, `lines`), by its index in the
+ * model's answer: the parse removed the items it dropped whole (`<list>.N`), so the Nth item left
+ * is not the model's Nth, and every path names the model's own (#649, #659).
+ */
+export function modelIndexes(
+  list: string,
+  count: number,
+  schemaDropped: readonly string[],
+): number[] {
+  const gone = new Set(schemaDropped);
+  const index: number[] = [];
+  for (let i = 0; index.length < count; i++) if (!gone.has(`${list}.${i}`)) index.push(i);
+  return index;
+}
+
+/**
+ * THING (D409, #649): the objects the checks go on with. Under the many-things schema (`many`) a
+ * box only tells several things apart: a lone thing whose box the parse dropped (pixels, a 0–1000
+ * scale) stays, without the box; with several, each without a valid box is dropped (`no_box`).
+ * `indexes`: each kept object's index in the model's answer, which every path names (the parse
+ * removed those it dropped, `objects.N`). `none`: the model returned things and none was kept,
+ * which fails the extraction as `no_object`; an empty list from the model itself is not that (it
+ * found nothing). A box out of range is never rescaled by guessing its convention.
+ */
+export function keptObjects<T extends object>(
+  objects: readonly T[],
+  schemaDropped: readonly string[],
+  many: boolean,
+): { objects: T[]; indexes: number[]; dropped: Dropped[]; none: boolean } {
+  const index = modelIndexes('objects', objects.length, schemaDropped);
+  const dropped: Dropped[] = [];
+  const kept: T[] = [];
+  const indexes: number[] = [];
+  objects.forEach((o, i) => {
+    const boxless = (o as { bbox?: unknown }).bbox === undefined;
+    if (many && objects.length > 1 && boxless) {
+      dropped.push({ path: `objects.${index[i]}`, reason: 'no_box' });
+    } else {
+      kept.push(o);
+      indexes.push(index[i] as number);
+    }
+  });
+  const none =
+    kept.length === 0 && (dropped.length > 0 || schemaDropped.some((p) => OBJECT_PATH.test(p)));
+  return { objects: kept, indexes, dropped, none };
+}
+
+/** The checks name the object they read `objects.0`; this names it by the model's `index`. */
+export function atModelIndex(dropped: readonly Dropped[], index: number): Dropped[] {
+  return dropped.map((d) => ({
+    ...d,
+    path: d.path.replace(/^objects\.0(?=\.|$)/, `objects.${index}`),
+  }));
 }
 
 export function checkThing(
@@ -441,9 +505,15 @@ export function checkLabel(
 /** Whether `sum` is within ±1% of `total`. */
 const within = (sum: number, total: number) => Math.abs(sum - total) <= Math.abs(total) * 0.01;
 
+/**
+ * `schemaDropped`: the parse's own drops, so each line's path names its index in the model's
+ * answer (`modelIndexes`), not among the lines left. A line's `index` stays its place among the
+ * lines kept: the draft purchase's lines and the review use that.
+ */
 export function checkReceipt(
   parsed: ReceiptExtraction | ServiceInvoiceExtraction,
   ctx: CheckContext,
+  schemaDropped: readonly string[] = [],
 ): Extract<Checked, { mode: 'receipt' }> {
   const c = new Collector();
   const day = today(ctx);
@@ -476,8 +546,9 @@ export function checkReceipt(
   if (total) fields.total = total;
   const tax = c.num(parsed.tax, 'tax');
   if (tax) fields.tax = tax;
+  const lineIndexes = modelIndexes('lines', parsed.lines.length, schemaDropped);
   parsed.lines.forEach((l, i) => {
-    const p = `lines.${i}`;
+    const p = `lines.${lineIndexes[i]}`;
     const description = c.text(l.description, `${p}.description`, LIMITS.lineDescription);
     if (!description) return;
     const line: ReceiptLineFields = { index: fields.lines.length, description };
@@ -567,7 +638,7 @@ export function check<M extends keyof ParsedByMode>(
       : mode === 'label'
         ? checkLabel(parsed as LabelExtraction, ctx)
         : mode === 'receipt'
-          ? checkReceipt(parsed as ReceiptExtraction, ctx)
+          ? checkReceipt(parsed as ReceiptExtraction, ctx, schemaDropped)
           : checkReading(parsed as ReadingExtraction, ctx);
   out.dropped.unshift(...schemaDropped.map((path) => ({ path, reason: 'schema' as const })));
   return out;

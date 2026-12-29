@@ -14,6 +14,7 @@ import { actorOf } from '../audit/actor.js';
 import { audited, undoableEventIds } from '../audit/audited.js';
 import { undoableUntil } from '../audit/undo.js';
 import type { Tx } from '../db/scope.js';
+import { lockPlaceRow, lockThingRow } from '../files/attachments.js';
 import { assertClientId } from '../http/conventions.js';
 import { invalid, notFound } from '../http/errors.js';
 import { locationModuleSet } from '../http/modules.js';
@@ -239,6 +240,9 @@ export async function attachFiles(
   const thingId = 'thingId' in subject ? subject.thingId : null;
   const purchaseId = 'purchaseId' in subject ? subject.purchaseId : null;
   const placeId = 'placeId' in subject ? subject.placeId : null;
+  // A thing's or a place's photos are numbered with it locked, as a reorder locks it (D393, D396).
+  if (thingId) await lockThingRow(client, thingId);
+  if (placeId) await lockPlaceRow(client, placeId);
   const { rows: after } = await client.query<{ next: number }>(
     `SELECT coalesce(max(a.sort) + 1, 0)::int AS next FROM public.attachments a
       WHERE ($1::uuid IS NOT NULL AND a.thing_id = $1::uuid)

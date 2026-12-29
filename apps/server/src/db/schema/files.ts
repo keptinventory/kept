@@ -12,6 +12,7 @@ import {
   primaryKey,
   text,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { id, mutable, textEnum, tstz } from './common.js';
@@ -148,6 +149,13 @@ export const attachments = pgTable(
     conditionRoomId: uuid('condition_room_id'),
     /** 1.14.3 (D266): a floor plan's upload while it is reviewed (role `document`, under review). */
     floorPlanId: uuid('floor_plan_id'),
+    /**
+     * 1.14.9 (#432): a furniture template's picture (role `photo`), one per template. The file is
+     * in one of the locations the template is shared with; furniture made from the template shows
+     * it until it has a photo of its own. The foreign key to `templates` (ON DELETE CASCADE) and
+     * the guard are in the custom migration (0185); never a location's own document.
+     */
+    placeTemplateId: uuid('place_template_id'),
     role: attachmentRole.col().notNull(),
     /** 1.14.4 (#183): what the file is, as people name it ("Insurance 2026"); null shows its role. */
     name: text('name'),
@@ -169,8 +177,9 @@ export const attachments = pgTable(
       sql`num_nonnulls(thing_id, place_id, purchase_id, meter_reading_id, warranty_id, claim_id,
                        loan_id, incident_id, valuation_id, service_record_id,
                        expiring_document_id, fuel_entry_id, condition_room_id,
-                       floor_plan_id) <= 1`,
+                       floor_plan_id, place_template_id) <= 1`,
     ),
+    check('attachments_place_template_photo_chk', sql`place_template_id IS NULL OR role = 'photo'`),
     check('attachments_name_chk', sql`name IS NULL OR char_length(name) BETWEEN 1 AND 200`),
     check(
       'attachments_url_chk',
@@ -233,6 +242,9 @@ export const attachments = pgTable(
     index('attachments_purchase_idx').on(t.purchaseId),
     index('attachments_meter_reading_idx').on(t.meterReadingId),
     index('attachments_location_idx').on(t.locationId),
+    uniqueIndex('attachments_place_template_uq')
+      .on(t.placeTemplateId)
+      .where(sql`place_template_id IS NOT NULL`),
     // Children of an attachment (step 3's extractions) point at (location_id, id).
     unique('attachments_location_id_uq').on(t.locationId, t.id),
   ],

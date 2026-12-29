@@ -197,7 +197,7 @@ function NewLocation() {
               <span>
                 <Trans>
                   <strong className="ltr text-ink">
-                    {timezone} · {currency}
+                    {timezone}, {currency}
                   </strong>{' '}
                   from this device. Change these and single modules in Location settings.
                 </Trans>
