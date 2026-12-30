@@ -93,8 +93,7 @@ export function PlaceFields({
   );
 }
 
-/** A stored value as text; null when there is none, or only spaces (#862). An amount shows as one
- * wherever it is, and only where money does. */
+/** A stored value as text; null when there is none, or only spaces (#862). */
 function useShow(showMoney: boolean) {
   const f = useFormat();
   const money = useMoney();

@@ -167,11 +167,12 @@ async function fieldsOf(
   return fields;
 }
 
-/** Several choices without the ones the type no longer offers (#873), or nothing when none is
+/** A list of choices without the ones the type no longer offers (#873), or nothing when none is
  * left; any other value as it is. */
 function stillOffered(field: ResolvedFieldView, value: unknown): unknown {
   const { options } = field;
-  if (field.kind !== 'multi_select' || !options?.length || !Array.isArray(value)) return value;
+  const isChoice = field.kind === 'multi_select' || field.kind === 'select';
+  if (!isChoice || !options?.length || !Array.isArray(value)) return value;
   const kept = value.filter((v) => options.includes(v));
   return kept.length > 0 || value.length === 0 ? kept : undefined;
 }

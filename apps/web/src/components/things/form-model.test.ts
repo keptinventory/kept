@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResolvedField, ThingView } from '@/api/inventory/types';
 import { merge } from '@/lib/three-way';
 import {
+  customToForm,
   editableFields,
   type FormValue,
   formValues,
@@ -243,6 +244,23 @@ describe('form model', () => {
     expect(toPatch(base, good, one)).toEqual({
       custom: { checks: ['2026-03-14', '2026-09-14'] },
     });
+  });
+
+  it('an amount that was never there may stay out of a required field (#862)', () => {
+    const worth = field('worth', 'money', { required: true });
+    const none = formValues({ ...thing, fields: [worth], custom: {} } as unknown as ThingView);
+    expect(none.custom.worth).toBeNull();
+    const typedAndCleared = { ...none, custom: { worth: { amount: '', currency: 'EGP' } } };
+    expect(validate(none, typedAndCleared, [worth], messages)).toEqual({});
+    expect(toPatch(none, typedAndCleared, [worth])).toEqual({});
+    const had = { ...none, custom: { worth: { amount: '5', currency: 'EGP' } } };
+    expect(validate(had, typedAndCleared, [worth], messages)).toHaveProperty('custom.worth');
+  });
+
+  it('a list in a field that takes one value now shows them all', () => {
+    expect(customToForm(field('pipe', 'text'), ['Copper', 'PEX'])).toBe('Copper, PEX');
+    expect(customToForm(field('size', 'number'), [1.5, 2], 'de')).toBe('1,5, 2');
+    expect(customToForm(field('pipe', 'text'), { amount: '5', currency: 'EGP' })).toBe('');
   });
 
   it('merges per custom key, so different fields never conflict', () => {

@@ -1662,7 +1662,7 @@ describe('place fields', () => {
       expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     });
 
-    it('an amount in a text field reads as an amount, and its box starts empty', async () => {
+    it('a value of another shape than its field’s is still readable, and its box starts empty', async () => {
       const { state } = withFields([NOTE], { note: EGP }, asRole('member'));
       const { user } = await openFields(state);
       expect(shownAs('Note')).toHaveTextContent(/1,250\.50/);

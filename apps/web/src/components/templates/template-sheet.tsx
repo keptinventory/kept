@@ -162,16 +162,22 @@ function TemplateForm({
   const save = useMutation({
     mutationFn: () => {
       // A field left alone keeps the template's value, one emptied leaves the template. Until the
-      // type's fields are here none was edited, and all are kept.
+      // type's fields are here none was edited, and all are kept. So is a value of the same type
+      // that has no input here (several yes-or-no answers, which only the API can make).
+      const noInput = (key: string) =>
+        d.typeId === template?.typeId &&
+        !!typeFields?.some((f) => f.key === key) &&
+        !fields.some((f) => f.key === key);
       const custom = typeFields
-        ? Object.fromEntries(
-            fields.flatMap((f) => {
+        ? Object.fromEntries([
+            ...Object.entries(d.custom).filter(([key]) => noInput(key)),
+            ...fields.flatMap((f) => {
               const v = customChanged(stored[f.key], inputOf(f))
                 ? customToWire(f, inputOf(f))
                 : d.custom[f.key];
               return v === undefined || v === null || v === '' ? [] : [[f.key, v]];
             }),
-          )
+          ])
         : d.custom;
       const payload: TemplatePayload = {
         ...(d.brandId ? { brandId: d.brandId } : {}),

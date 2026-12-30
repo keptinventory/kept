@@ -52,6 +52,7 @@ beforeAll(async () => {
     { key: 'trips', kind: 'multi_select', options: ['Beach', 'City', 'Snow'] },
     { key: 'checked_on', kind: 'date' },
     { key: 'stickers', kind: 'text', repeatable: true },
+    { key: 'colours', kind: 'select', options: ['Blue', 'Red'], repeatable: true },
     { key: 'keeper', kind: 'person' },
   ]);
 });
@@ -576,7 +577,12 @@ describe('quick add: POST /api/v1/things with templateId', () => {
       name: 'Family case',
       typeId: suitcase,
       payload: {
-        custom: { size: 'Hold', trips: ['Snow', 'Beach'], checked_on: '2026-03-14' },
+        custom: {
+          size: 'Hold',
+          trips: ['Snow', 'Beach'],
+          colours: ['Red', 'Blue'],
+          checked_on: '2026-03-14',
+        },
       },
     });
     const customOf = async (name: string) => {
@@ -592,21 +598,24 @@ describe('quick add: POST /api/v1/things with templateId', () => {
     expect(await customOf('Before')).toEqual({
       size: 'Hold',
       trips: ['Snow', 'Beach'],
+      colours: ['Red', 'Blue'],
       checked_on: '2026-03-14',
     });
 
-    // "Hold" and "Beach" are gone from the type since: what it still offers is kept.
+    // "Hold", "Beach" and "Blue" are gone from the type since: what it still offers is kept.
     await offer(suitcase, 'size', ['Cabin']);
     await offer(suitcase, 'trips', ['City', 'Snow']);
+    await offer(suitcase, 'colours', ['Red']);
     try {
-      const left = { trips: ['Snow'], checked_on: '2026-03-14' };
+      const left = { trips: ['Snow'], colours: ['Red'], checked_on: '2026-03-14' };
       expect(await customOf('After')).toEqual(left);
       expect((await usable(louis, home)).find((x) => x.id === tpl.id)?.payload).toEqual({
         custom: left,
       });
       await offer(suitcase, 'trips', ['City']);
-      expect(await customOf('Later')).toEqual({ checked_on: '2026-03-14' });
+      expect(await customOf('Later')).toEqual({ colours: ['Red'], checked_on: '2026-03-14' });
     } finally {
+      await offer(suitcase, 'colours', ['Blue', 'Red']);
       await offer(suitcase, 'size', ['Cabin', 'Hold']);
       await offer(suitcase, 'trips', ['Beach', 'City', 'Snow']);
     }

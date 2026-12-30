@@ -86,9 +86,12 @@ export function customToForm(
     return '';
   }
   // A number is shown the way the reader types it, and read back by parseNumber: "1,875" in German.
-  // An amount left in a field that is no longer Money has no text of its own.
-  const shown = (x: unknown) =>
-    typeof x === 'object' ? '' : field.kind === 'number' ? numberText(x, locale) : String(x);
+  // A value of another shape than the field's: a list is its values in one text, the rest has none.
+  const shown = (x: unknown): string => {
+    if (Array.isArray(x)) return x.map(shown).filter(Boolean).join(', ');
+    if (typeof x === 'object') return '';
+    return field.kind === 'number' ? numberText(x, locale) : String(x);
+  };
   if (field.kind === 'multi_select' || field.repeatable)
     return (Array.isArray(raw) ? raw : [raw]).map(shown);
   if (field.kind === 'boolean') return raw === true;
@@ -268,6 +271,8 @@ export function customProblem(
   locale: string = currentFormatLocale(),
 ): string | null {
   if (!differs(from, to)) return null;
+  // An amount typed and taken out again, or only its currency picked: there was none, and is none.
+  if (field.kind === 'money' && !customChanged(from, to)) return null;
   if (isBlank(to)) return field.required ? m.nameRequired : null;
   if (to && typeof to === 'object' && !Array.isArray(to)) {
     try {

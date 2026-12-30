@@ -159,6 +159,8 @@ describe('the type’s fields in a template (#873)', () => {
     field('stickers', 'text', { label: 'Stickers', repeatable: true, sort: 3 }),
     field('site', 'url', { label: 'Site', sort: 4 }),
     field('worth', 'money', { label: 'Worth', sort: 5 }),
+    // Only the API makes a list of these: there is no input for it.
+    field('checks', 'boolean', { label: 'Checks', repeatable: true, sort: 6 }),
   ];
   /** The safe type with these fields, and its template with these values. */
   function withTemplate(custom: Record<string, unknown> = {}) {
@@ -221,13 +223,19 @@ describe('the type’s fields in a template (#873)', () => {
       trips: ['Beach', 'City'],
       checked_on: '2026-03-14',
       site: 'https://example.com',
+      checks: [true, false],
     });
     expect(sheet.getByRole('combobox', { name: 'Size' })).toHaveValue('Hold');
     await user.clear(sheet.getByRole('textbox', { name: 'Site' }));
     await user.click(sheet.getByRole('button', { name: 'Remove Beach' }));
     await save();
     await waitFor(() =>
-      expect(custom()).toEqual({ size: 'Hold', trips: ['City'], checked_on: '2026-03-14' }),
+      expect(custom()).toEqual({
+        size: 'Hold',
+        trips: ['City'],
+        checked_on: '2026-03-14',
+        checks: [true, false],
+      }),
     );
   });
 
