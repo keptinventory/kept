@@ -25,15 +25,16 @@ import { Aliases, checkCustom, checkQuantity, fitsField } from '../things/valida
 // can't see, a 404.
 //
 // The payload (`templateSchema`) never carries money or secrets (D177): it has no price key, and
-// `custom` holds only the type's live text, number, url, select and boolean fields that are not
-// secret. A create or edit naming anything else is a 400; save-as-template (built from a thing)
-// leaves those fields behind. Reads apply the same filter, so a payload written another way (an
-// import) still never shows one.
+// `custom` holds only the type's live text, number, date, url, choice (one or several) and boolean
+// fields that are not secret. A create or edit naming anything else is a 400; save-as-template
+// (built from a thing) leaves those fields behind. Reads apply the same filter, so a payload
+// written another way (an import) still never shows one. A date is a fixed day: every thing made
+// from the template gets that one.
 //
 // Quick add (`applyTemplate`): POST /things and capture() take `templateId`; the template's
 // payload is the base and every field the request sends wins. Template values that no longer fit
-// (a deleted brand or tag, a field the chosen type lacks, a quantity its capabilities refuse) are
-// dropped rather than failing the create.
+// (a deleted brand or tag, a field the chosen type lacks, a choice it no longer offers, a quantity
+// its capabilities refuse) are dropped rather than failing the create.
 //
 // Audit: account-level rows (`template.create`, `template.update`, `template.delete`).
 //
@@ -41,7 +42,15 @@ import { Aliases, checkCustom, checkQuantity, fitsField } from '../things/valida
 // payload (place-templates.ts); every read and write here is of thing templates only.
 
 /** Field kinds a template may hold a value of (D177: never money or secrets). */
-const TEMPLATE_KINDS = new Set(['text', 'number', 'url', 'select', 'boolean']);
+const TEMPLATE_KINDS = new Set([
+  'text',
+  'number',
+  'date',
+  'url',
+  'select',
+  'multi_select',
+  'boolean',
+]);
 
 export const NEVER_HINT = 'Templates never hold prices or secrets.';
 const EDIT_HINT = 'Only admins of every location it is shared with can change it.';
@@ -158,6 +167,16 @@ async function fieldsOf(
   return fields;
 }
 
+/** A list of choices without the ones the type no longer offers (#873), or nothing when none is
+ * left; any other value as it is. */
+function stillOffered(field: ResolvedFieldView, value: unknown): unknown {
+  const { options } = field;
+  const isChoice = field.kind === 'multi_select' || field.kind === 'select';
+  if (!isChoice || !options?.length || !Array.isArray(value)) return value;
+  const kept = value.filter((v) => options.includes(v));
+  return kept.length > 0 || value.length === 0 ? kept : undefined;
+}
+
 /** Only the payload's own keys, and in `custom` only values that fit a field a template may
  * hold (a read never shows money or a secret, whoever wrote the row). */
 function cleanPayload(
@@ -172,9 +191,10 @@ function cleanPayload(
   if (custom && typeof custom === 'object' && !Array.isArray(custom)) {
     const byKey = new Map(fields.map((f) => [f.key, f]));
     const kept = Object.fromEntries(
-      Object.entries(custom as Record<string, unknown>).filter(([k, v]) => {
+      Object.entries(custom as Record<string, unknown>).flatMap(([k, v]) => {
         const f = byKey.get(k);
-        return f !== undefined && fitsField(f, v);
+        const value = f && stillOffered(f, v);
+        return f && value !== undefined && fitsField(f, value) ? [[k, value]] : [];
       }),
     );
     if (Object.keys(kept).length > 0) out.custom = kept;
@@ -206,7 +226,7 @@ async function checkPayload(
       if (f.secret || f.kind === 'money') throw invalid(NEVER_HINT);
       if (!TEMPLATE_KINDS.has(f.kind)) {
         throw invalid(
-          `Check payload.custom.${key}: a template holds only text, number, link, choice and yes-or-no fields.`,
+          `Check payload.custom.${key}: a template holds only text, number, date, link, choice and yes-or-no fields.`,
         );
       }
       if (value === null) throw invalid(`Check payload.custom.${key}: leave it out instead.`);

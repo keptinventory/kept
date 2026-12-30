@@ -17,6 +17,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths } from '@/api/inventory/paths';
+import type { ResolvedField } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { PASS } from '@/api/mock/kit';
 import { createMockApi, MockReply } from '@/api/mock/server';
@@ -1521,6 +1522,296 @@ describe('place fields', () => {
     await findHeading('Hallway closet');
     expect(screen.getByText('Seasons')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
+  /** The closet kind's fields, as given, and the closet's values for them (#862). */
+  function withFields(
+    fields: ({
+      key: string;
+      label: string;
+      kind: ResolvedField['kind'];
+    } & Partial<ResolvedField>)[],
+    custom: Record<string, unknown> = {},
+    state = ownerScenario(),
+  ) {
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        if (k.key === 'closet')
+          k.fields = fields.map((f, sort) => ({
+            id: `f-${f.key}`,
+            labelKey: null,
+            unit: null,
+            options: null,
+            repeatable: false,
+            required: false,
+            secret: false,
+            sort,
+            archivedAt: null,
+            source: { typeId: k.id, via: 'own' as const },
+            rowVersion: 1,
+            ...f,
+          }));
+    const closet = state.inventory.places.find((p) => p.id === P.hallwayCloset);
+    const home = state.locations.find((l) => l.id === IDS.home);
+    if (!closet || !home) throw new Error('fixture');
+    closet.custom = custom;
+    return { state, closet, home };
+  }
+  const WORTH = { key: 'worth', label: 'Worth', kind: 'money' as const };
+  const NOTE = { key: 'note', label: 'Note', kind: 'text' as const };
+  const openFields = async (state: MockState, locale: 'en' | 'ar' | 'de' = 'en') => {
+    const r = await renderApp(`/p/${P.hallwayCloset}`, { state, locale });
+    await findHeading('Hallway closet');
+    return r;
+  };
+  type Rendered = Awaited<ReturnType<typeof openFields>>;
+  const saveFields = (user: Rendered['user']) =>
+    user.click(screen.getByRole('button', { name: 'Save' }));
+  const patched = (mock: Rendered['mock']) =>
+    mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body;
+  const shownAs = (label: string) => screen.getByText(label).nextElementSibling;
+
+  describe('a Money field (#862)', () => {
+    const EGP = { amount: '1250.5', currency: 'EGP' };
+
+    it('shows as an amount, and is edited as one with its currency', async () => {
+      const { user, mock } = await openFields(withFields([WORTH], { worth: EGP }).state);
+      expect(shownAs('Worth')).toHaveTextContent(/1,250\.50/);
+      expect(screen.queryByText(/object Object/)).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      expect(amount).toHaveValue('1250.5');
+      expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EGP');
+      await user.clear(amount);
+      await user.type(amount, '1300');
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({ custom: { worth: { amount: '1300', currency: 'EGP' } } }),
+      );
+      await waitFor(() => expect(shownAs('Worth')).toHaveTextContent(/1,300/));
+    });
+
+    it("a first amount starts in the location's currency", async () => {
+      const { state, home } = withFields([WORTH]);
+      home.currency = 'USD';
+      const { user, mock } = await openFields(state);
+      expect(shownAs('Worth')).toHaveTextContent('—');
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      await user.type(screen.getByRole('textbox', { name: 'Worth' }), '99.5');
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({ custom: { worth: { amount: '99.5', currency: 'USD' } } }),
+      );
+    });
+
+    it('an emptied amount removes the value; what is no amount is refused', async () => {
+      const { user, mock } = await openFields(withFields([WORTH], { worth: EGP }).state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      await user.clear(amount);
+      await user.type(amount, 'a lot');
+      await saveFields(user);
+      expect(await screen.findByText('Enter an amount, like 1250 or 1250.50.')).toBeInTheDocument();
+      expect(amount).toBeInvalid();
+      expect(amount).toHaveFocus();
+      expect(patched(mock)).toBeUndefined();
+      await user.clear(amount);
+      await saveFields(user);
+      await waitFor(() => expect(patched(mock)).toEqual({ custom: { worth: null } }));
+    });
+
+    it("is read in the reader's format", async () => {
+      const { user, mock } = await openFields(withFields([WORTH], { worth: EGP }).state, 'de');
+      await user.click(screen.getByRole('button', { name: 'Bearbeiten' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      expect(amount).toHaveValue('1250,5');
+      await user.clear(amount);
+      await user.type(amount, '1.234,75');
+      await user.click(screen.getByRole('button', { name: 'Speichern' }));
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({
+          custom: { worth: { amount: '1234.75', currency: 'EGP' } },
+        }),
+      );
+    });
+
+    it('a stale save asks about an amount both changed, and says it as an amount', async () => {
+      const { state, closet } = withFields([WORTH], { worth: EGP });
+      const { user } = await openFields(state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const amount = screen.getByRole('textbox', { name: 'Worth' });
+      await user.clear(amount);
+      await user.type(amount, '1300');
+      closet.custom = { worth: { amount: '2000', currency: 'EGP' } };
+      closet.rowVersion = 2;
+      await saveFields(user);
+      const notice = await screen.findByText('Changed since you opened it');
+      expect(notice.closest('[class*="border-warn"]')).toHaveTextContent(
+        /Alfred changed it to .*2,000.*; you have .*1,300/,
+      );
+      await user.click(screen.getByRole('button', { name: 'Keep theirs' }));
+      expect(amount).toHaveValue('2000');
+    });
+
+    it('a viewer is told it is not shown, never that there is none', async () => {
+      // As the server answers someone who may not see money: without the value.
+      const { state } = withFields([WORTH, NOTE], {}, asRole('viewer'));
+      await openFields(state);
+      expect(shownAs('Worth')).toHaveTextContent('Not shown to viewers here');
+      expect(shownAs('Note')).toHaveTextContent('—');
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    });
+
+    it('a value of another shape than its field’s is still readable, and its box starts empty', async () => {
+      const { state } = withFields([NOTE], { note: EGP }, asRole('member'));
+      const { user } = await openFields(state);
+      expect(shownAs('Note')).toHaveTextContent(/1,250\.50/);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('');
+    });
+
+    it('a viewer sees it where the location shows viewers money', async () => {
+      const { state, home } = withFields([WORTH], { worth: EGP }, asRole('viewer'));
+      home.moneyVisibleToViewers = true;
+      await openFields(state);
+      expect(shownAs('Worth')).toHaveTextContent(/1,250\.50/);
+    });
+
+    it('with the Money module off it is on neither the page nor the form', async () => {
+      const { state, home } = withFields([WORTH, NOTE]);
+      home.modules = home.modules.filter((m) => m !== 'money');
+      home.effectiveModules = home.effectiveModules?.filter((m) => m !== 'money');
+      const { user, unmount } = await openFields(state);
+      expect(screen.queryByText('Worth')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('textbox', { name: 'Note' })).toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Worth' })).toBeNull();
+      unmount();
+      // Its only field: no empty Details.
+      const alone = withFields([WORTH], {}, state);
+      await openFields(alone.state);
+      expect(screen.queryByRole('heading', { name: 'Details' })).toBeNull();
+    });
+  });
+
+  describe('a field that holds several values (#862)', () => {
+    const PIPES = { key: 'pipes', label: 'Pipes', kind: 'text' as const, repeatable: true };
+
+    it('is one box, saved as a list', async () => {
+      const { user, mock } = await openFields(withFields([PIPES]).state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const box = screen.getByRole('textbox', { name: 'Pipes' });
+      expect(box).toHaveAccessibleDescription('Separate several with commas.');
+      await user.type(box, 'Copper, hot water,PEX');
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({ custom: { pipes: ['Copper', 'hot water', 'PEX'] } }),
+      );
+      expect(await screen.findByText('Copper, hot water, PEX')).toBeInTheDocument();
+    });
+
+    it('left alone, it is not sent; emptied, it is removed', async () => {
+      const { state } = withFields([PIPES, NOTE], { pipes: ['Copper', 'PEX'] });
+      const { user, mock } = await openFields(state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('textbox', { name: 'Pipes' })).toHaveValue('Copper, PEX');
+      await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Dry');
+      await saveFields(user);
+      await waitFor(() => expect(patched(mock)).toEqual({ custom: { note: 'Dry' } }));
+      await user.click(await screen.findByRole('button', { name: 'Edit' }));
+      await user.clear(screen.getByRole('textbox', { name: 'Pipes' }));
+      await saveFields(user);
+      await waitFor(() => expect(patched(mock)).toEqual({ custom: { pipes: null } }));
+    });
+
+    it('numbers, web addresses and dates are each checked', async () => {
+      const { state } = withFields([
+        { key: 'widths', label: 'Widths', kind: 'number', repeatable: true },
+        { key: 'links', label: 'Links', kind: 'url', repeatable: true },
+        { key: 'checks', label: 'Checks', kind: 'date', repeatable: true },
+      ]);
+      const { user, mock } = await openFields(state);
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      const box = (name: string) => screen.getByRole('textbox', { name });
+      await user.type(box('Widths'), '1.5, wide');
+      await user.type(box('Links'), 'https://example.com, example.com');
+      await user.type(box('Checks'), '2026-03-14, 2026-02-30');
+      await saveFields(user);
+      expect(await screen.findByText('Enter a number.')).toBeInTheDocument();
+      expect(box('Widths')).toHaveFocus();
+      expect(box('Links')).toBeInvalid();
+      expect(box('Checks')).toBeInvalid();
+      expect(
+        screen.getByText('Write each date as year-month-day, like 2026-03-14.'),
+      ).toBeInTheDocument();
+      expect(patched(mock)).toBeUndefined();
+      for (const [name, value] of [
+        ['Widths', '1.5, 2'],
+        ['Links', 'https://example.com'],
+        ['Checks', '2026-03-14, 2026-09-14'],
+      ] as const) {
+        await user.clear(box(name));
+        await user.type(box(name), value);
+      }
+      await saveFields(user);
+      await waitFor(() =>
+        expect(patched(mock)).toEqual({
+          custom: {
+            widths: [1.5, 2],
+            links: ['https://example.com'],
+            checks: ['2026-03-14', '2026-09-14'],
+          },
+        }),
+      );
+    });
+  });
+
+  it('a date is a date field, and stays the day it was', async () => {
+    const { state } = withFields([{ key: 'painted', label: 'Painted', kind: 'date' }, NOTE], {
+      painted: '2026-03-14',
+    });
+    const { user, mock } = await openFields(state);
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const day = within(screen.getByRole('group', { name: 'Painted' })).getByRole('spinbutton', {
+      name: /^day/,
+    });
+    await user.click(day);
+    await user.keyboard('15');
+    await saveFields(user);
+    await waitFor(() => expect(patched(mock)).toEqual({ custom: { painted: '2026-03-15' } }));
+  });
+
+  it('spaces are no value: refused where one is required, else nothing is saved', async () => {
+    const { state } = withFields([
+      { key: 'breaker', label: 'Breaker', kind: 'text', required: true },
+      NOTE,
+    ]);
+    const { user, mock } = await openFields(state);
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const breaker = screen.getByRole('textbox', { name: 'Breaker' });
+    await user.type(breaker, '   ');
+    await user.type(screen.getByRole('textbox', { name: 'Note' }), '  ');
+    await saveFields(user);
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(breaker).toBeInvalid();
+    expect(breaker).toHaveFocus();
+    expect(patched(mock)).toBeUndefined();
+    await user.type(breaker, 'B12 ');
+    await saveFields(user);
+    await waitFor(() => expect(patched(mock)).toEqual({ custom: { breaker: 'B12' } }));
+  });
+
+  it('a value of only spaces reads as none', async () => {
+    await openFields(withFields([NOTE], { note: '  ' }).state);
+    expect(shownAs('Note')).toHaveTextContent('—');
+  });
+
+  it('the form mirrors right to left', async () => {
+    const { state } = withFields([WORTH, { ...NOTE, repeatable: true }]);
+    const { user } = await openFields(state, 'ar');
+    await user.click(screen.getByRole('button', { name: 'تعديل' }));
+    expect(screen.getByRole('textbox', { name: 'Worth' })).toHaveAttribute('dir', 'ltr');
+    expectLogicalOnly();
   });
 
   it('a viewer sees the fields but no Edit', async () => {
