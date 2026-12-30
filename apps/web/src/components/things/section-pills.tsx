@@ -126,7 +126,7 @@ export function SectionPills<T extends string>({
     const go = () => {
       held.current = { id, at: performance.now(), top: topOf(id), jumped: false };
       setCurrent(id);
-      document.getElementById(`thing-${id}`)?.scrollIntoView({ block: 'start' });
+      document.getElementById(`thing-${id}`)?.scrollIntoView?.({ block: 'start' });
     };
     go();
     if (typeof ResizeObserver === 'undefined') return;
