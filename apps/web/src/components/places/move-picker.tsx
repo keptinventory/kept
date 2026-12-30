@@ -11,7 +11,7 @@
  * The options are a radio group, so arrow keys move through them (mirrored in Arabic) and a
  * screen reader hears "radio, 3 of 12".
  */
-import { normalize, stripPrefixes } from '@kept/shared';
+import { hasUnspaced, normalize, searchMatches, stripPrefixes } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -58,6 +58,8 @@ export const targetOfPick = (p: PickedPlace): MoveTarget =>
 export function placeMatches(name: string, query: string): boolean {
   const q = normalize(query).split(' ').filter(Boolean);
   if (!q.length) return true;
+  // A script written without spaces is matched anywhere in the name, as in search (#861).
+  if (hasUnspaced(name)) return searchMatches(name, query);
   const n = normalize(name);
   const words = `${n} ${stripPrefixes(n)}`.split(' ');
   return q.every((w) => {

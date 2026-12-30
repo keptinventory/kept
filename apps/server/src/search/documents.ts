@@ -1,4 +1,4 @@
-import { type AttachmentRole, normalize, searchVariants } from '@kept/shared';
+import { type AttachmentRole, matchSpans, queryWords } from '@kept/shared';
 import type pg from 'pg';
 import type { Scope, Tx } from '../db/scope.js';
 import { MONEY_ROLES } from '../files/views.js';
@@ -64,12 +64,6 @@ const AFTER = 140;
 const SNIPPET_SOURCE_MAX = 100_000;
 
 const RAW_WORD = /[\p{L}\p{M}\p{N}]+/gu;
-const WORD = /[\p{L}\p{N}]+/gu;
-
-/** Both search forms of every word of the query, one list per word (the words are ANDed). */
-function queryForms(q: string): string[][] {
-  return (normalize(q).match(WORD) ?? []).map((w) => searchVariants(w));
-}
 
 /** Moves `at` to the nearest whitespace in `dir`, within `limit` characters. */
 function toSpace(text: string, at: number, dir: -1 | 1, limit: number): number {
@@ -81,23 +75,22 @@ function toSpace(text: string, at: number, dir: -1 | 1, limit: number): number {
 }
 
 /**
- * An excerpt of `text` around the first word any word of `q` prefixes (the JS twin of the
- * tsquery match, as search/service.ts wordsMatch()), in the document's own spelling and case,
+ * An excerpt of `text` around the first match of any word of `q` (@kept/shared matchSpans(), the
+ * JS twin of the tsquery match), in the document's own spelling and case,
  * whitespace collapsed. Falls back to the opening of the text when no single word matches (the
  * parser's tsquery keeps tokens such as `2.1` whole). No ellipses: the client marks an excerpt.
  */
 export function snippetOf(text: string, q: string): string {
   const source = text.slice(0, SNIPPET_SOURCE_MAX);
-  const forms = queryForms(q);
+  const forms = queryWords(q).flat();
   let at = -1;
   let end = -1;
   if (forms.length > 0) {
     for (const m of source.matchAll(RAW_WORD)) {
-      const index = (normalize(m[0]).match(WORD) ?? []).flatMap((w) => searchVariants(w));
-      const hit = forms.some((vs) => vs.some((v) => index.some((x) => x.startsWith(v))));
+      const [hit] = matchSpans(m[0], forms);
       if (hit) {
-        at = m.index;
-        end = m.index + m[0].length;
+        at = m.index + hit[0];
+        end = m.index + hit[1];
         break;
       }
     }

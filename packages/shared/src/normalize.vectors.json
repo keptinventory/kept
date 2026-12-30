@@ -148,5 +148,59 @@
     "normalized": "samsung سامسونج 2024",
     "stripped": "samsung سامسونج 2024"
   },
-  { "in": "📱 Phone", "normalized": "📱 phone", "stripped": "📱 phone" }
+  { "in": "📱 Phone", "normalized": "📱 phone", "stripped": "📱 phone" },
+  {
+    "in": "小米磁吸充电宝5000 7.5W",
+    "normalized": "小米磁吸充电宝5000 7.5w",
+    "stripped": "小米磁吸充电宝5000 7.5w",
+    "note": "#861"
+  },
+  {
+    "in": "ＵＳＢ充电（２０２６）",
+    "normalized": "usb充电(2026)",
+    "stripped": "usb充电(2026)",
+    "note": "full-width letters, digits and brackets"
+  },
+  {
+    "in": "二〇二六年",
+    "normalized": "二0二六年",
+    "stripped": "二0二六年",
+    "note": "〇 is a zero"
+  },
+  {
+    "in": "ガスコンロ",
+    "normalized": "ガスコンロ",
+    "stripped": "ガスコンロ",
+    "note": "voiced kana keep their mark: ガ is not カ"
+  },
+  {
+    "in": "ﾊﾟｿｺﾝ",
+    "normalized": "パソコン",
+    "stripped": "パソコン",
+    "note": "half-width kana"
+  },
+  {
+    "in": "เครื่องชาร์จไร้สาย",
+    "normalized": "เครื่องชาร์จไร้สาย",
+    "stripped": "เครื่องชาร์จไร้สาย",
+    "note": "Thai vowels and tones spell the word"
+  },
+  {
+    "in": "ສາຍສາກໂທລະສັບ",
+    "normalized": "ສາຍສາກໂທລະສັບ",
+    "stripped": "ສາຍສາກໂທລະສັບ",
+    "note": "Lao"
+  },
+  {
+    "in": "ខ្សែសាកទូរស័ព្ទ",
+    "normalized": "ខ្សែសាកទូរស័ព្ទ",
+    "stripped": "ខ្សែសាកទូរស័ព្ទ",
+    "note": "Khmer"
+  },
+  {
+    "in": "ဖုန်းအားသွင်းကြိုး",
+    "normalized": "ဖုန်းအားသွင်းကြိုး",
+    "stripped": "ဖုန်းအားသွင်းကြိုး",
+    "note": "Burmese"
+  }
 ]

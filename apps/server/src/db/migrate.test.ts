@@ -136,6 +136,8 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.set_location_require_2fa(uuid,boolean)': APP_ONLY,
   'kept.set_location_successor(uuid,uuid)': APP_ONLY,
   'kept.split_custom(jsonb,uuid)': OWNER_ONLY,
+  // Migration 0197: the letters of scripts written without spaces, for kept.search_text() (#861).
+  'kept.split_unspaced(text)': APP_AND_SYSTEM,
   'kept.stamp_change_xid()': OWNER_ONLY,
   'kept.stamp_request_user()': OWNER_ONLY,
   'kept.stamp_storage_key()': OWNER_ONLY,
