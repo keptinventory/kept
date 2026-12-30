@@ -491,6 +491,8 @@ function AddPersonCap({
       <Combobox
         label={<Trans>Limit a person</Trans>}
         items={people}
+        // A choice opens its sheet at once.
+        choosesOnLeave={false}
         selectedKey={person?.id ?? null}
         onSelectionChange={(k) => {
           const found = people.find((p) => p.id === k);

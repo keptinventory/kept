@@ -20,7 +20,7 @@
  * On a phone, putting the keyboard away leaves the list open (#835): see KeptOpen and ListPopover.
  *
  * A choice's whole name typed is that choice, however the box is left; Escape alone goes back to the
- * old one (#867): see useNamed.
+ * old one (#867). Two choices of that name are neither: see useNamed.
  */
 import { useLingui } from '@lingui/react/macro';
 import {
@@ -67,8 +67,8 @@ export type ComboboxOption = {
   /** A second line, e.g. "Cairo, 12 things". Wraps; never cut off. */
   description?: string;
   /**
-   * A row Kept adds rather than a real choice: Add “…”, New type, No type, None. Enter never takes
-   * it for what was typed unless the text is its exact label, so nothing is made by accident.
+   * A row Kept adds rather than a real choice: Add “…”, New type, No type, None. It is never taken
+   * for what was typed unless the text is its exact label, so nothing is made by accident.
    */
   synthetic?: boolean;
 };
@@ -93,6 +93,11 @@ export type ComboboxProps<T extends ComboboxOption, M extends SelectionMode = 's
      * free text (`allowsCustomValue`), where what is typed is kept as typed.
      */
     showsChoice?: boolean;
+    /**
+     * Off where a choice acts at once, by opening a sheet, say: leaving the box then never chooses
+     * what was typed; only a tap on a row or Enter does.
+     */
+    choosesOnLeave?: boolean;
     inputProps?: { lang?: string; className?: string | undefined };
     /** What a `selectionMode="multiple"` box has chosen, shown below it; describes the box. */
     renderValue?: (selected: T[]) => ReactNode;
@@ -123,8 +128,9 @@ const isAround = (target: EventTarget | null, box: Element | null) =>
 const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
 
 /**
- * The row whose name is `typed`: the same letters, else the same but for case and accents, as React
- * Aria's own filter compares them.
+ * The rows whose name is `typed`: the same letters, else the same but for case and accents, as React
+ * Aria's own filter compares them. Looked for in the whole list: a space that a phone's keyboard puts
+ * after a word filters every row out.
  */
 function useNamed() {
   const state = useContext(ComboBoxStateContext);
@@ -134,11 +140,9 @@ function useNamed() {
     [locale],
   );
   return (typed: string) => {
-    const rows = [...(state?.collection ?? [])].filter((n) => n.type === 'item');
-    return (
-      rows.find((n) => n.textValue === typed) ??
-      rows.find((n) => collator.compare(n.textValue, typed) === 0)
-    );
+    const rows = [...(state?.selectionManager.collection ?? [])].filter((n) => n.type === 'item');
+    const same = rows.filter((n) => n.textValue === typed);
+    return same.length > 0 ? same : rows.filter((n) => collator.compare(n.textValue, typed) === 0);
   };
 }
 
@@ -169,22 +173,20 @@ function swallowTap(e: PointerEvent) {
  * really left: a tap outside the box and its list, the focus going to another control, Escape, or
  * the list closing (a choice). Only for a box that holds a choice; free text is an answer already.
  *
- * What is typed when the box is left (#867), with `ownsText` (its owner doesn't keep the text): a
- * choice's whole name is that choice. Anything else gives way to the old choice, and on a phone the
- * tap that does it presses no button: Save would take the old choice before anyone saw it back.
+ * What is typed when the box is left (#867), with `chooses`: a choice's whole name is that choice.
+ * Anything else, a name that two choices have included, gives way to the old choice, and on a phone
+ * the tap that does it presses no button: Save would take the old choice before anyone saw it back.
  */
 function KeptOpen({
   isDisabled,
   showsChoice,
-  ownsText,
-  synthetic,
+  chooses,
   touches,
   children,
 }: {
   isDisabled: boolean;
   showsChoice: boolean;
-  ownsText: boolean;
-  synthetic: ReadonlySet<Key>;
+  chooses: boolean;
   touches: RefObject<Touches>;
   children: ReactNode;
 }) {
@@ -198,7 +200,7 @@ function KeptOpen({
   const kept = useRef<FocusEvent<HTMLInputElement> | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
   const leave = useRef(() => {});
-  /** Chooses what is typed when it names a choice. False when it names none, and will be dropped. */
+  /** Chooses what is typed when it names one choice. False when it doesn't, and will be dropped. */
   const choose = useRef<() => boolean>(() => true);
   useEffect(() => {
     leave.current = () => {
@@ -210,13 +212,13 @@ function KeptOpen({
       else state?.setFocused(false);
     };
     choose.current = () => {
-      if (!state?.isOpen || !showsChoice || !ownsText) return true;
+      if (!state?.isOpen || !chooses) return true;
       const { selectionManager } = state;
       const typed = state.inputValue.trim();
       const several = selectionManager.selectionMode === 'multiple';
       if (typed === '' || (!several && typed === state.selectedItem?.textValue)) return true;
-      const row = named(typed);
-      if (!row || synthetic.has(row.key) || !selectionManager.canSelectItem(row.key)) return false;
+      const [row, another] = named(typed);
+      if (!row || another || !selectionManager.canSelectItem(row.key)) return false;
       if (selectionManager.isSelected(row.key)) return true;
       if (several) selectionManager.toggleSelection(row.key);
       else selectionManager.replaceSelection(row.key);
@@ -241,7 +243,8 @@ function KeptOpen({
         swallowTap(e);
     };
     const onFocusIn = (e: Event) => {
-      if (!isOutside(e.target) || isAround(e.target, input.current)) return;
+      // Without a blur kept back, onBlur has done both already.
+      if (!kept.current || !isOutside(e.target) || isAround(e.target, input.current)) return;
       choose.current();
       leave.current();
     };
@@ -404,9 +407,10 @@ function ListPopover({ touches, ...props }: PopoverProps & { touches: RefObject<
  */
 function BoxInput({
   showsChoice,
+  chooses,
   synthetic,
   ...props
-}: InputProps & { showsChoice: boolean; synthetic: ReadonlySet<Key> }) {
+}: InputProps & { showsChoice: boolean; chooses: boolean; synthetic: ReadonlySet<Key> }) {
   const state = useContext(ComboBoxStateContext);
   const named = useNamed();
   // Focus selected the choice; a click right after it selects it again (see onClick).
@@ -438,9 +442,9 @@ function BoxInput({
         if (!showsChoice) return;
         if (!state?.isOpen || state.selectionManager.focusedKey != null) return;
         // Tab leaves the box: a whole name typed is that choice.
-        if (e.key === 'Tab' && !several) {
-          const row = state.inputValue.trim() ? named(state.inputValue.trim()) : undefined;
-          if (row && !synthetic.has(row.key)) state.selectionManager.setFocusedKey(row.key);
+        if (e.key === 'Tab' && chooses && !several && state.inputValue.trim()) {
+          const [row, another] = named(state.inputValue.trim());
+          if (row && !another) state.selectionManager.setFocusedKey(row.key);
         }
         if (e.key !== 'Enter') return;
         // An input method's Enter accepts its letters; React Aria leaves that one alone too.
@@ -450,7 +454,7 @@ function BoxInput({
         // The row named exactly what was typed, else the first real one. Never a made-up row
         // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
         const rows = [...state.collection].filter((n) => n.type === 'item');
-        const exact = named(typed);
+        const [exact] = named(typed);
         // Several choices: the first match not chosen yet, chosen here, since React Aria would leave
         // it highlighted and the next Enter would take it off again. Nothing to add: the text stays,
         // unless it names one that is chosen already.
@@ -526,6 +530,7 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
   leading,
   allowsCustomValue,
   showsChoice = !allowsCustomValue,
+  choosesOnLeave = true,
   inputProps,
   renderValue,
   onClear,
@@ -537,6 +542,8 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
   const touches = useRef<Touches>({ outside: false, scrolledAt: Number.NEGATIVE_INFINITY });
   const synthetic = new Set<Key>();
   for (const item of items) if (item.synthetic) synthetic.add(item.id);
+  // A box whose text its owner keeps is left as its owner says.
+  const chooses = showsChoice && choosesOnLeave && props.inputValue === undefined;
   return (
     <ComboBoxPrimitive<T, M>
       data-slot="combobox"
@@ -557,13 +564,13 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
         <KeptOpen
           isDisabled={!!props.isDisabled}
           showsChoice={showsChoice}
-          ownsText={props.inputValue === undefined}
-          synthetic={synthetic}
+          chooses={chooses}
           touches={touches}
         >
           <BoxInput
             {...inputProps}
             showsChoice={showsChoice}
+            chooses={chooses}
             synthetic={synthetic}
             className={cn(
               inputClass,

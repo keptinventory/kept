@@ -4,14 +4,14 @@
  * except the free-text fields that open on focus by choice (a vendor, station or person name).
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VendorField, type VendorValue } from '@/components/services/vendor-field';
 import { Sheet } from '@/components/things/sheet';
 import { renderUI } from '@/test/render';
 import { Button } from './button';
-import { Combobox } from './combobox';
+import { Combobox, type ComboboxOption } from './combobox';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -458,20 +458,87 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
       expect(onSave).toHaveBeenCalledExactlyOnceWith('Good');
     });
 
-    it('never makes something new: a row Kept adds is not taken for a name', async () => {
+    it('is None typed in full, as Enter takes it, and no other row Kept adds', async () => {
       const onSelectionChange = vi.fn();
-      const { box, save } = await form(
-        'none',
-        <Combobox
-          label="Condition"
-          items={[...conditions, { id: 'none', label: 'None', synthetic: true }]}
-          onSelectionChange={onSelectionChange}
-        />,
+      const box = (items: ComboboxOption[]) => (
+        <Combobox label="Condition" items={items} onSelectionChange={onSelectionChange} />
       );
-      done(box);
-      await save();
+      const none = await form(
+        'none',
+        box([...conditions, { id: 'none', label: 'None', synthetic: true }]),
+      );
+      await none.save();
+      expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith('none');
+      cleanup();
+      onSelectionChange.mockReset();
+      const added = await form(
+        'worn',
+        box([...conditions, { id: 'add', label: 'Add “worn”', synthetic: true }]),
+      );
+      await added.save();
       expect(onSelectionChange).not.toHaveBeenCalled();
       expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("is chosen with the space a phone's keyboard adds, on leaving, by Tab and by Enter", async () => {
+      const tapped = await form('poor ');
+      expect(screen.getByText('No matches')).toBeInTheDocument();
+      await tapped.save();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Poor');
+      for (const key of ['{Tab}', '{Enter}']) {
+        cleanup();
+        const { user, box } = await form('poor ');
+        await user.keyboard(key);
+        expect(box).toHaveValue('Poor');
+      }
+    });
+
+    it('is neither of two choices with that name: the person says which', async () => {
+      const onSelectionChange = vi.fn();
+      const shelves = (
+        <Combobox
+          label="Place"
+          items={[
+            { id: 'kitchen', label: 'Shelf 1', description: 'Kitchen' },
+            { id: 'garage', label: 'Shelf 1', description: 'Garage' },
+          ]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      const { save } = await form('shelf 1', shelves);
+      await save();
+      expect(onSave).not.toHaveBeenCalled();
+      cleanup();
+      const { user } = await form('Shelf 1', shelves);
+      await user.tab();
+      cleanup();
+      const next = await form('Shelf 1', shelves);
+      act(() => screen.getByLabelText('Notes').focus());
+      expect(next.box).toHaveValue('');
+      expect(onSelectionChange.mock.calls.filter(([key]) => key != null)).toEqual([]);
+    });
+
+    it('is left alone in a box where a choice acts at once', async () => {
+      const onSelectionChange = vi.fn();
+      const person = (
+        <Combobox
+          label="Person"
+          items={conditions}
+          choosesOnLeave={false}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      const { save } = await form('poor', person);
+      await save();
+      expect(onSave).toHaveBeenCalledOnce();
+      cleanup();
+      const { user } = await form('poor', person);
+      await user.tab();
+      expect(onSelectionChange.mock.calls.filter(([key]) => key != null)).toEqual([]);
+      cleanup();
+      const again = await form('poor', person);
+      await again.user.keyboard('{Enter}');
+      expect(onSelectionChange).toHaveBeenLastCalledWith('poor');
     });
 
     it('is added to the choices of a box that takes several', async () => {
