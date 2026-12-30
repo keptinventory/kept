@@ -53,8 +53,11 @@ const depthOf = (state: unknown): number => {
 };
 const idOf = (state: unknown): unknown => (state as Record<string, unknown> | null)?.[ID_KEY];
 
-/** Changes the top entry's state without the router's notice: it patches the instance only. */
+/** Change the top entry's state, or add an entry, without the router's notice: it patches the
+ * instance only. Told of an entry, it would show the page again and scroll it to the top, behind
+ * the window that has just opened (#863). */
 const setState = (state: unknown) => History.prototype.replaceState.call(window.history, state, '');
+const addEntry = (state: unknown) => History.prototype.pushState.call(window.history, state, '');
 
 /** Whether the address names a section. Try Kept's route is in the hash too: `#/t/1#thing-history`. */
 function atSection() {
@@ -157,7 +160,7 @@ export function CloseOnBack() {
     const id = `${DOC}:${++serial}`;
     const href = window.location.href;
     holdScroll();
-    window.history.pushState({ ...(window.history.state ?? {}), [KEY]: mine, [ID_KEY]: id }, '');
+    addEntry({ ...(window.history.state ?? {}), [KEY]: mine, [ID_KEY]: id });
     // A new entry takes this over from the last one, and so would a page the modal leads to.
     window.history.scrollRestoration = 'auto';
     let popped = false;
