@@ -229,11 +229,17 @@ const asFieldDef = (f: ResolvedField): FieldDef => ({
   ...(f.repeatable ? { repeatable: true } : {}),
 });
 
+/** No value at all: nothing, text of only spaces, or a list holding only those (#862). */
+const isBlank = (v: unknown): boolean =>
+  v === null ||
+  (typeof v === 'string' && v.trim() === '') ||
+  (Array.isArray(v) && v.every(isBlank));
+
 /**
  * The place's `custom` after a patch, validated against its kind's fields (D160): only the
  * kind's live fields take values, each of its kind; a secret field is refused (its value goes
- * through the secrets route); a required field can't be cleared; and a money field can't be
- * written by someone the money gate hides it from.
+ * through the secrets route); a required field can't be cleared or left blank; and a money field
+ * can't be written by someone the money gate hides it from.
  */
 function patchCustom(
   current: Record<string, unknown>,
@@ -257,11 +263,11 @@ function patchCustom(
       }
       classes[`custom.${key}`] = 'money';
     }
+    if (field?.required && field.archivedAt === null && isBlank(value)) {
+      throw invalid(`Check body.custom.${key}: it is required.`);
+    }
     if (value === null) {
       if (!field && !Object.hasOwn(current, key)) throw invalid(`Check body.custom.${key}.`);
-      if (field?.required && field.archivedAt === null) {
-        throw invalid(`Check body.custom.${key}: it is required.`);
-      }
       cleared.push(key);
     } else {
       set[key] = value;

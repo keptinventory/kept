@@ -1,6 +1,10 @@
 /**
  * A place's fields (D160): what its kind asks for (a closet's filter size, a room's dimensions),
- * shown as a definition list with Edit and an explicit Save.
+ * shown as a definition list with Edit and an explicit Save. The form has a thing's inputs and
+ * reads them as a thing's form does (`CustomInput`, form-model.ts; #862).
+ *
+ * A Money field follows the location's money rule: with the Money module off it isn't here at
+ * all; where a viewer may not see money, the server leaves its value out and the page says so.
  *
  * Saving sends only the keys that changed, with If-Match. When someone else saved first (412),
  * the three-way merge (D156) re-applies what only one of you changed without asking; a field you
@@ -12,14 +16,21 @@ import { type FormEvent, useId, useState } from 'react';
 import { isApiError } from '@/api/client';
 import { inventoryApi } from '@/api/inventory/queries';
 import type { ConflictDetails, PlaceView, ResolvedField } from '@/api/inventory/types';
+import type { LocationDetail } from '@/api/types';
 import { PencilIcon } from '@/components/icons';
 import { Notice, Section, useErrorText } from '@/components/page';
-import { ChoicesInput } from '@/components/things/choices-input';
-import { numberText, parseNumber } from '@/components/things/form-model';
+import { accessOf } from '@/components/schedules/access';
+import { CustomInput, useCustomMessages } from '@/components/things/custom-input';
+import {
+  customChanged,
+  customProblem,
+  customToForm,
+  customToWire,
+  editableFields,
+  type FormValue,
+} from '@/components/things/form-model';
+import { useMoney } from '@/components/things/values';
 import { Button } from '@/components/ui/button';
-import { Combobox } from '@/components/ui/combobox';
-import { Switch } from '@/components/ui/switch';
-import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { useGoToProblem } from '@/lib/go-to-problem';
@@ -27,29 +38,39 @@ import { type Conflict, merge, same } from '@/lib/three-way';
 import { useInvalidateBrowse } from './api';
 
 type Values = Record<string, unknown>;
-
-/** Nothing chosen: always the same array, as `ChoicesInput` asks. */
-const NONE: readonly string[] = [];
-
-const EDITABLE = new Set(['text', 'number', 'date', 'url', 'boolean', 'select']);
+type Draft = Record<string, FormValue>;
 
 /** Several choices need options to choose from; without them the form leaves the field out. */
-const isEditable = (f: ResolvedField) =>
-  EDITABLE.has(f.kind) || (f.kind === 'multi_select' && !!f.options?.length);
+const formFields = (fields: readonly ResolvedField[], showMoney: boolean) =>
+  editableFields(fields).filter(
+    (f) => (f.kind !== 'multi_select' || !!f.options?.length) && (f.kind !== 'money' || showMoney),
+  );
 
 export function fieldLabel(f: ResolvedField): string {
   return f.label ?? f.labelKey ?? f.key;
 }
 
-export function PlaceFields({ place, canEdit }: { place: PlaceView; canEdit: boolean }) {
-  const fields = place.fields.filter((f) => !f.archivedAt && !f.secret);
+export function PlaceFields({
+  place,
+  location,
+  canEdit,
+}: {
+  place: PlaceView;
+  location: LocationDetail;
+  canEdit: boolean;
+}) {
+  const access = accessOf(location);
+  const fields = place.fields.filter(
+    (f) => !f.archivedAt && !f.secret && (f.kind !== 'money' || access.moduleOn('money')),
+  );
+  const editable = formFields(fields, access.money);
   const [editing, setEditing] = useState(false);
   if (fields.length === 0 && place.secrets.length === 0) return null;
   return (
     <Section
       title={<Trans>Details</Trans>}
       action={
-        canEdit && !editing && fields.some(isEditable) ? (
+        canEdit && !editing && editable.length > 0 ? (
           <Button size="small" variant="ghost" onPress={() => setEditing(true)}>
             <PencilIcon className="size-4" />
             <Trans>Edit</Trans>
@@ -58,30 +79,58 @@ export function PlaceFields({ place, canEdit }: { place: PlaceView; canEdit: boo
       }
     >
       {editing ? (
-        <FieldsForm place={place} fields={fields} onDone={() => setEditing(false)} />
+        <FieldsForm
+          place={place}
+          editable={editable}
+          currency={location.currency}
+          showMoney={access.money}
+          onDone={() => setEditing(false)}
+        />
       ) : (
-        <FieldsView place={place} fields={fields} />
+        <FieldsView place={place} fields={fields} showMoney={access.money} />
       )}
     </Section>
   );
 }
 
-function useShow() {
+/** A stored value as text; null when there is none, or only spaces (#862). */
+function useShow(showMoney: boolean) {
   const f = useFormat();
+  const money = useMoney();
   const { t } = useLingui();
-  return (field: ResolvedField, value: unknown): string | null => {
-    if (value === undefined || value === null || value === '') return null;
+  const show = (field: ResolvedField, value: unknown): string | null => {
+    if (value === undefined || value === null) return null;
+    if (Array.isArray(value))
+      return (
+        value
+          .map((v) => show(field, v))
+          .filter(Boolean)
+          .join(f.sep) || null
+      );
+    if (typeof value === 'string' && value.trim() === '') return null;
     if (field.kind === 'boolean') return value ? t`Yes` : t`No`;
     if (field.kind === 'number' && typeof value === 'number')
       return field.unit ? `${f.num(value)} ${field.unit}` : f.num(value);
     if (field.kind === 'date' && typeof value === 'string') return f.day(value);
-    if (Array.isArray(value)) return value.length ? value.join(f.sep) : null;
+    if (typeof value === 'object') {
+      const m = value as { amount?: string; currency?: string };
+      return showMoney && m.amount && m.currency ? money(m.amount, m.currency) : null;
+    }
     return String(value);
   };
+  return show;
 }
 
-function FieldsView({ place, fields }: { place: PlaceView; fields: ResolvedField[] }) {
-  const show = useShow();
+function FieldsView({
+  place,
+  fields,
+  showMoney,
+}: {
+  place: PlaceView;
+  fields: ResolvedField[];
+  showMoney: boolean;
+}) {
+  const show = useShow(showMoney);
   return (
     <dl className="m-0 grid overflow-hidden rounded-[10px] border border-line bg-surface">
       {fields.map((f) => {
@@ -93,7 +142,15 @@ function FieldsView({ place, fields }: { place: PlaceView; fields: ResolvedField
           >
             <dt className="text-small text-ink-2">{fieldLabel(f)}</dt>
             <dd className="m-0 text-[15px] text-ink [overflow-wrap:anywhere]">
-              {text === null ? <span className="text-ink-3">—</span> : <bdi>{text}</bdi>}
+              {f.kind === 'money' && !showMoney ? (
+                <span className="text-ink-3">
+                  <Trans>Not shown to viewers here</Trans>
+                </span>
+              ) : text === null ? (
+                <span className="text-ink-3">—</span>
+              ) : (
+                <bdi>{text}</bdi>
+              )}
             </dd>
           </div>
         );
@@ -113,67 +170,52 @@ function FieldsView({ place, fields }: { place: PlaceView; fields: ResolvedField
   );
 }
 
-/** A stored value to compare with: an empty list is the same as no value. */
-const storedOf = (v: unknown) => (Array.isArray(v) && v.length === 0 ? null : (v ?? null));
-
-/** The edit form's value for a field ('' for empty; numbers stay text while typing, shown the
- * way the reader types them, #677: "2,5" in German). A repeatable field's list is kept as it is,
- * so a save that didn't touch it leaves it out. */
-const draftOf = (field: ResolvedField, v: unknown) =>
-  v === undefined || v === null
-    ? ''
-    : field.kind === 'number' && !Array.isArray(v)
-      ? numberText(v)
-      : v;
-
-/** What a draft means to the server: '' or an empty list is "remove" (null), a number field is
- * read in the reader's format (`parseNumber`). */
-function wireOf(field: ResolvedField, v: unknown): unknown {
-  if (v === '' || storedOf(v) === null) return null;
-  if (field.kind === 'number' && typeof v === 'string') {
-    const n = parseNumber(v);
-    return n !== null && Number.isFinite(n) ? n : v;
-  }
-  return v;
-}
-
 function FieldsForm({
   place,
-  fields,
+  editable,
+  currency,
+  showMoney,
   onDone,
 }: {
   place: PlaceView;
-  fields: ResolvedField[];
+  editable: ResolvedField[];
+  /** What a first amount starts in: the location's. */
+  currency: string;
+  showMoney: boolean;
   onDone: () => void;
 }) {
   const { t } = useLingui();
   const id = useId();
   const errorText = useErrorText();
   const invalidate = useInvalidateBrowse();
-  const editable = fields.filter(isEditable);
-  const [base, setBase] = useState<{ values: Values; rowVersion: number }>({
-    values: Object.fromEntries(editable.map((f) => [f.key, storedOf(place.custom[f.key])])),
+  const messages = useCustomMessages();
+  const formOf = (custom: Values): Draft =>
+    Object.fromEntries(editable.map((f) => [f.key, customToForm(f, custom[f.key])]));
+  /** What the edit started from: as stored, and as the form shows it. */
+  const [base, setBase] = useState(() => ({
+    stored: place.custom as Values,
+    values: formOf(place.custom),
     rowVersion: place.rowVersion,
-  });
-  const [draft, setDraft] = useState<Values>(() =>
-    Object.fromEntries(editable.map((f) => [f.key, draftOf(f, place.custom[f.key])])),
-  );
+  }));
+  const [draft, setDraft] = useState<Draft>(base.values);
   const [conflicts, setConflicts] = useState<(Conflict & { by: string | null })[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const form = useGoToProblem(fieldErrors);
 
-  const changes = (against: Values) => {
+  /** What `to` changes of a version: only the fields the edit touched, and only new values. */
+  const changes = (from: typeof base, to: Draft) => {
     const out: Values = {};
     for (const f of editable) {
-      const v = wireOf(f, draft[f.key]);
-      if (!same(v, against[f.key] ?? null)) out[f.key] = v;
+      if (!customChanged(from.values[f.key], to[f.key])) continue;
+      const v = customToWire(f, to[f.key]);
+      if (!same(v, from.stored[f.key])) out[f.key] = v;
     }
     return out;
   };
 
   const save = useMutation({
     mutationFn: async () => {
-      const body = changes(base.values);
+      const body = changes(base, draft);
       if (Object.keys(body).length === 0) return 'unchanged' as const;
       try {
         await inventoryApi.updatePlace(place.id, { custom: body }, base.rowVersion);
@@ -181,30 +223,33 @@ function FieldsForm({
       } catch (e) {
         if (!isApiError(e) || e.status !== 412) throw e;
         // Someone saved first: merge field by field (D156).
-        const fresh = await inventoryApi.place(place.id);
+        const latest = await inventoryApi.place(place.id);
         const by = (e.details as Partial<ConflictDetails>).changedBy?.displayName ?? null;
-        const keys = editable.map((f) => `custom.${f.key}`);
-        const mine = Object.fromEntries(editable.map((f) => [f.key, wireOf(f, draft[f.key])]));
-        const theirs = Object.fromEntries(
-          editable.map((f) => [f.key, storedOf(fresh.custom[f.key])]),
+        const fresh = {
+          stored: latest.custom as Values,
+          values: formOf(latest.custom),
+          rowVersion: latest.rowVersion,
+        };
+        const result = merge(
+          { custom: base.values },
+          { custom: draft },
+          { custom: fresh.values },
+          editable.map((f) => `custom.${f.key}`),
         );
-        const result = merge({ custom: base.values }, { custom: mine }, { custom: theirs }, keys);
         const found = result.conflicts.map((c) => ({
           ...c,
           field: c.field.replace(/^custom\./, ''),
           by,
         }));
         // What only one of us changed is settled; the form now shows the merged values.
-        const merged = result.merged.custom as Values;
-        setBase({ values: theirs, rowVersion: fresh.rowVersion });
-        setDraft(Object.fromEntries(editable.map((f) => [f.key, draftOf(f, merged[f.key])])));
+        const merged = result.merged.custom;
+        setBase(fresh);
+        setDraft(merged);
         if (found.length) {
           setConflicts(found);
           return 'conflict' as const;
         }
-        const retry: Values = {};
-        for (const f of editable)
-          if (!same(merged[f.key], theirs[f.key])) retry[f.key] = merged[f.key] ?? null;
+        const retry = changes(fresh, merged);
         if (Object.keys(retry).length)
           await inventoryApi.updatePlace(place.id, { custom: retry }, fresh.rowVersion);
         return 'saved' as const;
@@ -222,23 +267,8 @@ function FieldsForm({
     e.preventDefault();
     const errors: Record<string, string> = {};
     for (const f of editable) {
-      // Only typed text is read; a repeatable field's list is checked by the server, as it was.
-      const v = draft[f.key];
-      if (f.kind === 'number' && typeof v === 'string' && Number.isNaN(parseNumber(v) ?? 0))
-        errors[f.key] = t`Enter a number.`;
-      // The server refuses a list that holds an option the kind no longer offers.
-      if (
-        f.kind === 'multi_select' &&
-        Array.isArray(v) &&
-        !same(wireOf(f, v), base.values[f.key])
-      ) {
-        const value: string | undefined = v.find((x) => !f.options?.includes(x));
-        if (value !== undefined)
-          errors[f.key] = t`“${value}” is no longer a choice. Remove it to save.`;
-      }
-      // Only one this edit empties (D172), as in a thing's form.
-      if (f.required && wireOf(f, v) === null && !same(null, base.values[f.key]))
-        errors[f.key] = t`This needs a value.`;
+      const problem = customProblem(f, base.values[f.key], draft[f.key], messages);
+      if (problem) errors[f.key] = problem;
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
@@ -246,8 +276,8 @@ function FieldsForm({
     save.mutate();
   };
 
-  const set = (key: string, v: unknown) => setDraft((d) => ({ ...d, [key]: v }));
-  const show = useShow();
+  const set = (key: string, v: FormValue) => setDraft((d) => ({ ...d, [key]: v }));
+  const show = useShow(showMoney);
 
   return (
     <form
@@ -256,57 +286,19 @@ function FieldsForm({
       noValidate
       className="grid gap-3.5 rounded-[10px] border border-line bg-surface p-3.5"
     >
-      {editable.map((f) => {
-        const label = fieldLabel(f) + (f.unit ? ` (${f.unit})` : '');
-        const v = draft[f.key];
-        if (f.kind === 'boolean')
-          return (
-            <Switch key={f.key} isSelected={v === true} onChange={(on) => set(f.key, on)}>
-              {label}
-            </Switch>
-          );
-        if (f.kind === 'select')
-          return (
-            <Combobox
-              key={f.key}
-              label={label}
-              items={(f.options ?? []).map((o) => ({ id: o, label: o }))}
-              selectedKey={typeof v === 'string' && v ? v : null}
-              onSelectionChange={(k) => set(f.key, k === null ? '' : String(k))}
-              {...(fieldErrors[f.key]
-                ? { errorMessage: fieldErrors[f.key] as string, isInvalid: true }
-                : {})}
-            />
-          );
-        if (f.kind === 'multi_select')
-          return (
-            <ChoicesInput
-              key={f.key}
-              label={label}
-              options={f.options ?? []}
-              value={Array.isArray(v) ? v : NONE}
-              onChange={(x) => set(f.key, x)}
-              id={`${id}-${f.key}`}
-              autoFocus={false}
-              {...(fieldErrors[f.key] ? { errorMessage: fieldErrors[f.key] } : {})}
-            />
-          );
-        return (
-          <TextField
-            key={f.key}
-            label={label}
-            value={String(v ?? '')}
-            onChange={(x) => set(f.key, x)}
-            isInvalid={!!fieldErrors[f.key]}
-            errorMessage={fieldErrors[f.key]}
-            {...(f.kind === 'date' ? { placeholder: 'YYYY-MM-DD' } : {})}
-            inputProps={{
-              dir: f.kind === 'url' || f.kind === 'date' ? 'ltr' : 'auto',
-              inputMode: f.kind === 'number' ? 'decimal' : f.kind === 'url' ? 'url' : undefined,
-            }}
-          />
-        );
-      })}
+      {editable.map((f) => (
+        <CustomInput
+          key={f.key}
+          field={f}
+          label={fieldLabel(f)}
+          currency={currency}
+          value={draft[f.key] ?? null}
+          onChange={(x) => set(f.key, x)}
+          id={`${id}-${f.key}`}
+          autoFocus={false}
+          {...(fieldErrors[f.key] ? { errorMessage: fieldErrors[f.key] as string } : {})}
+        />
+      ))}
 
       {conflicts.length ? (
         <Notice tone="warn" title={<Trans>Changed since you opened it</Trans>}>
@@ -315,8 +307,9 @@ function FieldsForm({
               const f = editable.find((x) => x.key === c.field);
               if (!f) return null;
               const who = c.by ?? t`Someone`;
-              const theirs = show(f, c.theirs) ?? t`(empty)`;
-              const mine = show(f, c.mine) ?? t`(empty)`;
+              const text = (v: unknown) => show(f, customToWire(f, v as FormValue)) ?? t`(empty)`;
+              const theirs = text(c.theirs);
+              const mine = text(c.mine);
               return (
                 <li key={c.field} className="grid gap-1.5">
                   <span className="font-semibold text-ink">{fieldLabel(f)}</span>
@@ -337,7 +330,7 @@ function FieldsForm({
                       size="small"
                       variant="secondary"
                       onPress={() => {
-                        set(c.field, draftOf(f, c.theirs));
+                        set(c.field, c.theirs as FormValue);
                         setConflicts((cs) => cs.filter((x) => x.field !== c.field));
                       }}
                     >
