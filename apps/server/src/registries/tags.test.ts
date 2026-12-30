@@ -30,18 +30,18 @@ async function createTag(as: Person, body: object): Promise<Tag> {
   return (res.json() as { item: Tag }).item;
 }
 
-/** A thing in Bob home's Unplaced area with `tagIds`, trashed when `trashed`. */
-async function thing(tagIds: string[], trashed = false): Promise<string> {
+/** A thing in Bob home's (or `at`'s) Unplaced area with `tagIds`, trashed when `trashed`. */
+async function thing(tagIds: string[], trashed = false, at = home): Promise<string> {
   const id = newId();
   await own(
     `INSERT INTO public.things (id, location_id, place_id, name, deleted_at)
      VALUES ($1, $2, (SELECT id FROM public.places WHERE location_id = $2 AND is_unplaced),
              'Thing', CASE WHEN $3 THEN now() ELSE NULL END)`,
-    [id, home, trashed],
+    [id, at, trashed],
   );
   for (const tagId of tagIds) {
     await own('INSERT INTO public.thing_tags (location_id, thing_id, tag_id) VALUES ($1, $2, $3)', [
-      home,
+      at,
       id,
       tagId,
     ]);
@@ -139,6 +139,27 @@ describe('how many things use a tag', () => {
     const item = await call(t, `/api/v1/tags/${tag.id}`, { as: vic });
     expect(item.statusCode, item.body).toBe(200);
     expect(item.json()).toMatchObject({ thingCount: 2, uses: [{ locationId: home, count: 2 }] });
+  });
+
+  it('leaves out a hidden Personal, as the list on the page does (#865)', async () => {
+    const tag = await createTag(bob, { name: 'Counted when shown' });
+    await thing([tag.id]);
+    await thing([tag.id], false, bob.personalLocationId);
+    const counts = async () => {
+      const item = await call(t, `/api/v1/tags/${tag.id}`, { as: bob });
+      const list = await call(t, `/api/v1/accounts/${account}/tags`, { as: bob });
+      const { items } = list.json() as { items: (Tag & { thingCount: number })[] };
+      return [
+        (item.json() as { thingCount: number }).thingCount,
+        items.find((x) => x.id === tag.id)?.thingCount,
+      ];
+    };
+    const hide = (hidePersonal: boolean) =>
+      call(t, '/api/v1/me', { as: bob, method: 'PATCH', body: { hidePersonal } });
+    expect(await counts()).toEqual([2, 2]);
+    expect((await hide(true)).statusCode).toBe(200);
+    expect(await counts()).toEqual([1, 1]);
+    expect((await hide(false)).statusCode).toBe(200);
   });
 });
 

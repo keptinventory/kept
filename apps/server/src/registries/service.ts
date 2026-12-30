@@ -4,6 +4,7 @@ import { undoableUntil } from '../audit/undo.js';
 import { assertClientId, checkVersion, pageOf, paginate } from '../http/conventions.js';
 import { AppError, invalid, notFound } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
+import { notHidden } from '../locations/hidden.js';
 import {
   auditRegistry,
   lastChangedBy,
@@ -126,10 +127,11 @@ async function refuseDuplicateName(
   }
 }
 
-/** A tag row's live things the caller can see (row `r`), as `thing_count`. */
+/** A tag row's live things the caller can see (row `r`), as `thing_count`. A hidden Personal is left
+ * out, as in the list on the tag's page (#865). */
 const TAG_THING_COUNT = `(SELECT count(*)::int FROM public.thing_tags x
                             JOIN public.things th ON th.id = x.thing_id AND th.deleted_at IS NULL
-                           WHERE x.tag_id = r.id) AS thing_count`;
+                           WHERE x.tag_id = r.id AND ${notHidden('th.location_id')}) AS thing_count`;
 
 /** How many live things the caller can see have a tag, in all and per location. */
 async function tagUses(
@@ -140,7 +142,7 @@ async function tagUses(
     `SELECT th.location_id, count(*)::int AS n
        FROM public.thing_tags x
        JOIN public.things th ON th.id = x.thing_id AND th.deleted_at IS NULL
-      WHERE x.tag_id = $1
+      WHERE x.tag_id = $1 AND ${notHidden('th.location_id')}
       GROUP BY th.location_id ORDER BY n DESC, th.location_id`,
     [id],
   );

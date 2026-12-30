@@ -169,6 +169,9 @@ function invalidateThing(qc: QueryClient, id?: string, gone?: string): Promise<u
     qc.invalidateQueries({ queryKey: keys.home }),
     qc.invalidateQueries({ queryKey: ['meters'] }),
     qc.invalidateQueries({ queryKey: ['activity'] }),
+    // How many things each type and tag has, read again where it shows next (#865).
+    qc.invalidateQueries({ queryKey: keys.types.all, refetchType: 'none' }),
+    qc.invalidateQueries({ queryKey: keys.registry.all('tags'), refetchType: 'none' }),
     ...(id ? [qc.invalidateQueries({ queryKey: keys.things.history(id) })] : []),
   ]);
 }

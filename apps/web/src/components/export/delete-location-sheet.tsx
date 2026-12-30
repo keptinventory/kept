@@ -13,6 +13,7 @@ import { keys } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
 import { Notice, Section, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { entriesOff } from '@/components/ui/close-on-back';
 import { Dialog, DialogFooter, Modal } from '@/components/ui/dialog';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
@@ -83,6 +84,8 @@ export function DeleteLocationSheet({
         title: t`Deleted ${isolate(name)}. It can be restored for 30 days.`,
         tone: 'ok',
       });
+      // The sheet's own step back in history first, or it would take Home off again (#872).
+      await entriesOff();
       void navigate({ to: '/' });
     },
   });

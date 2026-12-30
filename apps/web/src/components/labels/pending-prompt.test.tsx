@@ -19,6 +19,7 @@ import { keys } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
 import { UNDO_TOAST_MS } from '@/components/history/undo';
 import { toastQueue } from '@/components/ui/toast';
+import { setDigits, setLocale } from '@/lib/prefs';
 import type { Offline } from '@/offline/open';
 import { OfflineContext } from '@/offline/provider';
 import type { SyncStatus } from '@/offline/sync-engine';
@@ -121,6 +122,7 @@ const heading = (n: number) =>
   screen.findByRole('heading', { name: `Print pending labels (${n})` });
 
 afterEach(() => {
+  setLocale('en');
   for (const t of toastQueue.visibleToasts) toastQueue.close(t.key);
 });
 
@@ -161,6 +163,25 @@ describe('"Print pending labels"', () => {
     expect(screen.getByText('39 more')).toBeInTheDocument();
     const href = screen.getByRole('link', { name: 'Print these' }).getAttribute('href') ?? '';
     for (const t of many) expect(href).toContain(t.id);
+  });
+
+  it('prints at most the 500 things a batch takes, of a longer list (#871)', async () => {
+    const many = Array.from({ length: 640 }, (_, i) => thing(i + 1));
+    await show(phone(many, many));
+    await heading(640);
+    const link = screen.getByRole('link', { name: 'Print these' }) as HTMLAnchorElement;
+    const things = new URL(link.href).searchParams.get('things') ?? '';
+    expect(things.split(',')).toEqual(many.slice(0, 500).map((t) => t.id));
+    // What the labels page reads from its address.
+    expect(things.length).toBeLessThan(20_000);
+  });
+
+  it("counts in the reader's digits (#871)", async () => {
+    setLocale('ar');
+    setDigits('eastern');
+    const many = Array.from({ length: 12 }, (_, i) => thing(i + 1));
+    await show(phone(many, many), [HOME], 'ar');
+    expect(await screen.findByRole('heading')).toHaveTextContent('١٢');
   });
 
   it('Dismiss takes what it shows off the list, and Undo brings it back', async () => {

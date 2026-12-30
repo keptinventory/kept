@@ -48,7 +48,7 @@ import { TimeField } from '@/components/ui/time-field';
 import { toast } from '@/components/ui/toast';
 import { amountText } from '@/lib/amount';
 import { useOnline } from '@/lib/online';
-import { useMeterUnit, useTypedNumber } from '@/lib/units';
+import { useMeterUnit, useTypedNumber, useUnitSystem } from '@/lib/units';
 import { useFuelUnitNames } from './labels';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -207,6 +207,7 @@ function PhotoSlot({
 function LogFuelForm({ edit, onClose }: { edit: FuelRow | null; onClose: () => void }) {
   const { t } = useLingui();
   const unitOf = useMeterUnit();
+  const system = useUnitSystem();
   const asTyped = useTypedNumber();
   const { thing, location, refresh } = useThingCtx();
   const access = accessOf(location);
@@ -225,8 +226,9 @@ function LogFuelForm({ edit, onClose }: { edit: FuelRow | null; onClose: () => v
   const [day, setDay] = useState<string | null>(start.day);
   const [time, setTime] = useState(start.time);
   const [unitChoice, setUnit] = useState<FuelUnit | null>(edit?.unit ?? null);
-  // Remembered per vehicle: its latest fill's unit, until one is picked here.
-  const unit: FuelUnit = unitChoice ?? latest?.unit ?? 'L';
+  // Remembered per vehicle: its latest fill's unit, until one is picked here. The first one is in
+  // the reader's units (#859).
+  const unit: FuelUnit = unitChoice ?? latest?.unit ?? (system === 'imperial' ? 'gal' : 'L');
   const [amount, setAmount] = useState(() => (edit ? asTyped(edit.amount) : ''));
   const [full, setFull] = useState<'full' | 'partial'>(edit?.isFull === false ? 'partial' : 'full');
   const [missed, setMissed] = useState(edit?.missedBefore ?? false);

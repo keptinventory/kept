@@ -1512,6 +1512,7 @@ describe('place fields', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Seasons' })).toBeInvalid();
+    expect(screen.getByRole('combobox', { name: 'Seasons' })).toHaveFocus();
     expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
   });
 

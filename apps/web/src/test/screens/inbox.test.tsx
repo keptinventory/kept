@@ -637,6 +637,8 @@ describe('the inbox', () => {
     const { user } = await renderApp('/inbox?f.kind=draft', { state: withPhotos() });
     const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
     const photo = await within(pane).findByRole('button', { name: 'Photo 1 of 2' });
+    // Seen as well as read out: there is another one (#874).
+    expect(photo).toHaveTextContent('1 / 2');
     // The display size, not the 400 px thumbnail, and one picture only.
     expect([...pane.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual([
       'data:image/png;base64,display1',

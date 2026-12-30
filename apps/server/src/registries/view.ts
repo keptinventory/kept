@@ -133,7 +133,8 @@ export const ItemSchema = {
     ownerAccountId: z.uuid(),
     name: z.string(),
     colour: z.string().nullable(),
-    /** The live things the caller can see that have it: on a list and on `GET /tags/:id`. */
+    /** The live things the caller can see that have it, a hidden Personal's left out: on a list and
+     * on `GET /tags/:id`. */
     thingCount: z.number().int().optional(),
     /** `GET /tags/:id` only: those things per location, the caller's locations. */
     uses: z.array(z.object({ locationId: z.uuid(), count: z.number().int() })).optional(),

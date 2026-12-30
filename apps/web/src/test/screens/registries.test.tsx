@@ -401,6 +401,27 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     scrollTo.mockRestore();
   });
 
+  // The view may bring a filter for the type, which this list has no button for.
+  it('says "Nothing yet" for an empty type with a default view that names another one (#874)', async () => {
+    const state = ownerScenario();
+    state.inventory.savedViews.push({
+      id: 'v-tvs',
+      name: 'TVs',
+      surface: 'things',
+      query: { filters: { type: [Y.tvDisplay] } },
+      sharedLocationId: null,
+      createdBy: { displayName: state.me.user.displayName },
+      mine: true,
+      rowVersion: 1,
+    });
+    state.inventory.savedViewPrefs = { things: { defaultViewId: 'v-tvs', pinned: [] } };
+    const { router } = await renderApp(typesUrl(Y.electronics), { state });
+    const electronics = await editor('Electronics');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ saved: 'v-tvs' }));
+    expect(await within(electronics).findByText('Nothing yet')).toBeInTheDocument();
+    expect(within(electronics).queryByText(/Nothing matches/)).toBeNull();
+  });
+
   it('does not list the things of the types below it', async () => {
     await renderApp(typesUrl(Y.electronics));
     const electronics = await editor('Electronics');

@@ -65,6 +65,8 @@ describe('edit and save', () => {
     await user.clear(within(form).getByLabelText('Name'));
     await user.click(within(form).getByRole('button', { name: 'Save' }));
     expect(within(form).getByText('This needs a value.')).toBeInTheDocument();
+    // Save is at the end of a long form: the field is where you are taken (#866).
+    expect(within(form).getByLabelText('Name')).toHaveFocus();
     expect(patches(mock)).toHaveLength(0);
   });
 

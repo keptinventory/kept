@@ -326,7 +326,13 @@ function Things({
               onPick={selecting ? () => toggle(x.id) : undefined}
               leading={
                 selecting ? (
-                  <label className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2">
+                  <label
+                    // As on the row beside it: Shift-click doesn't select the text between.
+                    onMouseDown={(e) => {
+                      if (e.shiftKey) e.preventDefault();
+                    }}
+                    className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2"
+                  >
                     <input
                       type="checkbox"
                       checked={selected.has(x.id)}

@@ -2,6 +2,7 @@ import { newId } from '@kept/shared';
 import type pg from 'pg';
 import { assertClientId, checkVersion } from '../http/conventions.js';
 import { AppError, forbidden, invalid, notFound, pgErrorOf } from '../http/errors.js';
+import { notHidden } from '../locations/hidden.js';
 import {
   type AccountAccess,
   auditRegistry,
@@ -119,7 +120,8 @@ async function editableType(
   return { row: await typeRow(client, id, true), access };
 }
 
-/** Live things per type in the account's locations the caller can see. */
+/** Live things per type in the account's locations the caller can see. A hidden Personal is left
+ * out, as in the list the count leads to (#865). */
 async function inUseCounts(
   client: pg.ClientBase,
   accountId: string | null,
@@ -129,6 +131,7 @@ async function inUseCounts(
        FROM public.things t JOIN public.locations l ON l.id = t.location_id
       WHERE t.deleted_at IS NULL AND t.type_id IS NOT NULL
         AND ($1::uuid IS NULL OR l.owner_account_id = $1)
+        AND ${notHidden('t.location_id')}
       GROUP BY t.type_id`,
     [accountId],
   );
