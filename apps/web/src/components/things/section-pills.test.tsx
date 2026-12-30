@@ -235,6 +235,17 @@ describe('SectionPills', () => {
       expect(into).toHaveBeenCalledTimes(2);
     });
 
+    it('leaves it to the person who presses a button, which keeps the press to itself', () => {
+      open('#thing-history');
+      const button = document.createElement('button');
+      button.addEventListener('pointerdown', (e) => e.stopPropagation());
+      document.body.append(button);
+      button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      button.remove();
+      act(() => resized());
+      expect(into).toHaveBeenCalledOnce();
+    });
+
     it('waits for a section that comes later than the page, until a hand moves the page', () => {
       const late = (by: 'itself' | 'hand') => {
         window.history.replaceState(null, '', '/t/K7D2QX#thing-history');

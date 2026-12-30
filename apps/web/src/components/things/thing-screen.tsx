@@ -13,7 +13,7 @@ import type { ModuleId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useClaims, useThingLoans } from '@/api/household/queries';
 import { inventoryKeys, useThing } from '@/api/inventory/queries';
 import { useInvalidateThing } from '@/api/inventory/thing-api';
@@ -276,6 +276,12 @@ function Loaded({
       }) as never,
       replace,
     });
+  // A phone turned to its side and back draws the pills anew, long after the page opened.
+  const opening = useRef(true);
+  const openedWide = useRef(wide);
+  useLayoutEffect(() => {
+    if (wide !== openedWide.current) opening.current = false;
+  }, [wide]);
   // The address then says the tab itself: a filter in it, or Next, would drop the section.
   const said = useRef<ThingTab | undefined>(undefined);
   useEffect(() => {
@@ -526,6 +532,7 @@ function Loaded({
               label={t`Sections`}
               sections={tabs.map((x) => ({ id: x, title: titles[x] }))}
               first={current}
+              opening={opening}
             />
             {tabs.map((x) => (
               <div

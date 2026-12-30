@@ -3,7 +3,7 @@
  * variants, Arabic right to left, secrets, the create sheet, lifecycle, split, re-type, links and
  * meters. Conflicts are in conflict.test.tsx; uploads in upload.test.tsx.
  */
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
@@ -184,6 +184,49 @@ describe('header and layout', () => {
       unmount();
     }
     window.history.replaceState(null, '', '/');
+  });
+
+  it('a phone turned to its side and back leaves the page where the reader was (#864)', async () => {
+    let wide = false;
+    const turned = new Set<() => void>();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      get matches() {
+        return wide && q.includes('min-width: 768px');
+      },
+      media: q,
+      onchange: null,
+      addEventListener: (_: string, run: () => void) => turned.add(run),
+      removeEventListener: (_: string, run: () => void) => turned.delete(run),
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    const turn = (to: boolean) =>
+      act(() => {
+        wide = to;
+        for (const run of [...turned]) run();
+      });
+    const into = vi.fn();
+    const own = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.id.startsWith('thing-')) into(this.id);
+    };
+    try {
+      window.history.replaceState(null, '', '/#thing-history');
+      // With a tab in the address too, the section stays in it on a wide screen.
+      await renderApp(`/t/2HX9RB?tab=paperwork#thing-history`);
+      await screen.findByRole('navigation', { name: 'Sections' });
+      expect(into).toHaveBeenCalledWith('thing-history');
+      into.mockReset();
+      turn(true);
+      expect(screen.getByRole('tab', { name: 'Paperwork', selected: true })).toBeVisible();
+      turn(false);
+      expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+      expect(into).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = own;
+      window.history.replaceState(null, '', '/');
+    }
   });
 
   it('a member corrects their own readings, not another person’s (#859)', async () => {

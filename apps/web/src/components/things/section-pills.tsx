@@ -11,7 +11,7 @@
  * It sets `--page-bar`, the top bar's height, on the element around it and the sections, so a
  * section that is jumped to stops under both.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hashHref } from '@/lib/base-path';
 import { cn } from '@/lib/utils';
 
@@ -38,11 +38,15 @@ export function SectionPills<T extends string>({
   label,
   sections,
   first,
+  opening,
 }: {
   label: string;
   sections: readonly { id: T; title: string }[];
   /** The one marked before anything scrolls. */
   first: T;
+  /** False once the page has opened and the pills come back, as when a phone is turned upright:
+   * the page stays where the reader was. */
+  opening?: RefObject<boolean>;
 }) {
   const nav = useRef<HTMLElement>(null);
   const [marked, setCurrent] = useState<T>(first);
@@ -125,7 +129,8 @@ export function SectionPills<T extends string>({
   }, [ids]);
   useEffect(() => {
     const body = nav.current?.closest('[data-slot="page-body"]');
-    if (!body || !window.location.hash) return;
+    const { current: opens } = opening ?? { current: true };
+    if (!body || !window.location.hash || !opens) return;
     const go = () => {
       const id = sectionInAddress(here.current.split(' ') as T[]);
       if (!id) return;
@@ -140,14 +145,16 @@ export function SectionPills<T extends string>({
     const stop = () => {
       clearTimeout(settled);
       observer.disconnect();
-      for (const type of BY_HAND) window.removeEventListener(type, stop);
+      for (const type of BY_HAND) window.removeEventListener(type, stop, { capture: true });
       window.removeEventListener('hashchange', stop);
     };
     const settled = setTimeout(stop, SETTLING);
-    for (const type of BY_HAND) window.addEventListener(type, stop, { passive: true });
+    // On the way down: a button of React Aria's lets no press come up to the window.
+    for (const type of BY_HAND)
+      window.addEventListener(type, stop, { capture: true, passive: true });
     window.addEventListener('hashchange', stop);
     return stop;
-  }, []);
+  }, [opening]);
 
   // Only the row moves, never the page: scrollIntoView could move both.
   useEffect(() => {
