@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { ResolvedField, ThingView } from '@/api/inventory/types';
 import { merge } from '@/lib/three-way';
 import {
+  customToForm,
   editableFields,
+  type FormValue,
   formValues,
   mergeFields,
   numberText,
@@ -67,6 +69,8 @@ const messages = {
   quantity: 'quantity',
   url: 'url',
   amount: 'amount',
+  currency: 'currency',
+  date: 'date',
   noLongerAChoice: (value: string) => `gone ${value}`,
 };
 
@@ -189,6 +193,74 @@ describe('form model', () => {
       'custom.links': 'url',
     });
     expect(edit({ widths: ['1', '2.5'], links: ['https://example.com'] })).toEqual({});
+  });
+
+  it('spaces, an empty list and an amount left empty are no value (#862)', () => {
+    const one = [
+      field('shelf', 'text', { required: true }),
+      field('notes_2', 'text'),
+      field('tags', 'text', { repeatable: true, required: true }),
+      field('price', 'money', { required: true }),
+    ];
+    const base = formValues({
+      ...thing,
+      fields: one,
+      custom: { shelf: 'B', tags: ['a'], price: { amount: '12', currency: 'EGP' } },
+    } as unknown as ThingView);
+    const to = (custom: Record<string, FormValue>) => ({
+      ...base,
+      custom: { ...base.custom, ...custom },
+    });
+    const none = { shelf: '  ', tags: [], price: { amount: ' ', currency: 'EGP' } };
+    expect(validate(base, to(none), one, messages)).toEqual({
+      'custom.shelf': 'required',
+      'custom.tags': 'required',
+      'custom.price': 'required',
+    });
+    // Not required: removed, never sent as spaces.
+    const free = one.map((f) => ({ ...f, required: false }));
+    expect(validate(base, to(none), free, messages)).toEqual({});
+    expect(toPatch(base, to({ ...none, notes_2: '  ' }), free)).toEqual({
+      custom: { shelf: null, tags: null, price: null },
+    });
+  });
+
+  it('an amount needs a currency, and each of several dates has to be one (#862)', () => {
+    const one = [field('price', 'money'), field('checks', 'date', { repeatable: true })];
+    const base = formValues({ ...thing, fields: one, custom: {} } as unknown as ThingView);
+    const to = (custom: Record<string, FormValue>) => ({
+      ...base,
+      custom: { ...base.custom, ...custom },
+    });
+    expect(validate(base, to({ price: { amount: '5', currency: '' } }), one, messages)).toEqual({
+      'custom.price': 'currency',
+    });
+    for (const bad of ['tomorrow', '2026-02-30', '14/03/2026'])
+      expect(validate(base, to({ checks: ['2026-03-14', bad] }), one, messages)).toEqual({
+        'custom.checks': 'date',
+      });
+    const good = to({ checks: ['2026-03-14', '٢٠٢٦-٠٩-١٤'] });
+    expect(validate(base, good, one, messages)).toEqual({});
+    expect(toPatch(base, good, one)).toEqual({
+      custom: { checks: ['2026-03-14', '2026-09-14'] },
+    });
+  });
+
+  it('an amount that was never there may stay out of a required field (#862)', () => {
+    const worth = field('worth', 'money', { required: true });
+    const none = formValues({ ...thing, fields: [worth], custom: {} } as unknown as ThingView);
+    expect(none.custom.worth).toBeNull();
+    const typedAndCleared = { ...none, custom: { worth: { amount: '', currency: 'EGP' } } };
+    expect(validate(none, typedAndCleared, [worth], messages)).toEqual({});
+    expect(toPatch(none, typedAndCleared, [worth])).toEqual({});
+    const had = { ...none, custom: { worth: { amount: '5', currency: 'EGP' } } };
+    expect(validate(had, typedAndCleared, [worth], messages)).toHaveProperty('custom.worth');
+  });
+
+  it('a list in a field that takes one value now shows them all', () => {
+    expect(customToForm(field('pipe', 'text'), ['Copper', 'PEX'])).toBe('Copper, PEX');
+    expect(customToForm(field('size', 'number'), [1.5, 2], 'de')).toBe('1,5, 2');
+    expect(customToForm(field('pipe', 'text'), { amount: '5', currency: 'EGP' })).toBe('');
   });
 
   it('merges per custom key, so different fields never conflict', () => {

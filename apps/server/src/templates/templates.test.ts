@@ -27,6 +27,7 @@ let family: Loc;
 let furniture: string;
 let computer: string;
 let valuables: string;
+let suitcase: string;
 
 beforeAll(async () => {
   db = await testDb();
@@ -46,6 +47,14 @@ beforeAll(async () => {
   furniture = await builtinType(db, 'furniture');
   computer = await builtinType(db, 'computer');
   valuables = await builtinType(db, 'valuables');
+  suitcase = await accountType('Suitcase', [
+    { key: 'size', kind: 'select', options: ['Cabin', 'Hold'] },
+    { key: 'trips', kind: 'multi_select', options: ['Beach', 'City', 'Snow'] },
+    { key: 'checked_on', kind: 'date' },
+    { key: 'stickers', kind: 'text', repeatable: true },
+    { key: 'colours', kind: 'select', options: ['Blue', 'Red'], repeatable: true },
+    { key: 'keeper', kind: 'person' },
+  ]);
 });
 
 afterAll(async () => {
@@ -115,6 +124,45 @@ async function template(
   });
   return ok(res, 201) as unknown as AccountTemplate;
 }
+
+/** A type of the account's own with these fields. */
+async function accountType(
+  name: string,
+  fields: { key: string; kind: string; options?: string[]; repeatable?: boolean }[],
+): Promise<string> {
+  const id = newId();
+  await own(
+    db,
+    `INSERT INTO public.types (id, owner_account_id, name, icon) VALUES ($1, $2, $3, 'lucide:luggage')`,
+    [id, home.accountId, name],
+  );
+  for (const [sort, f] of fields.entries()) {
+    await own(
+      db,
+      `INSERT INTO public.type_fields (owner_account_id, type_id, key, label, kind, options,
+                                       repeatable, sort)
+       VALUES ($1, $2, $3, $3, $4, $5, $6, $7)`,
+      [
+        home.accountId,
+        id,
+        f.key,
+        f.kind,
+        f.options ? JSON.stringify(f.options) : null,
+        f.repeatable ?? false,
+        sort,
+      ],
+    );
+  }
+  return id;
+}
+
+/** The choices one of a type's fields offers from now on. */
+const offer = (typeId: string, key: string, options: string[]) =>
+  own(db, 'UPDATE public.type_fields SET options = $3 WHERE type_id = $1 AND key = $2', [
+    typeId,
+    key,
+    JSON.stringify(options),
+  ]);
 
 /** The account-level audit rows of an entity, oldest first. */
 const templateAudit = (entityId: string) =>
@@ -187,6 +235,38 @@ describe('POST /api/v1/accounts/:accountId/templates', () => {
     ]);
   });
 
+  it('holds a date, one choice and several choices (#873)', async () => {
+    const custom = {
+      size: 'Cabin',
+      trips: ['Beach', 'Snow'],
+      checked_on: '2026-01-01',
+      stickers: ['Cairo', 'Rome'],
+    };
+    const out = await template({ name: 'Cabin case', typeId: suitcase, payload: { custom } });
+    expect(out.payload).toEqual({ custom });
+    // Read back for the form, and for quick add.
+    const mine = (await adminList(ibrahim, home.accountId)).find((x) => x.id === out.id);
+    expect(mine?.payload).toEqual({ custom });
+    expect((await usable(louis, home)).find((x) => x.id === out.id)?.payload).toEqual({ custom });
+
+    for (const bad of [
+      { size: 'cabin' },
+      { trips: 'Beach' },
+      { trips: ['Beach', 'Desert'] },
+      { checked_on: 'yesterday' },
+      { keeper: newId() },
+    ]) {
+      const res = await createTemplate(ibrahim, home.accountId, {
+        name: 'Probe',
+        typeId: suitcase,
+        payload: { custom: bad },
+        locationIds: [home.id],
+      });
+      expect(res.statusCode, JSON.stringify(bad)).toBe(400);
+      expect(res.json().hint).toContain(`custom.${Object.keys(bad)[0]}`);
+    }
+  });
+
   it('refuses money, secrets, unknown keys and fields a template cannot hold', async () => {
     const bad: Record<string, unknown>[] = [
       // money: a money field of the type, and a price key
@@ -197,8 +277,7 @@ describe('POST /api/v1/accounts/:accountId/templates', () => {
       { payload: { price: '100' } },
       // a secret field
       { typeId: computer, payload: { custom: { licence_key: 'ABCD-1234' } } },
-      // a date field, a field the type lacks, custom without a type
-      { typeId: valuables, payload: { custom: { appraisal_date: '2026-01-01' } } },
+      // a field the type lacks, custom without a type
       { typeId: furniture, payload: { custom: { cpu: 'M4' } } },
       { payload: { custom: { material: 'Oak' } } },
       // a quantity a serialized type refuses; no location
@@ -400,7 +479,8 @@ describe('POST /api/v1/things/:id/save-as-template', () => {
       payload: { model: 'Solitaire' },
       locations: [{ id: home.id, name: 'Home' }],
     });
-    expect(out.payload.custom).toBeUndefined();
+    // Its date goes with it (#873), as the text it has does.
+    expect(out.payload.custom).toEqual({ appraisal_date: '2026-02-01' });
     const [stored] = await own<{ payload: Record<string, unknown> }>(
       db,
       'SELECT payload FROM public.templates WHERE id = $1',
@@ -490,6 +570,55 @@ describe('quick add: POST /api/v1/things with templateId', () => {
       [thing.id],
     );
     expect(tags).toEqual([{ tag_id: tag }]);
+  });
+
+  it('fills a date and the choices, and leaves out what the type no longer offers (#873)', async () => {
+    const tpl = await template({
+      name: 'Family case',
+      typeId: suitcase,
+      payload: {
+        custom: {
+          size: 'Hold',
+          trips: ['Snow', 'Beach'],
+          colours: ['Red', 'Blue'],
+          checked_on: '2026-03-14',
+        },
+      },
+    });
+    const customOf = async (name: string) => {
+      const thing = await createThing(t, louis, home, { name, templateId: tpl.id });
+      const [row] = await own<{ custom: Record<string, unknown> }>(
+        db,
+        'SELECT custom FROM public.things WHERE id = $1',
+        [thing.id],
+      );
+      return row?.custom;
+    };
+    // The day is the template's own, whenever the thing is made.
+    expect(await customOf('Before')).toEqual({
+      size: 'Hold',
+      trips: ['Snow', 'Beach'],
+      colours: ['Red', 'Blue'],
+      checked_on: '2026-03-14',
+    });
+
+    // "Hold", "Beach" and "Blue" are gone from the type since: what it still offers is kept.
+    await offer(suitcase, 'size', ['Cabin']);
+    await offer(suitcase, 'trips', ['City', 'Snow']);
+    await offer(suitcase, 'colours', ['Red']);
+    try {
+      const left = { trips: ['Snow'], colours: ['Red'], checked_on: '2026-03-14' };
+      expect(await customOf('After')).toEqual(left);
+      expect((await usable(louis, home)).find((x) => x.id === tpl.id)?.payload).toEqual({
+        custom: left,
+      });
+      await offer(suitcase, 'trips', ['City']);
+      expect(await customOf('Later')).toEqual({ colours: ['Red'], checked_on: '2026-03-14' });
+    } finally {
+      await offer(suitcase, 'colours', ['Blue', 'Red']);
+      await offer(suitcase, 'size', ['Cabin', 'Hold']);
+      await offer(suitcase, 'trips', ['Beach', 'City', 'Snow']);
+    }
   });
 
   it('refuses a template not shared with the location, like one that does not exist', async () => {
