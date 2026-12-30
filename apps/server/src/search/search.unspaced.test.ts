@@ -180,4 +180,11 @@ describe('everything else a person finds by its name', () => {
     const file = await document(powerBank, text);
     expect((await find('保修期')).documents.items.map((x) => x.fileId)).toEqual([file]);
   });
+
+  it('a word at the end of a long document whose letters were used all through it', async () => {
+    // Postgres notes the first 255 places of a letter only: none here is that of the heading.
+    const text = `${'保护盖，修理，条件，款式。'.repeat(300)}保修条款适用于本产品`;
+    const file = await document(powerBank, text);
+    expect((await find('保修条款')).documents.items.map((x) => x.fileId)).toEqual([file]);
+  });
 });

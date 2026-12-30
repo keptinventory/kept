@@ -79,16 +79,21 @@ describe('scripts written without spaces (#861)', () => {
   const NAME = '小米磁吸充电宝5000 7.5W';
 
   it('tsQuery: a run is a phrase of its letters, and a new word starts where the script changes', () => {
-    expect(tsQuery('充电宝')).toBe('(充 <-> 电 <-> 宝)');
+    expect(tsQuery('充电宝')).toBe('((充 <-> 电 <-> 宝) | 充电宝:*)');
     expect(tsQuery('宝')).toBe('(宝)');
-    expect(tsQuery('充电宝5000')).toBe('(充 <-> 电 <-> 宝) & 5000:*');
-    expect(tsQuery('USB充电')).toBe('usb:* & (充 <-> 电)');
-    expect(tsQuery('二〇二六')).toBe('(二) & 0:* & (二 <-> 六)');
+    expect(tsQuery('充电宝5000')).toBe('((充 <-> 电 <-> 宝) | 充电宝:*) & 5000:*');
+    expect(tsQuery('USB充电')).toBe('usb:* & ((充 <-> 电) | 充电:*)');
+    expect(tsQuery('二〇二六')).toBe('(二) & 0:* & ((二 <-> 六) | 二六:*)');
   });
 
   it('tsQuery: marks stay with their letter, and the last letter may still get one', () => {
-    expect(tsQuery('ชาร์จ')).toBe('(ช <-> า <-> ร์ <-> จ:*)');
-    expect(tsQuery('ガス')).toBe('(ガ <-> ス)');
+    expect(tsQuery('ชาร์จ')).toBe('((ช <-> า <-> ร์ <-> จ:*) | ชาร์จ:*)');
+    expect(tsQuery('ガス')).toBe('((ガ <-> ス) | ガス:*)');
+  });
+
+  it('tsQuery: a run too long for one word of Postgres is a phrase alone', () => {
+    expect(tsQuery('电'.repeat(680))).toContain(' | ');
+    expect(tsQuery('电'.repeat(681))).not.toContain(' | ');
   });
 
   it('tsQuery: no operator typed among the letters gets through', () => {
@@ -138,7 +143,7 @@ describe('scripts written without spaces (#861)', () => {
 
   it('splitQuery leaves the rest for the parser that reads 7.5 as one number', () => {
     const { inside, rest } = splitQuery('充电宝 7.5W');
-    expect(inside).toBe('(充 <-> 电 <-> 宝)');
+    expect(inside).toBe('((充 <-> 电 <-> 宝) | 充电宝:*)');
     expect(rest.trim()).toBe('7.5w');
     expect(splitQuery('充电宝').rest.trim()).toBe('');
   });

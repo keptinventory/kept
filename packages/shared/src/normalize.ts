@@ -223,18 +223,28 @@ export function matchSpans(text: string, forms: readonly string[]): [number, num
   return out;
 }
 
-/** A run of an unspaced script as a phrase of its letters. The last is matched as a start only
- * where a mark may follow it: anywhere else a letter is whole. */
-function phrase(run: string): string {
+/** Postgres refuses a word of 2 KB, and a UTF-16 unit is 3 bytes of UTF-8 at most. */
+const LONGEST_WORD = 680;
+
+/**
+ * A run of an unspaced script as a phrase of its letters. The last is matched as a start only
+ * where a mark may follow it: anywhere else a letter is whole.
+ *
+ * Or as the start of a whole word. A phrase needs to know where each letter stands, and Postgres
+ * notes only the first 255 places of a letter: a word late in a long document has none left. The
+ * document holds its whole words too, so at the start of one the run is found however long it is.
+ */
+function inside(run: string): string {
   const letters = run.match(CLUSTERS) ?? [];
   const last = letters.at(-1) ?? '';
-  return letters.join(' <-> ') + (TAKES_MARKS.test(last) ? ':*' : '');
+  const phrase = `(${letters.join(' <-> ')}${TAKES_MARKS.test(last) ? ':*' : ''})`;
+  return letters.length > 1 && run.length <= LONGEST_WORD ? `(${phrase} | ${run}:*)` : phrase;
 }
 
 /**
  * A `to_tsquery('simple', …)` string for free-text input: every word prefix-matched, each word
  * `(normalised:* | stripped:*)`, words ANDed; a run of an unspaced script is a phrase of its
- * letters (#861). Only letters and digits survive, so no tsquery operator can be injected. `null`
+ * letters, or the start of a word (#861). Only letters and digits survive, so no tsquery operator can be injected. `null`
  * when the input has no word.
  */
 export function tsQuery(q: string): string | null {
@@ -242,7 +252,7 @@ export function tsQuery(q: string): string | null {
   if (words.length === 0) return null;
   const terms = words.map((forms) => {
     const [first = ''] = forms;
-    if (UNSPACED.test(first)) return `(${phrase(first)})`;
+    if (UNSPACED.test(first)) return inside(first);
     const variants = forms.map((v) => `${v}:*`);
     return variants.length === 1 ? variants[0] : `(${variants.join(' | ')})`;
   });

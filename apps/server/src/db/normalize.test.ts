@@ -133,4 +133,15 @@ describe('kept.normalize() and kept.strip_prefixes() (the SQL twin)', () => {
     });
     expect(differ).toEqual([]);
   });
+
+  it('the longest run a query matches as a word too is one Postgres still takes', async () => {
+    // Three bytes a letter, and four for one that JavaScript counts as two.
+    for (const run of ['电'.repeat(680), '\u{20000}'.repeat(340), '电'.repeat(5000)]) {
+      const { rows } = await db.pools.app.query<{ found: boolean }>(
+        `SELECT to_tsvector('simple', kept.search_text($1)) @@ to_tsquery('simple', $2) AS found`,
+        [`${run} 1`, tsQuery(run)],
+      );
+      expect(rows).toEqual([{ found: run.length === 680 }]);
+    }
+  });
 });

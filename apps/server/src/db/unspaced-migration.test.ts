@@ -106,7 +106,8 @@ describe('0197 on existing rows', () => {
         const others = `SELECT search_tsv::text AS doc FROM public.things WHERE name LIKE '%HDMI'`;
         const before = await rest();
         const otherDoc = (await c.query(others)).rows;
-        expect(await found(inside)).toEqual([[], [], []]);
+        // By its beginning only, as in the release before: the lamp's note starts with it.
+        expect(await found(inside)).toEqual([['Lamp'], [], []]);
 
         for (const sql of statements) await c.query(sql);
 
