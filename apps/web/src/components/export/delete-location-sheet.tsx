@@ -8,11 +8,13 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { deleteLocation } from '@/api/locations';
 import { keys } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
 import { Notice, Section, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { entriesOff } from '@/components/ui/close-on-back';
 import { Dialog, DialogFooter, Modal } from '@/components/ui/dialog';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
@@ -77,12 +79,16 @@ export function DeleteLocationSheet({
   const remove = useMutation({
     mutationFn: () => deleteLocation(location.id),
     onSuccess: async () => {
-      onClose();
+      // The sheet goes at once, so its step back in history is under way before the wait for it:
+      // Home, opened earlier, would be left again as that step lands (#872).
+      flushSync(onClose);
+      const isOff = entriesOff();
       await qc.invalidateQueries({ queryKey: keys.locations });
       toast({
         title: t`Deleted ${isolate(name)}. It can be restored for 30 days.`,
         tone: 'ok',
       });
+      await isOff;
       void navigate({ to: '/' });
     },
   });

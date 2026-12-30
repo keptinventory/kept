@@ -7,6 +7,8 @@ import { createBrowserHistory } from '@tanstack/react-router';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
+import { IDS } from '@/api/mock/fixtures';
+import { paths } from '@/api/paths';
 import { findHeading, pathOf, renderApp } from '@/test/app';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -213,6 +215,26 @@ describe('Back after a window was closed', () => {
       await waitFor(() => expect(pathOf(router)).toBe('/p/B0X3AA'));
       await later(150);
       expect(window.location.pathname).toBe('/p/B0X3AA');
+    } finally {
+      steps.mockRestore();
+    }
+  });
+
+  it('Delete a location, answered while the window steps back: Home shows (#872)', async () => {
+    const { user, mock, router } = await from(`/settings/location/${IDS.garage}/general`);
+    await user.click(await screen.findByRole('button', { name: 'Delete Garage…' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Delete Garage?' });
+    await user.type(within(sheet).getByRole('textbox', { name: /to confirm$/ }), 'Garage');
+    await settle();
+    const steps = slowSteps(40, '/locations?limit=200');
+    try {
+      await user.click(within(sheet).getByRole('button', { name: 'Delete Garage' }));
+      await waitFor(() => expect(pathOf(router)).toBe('/'));
+      await later(150);
+      expect(window.location.pathname).toBe('/');
+      expect(pathOf(router)).toBe('/');
+      expect(steps).toHaveBeenCalledTimes(1);
+      expect(mock.lastCall('DELETE', paths.location(IDS.garage))).toBeDefined();
     } finally {
       steps.mockRestore();
     }
