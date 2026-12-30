@@ -28,20 +28,21 @@ async function giveAway(user: Awaited<ReturnType<typeof renderApp>>['user']) {
   await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 }
 
-const region = () => screen.getByRole('region', { name: 'Notifications' });
+/** It comes with its first message, a moment after the press that caused it. */
+const region = () => screen.findByRole('region', { name: 'Notifications' });
 
 describe('the Undo toast', () => {
   it('a lifecycle change offers Undo for 10 s, politely, without taking focus', async () => {
     const { user, mock } = await renderApp(`/t/${T.drill}`);
     await findHeading('Bosch drill, 18 V');
     await giveAway(user);
-    const toast = await within(region()).findByText('Given away');
+    const toast = await within(await region()).findByText('Given away');
     expect(toast.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
     expect(toastQueue.visibleToasts[0]?.timeout).toBe(10_000);
-    expect(region().contains(document.activeElement)).toBe(false);
+    expect((await region()).contains(document.activeElement)).toBe(false);
 
-    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
-    expect(await within(region()).findByText('Undone')).toBeInTheDocument();
+    await user.click(within(await region()).getByRole('button', { name: 'Undo' }));
+    expect(await within(await region()).findByText('Undone')).toBeInTheDocument();
     const drill = mock.state.inventory.things.find((x) => x.id === T.drill);
     expect(drill?.lifecycle).toBe('in_use');
     expect(
@@ -69,14 +70,14 @@ describe('the Undo toast', () => {
         }),
     );
     await giveAway(user);
-    await within(region()).findByText('Given away');
-    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
+    await within(await region()).findByText('Given away');
+    await user.click(within(await region()).getByRole('button', { name: 'Undo' }));
     expect(
-      await within(region()).findByText("Can't undo: Alfred changed Place since"),
+      await within(await region()).findByText("Can't undo: Alfred changed Place since"),
     ).toBeInTheDocument();
     await router.navigate({ to: '/help' });
     await findHeading('Help');
-    await user.click(within(region()).getByRole('button', { name: 'Open the thing' }));
+    await user.click(within(await region()).getByRole('button', { name: 'Open the thing' }));
     await waitFor(() => expect(pathOf(router)).toBe(thingPath));
   });
 
@@ -100,20 +101,20 @@ describe('the Undo toast', () => {
         }),
     );
     await giveAway(user);
-    await within(region()).findByText('Given away');
-    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
-    expect(await within(region()).findByText(sentence)).toBeInTheDocument();
+    await within(await region()).findByText('Given away');
+    await user.click(within(await region()).getByRole('button', { name: 'Undo' }));
+    expect(await within(await region()).findByText(sentence)).toBeInTheDocument();
   });
 
   it('offline, Undo says it needs a connection and sends nothing', async () => {
     const { user, mock } = await renderApp(`/t/${T.drill}`);
     await findHeading('Bosch drill, 18 V');
     await giveAway(user);
-    await within(region()).findByText('Given away');
+    await within(await region()).findByText('Given away');
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     const before = mock.calls.length;
-    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
-    expect(await within(region()).findByText('Undo needs a connection')).toBeInTheDocument();
+    await user.click(within(await region()).getByRole('button', { name: 'Undo' }));
+    expect(await within(await region()).findByText('Undo needs a connection')).toBeInTheDocument();
     expect(mock.calls.slice(before).some((c) => c.method === 'POST')).toBe(false);
   });
 
@@ -128,9 +129,9 @@ describe('the Undo toast', () => {
         name: 'Move to Trash',
       }),
     );
-    await within(region()).findByText('Bosch drill, 18 V is in Trash');
-    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
-    expect(await within(region()).findByText('Undone')).toBeInTheDocument();
+    await within(await region()).findByText('Bosch drill, 18 V is in Trash');
+    await user.click(within(await region()).getByRole('button', { name: 'Undo' }));
+    expect(await within(await region()).findByText('Undone')).toBeInTheDocument();
     expect(mock.state.inventory.things.find((x) => x.id === T.drill)?.deletedAt).toBeNull();
     expect(mock.calls.some((c) => c.path.endsWith('/restore'))).toBe(false);
     await waitFor(() => expect(pathOf(router)).toBe(thingPath));
@@ -140,11 +141,11 @@ describe('the Undo toast', () => {
     const { user } = await renderApp(`/t/${T.drill}`);
     await findHeading('Bosch drill, 18 V');
     await giveAway(user);
-    await within(region()).findByText('Given away');
+    await within(await region()).findByText('Given away');
     const history = await screen.findByRole('list', { name: 'History' }, { timeout: 3000 });
     const undo = await within(history).findByRole('button', { name: /^Undo: / });
     await user.click(undo);
-    expect(await within(region()).findByText('Undone')).toBeInTheDocument();
+    expect(await within(await region()).findByText('Undone')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Undo: / })).toBeNull());
   });
 });
