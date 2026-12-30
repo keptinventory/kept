@@ -7,6 +7,9 @@ Suche findet Gegenstände nach Name, Marke, Seriennummer, ID, Ort oder den Wört
 hinzugefügt hat, und gruppiert Ergebnisse in Gegenstände, Orte, Personen, Geschäfte und Dokumente (mit
 einem Auszug aus dem Belegtext).
 
+Auf Chinesisch, Japanisch, Thai, Laotisch, Khmer und Birmanisch genügt ein beliebiger Teil des
+Namens: `充电宝` findet `磁吸充电宝5000`.
+
 Diese Seite behandelt, wonach du suchen kannst, Filter, Gespeicherte Suchen, Offline-Suche und
 semantische Suche.
 

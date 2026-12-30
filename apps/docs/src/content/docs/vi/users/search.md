@@ -5,6 +5,8 @@ description: Tìm kiếm đồ vật theo tên, thương hiệu, số serial, ID
 
 Tìm kiếm tìm đồ vật theo tên, thương hiệu, số serial, ID, vị trí, hoặc các từ AI thêm làm từ đồng nghĩa, và nhóm kết quả thành đồ vật, các vị trí, người, cửa hàng và tài liệu (có đoạn trích từ văn bản hóa đơn).
 
+Với tiếng Trung, Nhật, Thái, Lào, Khmer và Miến Điện, chỉ cần một phần bất kỳ của tên: `充电宝` tìm thấy `磁吸充电宝5000`.
+
 Trang này bao gồm những gì bạn có thể tìm kiếm, bộ lọc, tìm kiếm đã lưu, tìm kiếm ngoại tuyến và tìm kiếm ngữ nghĩa.
 
 ## Bộ lọc
