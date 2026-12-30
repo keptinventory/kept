@@ -787,6 +787,49 @@ describe('place fields: custom values from the place kind', () => {
     }
   });
 
+  it('a required field needs a value: spaces, or a list of nothing, are refused (#862)', async () => {
+    const kindId = newId();
+    await own(
+      `INSERT INTO public.place_kinds (id, owner_account_id, key, name, icon)
+       VALUES ($1, $2, 'boiler_room', 'Boiler room', 'lucide:flame')`,
+      [kindId, home.accountId],
+    );
+    await own(
+      `INSERT INTO public.type_fields (owner_account_id, place_kind_id, key, label, kind, options,
+                                       repeatable, required, sort)
+       VALUES ($1, $2, 'breaker', 'Breaker', 'text', NULL, false, true, 1),
+              ($1, $2, 'pipes', 'Pipes', 'text', NULL, true, true, 2),
+              ($1, $2, 'seasons', 'Seasons', 'multi_select', '["Winter","Summer"]', false, true, 3),
+              ($1, $2, 'note', 'Note', 'text', NULL, false, false, 4)`,
+      [home.accountId, kindId],
+    );
+    const p = await place(home, 'Boiler room', null, 'boiler_room');
+    let v = await view(max, p);
+    for (const custom of [
+      { breaker: '' },
+      { breaker: '  \n ' },
+      { breaker: null },
+      { pipes: [] },
+      { pipes: ['  ', ''] },
+      { seasons: [] },
+    ]) {
+      const res = await api(max, 'PATCH', `/api/v1/places/${p}`, {
+        ifMatch: v.rowVersion,
+        body: { custom },
+      });
+      expect(res.statusCode, JSON.stringify(custom)).toBe(400);
+      expect(res.json().hint).toBe(`Check body.custom.${Object.keys(custom)[0]}: it is required.`);
+    }
+    // Several values are a list, and what isn't required may be blank, as before.
+    v = await ok<View>(
+      api(max, 'PATCH', `/api/v1/places/${p}`, {
+        ifMatch: v.rowVersion,
+        body: { custom: { breaker: 'B12', pipes: ['Copper', 'PEX'], note: ' ' } },
+      }),
+    );
+    expect(v.custom).toEqual({ breaker: 'B12', pipes: ['Copper', 'PEX'], note: ' ' });
+  });
+
   it('lists the secret fields without values, with who may reveal them', async () => {
     await own(
       `INSERT INTO public.secret_values (location_id, place_id, type_field_id, field_key, ciphertext,

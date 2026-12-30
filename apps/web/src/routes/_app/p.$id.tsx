@@ -356,7 +356,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         </Notice>
       ) : null}
 
-      <PlaceFields place={place} canEdit={canEdit} />
+      <PlaceFields place={place} location={location} canEdit={canEdit} />
       {/* #484: its inside, and furniture's outside. */}
       <PlaceSize place={place} canEdit={canEdit} />
 

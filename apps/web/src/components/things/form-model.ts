@@ -59,10 +59,12 @@ const EDITABLE_KINDS = new Set([
   'money',
 ]);
 
-/** The type's fields the form offers: not secret (those have their own store), not archived. */
+/** The type's fields the form offers: not secret (those have their own store), not archived, and
+ * not a list of amounts or of yes-or-no answers, which only the API can make. */
 export function editableFields(fields: readonly ResolvedField[]): ResolvedField[] {
   return [...fields]
     .filter((f) => !f.secret && !f.archivedAt && EDITABLE_KINDS.has(f.kind))
+    .filter((f) => !(f.repeatable && (f.kind === 'money' || f.kind === 'boolean')))
     .sort((a, b) => a.sort - b.sort);
 }
 
@@ -71,7 +73,12 @@ export function mergeFields(fields: readonly ResolvedField[]): string[] {
   return [...BUILTIN_KEYS, ...editableFields(fields).map((f) => `custom.${f.key}`)];
 }
 
-function toForm(field: ResolvedField, raw: unknown, locale: string): FormValue {
+/** A custom field's stored value in form space: a thing's, a place's or a template's. */
+export function customToForm(
+  field: ResolvedField,
+  raw: unknown,
+  locale: string = currentFormatLocale(),
+): FormValue {
   if (raw === undefined || raw === null) {
     if (field.kind === 'boolean') return false;
     if (field.kind === 'multi_select' || field.repeatable) return [];
@@ -79,7 +86,9 @@ function toForm(field: ResolvedField, raw: unknown, locale: string): FormValue {
     return '';
   }
   // A number is shown the way the reader types it, and read back by parseNumber: "1,875" in German.
-  const shown = (x: unknown) => (field.kind === 'number' ? numberText(x, locale) : String(x));
+  // An amount left in a field that is no longer Money has no text of its own.
+  const shown = (x: unknown) =>
+    typeof x === 'object' ? '' : field.kind === 'number' ? numberText(x, locale) : String(x);
   if (field.kind === 'multi_select' || field.repeatable)
     return (Array.isArray(raw) ? raw : [raw]).map(shown);
   if (field.kind === 'boolean') return raw === true;
@@ -87,7 +96,7 @@ function toForm(field: ResolvedField, raw: unknown, locale: string): FormValue {
     // Shown the way the reader types it (#474): "1234,5" in German, read back by readAmount.
     const money = raw as Money;
     return typeof money.amount === 'string'
-      ? { ...money, amount: amountText(money.amount) }
+      ? { amount: amountText(money.amount, locale), currency: money.currency }
       : money;
   }
   return shown(raw);
@@ -98,7 +107,7 @@ function toForm(field: ResolvedField, raw: unknown, locale: string): FormValue {
 export function formValues(thing: ThingView, locale: string = currentFormatLocale()): FormValues {
   const custom: Record<string, FormValue> = {};
   for (const f of editableFields(thing.fields))
-    custom[f.key] = toForm(f, thing.custom[f.key], locale);
+    custom[f.key] = customToForm(f, thing.custom[f.key], locale);
   return {
     name: thing.name ?? '',
     typeId: thing.type?.id ?? null,
@@ -117,18 +126,18 @@ export function formValues(thing: ThingView, locale: string = currentFormatLocal
 }
 
 const LOCAL_DIGITS = /[٠-٩۰-۹]/g;
+const westernDigits = (s: string): string =>
+  s.replace(LOCAL_DIGITS, (d) => {
+    const c = d.charCodeAt(0);
+    return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
+  });
+
 /** Eastern Arabic and Persian digits to 0–9, `٫` and a decimal comma to `.` (D172), and grouping
  * marks dropped. Commas (`,` or `٬`) that are neither grouping in threes nor a decimal comma are
  * kept, so the result isn't a number, as the importer's `plainNumber` does. Not by the reader's
  * language: a number typed in a form is read with `parseNumber`. */
 export function westernNumber(s: string): string {
-  const western = s
-    .trim()
-    .replace(LOCAL_DIGITS, (d) => {
-      const c = d.charCodeAt(0);
-      return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
-    })
-    .replace(/٫/g, '.');
+  const western = westernDigits(s.trim()).replace(/٫/g, '.');
   // `٬` groups as `,` does and is never a decimal mark, so it is turned into one after the
   // decimal comma is read: `١٢٬٣٤` is no number, not 1234.
   const point = decimalCommaAsPoint(western).replace(/٬/g, ',');
@@ -207,18 +216,82 @@ export function splitValues(text: string, numberLocale?: string): string[] {
 
 export type FieldErrors = Record<string, string>;
 
-export type Messages = {
+/** What a custom field's error says (`useCustomMessages`). */
+export type CustomMessages = {
   nameRequired: string;
-  tooLong: (max: number) => string;
   number: string;
-  quantity: string;
   url: string;
   amount: string;
+  currency: string;
+  date: string;
   noLongerAChoice: (value: string) => string;
+};
+export type Messages = CustomMessages & {
+  tooLong: (max: number) => string;
+  quantity: string;
 };
 
 function differs(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) !== JSON.stringify(b ?? null);
+}
+
+/** No value (#862): nothing, text of only spaces, a list of those, or a currency with no amount.
+ * A yes-or-no field always has one. */
+export function isBlank(v: FormValue | undefined): boolean {
+  if (v === null || v === undefined) return true;
+  if (typeof v === 'boolean') return false;
+  if (typeof v === 'string') return v.trim() === '';
+  if (Array.isArray(v)) return v.every((x) => x.trim() === '');
+  return String(v.amount ?? '').trim() === '';
+}
+
+/** Whether an edit changed a custom field's value; from no value to no value it didn't. */
+export const customChanged = (from: FormValue | undefined, to: FormValue | undefined): boolean =>
+  differs(from, to) && !(isBlank(from) && isBlank(to));
+
+/** One of several dates, typed: "2026-03-14", its digits in the reader's script; null when it
+ * isn't a day. */
+function dayOf(typed: string): string | null {
+  const day = westernDigits(typed.trim());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const at = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === day ? day : null;
+}
+
+/** What is wrong with a custom field this edit changed, or null (D172: "required" applies to new
+ * edits only, so to a field this edit left without a value). */
+export function customProblem(
+  field: ResolvedField,
+  from: FormValue | undefined,
+  to: FormValue | undefined,
+  m: CustomMessages,
+  locale: string = currentFormatLocale(),
+): string | null {
+  if (!differs(from, to)) return null;
+  if (isBlank(to)) return field.required ? m.nameRequired : null;
+  if (to && typeof to === 'object' && !Array.isArray(to)) {
+    try {
+      readAmount(to.amount, locale);
+    } catch (err) {
+      if (err instanceof AmountError) return m.amount;
+      throw err;
+    }
+    return to.currency ? null : m.currency;
+  }
+  // A repeatable field holds a list: each value is checked like a single one.
+  const values = (Array.isArray(to) ? to : typeof to === 'string' ? [to] : []).filter(
+    (x) => !isBlank(x),
+  );
+  const { options } = field;
+  if ((field.kind === 'multi_select' || field.kind === 'select') && options?.length) {
+    const gone = values.find((x) => !options.includes(x));
+    if (gone !== undefined) return m.noLongerAChoice(gone);
+  }
+  if (field.kind === 'number' && values.some((x) => Number.isNaN(parseNumber(x, locale) ?? 0)))
+    return m.number;
+  if (field.kind === 'url' && values.some((x) => !/^https?:\/\/\S+$/i.test(x.trim()))) return m.url;
+  if (field.kind === 'date' && values.some((x) => dayOf(x) === null)) return m.date;
+  return null;
 }
 
 /** Errors for the fields that changed (D172: "required" applies to new edits only). */
@@ -247,43 +320,36 @@ export function validate(
   )
     e.manualUrl = m.url;
   for (const f of editableFields(fields)) {
-    const v = to.custom[f.key];
-    if (!differs(from.custom[f.key], v)) continue;
-    // A repeatable field holds a list: each value is checked like a single one.
-    const values = Array.isArray(v) ? v : typeof v === 'string' ? [v] : [];
-    if (f.kind === 'number' && values.some((x) => Number.isNaN(parseNumber(x, locale) ?? 0)))
-      e[`custom.${f.key}`] = m.number;
-    if (f.kind === 'multi_select' && f.options?.length) {
-      const gone = values.find((x) => !f.options?.includes(x));
-      if (gone !== undefined) e[`custom.${f.key}`] = m.noLongerAChoice(gone);
-    }
-    if (f.kind === 'url' && values.some((x) => x && !/^https?:\/\/\S+$/i.test(x.trim())))
-      e[`custom.${f.key}`] = m.url;
-    if (f.kind === 'money' && v && typeof v === 'object' && !Array.isArray(v)) {
-      try {
-        readAmount(v.amount, locale);
-      } catch (err) {
-        if (err instanceof AmountError) e[`custom.${f.key}`] = m.amount;
-        else throw err;
-      }
-    }
-    if (f.required && (v === '' || v === null || (Array.isArray(v) && v.length === 0)))
-      e[`custom.${f.key}`] = m.nameRequired;
+    const problem = customProblem(f, from.custom[f.key], to.custom[f.key], m, locale);
+    if (problem) e[`custom.${f.key}`] = problem;
   }
   return e;
 }
 
 const blankToNull = (s: string) => (s.trim() === '' ? null : s.trim());
 
-function fromForm(field: ResolvedField, v: FormValue, locale: string): unknown {
-  if (v === null || v === '' || (Array.isArray(v) && v.length === 0)) return null;
-  if (field.kind === 'number') {
-    if (Array.isArray(v)) return v.map((x) => parseNumber(x, locale));
-    return parseNumber(v as string, locale);
+/** A custom field's form value as the API takes it, once `customProblem` finds nothing wrong: null
+ * where there is no value, which removes it. */
+export function customToWire(
+  field: ResolvedField,
+  v: FormValue | undefined,
+  locale: string = currentFormatLocale(),
+): unknown {
+  if (v === undefined || isBlank(v)) return null;
+  const one = (x: string) =>
+    field.kind === 'number'
+      ? parseNumber(x, locale)
+      : field.kind === 'date'
+        ? (dayOf(x) ?? x)
+        : x.trim();
+  if (Array.isArray(v)) {
+    const values = v.filter((x) => !isBlank(x)).map(one);
+    // Several choices are each chosen once, typed ones too.
+    return field.kind === 'multi_select' ? [...new Set(values)] : values;
   }
-  if (field.kind === 'money' && typeof v === 'object' && !Array.isArray(v))
+  if (typeof v === 'string') return one(v);
+  if (v !== null && typeof v === 'object')
     return { amount: readAmount(v.amount, locale), currency: v.currency };
-  if (typeof v === 'string') return v.trim();
   return v;
 }
 
@@ -313,8 +379,8 @@ export function toPatch(
   if (differs(from.expiresOn, to.expiresOn)) b.expiresOn = to.expiresOn;
   const custom: Record<string, unknown> = {};
   for (const f of editableFields(fields)) {
-    const v = to.custom[f.key] ?? null;
-    if (differs(from.custom[f.key], v)) custom[f.key] = fromForm(f, v, locale);
+    const v = to.custom[f.key];
+    if (customChanged(from.custom[f.key], v)) custom[f.key] = customToWire(f, v, locale);
   }
   if (Object.keys(custom).length && !retyped) b.custom = custom;
   return b;

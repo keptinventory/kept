@@ -63,8 +63,7 @@ msgstr "«{clash}» حقل موجود في هذا النوع، أو في نوع 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "لم يُحفظ «{typed}» بعد. اختره من القائمة، أو أفرغ الحقل."
 
-#: src/components/places/place-fields.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "لم يعد «{value}» من الخيارات. أزِله للحفظ."
 
@@ -3824,6 +3823,7 @@ msgid "A type's field…"
 msgstr "حقل من نوع…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "تحتاج القيمة إلى عملة."
 
@@ -9237,7 +9237,7 @@ msgstr "العملة"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10876,14 +10876,13 @@ msgstr "أدخل رقمًا، مثل ٦٠٢٥٠."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "أدخل رقمًا."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "أدخل عنوان ويب يبدأ بـ https://."
 
@@ -10914,7 +10913,7 @@ msgstr "أدخل مبلغًا أكبر من صفر."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19664,6 +19663,7 @@ msgstr "لم يُعدّوه بعد: {names}"
 msgid "Not set: name things by hand"
 msgstr "غير مضبوط: سمِّ الأشياء يدويًا"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "لا يظهر للمشاهدين هنا"
@@ -25891,7 +25891,7 @@ msgstr "يُرسل"
 msgid "Sending…"
 msgstr "جارٍ الإرسال…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "افصل بين القيم بفواصل."
 
@@ -29973,8 +29973,7 @@ msgstr "سينقله هذا إلى «{target}»"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "يتطلب هذا اتصالًا آمنًا (HTTPS) بـ Kept."
 
-#: src/components/places/place-fields.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "هذا يحتاج إلى قيمة."
 
@@ -32951,6 +32950,10 @@ msgstr "يعمل فقط إلى أن يكتمل الإعداد. يستبدل ال
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "كتابة"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "اكتب كل تاريخ بالسنة ثم الشهر ثم اليوم، مثل 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"
