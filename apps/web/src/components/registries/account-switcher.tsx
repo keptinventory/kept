@@ -45,6 +45,7 @@ export function AccountSwitcher({ scope }: { scope: AccountScope }) {
           ...(a.canManage || a.isOwn ? {} : { description: t`You can look, not change` }),
         }))}
         selectedKey={current.id}
+        choosesOnLeave={false}
         onSelectionChange={(k) => {
           if (!k || k === current.id) return;
           void navigate({

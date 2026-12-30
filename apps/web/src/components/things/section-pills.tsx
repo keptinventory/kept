@@ -11,7 +11,7 @@
  * It sets `--page-bar`, the top bar's height, on the element around it and the sections, so a
  * section that is jumped to stops under both.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hashHref } from '@/lib/base-path';
 import { cn } from '@/lib/utils';
 
@@ -117,13 +117,18 @@ export function SectionPills<T extends string>({
     };
   }, [ids]);
 
-  // Once, as the thing's page opens: a later tap or Back is the browser's own.
-  const arrived = useRef(ids);
+  // Once, as the thing's page opens: a later tap or Back is the browser's own. The section may come
+  // a little later than the page: a vehicle of the household's own type shows its Fuel by then.
+  const here = useRef(ids);
+  useLayoutEffect(() => {
+    here.current = ids;
+  }, [ids]);
   useEffect(() => {
-    const id = sectionInAddress(arrived.current.split(' ') as T[]);
     const body = nav.current?.closest('[data-slot="page-body"]');
-    if (!id || !body) return;
+    if (!body || !window.location.hash) return;
     const go = () => {
+      const id = sectionInAddress(here.current.split(' ') as T[]);
+      if (!id) return;
       held.current = { id, at: performance.now(), top: topOf(id), jumped: false };
       setCurrent(id);
       document.getElementById(`thing-${id}`)?.scrollIntoView?.({ block: 'start' });

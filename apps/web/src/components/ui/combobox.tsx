@@ -94,8 +94,8 @@ export type ComboboxProps<T extends ComboboxOption, M extends SelectionMode = 's
      */
     showsChoice?: boolean;
     /**
-     * Off where a choice acts at once, by opening a sheet, say: leaving the box then never chooses
-     * what was typed; only a tap on a row or Enter does.
+     * Off where a choice acts at once: it opens a sheet, goes to another page, or changes the app's
+     * language. Leaving the box then never chooses what was typed; only a tap on a row or Enter does.
      */
     choosesOnLeave?: boolean;
     inputProps?: { lang?: string; className?: string | undefined };

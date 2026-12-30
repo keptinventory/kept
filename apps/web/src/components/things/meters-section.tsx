@@ -325,15 +325,28 @@ export function ReadingSheet({
       setError(t`Enter a number, 0 or more.`);
       return;
     }
+    // Only what changed: a value sent is checked against its neighbours again, and a jump that
+    // someone kept would go back to review for a note.
+    const changes = {
+      ...(reading && n !== Number(reading.value) ? { value: String(n) } : {}),
+      ...((note || null) !== (reading?.note ?? null) ? { note: note || null } : {}),
+    };
+    if (reading && Object.keys(changes).length === 0) {
+      onClose();
+      return;
+    }
     setBusy(true);
     try {
       if (reading) {
-        await thingApi.updateReading(
-          reading.id,
-          { value: String(n), note: note || null },
-          reading.rowVersion,
+        const r = await thingApi.updateReading(reading.id, changes, reading.rowVersion);
+        toast(
+          'value' in changes && r.state === 'needs_review'
+            ? {
+                title: t`Saved for review`,
+                description: r.reviewReason ? reasons[r.reviewReason] : undefined,
+              }
+            : { title: t`Reading updated`, tone: 'ok' },
         );
-        toast({ title: t`Reading updated`, tone: 'ok' });
       } else {
         const r = await inventoryApi.logReading(meter.id, {
           id: newId(),

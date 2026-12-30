@@ -134,6 +134,58 @@ describe('header and layout', () => {
     expect(await screen.findByRole('button', { name: 'Edit 51,000 km' })).toBeInTheDocument();
   });
 
+  it('a reading’s note alone never checks its value again, and a value to review says so (#859)', async () => {
+    const { user, mock } = await renderApp(`/t/${T.car}`);
+    await findHeading('Toyota Corolla');
+    const open = async () => {
+      await user.click(await screen.findByRole('button', { name: 'Edit 52,340 km' }));
+      return within(await screen.findByRole('dialog', { name: 'Edit the reading' }));
+    };
+    const sent = () => mock.calls.filter((c) => c.method === 'PATCH').map((c) => c.body);
+    const gone = () =>
+      waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit the reading' })).toBeNull());
+
+    await user.click((await open()).getByRole('button', { name: 'Save' }));
+    await gone();
+    expect(sent()).toEqual([]);
+
+    let dialog = await open();
+    await user.type(dialog.getByLabelText('Note (optional)'), 'At the garage');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await gone();
+    expect(sent()).toEqual([{ note: 'At the garage' }]);
+    expect(await screen.findByText('Reading updated')).toBeInTheDocument();
+
+    dialog = await open();
+    await user.clear(dialog.getByLabelText('Reading (km)'));
+    await user.type(dialog.getByLabelText('Reading (km)'), '5000');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await gone();
+    expect(sent()[1]).toEqual({ value: '5000' });
+    expect(await screen.findByText('Saved for review')).toBeInTheDocument();
+  });
+
+  it('a link to a section opens its tab on a wide screen, and the address says the tab (#864)', async () => {
+    desktop();
+    for (const typed of [T.drill, '2HX9RB']) {
+      // The app under test has its own address; the section is read from the browser's.
+      window.history.replaceState(null, '', '/#thing-history');
+      const { router, user, unmount } = await renderApp(`/t/${typed}#thing-history`);
+      expect(await screen.findByRole('tab', { name: 'History', selected: true })).toBeVisible();
+      await waitFor(() =>
+        expect(router.state.location).toMatchObject({
+          pathname: '/t/2HX9RB',
+          search: { tab: 'history' },
+        }),
+      );
+      expect(router.history.length).toBe(1);
+      await user.click(screen.getByRole('tab', { name: 'Paperwork' }));
+      expect(screen.getByRole('tab', { name: 'Paperwork', selected: true })).toBeVisible();
+      unmount();
+    }
+    window.history.replaceState(null, '', '/');
+  });
+
   it('a member corrects their own readings, not another person’s (#859)', async () => {
     const state = ownerScenario();
     const car = state.inventory.things.find((x) => x.id === T.car);

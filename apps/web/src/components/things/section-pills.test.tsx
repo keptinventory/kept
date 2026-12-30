@@ -235,6 +235,24 @@ describe('SectionPills', () => {
       expect(into).toHaveBeenCalledTimes(2);
     });
 
+    it('waits for a section that comes later than the page, until a hand moves the page', () => {
+      const late = (by: 'itself' | 'hand') => {
+        window.history.replaceState(null, '', '/t/K7D2QX#thing-history');
+        const { rerender } = render(page(ALL.slice(0, 3)));
+        expect(into).not.toHaveBeenCalled();
+        if (by === 'hand') byHand(300);
+        rerender(page(ALL));
+        act(() => resized());
+      };
+      late('itself');
+      expect(into).toHaveBeenCalledExactlyOnceWith('thing-history');
+      expect(marked()).toEqual(['History']);
+      cleanup();
+      into.mockReset();
+      late('hand');
+      expect(into).not.toHaveBeenCalled();
+    });
+
     it('leaves the page where it is without one, or with one the thing does not have', () => {
       open('');
       cleanup();

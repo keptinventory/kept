@@ -259,8 +259,8 @@ function Loaded({
     (c) => c.status === 'open' || c.status === 'in_repair',
   ).length;
   // A link to a section, copied on a phone, opens its tab on a wide screen (#864).
-  const current: ThingTab =
-    tab && tabs.includes(tab) ? tab : (sectionInAddress(tabs) ?? tabs[0] ?? 'overview');
+  const linked = tab && tabs.includes(tab) ? undefined : sectionInAddress(tabs);
+  const current: ThingTab = tab && tabs.includes(tab) ? tab : (linked ?? tabs[0] ?? 'overview');
   const viewer = !can('things.edit') && !can('things.mark-seen');
 
   const setSearch = (
@@ -276,6 +276,13 @@ function Loaded({
       }) as never,
       replace,
     });
+  // The address then says the tab itself: a filter in it, or Next, would drop the section.
+  const said = useRef<ThingTab | undefined>(undefined);
+  useEffect(() => {
+    if (!wide || said.current === linked) return;
+    said.current = linked;
+    if (linked) setSearch({ tab: linked }, true);
+  });
   // A link's `?sheet=move` opens it; from the page it opens without touching the address.
   const [sheet, setSheet] = useAddressSheet(
     asked,
