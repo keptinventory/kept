@@ -1,5 +1,10 @@
-import { locationModuleSet } from '../../http/modules.js';
-import { claimableCode, claimLabel, openLabelClaimItem } from '../../labels/claim.js';
+import { AppError } from '../../http/errors.js';
+import {
+  type ClaimOutcome,
+  claimableCode,
+  claimLabel,
+  openLabelClaimItem,
+} from '../../labels/claim.js';
 import { type Handler, requireLive, targetRef } from './common.js';
 
 // `claim_label` → the label claim (labels/claim.ts), which kept.claim_blank_code() decides.
@@ -9,15 +14,14 @@ import { type Handler, requireLive, targetRef } from './common.js';
 //   `label_claim` item ("This label was claimed on another phone for 'Camping box'").
 //   A new box made for the claim stays, with its own (pending, unprinted) code: the phone clears
 //   the claimed code from it;
-// - a code that can't be claimed here (missing, retired, another location's or household's, or
-//   labels off in the location): `target_missing`, exactly as for a random code;
+// - a code that can't be claimed (missing, retired, one of a location the person can't write or
+//   see, or labels off in either location), exactly as for a random code: `target_missing` for a
+//   thing or place. A new box stays, as above: `needs_review` / `not_claimable`, with a
+//   `label_claim` item that names nothing;
 // - the thing, place or parent of a new box trashed meanwhile: dropped with who trashed it (D35).
 
-export const claimLabelOp: Handler<'claim_label'> = async (ctx, { locationId, payload }) => {
-  const { client, tx } = ctx;
-  if (!(await locationModuleSet(tx, locationId))?.has('labels')) {
-    return { outcome: 'dropped', reason: 'target_missing' };
-  }
+export const claimLabelOp: Handler<'claim_label'> = async (ctx, { payload }) => {
+  const { client } = ctx;
   const target = payload.target;
   const ref =
     'thingId' in target
@@ -29,7 +33,13 @@ export const claimLabelOp: Handler<'claim_label'> = async (ctx, { locationId, pa
   if (gone) return gone;
 
   const code = claimableCode(payload.code);
-  const out = await claimLabel(ctx, code, target, { via: 'op' });
+  let out: ClaimOutcome;
+  try {
+    out = await claimLabel(ctx, code, target, { via: 'op' });
+  } catch (err) {
+    if (!(err instanceof AppError && err.code === 'module_off')) throw err;
+    return { outcome: 'dropped', reason: 'target_missing' };
+  }
   if (out.outcome === 'claimed') {
     return {
       outcome: 'applied',
@@ -59,12 +69,12 @@ export const claimLabelOp: Handler<'claim_label'> = async (ctx, { locationId, pa
         locationId: at.location_id,
         thingId,
         code,
-        claimedFor: out.claimedFor,
+        ...(out.outcome === 'already_claimed' ? { claimedFor: out.claimedFor } : {}),
       })
     : null;
   return {
     outcome: 'needs_review',
-    reason: 'already_claimed',
+    reason: out.outcome,
     ...(thingId
       ? { entity: { type: 'thing', id: thingId, shortCode: at?.short_code ?? null } }
       : placeId

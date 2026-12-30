@@ -1380,6 +1380,13 @@
       "when": 1797059478909,
       "tag": "0196_drafts_off_the_agenda_rows",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1798473222050,
+      "tag": "0197_claim_blank_across_locations",
+      "breakpoints": true
     }
   ]
 }

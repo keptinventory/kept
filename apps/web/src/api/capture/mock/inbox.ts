@@ -185,7 +185,7 @@ export function inboxRoutes(state: MockState): MockRoute[] {
       t?.model,
       i.receipt?.vendorSeen,
       ...(i.receipt?.lines.map((l) => l.description) ?? []),
-      i.claim?.claimedFor.name,
+      i.claim?.claimedFor?.name,
       i.syncDrop?.entity?.name,
       ...(batch ? placePath(inv(), batch.placeId).map((s) => s.name) : []),
     ]

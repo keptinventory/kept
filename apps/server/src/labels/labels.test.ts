@@ -649,6 +649,76 @@ describe('POST /api/v1/codes/:code/claim', () => {
     });
   });
 
+  it('claims a blank printed for another of their locations, and both locations hear of it', async () => {
+    const cabin = await createLocation(t, db, ibrahim, 'household', 'Cabin');
+    const [code, spare] = (await blanks(home, 2)) as [string, string];
+    const kettle = await createThing(t, ibrahim, cabin, { name: 'Kettle' });
+    expect(ok(await claim(ibrahim, code, { thingId: kettle.id }))).toEqual({
+      outcome: 'claimed',
+      target: { kind: 'thing', id: kettle.id },
+    });
+    // Audited where the thing is; Louis, a member of Home alone, no longer finds the code.
+    expect((await auditActions(cabin.id, 'label.claim')).at(-1)).toMatchObject({
+      entity_id: kettle.id,
+      actor_id: ibrahim.userId,
+    });
+    const drill = await createThing(t, ibrahim, home, { name: 'Drill' });
+    expect(answer(await claim(louis, code, { thingId: drill.id }))).toEqual(
+      answer(await claim(louis, randomShortCode(), { thingId: drill.id })),
+    );
+    // Home's activity says its label went, and nothing of where or on what.
+    const left = (await auditActions(home.id, 'label.claim_elsewhere')).at(-1);
+    expect(left).toMatchObject({ entity_id: home.id, actor_id: ibrahim.userId });
+    expect(left?.diff).toEqual({ code: { before: null, after: code, class: 'plain' } });
+    // One claimed where it was printed is told once.
+    ok(await claim(ibrahim, spare, { thingId: drill.id }));
+    expect((await auditActions(home.id, 'label.claim_elsewhere')).at(-1)?.id).toBe(left?.id);
+  });
+
+  it('claims nothing, online or in a capture, with labels off in either location', async () => {
+    const on = await createLocation(t, db, ibrahim, 'household', 'Loft');
+    const off = await createLocation(t, db, ibrahim, 'household', 'Shed two');
+    const [fromOn] = (await blanks(on, 1)) as [string];
+    const [fromOff] = (await blanks(off, 1)) as [string];
+    const lamp = await createThing(t, ibrahim, on, { name: 'Lamp' });
+    const rake = await createThing(t, ibrahim, off, { name: 'Rake' });
+    await own(
+      db,
+      `INSERT INTO public.location_modules (location_id, module, enabled) VALUES ($1, 'labels', false)
+       ON CONFLICT (location_id, module) DO UPDATE SET enabled = false`,
+      [off.id],
+    );
+    for (const [code, thing, loc] of [
+      [fromOn, rake, off],
+      [fromOff, lamp, on],
+    ] as const) {
+      const res = await claim(ibrahim, code, { thingId: thing.id });
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toMatchObject({ code: 'module_off' });
+      const id = newId();
+      const made = await call(t, '/api/v1/captures', {
+        as: ibrahim,
+        headers: { 'idempotency-key': newId() },
+        body: {
+          id,
+          locationId: loc.id,
+          target: { placeId: await place(db, loc, 'Corner') },
+          mode: 'thing',
+          batchId: newId(),
+          files: [],
+          name: 'Tarp',
+          claimCode: code,
+        },
+      });
+      const { thing: tarp } = ok(made, 201) as unknown as { thing: Json };
+      expect(tarp).toMatchObject({ id });
+      expect(tarp.shortCode).not.toBe(code);
+      expect(await own(db, 'SELECT state FROM public.short_ids WHERE code = $1', [code])).toEqual([
+        { state: 'blank' },
+      ]);
+    }
+  });
+
   it("answers another household's blank, a retired code, a random one and a viewer's claim alike", async () => {
     const [theirs] = (await blanks(garage, 1)) as [string];
     const [mine] = (await blanks(home, 1)) as [string];

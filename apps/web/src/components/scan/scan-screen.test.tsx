@@ -349,6 +349,87 @@ describe('scan outcomes, online', () => {
     });
   });
 
+  it('a label printed for Home goes on a place or a thing of Garage too', async () => {
+    const store = await serverHomeOnPhone();
+    await store.applySnapshot({
+      asOf: '2026-09-27T11:03:00.000Z',
+      payloadVersion: 1,
+      minPayloadVersion: 1,
+      locations: [
+        loc(L.home, 'Home', P.homeUnplaced),
+        loc(L.garage, 'Garage', P.garageUnplaced),
+        { ...loc(L.family, 'Family', P.familyUnplaced), role: 'viewer' },
+      ],
+      types: { hash: 'h', items: [] },
+      changes: {
+        places: [
+          place(P.garageUnplaced, L.garage, '', true),
+          place(P.toolWall, L.garage, 'Tool wall'),
+        ],
+        things: [],
+        codes: [],
+        legacyCodes: [],
+      },
+      removed: [],
+      revokedLocationIds: [],
+      nextCursor: 'c2',
+      complete: true,
+    });
+    const first = await renderScan({ store });
+    await scan(BLANK_CODES[0]);
+    await first.user.click(
+      await screen.findByRole('button', { name: /Attach to an existing place/ }),
+    );
+    // A search leaves only the locations with a match, and says when there is none.
+    expect(await screen.findByText('Home')).toBeVisible();
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+    await first.user.type(search, 'tool');
+    expect(screen.queryByText('Home')).toBeNull();
+    expect(screen.getByText('Garage')).toBeVisible();
+    await first.user.type(search, 'zzz');
+    expect(screen.queryByText('Garage')).toBeNull();
+    expect(screen.getByText('No place matches that.')).toBeVisible();
+    await first.user.clear(search);
+    await first.user.click(await screen.findByRole('radio', { name: 'Tool wall' }));
+    await first.user.click(screen.getByRole('button', { name: 'Claim' }));
+    await waitFor(() =>
+      expect(first.onOpen).toHaveBeenCalledWith({
+        kind: 'place',
+        id: P.toolWall,
+        locationId: L.garage,
+      }),
+    );
+    first.unmount();
+
+    // A new box still starts in the label's own location, and a thing says where it is.
+    const { user, onOpen } = await renderScan({ store });
+    await scan(BLANK_CODES[1]);
+    await user.click(await screen.findByRole('button', { name: /New box here/ }));
+    expect(screen.getAllByRole('radio', { name: 'Unplaced' })[0]).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: /Attach to an existing thing/ }));
+    await user.type(await screen.findByRole('searchbox', { name: 'Search' }), 'drill');
+    await user.click(await screen.findByRole('button', { name: /drill.*Garage/i }));
+    await waitFor(() =>
+      expect(onOpen).toHaveBeenCalledWith({
+        kind: 'thing',
+        id: T.drill,
+        locationId: L.garage,
+      }),
+    );
+  });
+
+  it('offers the other locations from the server while the phone has none', async () => {
+    const { user, onOpen } = await renderScan({ store: new MemoryStore() });
+    await scan(BLANK_CODES[0]);
+    await user.click(await screen.findByRole('button', { name: /Attach to an existing thing/ }));
+    await user.type(await screen.findByRole('searchbox', { name: 'Search' }), 'drill');
+    await user.click(await screen.findByRole('button', { name: /drill.*Garage/i }));
+    await waitFor(() =>
+      expect(onOpen).toHaveBeenCalledWith({ kind: 'thing', id: T.drill, locationId: L.garage }),
+    );
+  });
+
   it("from a place's Add a label code, a blank is offered for that place first", async () => {
     const store = await serverHomeOnPhone();
     const { user, onOpen } = await renderScan({ store, forPlace: P.hallwayCloset });

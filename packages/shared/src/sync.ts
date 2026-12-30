@@ -439,7 +439,8 @@ export type SyncOpsRequest = z.output<typeof SyncOpsRequestSchema>;
 
 /**
  * One op's answer in `POST /sync/ops`. `reason` when needs_review: `already_claimed`
- * (claim_label, or create_thing's `claimCode`), or the reading check's `lower_than_previous`,
+ * (claim_label, or create_thing's `claimCode`), `not_claimable` (claim_label's new box, kept
+ * without the label), or the reading check's `lower_than_previous`,
  * `higher_than_next`, `implausible_jump`. `notice` names what changed under the op: "<name> was
  * <action> by <by>" (the place a move was going to, the thing it moved; D35).
  */

@@ -121,6 +121,10 @@ hors connexion : elle attend sur le téléphone jusqu’à la synchronisation, e
 étiquette en premier, on vous dit ce qui l’a. Les membres, administrateurs et propriétaires peuvent attribuer ; les lecteurs
 ne le peuvent pas.
 
+Une étiquette vierge n’est pas liée au lieu pour lequel sa planche a été imprimée : elle peut aller sur un objet ou un
+emplacement de n’importe quel lieu où vous pouvez attribuer, si bien qu’une seule planche suffit pour tous. Elle
+appartient ensuite au lieu de ce sur quoi elle est collée.
+
 Pour étiqueter un emplacement sur lequel vous avez déjà collé une étiquette vierge, ouvrez l’emplacement et choisissez **Ajouter un code
 d’étiquette** (sous Gérer) : le scanner s’ouvre, et l’étiquette vierge que vous scannez propose d’abord cet emplacement.
 

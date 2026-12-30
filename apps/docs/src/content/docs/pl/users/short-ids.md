@@ -143,6 +143,10 @@ niego. Przypisywanie działa offline: czeka na telefonie do synchronizacji, a je
 przypisał tę samą etykietę wcześniej, dowiesz się, do czego. Przypisywać mogą członkowie,
 administratorzy i właściciele; przeglądający nie mogą.
 
+Pusta etykieta nie jest związana z lokalizacją, dla której wydrukowano jej arkusz: może trafić na
+przedmiot lub miejsce w każdej lokalizacji, w której możesz przypisywać, więc jeden arkusz wystarcza
+dla wszystkich. Od tej chwili należy do lokalizacji tego, na czym jest.
+
 Żeby oznaczyć miejsce, na którym już jest naklejona pusta etykieta, otwórz to miejsce i wybierz
 **Dodaj kod etykiety** (w sekcji **Zarządzaj**): otworzy się skaner, a zeskanowana pusta etykieta
 zaproponuje najpierw to miejsce.

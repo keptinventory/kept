@@ -93,6 +93,8 @@ Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo r
 
 Una etiqueta reclamada para un lugar se muestra en él como cinta ámbar, igual que una impresa para él. Reclamar funciona sin conexión: espera en el teléfono hasta sincronizar, y si otro teléfono reclamó la misma etiqueta primero te dicen qué la tiene. Los miembros, administradores y propietarios pueden reclamar; los espectadores, no.
 
+Una etiqueta en blanco no está ligada a la ubicación para la que se imprimió su hoja: puede ir en una cosa o un lugar de cualquier ubicación donde puedas reclamar, así que una sola hoja sirve para todas. Desde entonces pertenece a la ubicación de aquello en lo que está.
+
 Para etiquetar un lugar donde ya pegaste una etiqueta en blanco, abre el lugar y elige **Añade un código de etiqueta** (en Administrar): se abre el escáner y la etiqueta en blanco que escanees ofrece ese lugar primero.
 
 Una etiqueta se queda con lo que está pegada. Cuando [se fusionan los compartimentos](/es/users/locations/#combinar-y-dividir-compartimentos), las etiquetas de los que se fusionaron abren el compartimento resultante; una división devuelve a cada uno su etiqueta. Cuando se [gira el mobiliario](/es/users/locations/#girar-el-mueble), cada compartimento conserva su etiqueta, se renumere o no.

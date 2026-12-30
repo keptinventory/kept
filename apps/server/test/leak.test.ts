@@ -333,6 +333,8 @@ const FUNCTIONS: Record<string, { roles: string[]; definer: boolean }> = {
   'kept.next_own_code(uuid)': { roles: APP, definer: true },
   'kept.number_new_thing()': { roles: NOBODY, definer: true },
   'kept.tombstone_legacy_code()': { roles: NOBODY, definer: true },
+  // (0197) A blank claimed into another location leaves a tombstone where it was:
+  'kept.tombstone_moved_code()': { roles: NOBODY, definer: true },
   'kept.clear_code_tombstone_on_arrival()': { roles: NOBODY, definer: true },
   // kept_system's: ledger partitions, the default-partition alert, the daily rollover, the
   // monthly rollup and the window prune.

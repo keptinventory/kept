@@ -320,6 +320,7 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
   'scan.session.move': (p) =>
     plural(p.count, `Moved # thing to ${p.name}`, `Moved # things to ${p.name}`),
   'label.claim': (p) => `Gave ${p.name} a label`,
+  'label.claim_elsewhere': (p) => `Used a blank label of ${p.name} in another location`,
   'location.own_codes': (p) => `Changed how ${p.name} numbers its codes`,
   'location.homebox_codes': (p) => `Removed the Homebox codes in ${p.name}`,
   'location.homebox_codes.one': (p) => `Removed the Homebox code ${p.code} from ${p.name}`,

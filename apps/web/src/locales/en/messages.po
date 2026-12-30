@@ -15440,6 +15440,10 @@ msgstr "Label maker{separator}QR code, short ID and name"
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "Label maker{separator}short ID large, and the name"
 
+#: src/components/inbox/claim-item.tsx
+msgid "Label not usable"
+msgstr "Label not usable"
+
 #: src/map/card.tsx
 msgid "Label of this place"
 msgstr "Label of this place"
@@ -19014,6 +19018,7 @@ msgid "No place kinds"
 msgstr "No place kinds"
 
 #: src/components/places/move-picker.tsx
+#: src/components/scan/where-picker.tsx
 msgid "No place matches that."
 msgstr "No place matches that."
 
@@ -29896,6 +29901,10 @@ msgstr "This key pays for all of <0>{ownerName}</0>'s homes: <1>{list}</1>. <2>{
 msgid "This key pays for the homes your account owns."
 msgstr "This key pays for the homes your account owns."
 
+#: src/components/inbox/claim-item.tsx
+msgid "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+msgstr "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+
 #: src/components/scan/claim-sheet.tsx
 msgid "This label isn't on anything yet. Use it for:"
 msgstr "This label isn't on anything yet. Use it for:"
@@ -31591,6 +31600,10 @@ msgstr "Use where I am now"
 #: src/components/history/labels.ts
 msgid "Used {name} in a service of {service}"
 msgstr "Used {name} in a service of {service}"
+
+#: src/components/history/labels.ts
+msgid "Used a blank label of {name} in another location"
+msgstr "Used a blank label of {name} in another location"
 
 #. placeholder {0}: groupSharedBy(type.id).join(', ')
 #: src/components/registries/type-editor.tsx

@@ -15440,6 +15440,10 @@ msgstr "Пристрій для етикеток{separator}QR-код, корот
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "Пристрій для етикеток{separator}великий короткий ID і назва"
 
+#: src/components/inbox/claim-item.tsx
+msgid "Label not usable"
+msgstr "Етикетку не можна використати"
+
 #: src/map/card.tsx
 msgid "Label of this place"
 msgstr "Етикетка цього місця"
@@ -19014,6 +19018,7 @@ msgid "No place kinds"
 msgstr "Немає видів місць"
 
 #: src/components/places/move-picker.tsx
+#: src/components/scan/where-picker.tsx
 msgid "No place matches that."
 msgstr "Жодне місце не відповідає цьому."
 
@@ -29896,6 +29901,10 @@ msgstr "Цей ключ оплачує всі домівки <0>{ownerName}</0>:
 msgid "This key pays for the homes your account owns."
 msgstr "Цей ключ оплачує домогосподарства, які належать вашому обліковому запису."
 
+#: src/components/inbox/claim-item.tsx
+msgid "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+msgstr "Цю етикетку не можна використати. Те, для чого ви її привласнили, зберігає власний ID; надрукуйте для нього іншу етикетку."
+
 #: src/components/scan/claim-sheet.tsx
 msgid "This label isn't on anything yet. Use it for:"
 msgstr "Ця етикетка ще не на жодній речі. Використайте її для:"
@@ -31591,6 +31600,10 @@ msgstr "Використати, де я зараз"
 #: src/components/history/labels.ts
 msgid "Used {name} in a service of {service}"
 msgstr "Використано {name} у сервісному обслуговуванні {service}"
+
+#: src/components/history/labels.ts
+msgid "Used a blank label of {name} in another location"
+msgstr "Використано порожню етикетку з {name} в іншій локації"
 
 #. placeholder {0}: groupSharedBy(type.id).join(', ')
 #: src/components/registries/type-editor.tsx
