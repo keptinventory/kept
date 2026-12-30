@@ -346,6 +346,131 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
     expect(box).toHaveValue('Good');
   });
 
+  /** A form as the user sees it: what Save sends, and what its box shows. */
+  async function saving(typed: string, items = conditions, disabledKeys: string[] = []) {
+    const onSave = vi.fn();
+    function Form() {
+      const [key, setKey] = useState<string | null>('good');
+      return (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSave(key);
+          }}
+        >
+          <Combobox
+            label="Condition"
+            items={items}
+            disabledKeys={disabledKeys}
+            selectedKey={key}
+            onSelectionChange={(k) => setKey(k ? String(k) : null)}
+          />
+          <button type="submit">Save</button>
+        </form>
+      );
+    }
+    const { user } = await renderUI(<Form />);
+    const box = screen.getByRole('combobox');
+    await user.click(box);
+    await user.keyboard(typed);
+    return { user, box, onSave };
+  }
+  const save = () => screen.getByText('Save');
+
+  it.each(['Fair', ' fair '])(
+    'saves the choice whose name was typed: "%s" (#867)',
+    async (typed) => {
+      const { user, box, onSave } = await saving(typed);
+      done(box);
+      expect(box).toHaveValue(typed);
+      await user.click(save());
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('fair');
+      expect(box).toHaveValue('Fair');
+      expect(screen.queryByRole('listbox')).toBeNull();
+    },
+  );
+
+  it('saves it with the keyboard still up', async () => {
+    const { user, box, onSave } = await saving('Fair');
+    await user.click(save());
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('fair');
+    expect(box).toHaveValue('Fair');
+  });
+
+  it.each(['up', 'away'])(
+    'chooses it when the focus goes to another control, the keyboard %s',
+    async (keyboard) => {
+      const { box } = await saving('Fair');
+      if (keyboard === 'away') done(box);
+      act(() => save().focus());
+      expect(box).toHaveValue('Fair');
+      expect(screen.queryByRole('listbox')).toBeNull();
+    },
+  );
+
+  it('shows the old choice again before it saves that one, when the text names none', async () => {
+    const { user, box, onSave } = await saving('Fai');
+    done(box);
+    await user.pointer({ keys: '[TouchA>]', target: save() });
+    expect(box).toHaveValue('Good');
+    expect(onSave).not.toHaveBeenCalled();
+    await user.pointer({ keys: '[/TouchA]', target: save() });
+    await user.click(save());
+    expect(onSave).toHaveBeenLastCalledWith('good');
+  });
+
+  it('chooses neither of two with the name that was typed', async () => {
+    const { user, box, onSave } = await saving('Fair', [
+      ...conditions,
+      { id: 'fair2', label: 'Fair' },
+    ]);
+    done(box);
+    await user.click(save());
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('good');
+    expect(box).toHaveValue('Good');
+  });
+
+  it('keeps the old choice when the one that was typed is disabled', async () => {
+    const { user, box, onSave } = await saving('Fair', conditions, ['fair']);
+    done(box);
+    await user.click(save());
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('good');
+    expect(box).toHaveValue('Good');
+  });
+
+  it('chooses nothing on Escape', async () => {
+    const { user, box, onSave } = await saving('Fair');
+    done(box);
+    await user.keyboard('{Escape}');
+    expect(box).toHaveValue('Good');
+    await user.click(save());
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('good');
+  });
+
+  it('adds it to several choices, and takes none off', async () => {
+    const chosen = vi.fn();
+    const { user, box } = await searching(
+      <Combobox
+        label="Conditions"
+        items={conditions}
+        selectionMode="multiple"
+        defaultValue={['good']}
+        onChange={chosen}
+      />,
+    );
+    await user.clear(box);
+    await user.keyboard('Fair');
+    done(box);
+    await user.click(screen.getByText('Beside it'));
+    expect(chosen).toHaveBeenLastCalledWith(['good', 'fair']);
+    chosen.mockClear();
+    await user.click(box);
+    await user.keyboard('Good');
+    done(box);
+    await user.click(screen.getByText('Beside it'));
+    expect(chosen).not.toHaveBeenCalledWith(['fair']);
+  });
+
   it('goes on searching when the box is tapped again', async () => {
     const { user, box } = await searching();
     done(box);
