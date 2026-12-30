@@ -163,6 +163,22 @@ describe('header and layout', () => {
     await gone();
     expect(sent()[1]).toEqual({ value: '5000' });
     expect(await screen.findByText('Saved for review')).toBeInTheDocument();
+    expect(await screen.findByText('2 to review')).toBeInTheDocument();
+  });
+
+  it('Save checks a reading in review again, changed or not (#859)', async () => {
+    const { user, mock } = await renderApp(`/t/${T.car}`);
+    await findHeading('Toyota Corolla');
+    await screen.findByText('1 to review');
+    const row = screen.getByRole('button', { name: 'Keep' }).parentElement as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: 'Edit' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit the reading' }));
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([
+        { value: '5234' },
+      ]),
+    );
   });
 
   it('a link to a section opens its tab on a wide screen, and the address says the tab (#864)', async () => {
@@ -214,7 +230,7 @@ describe('header and layout', () => {
     try {
       window.history.replaceState(null, '', '/#thing-history');
       // With a tab in the address too, the section stays in it on a wide screen.
-      await renderApp(`/t/2HX9RB?tab=paperwork#thing-history`);
+      const { unmount } = await renderApp(`/t/2HX9RB?tab=paperwork#thing-history`);
       await screen.findByRole('navigation', { name: 'Sections' });
       expect(into).toHaveBeenCalledWith('thing-history');
       into.mockReset();
@@ -222,6 +238,22 @@ describe('header and layout', () => {
       expect(screen.getByRole('tab', { name: 'Paperwork', selected: true })).toBeVisible();
       turn(false);
       expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+      expect(into).not.toHaveBeenCalled();
+      unmount();
+
+      // A tapped pill: its tab shows, and the address isn't changed, which would go to the top.
+      window.history.replaceState(null, '', '/');
+      const { router } = await renderApp('/t/2HX9RB');
+      await screen.findByRole('navigation', { name: 'Sections' });
+      window.history.replaceState(null, '', '/#thing-history');
+      const moved = vi.fn();
+      router.subscribe('onBeforeNavigate', moved);
+      turn(true);
+      expect(screen.getByRole('tab', { name: 'History', selected: true })).toBeVisible();
+      turn(false);
+      expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+      expect(moved).not.toHaveBeenCalled();
+      expect(router.state.location.search).toEqual({});
       expect(into).not.toHaveBeenCalled();
     } finally {
       Element.prototype.scrollIntoView = own;

@@ -282,10 +282,11 @@ function Loaded({
   useLayoutEffect(() => {
     if (wide !== openedWide.current) opening.current = false;
   }, [wide]);
-  // The address then says the tab itself: a filter in it, or Next, would drop the section.
+  // Opened wide, the address then says the tab itself: a filter in it, or Next, would drop the
+  // section. Not after a turn: writing the address goes to the top of the page.
   const said = useRef<ThingTab | undefined>(undefined);
   useEffect(() => {
-    if (!wide || said.current === linked) return;
+    if (!wide || !opening.current || said.current === linked) return;
     said.current = linked;
     if (linked) setSearch({ tab: linked }, true);
   });

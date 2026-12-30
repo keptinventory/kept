@@ -918,7 +918,6 @@ export function thingsRoutes(state: MockState): MockRoute[] {
       if (b.value !== undefined) found.reading.value = b.value;
       if (b.takenAt !== undefined) found.reading.takenAt = b.takenAt;
       if (b.note !== undefined) found.reading.note = b.note;
-      touchMeter(found.meterId);
       // A note says nothing of the order: a jump that was kept stays kept.
       if (b.value === undefined && b.takenAt === undefined) return found.reading;
       // An edited reading is checked again against the one before it (D112).
@@ -929,6 +928,7 @@ export function thingsRoutes(state: MockState): MockRoute[] {
       const low = before && Number(found.reading.value) < Number(before.value);
       found.reading.state = low ? 'needs_review' : 'accepted';
       found.reading.reviewReason = low ? 'lower_than_previous' : null;
+      touchMeter(found.meterId);
       return found.reading;
     }),
 

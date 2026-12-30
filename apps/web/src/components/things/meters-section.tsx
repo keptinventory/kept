@@ -15,7 +15,12 @@ import { isApiError } from '@/api/client';
 import { householdKeys } from '@/api/household/queries';
 import { inventoryApi } from '@/api/inventory/queries';
 import { thingApi, useInvalidateThing, useReadings } from '@/api/inventory/thing-api';
-import type { Reading, ReadingConflictDetails, ThingMeter } from '@/api/inventory/types';
+import type {
+  Reading,
+  ReadingConflictDetails,
+  ThingMeter,
+  UpdateReadingBody,
+} from '@/api/inventory/types';
 import { vehicleKeys } from '@/api/vehicles/queries';
 import type { ReadingRow as ListedReading } from '@/api/vehicles/types';
 import { ListSurface } from '@/components/list-surface';
@@ -327,13 +332,17 @@ export function ReadingSheet({
     }
     // Only what changed: a value sent is checked against its neighbours again, and a jump that
     // someone kept would go back to review for a note.
-    const changes = {
+    const changes: UpdateReadingBody = {
       ...(reading && n !== Number(reading.value) ? { value: String(n) } : {}),
       ...((note || null) !== (reading?.note ?? null) ? { note: note || null } : {}),
     };
     if (reading && Object.keys(changes).length === 0) {
-      onClose();
-      return;
+      if (reading.state !== 'needs_review') {
+        onClose();
+        return;
+      }
+      // One in review is checked again: the reading it disagreed with may be corrected by now.
+      changes.value = String(n);
     }
     setBusy(true);
     try {
