@@ -28,6 +28,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
+import { useGoToProblem } from '@/lib/go-to-problem';
 import { numberLocale, usePrefs } from '@/lib/prefs';
 import { type Conflict, merge } from '@/lib/three-way';
 import { ChoicesInput } from './choices-input';
@@ -223,6 +224,7 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
   const caps = type.data?.resolvedCapabilities ?? [];
   // A brand typed and not picked, or being added: Save waits for it.
   const [openBrand, setOpenBrand] = useState<OpenName>(null);
+  const form = useGoToProblem(editor.errors);
   const session = editor.session;
   if (!session) return null;
   const v = session.draft;
@@ -239,6 +241,7 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
 
   return (
     <form
+      ref={form}
       noValidate
       aria-label={t`Edit ${thing.name ?? ''}`}
       className="grid gap-3.5 rounded-[10px] border border-line bg-surface p-3.5"

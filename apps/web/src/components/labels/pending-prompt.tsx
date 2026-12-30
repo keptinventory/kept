@@ -22,12 +22,16 @@ import { IdChip } from '@/components/id-chip';
 import { LinkButton } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
 import type { Offline } from '@/offline/open';
 import { useOffline, useSyncStatus } from '@/offline/provider';
 
 /** How many things a location names before "N more". */
 const SHOWN = 3;
+/** The most things one batch takes. More wouldn't fit its address, and none would open (#871): the
+ * rest stay in the reminder until the first ones are printed. */
+const BATCH = 500;
 
 const labelsOn = (l: LocationDetail) => (l.effectiveModules ?? l.modules).includes('labels');
 
@@ -48,6 +52,7 @@ async function restorePrintPending(offline: Offline, thingIds: readonly string[]
 
 export function PendingPrompt() {
   const { t } = useLingui();
+  const fmt = useFormat();
   const offline = useOffline();
   const status = useSyncStatus();
   const locationName = useLocationName();
@@ -71,8 +76,8 @@ export function PendingPrompt() {
     return list.length > 0 ? [{ location, list }] : [];
   });
   const shown = groups.flatMap((g) => g.list.map((r) => r.id));
-  const n = shown.length;
-  if (!offline || n === 0) return null;
+  if (!offline || shown.length === 0) return null;
+  const n = fmt.num(shown.length);
   const dismiss = async () => {
     await forgetPrintPending(offline, shown);
     toast(
@@ -130,13 +135,17 @@ function PendingIn({
   const { t } = useLingui();
   const more = list.length - SHOWN;
   return (
-    <div className="grid gap-2">
-      {name === null ? null : <div className="text-small font-semibold">{name}</div>}
+    <div className="grid min-w-0 gap-2">
+      {name === null ? null : (
+        <div className="text-small font-semibold [overflow-wrap:anywhere]">{name}</div>
+      )}
       <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
         {list.slice(0, SHOWN).map((r) => (
-          <li key={r.id} className="flex items-center gap-1.5 text-small">
+          <li key={r.id} className="flex min-w-0 items-center gap-1.5 text-small">
             <IdChip code={r.shortCode} variant="quiet" />
-            <bdi className="text-ink-2">{r.name ?? t`Unnamed`}</bdi>
+            <bdi className="min-w-0 text-ink-2 [overflow-wrap:anywhere]">
+              {r.name ?? t`Unnamed`}
+            </bdi>
           </li>
         ))}
         {more > 0 ? (
@@ -147,7 +156,13 @@ function PendingIn({
       </ul>
       <LinkButton
         to="/labels"
-        search={{ loc: locationId, things: list.map((r) => r.id).join(',') }}
+        search={{
+          loc: locationId,
+          things: list
+            .slice(0, BATCH)
+            .map((r) => r.id)
+            .join(','),
+        }}
         size="small"
         className="justify-self-start"
       >

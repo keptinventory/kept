@@ -22,6 +22,7 @@ import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
+import { useGoToProblem } from '@/lib/go-to-problem';
 import { type Conflict, merge, same } from '@/lib/three-way';
 import { useInvalidateBrowse } from './api';
 
@@ -159,6 +160,7 @@ function FieldsForm({
   );
   const [conflicts, setConflicts] = useState<(Conflict & { by: string | null })[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const form = useGoToProblem(fieldErrors);
 
   const changes = (against: Values) => {
     const out: Values = {};
@@ -249,6 +251,7 @@ function FieldsForm({
 
   return (
     <form
+      ref={form}
       onSubmit={submit}
       noValidate
       className="grid gap-3.5 rounded-[10px] border border-line bg-surface p-3.5"

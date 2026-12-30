@@ -107,6 +107,8 @@ export function invalidateAfterTrash(qc: QueryClient): Promise<unknown> {
     qc.invalidateQueries({ queryKey: ['activity'] }),
     qc.invalidateQueries({ queryKey: k.home }),
     qc.invalidateQueries({ queryKey: keys.locations }),
+    qc.invalidateQueries({ queryKey: k.types.all, refetchType: 'none' }),
+    qc.invalidateQueries({ queryKey: k.registry.all('tags'), refetchType: 'none' }),
   ]);
 }
 

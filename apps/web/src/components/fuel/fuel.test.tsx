@@ -113,6 +113,26 @@ describe('the Fuel tab', () => {
     expect(await screen.findByText('Fuel logged')).toBeInTheDocument();
   });
 
+  it.each([
+    ['imperial', 'Amount, US gallons'],
+    ['metric', 'Amount, Litres'],
+  ] as const)('starts a first fill in the reader’s units: %s (#859)', async (units, amount) => {
+    const { user } = await render(
+      seeded((s) => {
+        s.me.profile = { ...s.me.profile, units };
+      }),
+      {
+        setup: (mock) =>
+          mock.on('GET', vehiclePaths.thingFuel(':id'), () => ({ items: [], next_cursor: null })),
+      },
+    );
+    await user.click(
+      (await screen.findAllByRole('button', { name: 'Log fuel' }))[0] as HTMLElement,
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Log fuel' });
+    expect(within(dialog).getByRole('textbox', { name: amount })).toBeInTheDocument();
+  });
+
   it('logs a partial fill after a missed fill-up', async () => {
     const { user, mock } = await render();
     await user.click(await screen.findByRole('button', { name: 'Log fuel' }));

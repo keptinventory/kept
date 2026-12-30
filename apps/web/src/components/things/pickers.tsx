@@ -133,7 +133,9 @@ function WhereContent({ item, total }: { item: WhereOption; total: number }) {
     >
       <TypeIcon icon={item.icon} className="size-[18px] text-ink-2" />
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="[overflow-wrap:anywhere]">{item.label}</span>
+        <span className="[overflow-wrap:anywhere]">
+          <bdi>{item.label}</bdi>
+        </span>
         {item.description ? (
           <span className={isTree ? 'sr-only' : 'text-small text-ink-3 [overflow-wrap:anywhere]'}>
             {item.description}
@@ -453,13 +455,15 @@ export function WherePicker({
   );
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = things;
   const pages = things.data?.pages.length ?? 0;
+  // Past what the picker reads, the server finds a box by what is typed. After a page that didn't
+  // load too: asked for again at once, it would be asked for without end (#869).
+  const isCut = hasNextPage && (pages >= MAX_CONTAINER_PAGES || things.isError);
+  const isReadingMore = hasNextPage && !isCut;
+  const { isError } = things;
   useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && pages < MAX_CONTAINER_PAGES) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage, pages]);
-
-  // Past what the picker reads, the server finds a box by what is typed.
-  const isCut = hasNextPage && pages >= MAX_CONTAINER_PAGES;
-  const isReadingMore = hasNextPage && !isCut && !things.isError;
+    if (hasNextPage && !isFetchingNextPage && !isError && pages < MAX_CONTAINER_PAGES)
+      void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, isError, fetchNextPage, pages]);
   const found = useBoxSearch(isCut ? [value.locationId] : [], typed);
 
   const tree = places.data?.places ?? [];

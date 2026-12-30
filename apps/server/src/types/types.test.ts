@@ -134,6 +134,26 @@ beforeAll(async () => {
 });
 
 describe('reading types', () => {
+  it('leaves a hidden Personal out of the use counts (#865)', async () => {
+    const zoe = await person(t, db, 'zoe');
+    const [acct] = await own<{ id: string }>(
+      'SELECT id FROM public.owner_accounts WHERE user_id = $1',
+      [zoe.userId],
+    );
+    const phone = await builtin('phone');
+    await thing(await createLocation(zoe, 'Flat'), phone);
+    await thing(zoe.personalLocationId, phone);
+    const inUse = async () => {
+      const res = await call(t, `/api/v1/accounts/${acct?.id}/types`, { as: zoe });
+      expect(res.statusCode, res.body).toBe(200);
+      return (res.json() as { types: Detail[] }).types.find((x) => x.id === phone)?.inUse;
+    };
+    expect(await inUse()).toBe(2);
+    const hide = { as: zoe, method: 'PATCH', body: { hidePersonal: true } } as const;
+    expect((await call(t, '/api/v1/me', hide)).statusCode).toBe(200);
+    expect(await inUse()).toBe(1);
+  });
+
   it('lists the built-ins and the account’s own, with capabilities and use counts', async () => {
     const phone = await builtin('phone');
     await thing(home, phone);

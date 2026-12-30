@@ -97,7 +97,7 @@ function SearchPage() {
             <button
               key={r}
               type="button"
-              onClick={() => setList({ q: r })}
+              onClick={() => setList({ q: r }, { resetScroll: true })}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-medium text-ink-2 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-info [&_svg]:size-3.5"
             >
               <ClockIcon aria-hidden="true" />
