@@ -12,7 +12,6 @@
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { useBlocker } from '@tanstack/react-router';
 import { type ReactNode, useMemo, useState } from 'react';
 import { inventoryApi, inventoryKeys } from '@/api/inventory/queries';
 import type { BulkEditRowResult, SheetRow } from '@/api/inventory/types';
@@ -21,6 +20,7 @@ import { useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { toast } from '@/components/ui/toast';
+import { type Place, useAskBeforeLeaving } from '@/lib/ask-before-leaving';
 import { sep } from '@/lib/format';
 import { useSheetMessages } from './labels';
 import {
@@ -35,9 +35,6 @@ import {
 } from './model';
 
 export type Staging = ReturnType<typeof useStaging>;
-
-/** Where a navigation starts and ends, as the blocker sees it. */
-export type Place = { pathname: string; search: unknown };
 
 /**
  * The staged edits of the rows in `byId`, saved in `order`. `leaves` says whether a navigation
@@ -203,10 +200,11 @@ export function useStaging({
   };
 
   // Leaving with unsaved changes asks first.
-  useBlocker({
-    shouldBlockFn: async ({ current, next }) => {
-      if (staged.size === 0 || !leaves(current, next)) return false;
-      return !(await confirm({
+  useAskBeforeLeaving({
+    hasUnsaved: () => staged.size > 0,
+    leaves,
+    ask: () =>
+      confirm({
         title: t`Leave without saving?`,
         body: plural(counts.cells, {
           one: "# change isn't saved yet.",
@@ -215,9 +213,7 @@ export function useStaging({
         confirmLabel: t`Leave`,
         cancelLabel: t`Stay`,
         destructive: true,
-      }));
-    },
-    enableBeforeUnload: () => staged.size > 0,
+      }),
   });
 
   return {
