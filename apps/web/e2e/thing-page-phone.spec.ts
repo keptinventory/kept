@@ -6,7 +6,8 @@
  * - the section pills stay right under the top bar, not behind it, and the marked one follows a
  *   tap, Back and the scrolling (#822);
  * - Move, opened from Actions and closed, isn't opened again by Back, which leaves the page (#821),
- *   and the page stays where it was, not back at the section tapped earlier (#828).
+ *   and the page stays where it was, not back at the section tapped earlier (#828);
+ * - an address that names a section opens at it, and so does the page loaded again (#864).
  *
  *   KEPT_E2E_INSTANCES=homebox pnpm --filter @kept/web exec playwright test thing-page-phone.spec.ts
  */
@@ -133,6 +134,20 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
     await page.goBack();
     await expect(page).toHaveURL(/\/settings$/);
     await expect(move).toBeHidden();
+
+    // The section's own address, opened from elsewhere and loaded again, opens at the section.
+    const atHistory = async () => {
+      await expect(marked).toHaveText('History');
+      await expect(page.locator('#thing-history')).toBeInViewport();
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    };
+    await page.goto(`/t/${ladder.id}#thing-history`);
+    await atHistory();
+    await loaded(page);
+    await atHistory();
+    await page.reload();
+    await loaded(page);
+    await atHistory();
   } finally {
     await dropLocation(page, { id: loc, name });
     await context.close();

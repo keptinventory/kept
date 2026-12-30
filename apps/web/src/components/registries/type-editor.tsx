@@ -108,7 +108,7 @@ export function TypeEditor({
     return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />;
   return (
     <Editor
-      key={`${detail.data.id}:${detail.data.rowVersion}`}
+      key={detail.data.id}
       type={detail.data}
       scope={scope}
       types={types}
@@ -152,6 +152,20 @@ function Editor({
   } | null>(null);
   const [merging, setMerging] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
+  // Saved, or changed by someone else: the form starts again from what is there now. Not by a new
+  // `key`: its list of things would start again too, at the top and with its saved view (#874).
+  const [version, setVersion] = useState(type.rowVersion);
+  if (version !== type.rowVersion) {
+    setVersion(type.rowVersion);
+    setDraft(draftOf(type, name));
+    setPreview(null);
+    setSaveError(null);
+    setFieldTarget(null);
+    setPolicyField(null);
+    setConverting(null);
+    setMerging(false);
+    setNameError(null);
+  }
   const thingsRef = useRef<HTMLDivElement>(null);
   /** The count at the top goes down to the things; focus goes too, for a keyboard. */
   const goToThings = () => {

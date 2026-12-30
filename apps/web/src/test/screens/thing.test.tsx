@@ -119,6 +119,35 @@ describe('header and layout', () => {
     );
   });
 
+  it('any reading of yours can be corrected, the first one included (#859)', async () => {
+    const { user, mock } = await renderApp(`/t/${T.car}`);
+    await findHeading('Toyota Corolla');
+    await user.click(await screen.findByRole('button', { name: 'Edit 51,200 km' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit the reading' }));
+    const value = dialog.getByLabelText('Reading (km)');
+    expect(value).toHaveValue('51200');
+    await user.clear(value);
+    await user.type(value, '51000');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    const first = mock.state.inventory.readings[INV_IDS.meter.carOdometer]?.[0];
+    await waitFor(() => expect(first?.value).toBe('51000'));
+    expect(await screen.findByRole('button', { name: 'Edit 51,000 km' })).toBeInTheDocument();
+  });
+
+  it('a member corrects their own readings, not another person’s (#859)', async () => {
+    const state = ownerScenario();
+    const car = state.inventory.things.find((x) => x.id === T.car);
+    const home = state.locations.find((l) => l.id === car?.locationId);
+    if (home) home.role = 'member';
+    const theirs = state.inventory.readings[INV_IDS.meter.carOdometer]?.[2];
+    if (theirs) Object.assign(theirs, { value: '52400', state: 'accepted', reviewReason: null });
+    await renderApp(`/t/${T.car}`, { state });
+    await findHeading('Toyota Corolla');
+    expect(await screen.findByRole('button', { name: 'Edit 52,340 km' })).toBeInTheDocument();
+    expect(screen.getAllByText('52,400 km').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Edit 52,400 km' })).toBeNull();
+  });
+
   it('logs a reading with Eastern Arabic digits', async () => {
     const { user, mock } = await renderApp(`/t/${T.car}`);
     await findHeading('Toyota Corolla');

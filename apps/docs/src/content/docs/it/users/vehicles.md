@@ -11,6 +11,8 @@ Questa pagina riguarda la registrazione delle letture e dei servizi, le pianific
 
 Una lettura funziona da Home, dal veicolo e anche offline. Una lettura che non si adatta tra i suoi vicini viene rifiutata, e Kept spiega perché. Una foto del cruscotto si aggiunge alle foto di prova del veicolo.
 
+Una lettura sbagliata, anche la prima, ha **Modifica** accanto, nella scheda **Letture** del veicolo. Quella che viene da un rifornimento o da un servizio si cambia lì.
+
 ## Registrazione di un servizio
 
 Un registro di servizio contiene la visita all'officina:

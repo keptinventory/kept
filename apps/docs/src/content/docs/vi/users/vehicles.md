@@ -11,6 +11,8 @@ Trang này bao gồm ghi nhận chỉ số và bảo dưỡng, lịch trình, nh
 
 Một chỉ số hoạt động từ Trang chủ, từ phương tiện và ngoại tuyến. Một chỉ số không vừa khít giữa các chỉ số lân cận sẽ bị từ chối, và Kept nói rõ lý do. Một ảnh chụp màn hình điều khiển sẽ tham gia vào các ảnh chứng minh của phương tiện.
 
+Một chỉ số sai, kể cả chỉ số đầu tiên, có nút **Sửa** bên cạnh, trên thẻ **Các chỉ số** của phương tiện. Chỉ số đến từ một lần đổ nhiên liệu hoặc bảo dưỡng thì được thay đổi ở đó.
+
 ## Ghi nhận bảo dưỡng
 
 Một bản ghi bảo dưỡng lưu lại chuyến đến cửa hàng:

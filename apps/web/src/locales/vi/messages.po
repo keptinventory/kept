@@ -10592,6 +10592,7 @@ msgid "Edit {0}"
 msgstr "Sửa {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "Sửa {name}"
 
@@ -28569,6 +28570,10 @@ msgstr "Tệp vẫn đang được gửi đến. Thử lại sau giây lát."
 #: src/components/import/labels.ts
 msgid "The file isn't in the archive, so it's left out."
 msgstr "Tệp không có trong bản lưu trữ nên bị bỏ qua."
+
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "{first} mục đầu tiên được mở cùng nhau. Phần còn lại ở lại đây cho đến khi in xong các mục đó."
 
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."

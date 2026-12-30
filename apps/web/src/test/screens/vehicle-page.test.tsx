@@ -202,6 +202,24 @@ describe('Readings and estimates', () => {
     expect(rows.length).toBeGreaterThan(5);
   });
 
+  it('a reading has Edit on the readings tab, but not one that a fill or a service made (#859)', async () => {
+    desktop();
+    const { user } = await renderApp(`/t/${COROLLA}?tab=readings`, {
+      state: seeded(),
+      digits: 'western',
+    });
+    await findHeading('Toyota Corolla');
+    const list = await screen.findByRole('list', { name: 'Readings' });
+    await within(list).findAllByText('Part of a fill: change it there');
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-reading]')];
+    const owned = rows.filter((r) => within(r).queryByText(/^Part of a /));
+    for (const r of owned) expect(within(r).queryByRole('button', { name: /^Edit / })).toBeNull();
+    const [mine] = rows.flatMap((r) => within(r).queryAllByRole('button', { name: /^Edit / }));
+    if (!mine) throw new Error('no reading to edit');
+    await user.click(mine);
+    expect(await screen.findByRole('dialog', { name: 'Edit the reading' })).toBeInTheDocument();
+  });
+
   it('a 70-day-old reading says "unknown: reading needed" and gives no estimated dates', async () => {
     desktop();
     await renderApp(`/t/${V.thing.generator}`, { state: seeded(), digits: 'western' });

@@ -23,22 +23,28 @@ const PILLS: Record<string, [number, number]> = {
   history: [380, 460],
 };
 let bar = 69;
-let resized: () => void = () => {};
+const observers = new Set<() => void>();
+const resized = () => {
+  for (const run of observers) run();
+};
 
 const box = (top: number, bottom: number, left = 0, right = 375) =>
   ({ top, bottom, left, right, height: bottom - top, width: right - left }) as DOMRect;
 
 beforeEach(() => {
   bar = 69;
+  observers.clear();
   TOPS.links = 2400;
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(run: () => void) {
-        resized = run;
+      constructor(private run: () => void) {}
+      observe() {
+        observers.add(this.run);
       }
-      observe() {}
-      disconnect() {}
+      disconnect() {
+        observers.delete(this.run);
+      }
     },
   );
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
@@ -194,5 +200,47 @@ describe('SectionPills', () => {
     act(() => screen.getByRole('link', { name: 'Paperwork' }).click());
     rerender(page([ALL[0], ALL[3]]));
     expect(marked()).toEqual(['Details']);
+  });
+
+  describe('opened at an address that names a section (#864)', () => {
+    const into = vi.fn();
+    beforeEach(() => {
+      into.mockReset();
+      Element.prototype.scrollIntoView = function (this: Element) {
+        into(this.id);
+      };
+    });
+    const open = (hash: string) => {
+      window.history.replaceState(null, '', `/t/K7D2QX${hash}`);
+      render(page(ALL));
+    };
+
+    it('goes to it once the thing is here, and marks it', () => {
+      open('#thing-history');
+      expect(into).toHaveBeenCalledExactlyOnceWith('thing-history');
+      expect(marked()).toEqual(['History']);
+    });
+
+    it('finds it after the route in Try Kept too', () => {
+      open('#/t/K7D2QX#thing-links');
+      expect(into).toHaveBeenCalledExactlyOnceWith('thing-links');
+    });
+
+    it('goes to it again while the page grows, until a hand moves the page', () => {
+      open('#thing-history');
+      act(() => resized());
+      expect(into).toHaveBeenCalledTimes(2);
+      byHand(300);
+      act(() => resized());
+      expect(into).toHaveBeenCalledTimes(2);
+    });
+
+    it('leaves the page where it is without one, or with one the thing does not have', () => {
+      open('');
+      cleanup();
+      open('#thing-fuel');
+      expect(into).not.toHaveBeenCalled();
+      expect(marked()).toEqual(['Details']);
+    });
   });
 });

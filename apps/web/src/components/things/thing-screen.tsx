@@ -68,7 +68,7 @@ import { MoveSheet } from './move-sheet';
 import { Overview } from './overview';
 import { PaperworkSection } from './paperwork';
 import { RetypeSheet } from './retype-sheet';
-import { SectionPills } from './section-pills';
+import { SectionPills, sectionInAddress } from './section-pills';
 import { SplitSheet } from './split-sheet';
 import { ThingStepper } from './stepper';
 import { useStepKeys, useThingSteps } from './steps';
@@ -258,7 +258,9 @@ function Loaded({
   const openClaims = (claims.data?.items ?? []).filter(
     (c) => c.status === 'open' || c.status === 'in_repair',
   ).length;
-  const current: ThingTab = tab && tabs.includes(tab) ? tab : (tabs[0] ?? 'overview');
+  // A link to a section, copied on a phone, opens its tab on a wide screen (#864).
+  const current: ThingTab =
+    tab && tabs.includes(tab) ? tab : (sectionInAddress(tabs) ?? tabs[0] ?? 'overview');
   const viewer = !can('things.edit') && !can('things.mark-seen');
 
   const setSearch = (

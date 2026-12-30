@@ -17,6 +17,9 @@ Odczyt działa z ekranu **Start**, ze strony pojazdu i offline. Odczyt, który n
 sąsiednimi, zostaje odrzucony, a Kept mówi dlaczego. Zdjęcie deski rozdzielczej dołącza do zdjęć
 dowodowych pojazdu.
 
+Błędny odczyt, także pierwszy, ma obok siebie **Edytuj** na karcie **Odczyty** pojazdu. Odczyt, który
+pochodzi z tankowania albo serwisu, zmienia się właśnie tam.
+
 ## Zapisywanie serwisu
 
 Zapis serwisu obejmuje wizytę w warsztacie:

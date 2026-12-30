@@ -16,6 +16,9 @@ map shapes a vehicle can carry, see [map shapes](/users/map-shapes/).
 A reading works from Home, from the vehicle, and offline. A reading that doesn't fit between its
 neighbours is refused, and Kept says why. A dashboard photo joins the vehicle's proof photos.
 
+A wrong reading, the first one included, has **Edit** beside it on the vehicle's **Readings** tab.
+One that came from a fill or a service is changed there.
+
 ## Logging a service
 
 A service record holds the visit to the shop:

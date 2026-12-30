@@ -10592,6 +10592,7 @@ msgid "Edit {0}"
 msgstr "Редагувати {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "Редагувати {name}"
 
@@ -28569,6 +28570,10 @@ msgstr "Файл ще в дорозі. Спробуйте ще раз за ми�
 #: src/components/import/labels.ts
 msgid "The file isn't in the archive, so it's left out."
 msgstr "Файл не в архіві, тому його не перенесено."
+
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "Перші {first} відкриваються разом. Решта залишається тут, доки ці не буде надруковано."
 
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
