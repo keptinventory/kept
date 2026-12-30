@@ -3,8 +3,8 @@
  * changed are taken silently; fields only I changed are saved on top of his version; a field we
  * both changed opens the conflict sheet (Keep mine, Keep theirs, or Edit).
  */
-import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { MockApi } from '@/api/mock/server';
@@ -12,6 +12,10 @@ import { findHeading, renderApp } from '@/test/app';
 
 // Whole-app renders under a parallel run can pass the 5 s default.
 vi.setConfig({ testTimeout: 15_000 });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const TV = INV_IDS.thing.tv;
 
@@ -68,6 +72,45 @@ describe('edit and save', () => {
     // Save is at the end of a long form: the field is where you are taken (#866).
     expect(within(form).getByLabelText('Name')).toHaveFocus();
     expect(patches(mock)).toHaveLength(0);
+  });
+
+  // Preview has no text area to go to (#866).
+  it('goes back to writing for a note that is too long, however often Save is refused', async () => {
+    const { user, form } = await openEdit();
+    const notes = () => within(form).getByLabelText('Notes');
+    fireEvent.change(notes(), { target: { value: 'x'.repeat(5001) } });
+    for (let i = 0; i < 2; i += 1) {
+      await user.click(within(form).getByRole('tab', { name: 'Preview' }));
+      await user.click(within(form).getByRole('button', { name: 'Save' }));
+      expect(notes()).toHaveFocus();
+    }
+  });
+
+  // Another tab takes the form off the page, and its problems stay with the thing's (#866).
+  it('leaves the focus on the tab when you come back to a form Save refused', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('min-width: 768px'),
+      media: q,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    const { user, form } = await openEdit();
+    await user.clear(within(form).getByLabelText('Name'));
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    expect(within(form).getByLabelText('Name')).toHaveFocus();
+    await user.click(screen.getByRole('tab', { name: /^Value/ }));
+    await waitFor(() => expect(screen.queryByRole('form', { name: /^Edit / })).toBeNull());
+    await user.click(screen.getByRole('tab', { name: 'Details' }));
+    const again = await screen.findByRole('form', { name: /^Edit / });
+    expect(within(again).getByText('This needs a value.')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveFocus();
+    // Save still goes there.
+    await user.click(within(again).getByRole('button', { name: 'Save' }));
+    expect(within(again).getByLabelText('Name')).toHaveFocus();
   });
 
   it('edits a type field, with a unit and Eastern Arabic digits', async () => {

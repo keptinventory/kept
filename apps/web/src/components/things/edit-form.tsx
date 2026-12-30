@@ -359,6 +359,7 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
         label={t`Notes`}
         value={v.notes}
         onChange={(x) => editor.change('notes', x)}
+        problems={editor.errors}
         {...(err('notes') ? { errorMessage: err('notes') as string } : {})}
       />
       <div className="flex flex-wrap justify-end gap-2">
