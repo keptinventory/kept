@@ -14,7 +14,7 @@
  */
 import { type ArchiveSource, newId, ZIP_LIMITS } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { deepEqual, useBlocker } from '@tanstack/react-router';
+import { deepEqual } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { DropZone, FileTrigger, ProgressBar } from 'react-aria-components';
 import { ApiError, isApiError } from '@/api/client';
@@ -28,6 +28,7 @@ import { useFileSize } from '@/components/portability/size';
 import { errorFrom, nativeFetch, xhrPut } from '@/components/things/upload';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
+import { useAskBeforeLeaving } from '@/lib/ask-before-leaving';
 import { useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { cn } from '@/lib/utils';
@@ -125,12 +126,12 @@ export function ArchiveStep({
   const busy = useRef(false);
   const abort = useRef<AbortController | null>(null);
 
-  useBlocker({
-    shouldBlockFn: async ({ current, next }) => {
-      if (!busy.current) return false;
-      // The same page: a window's own step back in history as it closes, this question's too.
-      if (current.pathname === next.pathname && deepEqual(current.search, next.search))
-        return false;
+  useAskBeforeLeaving({
+    hasUnsaved: () => busy.current,
+    // The same page: a window's own step back in history as it closes, this question's too.
+    leaves: (current, next) =>
+      current.pathname !== next.pathname || !deepEqual(current.search, next.search),
+    ask: async () => {
       const leave = await confirm({
         title: t`Stop the upload?`,
         body: t`Nothing has been imported yet. To import this file later, choose it again.`,
@@ -138,12 +139,12 @@ export function ArchiveStep({
         cancelLabel: t`Keep uploading`,
         destructive: true,
       });
-      if (!leave) return true;
-      busy.current = false;
-      abort.current?.abort();
-      return false;
+      if (leave) {
+        busy.current = false;
+        abort.current?.abort();
+      }
+      return leave;
     },
-    enableBeforeUnload: () => busy.current,
   });
 
   const failure = (e: unknown): string => {

@@ -16,9 +16,10 @@ import { useErrorText } from '@/components/page';
 import { useLocationAccess } from '@/components/schedules/access';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { toast } from '@/components/ui/toast';
+import type { Place } from '@/lib/ask-before-leaving';
 import { SetFieldDialog } from './bulk';
 import { COLUMNS, visibleColumns } from './model';
-import { ChangesBar, type Place, ProblemActions, ProblemText, useStaging } from './staging';
+import { ChangesBar, ProblemActions, ProblemText, useStaging } from './staging';
 
 /** Ids a request reads: well inside any proxy's limit on a URL. */
 const READ = 50;
