@@ -430,23 +430,27 @@ describe('the due point', () => {
   // catalogue: POST /api/v1/schedules/:id/skip
   it('skip moves the due point one interval on, audited and undoable', async () => {
     const car = await newCar('Skipper');
+    // Three months on from three months ago is today, or up to three days earlier at the end of a
+    // longer month: from 30 September it is 30 December, not the 31st.
+    const anchorOn = addMonthsClamped(today, -3);
+    const dueOn = addMonthsClamped(anchorOn, 3);
     const s = await schedule(ibrahim, {
       subject: { thingId: car.thing.id },
       name: 'Detailing',
       everyMonths: 3,
-      anchorOn: addMonthsClamped(today, -3),
+      anchorOn,
     });
-    expect(s.next).toMatchObject({ dueOn: today, state: 'due' });
+    expect(s.next).toMatchObject({ dueOn, state: dueOn < today ? 'overdue' : 'due' });
     const skipped = ok(await post(louis, `/api/v1/schedules/${s.id}/skip`, {}, 1));
     expect(skipped).toMatchObject({
       skipNext: true,
-      next: { dueOn: addMonthsClamped(addMonthsClamped(today, -3), 6), state: 'upcoming' },
+      next: { dueOn: addMonthsClamped(anchorOn, 6), state: 'upcoming' },
     });
     const events = await eventsOf(db, home.id, s.id);
     const skip = events.find((e) => e.action === 'schedule.skip');
     expect(skip?.diff).toMatchObject({ skip_next: { before: false, after: true } });
     ok(await undo(louis, skip?.id as string));
-    expect(await scheduleOf(s.id)).toMatchObject({ skipNext: false, next: { dueOn: today } });
+    expect(await scheduleOf(s.id)).toMatchObject({ skipNext: false, next: { dueOn } });
     const once = await schedule(ibrahim, {
       subject: { thingId: car.thing.id },
       name: 'Once',
