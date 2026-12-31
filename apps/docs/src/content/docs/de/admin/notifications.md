@@ -131,14 +131,19 @@ KEPT_APPRISE_URL: http://apprise:8000
 ```
 
 - Jede Person fügt ihre eigenen **Apprise-URLs** hinzu (eine oder mehrere, wie `discord://…` oder
-  `mailto://…`). Sie sind wie ein Webhook-Geheimnis verschlüsselt, werden nie wieder angezeigt und
+  `tgram://…`). Sie sind wie ein Webhook-Geheimnis verschlüsselt, werden nie wieder angezeigt und
   unterliegen der [Schlüsselrotation](/de/admin/recovery-kit/).
 - Kept verwendet die zustandslose `POST /notify/` der Apprise API und sendet die URLs mit jeder
   Nachricht, sodass der Apprise-Server nichts behält. Er wird absichtlich in deinem privaten Netzwerk
   erreicht, wobei Weiterleitungen abgelehnt werden.
-- Generische `json://`, `xml://` und `form://` URLs der Apprise API (und ihre `s`-Formen) können auf
-  jeden Host zeigen, einschließlich Maschinen in deinem Netzwerk, daher lehnt Kept sie ab, außer
-  **Private Adressen erlauben** ist aktiviert (Admin → Einstellungen).
+- Wohin eine Nachricht geht, entscheidet Apprise, nicht Kept. Deshalb nimmt Kept nur Dienste mit
+  eigener Adresse an, etwa `discord://`, `slack://`, `tgram://` oder `pover://`. Dienste, die an
+  jede Adresse senden können, auch an Maschinen in deinem Netzwerk (`gotify://`, `ntfy://`,
+  `matrix://`, `mailto://`, `json://` und andere), brauchen **Private Adressen erlauben**
+  (Admin → Einstellungen). Das gilt auch für eine Discord-, Slack- oder Telegram-URL mit eigenem
+  `template`.
+- Ein Kanal aus der Zeit vor 1.14.18, der diese Einstellung braucht, sendet nichts und zeigt
+  „Failing seit“, bis du sie einschaltest.
 - Ein fehlgeschlagener Sendeverlauf (Apprise antwortet 424, wenn ein Dienst ablehnt) wird mit der
   Erinnerung wiederholt und markiert den Kanal als „Failing seit“. Administrator-Warnungen gehen an Apprise, wenn ein Instanz-Admin es dafür einschaltet.
 

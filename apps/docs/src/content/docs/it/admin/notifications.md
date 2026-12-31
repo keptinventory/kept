@@ -126,15 +126,19 @@ oltre 100 altri servizi. Kept comunica con un server **Apprise API** che gestisc
 KEPT_APPRISE_URL: http://apprise:8000
 ```
 
-- Ogni persona aggiunge i propri **URL Apprise** (uno o più, come `discord://…` or `mailto://…`).
+- Ogni persona aggiunge i propri **URL Apprise** (uno o più, come `discord://…` o `tgram://…`).
   Sono cifrati come il segreto di un webhook, non mostrati di nuovo e coperti dalla
   [rotazione delle chiavi](/it/admin/recovery-kit/).
 - Kept usa il `POST /notify/` stateless dell'Apprise API e invia gli URL con ogni messaggio, così il
   server Apprise non conserva nulla. Viene raggiunto sulla tua rete privata di proposito, con i redirect
   rifiutati.
-- Gli URL generici di Apprise `json://`, `xml://` e `form://` (e le loro forme `s`) possono puntare a qualsiasi
-  host, comprese le macchine della tua rete, quindi Kept li rifiuta a meno che **Consenti gli indirizzi privati**
-  sia attivo (Admin → Impostazioni).
+- È Apprise a decidere dove va un messaggio, non Kept. Per questo Kept accetta solo servizi con un
+  indirizzo proprio, come `discord://`, `slack://`, `tgram://` o `pover://`. Quelli che possono inviare
+  a qualsiasi indirizzo, comprese le macchine della tua rete (`gotify://`, `ntfy://`, `matrix://`,
+  `mailto://`, `json://` e altri), richiedono **Consenti gli indirizzi privati** (Admin → Impostazioni).
+  Lo stesso vale per un URL Discord, Slack o Telegram con un proprio `template`.
+- Un canale aggiunto prima della 1.14.18 che richiede questa impostazione non invia nulla e mostra
+  "In errore da" finché non la attivi.
 - Un invio fallito (Apprise risponde 424 quando un servizio rifiuta) viene riprovato con il promemoria e segna
   il canale "In errore da". Gli avvisi amministrativi vanno ad Apprise quando un amministratore dell'istanza lo attiva.
 

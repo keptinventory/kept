@@ -80,7 +80,7 @@ description: "ما يذكرّك به Kept، وكيف يعمل مركز الإش�
 ### Apprise
 
 عندما يكون على خادمك Apprise، ألصق رابط Apprise واحدًا أو أكثر، مثل `discord://…`، للوصول إلى
-Discord وSlack وMatrix وSignal والمزيد. يُبقي Kept كل هذه مشفرة ولا يعرضها أبدًا مرة أخرى.
+Discord وSlack وWhatsApp وPushover والمزيد. يُبقي Kept كل هذه مشفرة ولا يعرضها أبدًا مرة أخرى.
 **اختبار** يرسل واحدًا الآن.
 
 ### Discord وSlack

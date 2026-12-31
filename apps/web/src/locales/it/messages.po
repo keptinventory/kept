@@ -20534,8 +20534,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Uno degli indirizzi del provider non è https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Una o più, separate da spazi o virgole, come discord://… o mailto://…. La documentazione di Apprise elenca tutti i servizi."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Una o più, separate da spazi o virgole, come discord://… o tgram://…. La documentazione di Apprise elenca tutti i servizi."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20652,6 +20652,10 @@ msgstr "Solo una parte del tuo Kept è su questo telefono."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Rispondi sì solo dopo aver conservato le due chiavi di kept admin recovery-kit lontano da questo server. Kept non può verificarlo."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
+msgstr "Qui funzionano solo i servizi con un indirizzo proprio, come Discord o Telegram. Per tutti gli altri, un amministratore dell’istanza deve prima consentire gli indirizzi privati."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -23735,8 +23739,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Promemoria in scadenza, prestiti in ritardo e novità sui tuoi luoghi, con il passo successivo a portata di tocco."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Promemoria su Discord, Slack, Matrix, Signal e oltre 100 altri servizi, tramite l’Apprise di questo server."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Promemoria su Discord, Slack, WhatsApp, Pushover e oltre 100 altri servizi, tramite l’Apprise di questo server."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx

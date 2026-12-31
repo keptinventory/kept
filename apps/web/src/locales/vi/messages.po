@@ -20534,8 +20534,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Một trong các địa chỉ của nhà cung cấp không phải là https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Một hoặc nhiều URL, phân tách bằng dấu cách hoặc dấu phẩy, ví dụ discord://… hoặc mailto://…. Tài liệu của Apprise liệt kê mọi dịch vụ."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Một hoặc nhiều URL, phân tách bằng dấu cách hoặc dấu phẩy, ví dụ discord://… hoặc tgram://…. Tài liệu của Apprise liệt kê mọi dịch vụ."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20652,6 +20652,10 @@ msgstr "Chỉ một phần Kept của bạn có trên điện thoại này."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Chỉ đồng ý khi hai khóa từ kept admin recovery-kit đã được lưu ở nơi khác ngoài máy chủ này. Kept không thể kiểm tra việc này."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
+msgstr "Ở đây chỉ dùng được các dịch vụ có địa chỉ riêng của chúng, như Discord hoặc Telegram. Với dịch vụ khác, quản trị viên máy chủ phải cho phép địa chỉ riêng tư trước."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -23735,8 +23739,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Các nhắc nhở đến hạn, các khoản cho mượn quá hạn, và tin tức về các địa điểm của bạn, với bước tiếp theo chỉ cách một lần chạm."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Nhắc nhở tới Discord, Slack, Matrix, Signal và hơn 100 dịch vụ khác, thông qua Apprise của máy chủ này."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Nhắc nhở tới Discord, Slack, WhatsApp, Pushover và hơn 100 dịch vụ khác, thông qua Apprise của máy chủ này."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx

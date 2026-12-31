@@ -215,15 +215,25 @@ describe('channels', () => {
     const sheet = within(await screen.findByRole('dialog', { name: 'Add Apprise' }));
     await user.type(
       sheet.getByRole('textbox', { name: 'Apprise URLs' }),
-      'discord://id/token mailto://me@example.org',
+      'discord://id/token gotify://example.org/token',
+    );
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    // Gotify can be at any address: refused, saying who can allow it.
+    expect(
+      await sheet.findByText(/Only services with an address of their own/),
+    ).toBeInTheDocument();
+    await user.clear(sheet.getByRole('textbox', { name: 'Apprise URLs' }));
+    await user.type(
+      sheet.getByRole('textbox', { name: 'Apprise URLs' }),
+      'discord://id/token tgram://bot/chat',
     );
     await user.click(sheet.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(mock.lastCall('POST', '/api/v1/me/channels')?.body).toEqual({
       kind: 'apprise',
-      urls: 'discord://id/token mailto://me@example.org',
+      urls: 'discord://id/token tgram://bot/chat',
     });
-    expect(screen.getByText('discord, mailto')).toBeInTheDocument();
+    expect(screen.getByText('discord, tgram')).toBeInTheDocument();
     expect(screen.queryByText(/discord:\/\/id/)).toBeNull();
     expect(
       screen.getByRole('switch', { name: 'Schedules due by Apprise in all locations' }),

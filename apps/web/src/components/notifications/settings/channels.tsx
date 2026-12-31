@@ -36,6 +36,7 @@ import {
   PlusIcon,
 } from '@/components/icons';
 import { IconTile, List, Notice, Pill, useErrorText } from '@/components/page';
+import { isPrivateAddressError, PrivateAddressLink } from '@/components/private-address-link';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -789,8 +790,8 @@ function RelayChannels({
             <Trans>Reminders in a Slack channel, with the same words as the reminder email.</Trans>
           ) : (
             <Trans>
-              Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this
-              server's Apprise.
+              Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through
+              this server's Apprise.
             </Trans>
           )}
         </span>
@@ -816,11 +817,14 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
   const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // An Apprise service that can send to any address: the admin's switch decides.
+  const [adminOnly, setAdminOnly] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
     setBusy(true);
     setError(null);
+    setAdminOnly(false);
     const named = label.trim() ? { label: label.trim() } : {};
     try {
       await householdApi.createChannel(
@@ -841,7 +845,13 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
       await qc.invalidateQueries({ queryKey: householdKeys.notificationSettings });
       onDone();
     } catch (e) {
-      setError(errorText(e));
+      const refused = isPrivateAddressError(e);
+      setAdminOnly(refused);
+      setError(
+        refused
+          ? t`Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first.`
+          : errorText(e),
+      );
     } finally {
       setBusy(false);
     }
@@ -903,7 +913,7 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
           onChange={setUrls}
           autoComplete="off"
           inputProps={{ dir: 'ltr' }}
-          description={t`One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service.`}
+          description={t`One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service.`}
         />
       ) : (
         <>
@@ -932,7 +942,11 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
         maxLength={60}
         description={t`Optional, to tell them apart.`}
       />
-      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {error ? (
+        <Notice tone="danger" action={adminOnly ? <PrivateAddressLink /> : undefined}>
+          {error}
+        </Notice>
+      ) : null}
       <p className="m-0 text-small text-ink-3">
         <Trans>Kept keeps these settings encrypted and never shows them again.</Trans>
       </p>

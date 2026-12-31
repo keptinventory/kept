@@ -77,7 +77,7 @@ Créez un robot avec @BotFather, envoyez-lui un message, puis ajoutez son jeton 
 
 ### Apprise
 
-Quand votre serveur dispose d’Apprise, collez une ou plusieurs URL Apprise, comme `discord://…`, pour atteindre Discord, Slack, Matrix, Signal et plus. Kept conserve tout cela chiffré et ne les réaffiche jamais. **Tester** en envoie un maintenant.
+Quand votre serveur dispose d’Apprise, collez une ou plusieurs URL Apprise, comme `discord://…`, pour atteindre Discord, Slack, WhatsApp, Pushover et plus. Kept conserve tout cela chiffré et ne les réaffiche jamais. **Tester** en envoie un maintenant.
 
 ### Discord et Slack
 

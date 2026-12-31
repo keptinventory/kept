@@ -20534,8 +20534,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "该服务商的某个地址未使用 https。"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "可填写一个或多个地址，用空格或逗号分隔，例如 discord://… 或 mailto://…。所有支持的服务请参见 Apprise 文档。"
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "可填写一个或多个地址，用空格或逗号分隔，例如 discord://… 或 tgram://…。所有支持的服务请参见 Apprise 文档。"
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20652,6 +20652,10 @@ msgstr "仅部分 Kept 数据离线保存在此手机上。"
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "请仅在通过 kept admin recovery-kit 导出的两份密钥已安全存放在本服务器之外的地点后再选「是」。Kept 无法自行核验。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
+msgstr "此处仅支持有固定地址的服务，例如 Discord 或 Telegram。其他服务需要实例管理员先允许内网地址。"
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -23735,8 +23739,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "到期提醒、逾期未还记录以及空间动态，轻点一下即可处理下一步。"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "通过此服务器的 Apprise，将提醒推送至 Discord、Slack、Matrix、Signal 等 100 多种服务。"
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "通过此服务器的 Apprise，将提醒推送至 Discord、Slack、WhatsApp、Pushover 等 100 多种服务。"
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx

@@ -96,7 +96,7 @@ swojego czatu. Kept przechowuje to wszystko zaszyfrowane i nigdy więcej tego ni
 ### Apprise
 
 Gdy Twój serwer ma Apprise, wklej jeden lub więcej adresów URL Apprise, np. `discord://…`, żeby
-docierać do Discorda, Slacka, Matrixa, Signala i innych. Kept przechowuje to wszystko zaszyfrowane
+docierać do Discorda, Slacka, WhatsAppa, Pushovera i innych. Kept przechowuje to wszystko zaszyfrowane
 i nigdy więcej tego nie pokazuje. **Testuj** wysyła powiadomienie od razu.
 
 ### Discord i Slack

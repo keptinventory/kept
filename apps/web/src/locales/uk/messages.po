@@ -20534,8 +20534,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Одна з адрес провайдера не https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Одна або кілька, розділені пробілами чи комами, як-от discord://… або mailto://…. Документація Apprise описує кожен сервіс."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Одна або кілька, розділені пробілами чи комами, як-от discord://… або tgram://…. Документація Apprise описує кожен сервіс."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20652,6 +20652,10 @@ msgstr "На цьому телефоні є лише частина вашого
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Погоджуйтеся, лише коли два ключі з kept admin recovery-kit збережено поза цим сервером. Kept не може це перевірити."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
+msgstr "Тут працюють лише сервіси з власною адресою, як-от Discord чи Telegram. Для будь-якого іншого адміністратор сервера має спершу дозволити приватні адреси."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -23735,8 +23739,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Нагадування, термін яких настав, прострочені позики та новини про ваші локації — наступний крок за один дотик."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Нагадування в Discord, Slack, Matrix, Signal та понад 100 інших сервісів через Apprise цього сервера."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Нагадування в Discord, Slack, WhatsApp, Pushover та понад 100 інших сервісів через Apprise цього сервера."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx

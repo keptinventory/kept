@@ -83,7 +83,7 @@ todo esto cifrado y no lo muestra de nuevo. **Prueba** envía uno ahora.
 ### Apprise
 
 Cuando tu servidor tiene Apprise, pega una o más URLs de Apprise, como `discord://…`, para llegar
-a Discord, Slack, Matrix, Signal y más. Kept mantiene todo esto cifrado y no lo muestra de nuevo.
+a Discord, Slack, WhatsApp, Pushover y más. Kept mantiene todo esto cifrado y no lo muestra de nuevo.
 **Prueba** envía uno ahora.
 
 ### Discord y Slack

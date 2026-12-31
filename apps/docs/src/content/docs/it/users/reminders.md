@@ -68,7 +68,7 @@ Crea un bot con @BotFather, inviale un messaggio, poi aggiungi il suo token e il
 
 ### Apprise
 
-Quando il tuo server ha Apprise, incolla uno o più URL Apprise, come `discord://…`, per raggiungere Discord, Slack, Matrix, Signal e altro. Kept conserva tutti questi dati cifrati e non li mostra mai più.
+Quando il tuo server ha Apprise, incolla uno o più URL Apprise, come `discord://…`, per raggiungere Discord, Slack, WhatsApp, Pushover e altro. Kept conserva tutti questi dati cifrati e non li mostra mai più.
 **Prova** invia uno ora.
 
 ### Discord e Slack

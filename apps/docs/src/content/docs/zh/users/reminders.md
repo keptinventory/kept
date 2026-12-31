@@ -66,7 +66,7 @@ Kept 会提醒你到期的计划、即将到期的保修和登记期限、会过
 
 ### Apprise
 
-如果你的服务器装有 Apprise，粘贴一个或多个 Apprise URL（例如 `discord://…`），即可发送到 Discord、Slack、Matrix、Signal 等。Kept 会加密保存这些信息，之后不再显示。**测试**会立即发送一条。
+如果你的服务器装有 Apprise，粘贴一个或多个 Apprise URL（例如 `discord://…`），即可发送到 Discord、Slack、WhatsApp、Pushover 等。Kept 会加密保存这些信息，之后不再显示。**测试**会立即发送一条。
 
 ### Discord 和 Slack
 
