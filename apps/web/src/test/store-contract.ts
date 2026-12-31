@@ -5,6 +5,7 @@
  */
 import {
   legacyCodeKey,
+  newId,
   type SnapLocation,
   type SnapPlace,
   type SnapshotPage,
@@ -341,6 +342,28 @@ export function storeContract(name: string, makeStore: () => OfflineStore | Prom
       expect((await s.search('display', 10)).map((t) => t.id)).toEqual([CABLE]);
       expect((await s.search('7kq4', 10)).map((t) => t.id)).toEqual([DRILL]);
       expect(await s.search('   ', 10)).toEqual([]);
+    });
+
+    it('searches a name written without spaces by any part of it (#861)', async () => {
+      const s = await makeStore();
+      const page = firstPage();
+      page.changes.things.push(
+        snapThing(newId(), LOC, '小米磁吸充电宝5000 7.5W', { placeId: GARAGE }),
+        snapThing(newId(), LOC, 'USB充电线', { placeId: GARAGE }),
+        snapThing(newId(), LOC, '台灯', { placeId: GARAGE, aliases: { zh: ['卧室阅读灯'] } }),
+        snapThing(newId(), LOC, 'เครื่องชาร์จไร้สาย', { placeId: GARAGE }),
+      );
+      await s.applySnapshot(page);
+      const found = async (q: string) => (await s.search(q, 10)).map((t) => t.name).sort();
+      const BANK = '小米磁吸充电宝5000 7.5W';
+      for (const q of ['小米', '充电宝', '宝', '充电宝5000', '充电宝 7.5W', '5000 磁吸'])
+        expect(await found(q), q).toEqual([BANK]);
+      expect(await found('充电')).toEqual(['USB充电线', BANK]);
+      expect(await found('USB充电')).toEqual(['USB充电线']);
+      expect(await found('阅读')).toEqual(['台灯']);
+      expect(await found('ชาร์จ')).toEqual(['เครื่องชาร์จไร้สาย']);
+      for (const q of ['宝电充', '充宝', '充电宝6000', 'osch'])
+        expect(await found(q), q).toEqual([]);
     });
 
     it('drops deleted rows, tombstones and revoked locations', async () => {

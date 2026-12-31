@@ -17,7 +17,7 @@
  * Offline (or when the server can't be reached), the Things group searches the phone's copy
  * instead, "on this phone, as of last sync" (./offline-results.tsx).
  */
-import { normalize, searchVariants } from '@kept/shared';
+import { matchSpans, queryWords } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -55,38 +55,34 @@ import { DocumentsGroup, DocumentsOffline } from './documents';
 import { OfflineResults } from './offline-results';
 import { MatchedByMeaning, SemanticNote } from './semantic-note';
 
-const WORD = /[\p{L}\p{N}]+/gu;
-
 /** The search forms of each word of `q` (normalised, and prefix-stripped), for marking matches. */
 export function queryForms(q: string): string[] {
-  return (normalize(q).match(WORD) ?? []).flatMap((w) => searchVariants(w));
+  return queryWords(q).flat();
 }
 
-/** `text` with each word that a query word is a prefix of wrapped in <mark> (whole words). */
+/** `text` with each word that a query word is a prefix of wrapped in <mark>: whole words, or, in a
+ * script written without spaces, the part that matched (#861). */
 export function Marked({ text, forms }: { text: string; forms: string[] }) {
   if (!forms.length) return <>{text}</>;
   // Plain text stays plain text nodes (a span per word would drop the spaces from a link's
   // accessible name); only the matched words are elements.
   const out: ReactNode[] = [];
   let plain = '';
-  text.split(/(\s+)/).forEach((part, i) => {
-    const words = normalize(part).match(WORD) ?? [];
-    const hit = words.some((w) =>
-      searchVariants(w).some((v) => forms.some((f) => v.startsWith(f))),
-    );
-    if (!hit) {
-      plain += part;
-      return;
+  for (const part of text.split(/(\s+)/)) {
+    let from = 0;
+    for (const [start, end] of matchSpans(part, forms)) {
+      plain += part.slice(from, start);
+      if (plain) out.push(plain);
+      plain = '';
+      out.push(
+        <mark key={out.length} className="rounded-[3px] bg-amber/35 px-px text-inherit">
+          {part.slice(start, end)}
+        </mark>,
+      );
+      from = end;
     }
-    if (plain) out.push(plain);
-    plain = '';
-    out.push(
-      // biome-ignore lint/suspicious/noArrayIndexKey: the words of one name, in order
-      <mark key={i} className="rounded-[3px] bg-amber/35 px-px text-inherit">
-        {part}
-      </mark>,
-    );
-  });
+    plain += part.slice(from);
+  }
   if (plain) out.push(plain);
   return <>{out}</>;
 }

@@ -4,6 +4,8 @@ import {
   isShortCode,
   normaliseInputCode,
   normalize,
+  searchWords,
+  splitQuery,
   tsQuery,
   type VendorKind,
 } from '@kept/shared';
@@ -34,7 +36,9 @@ import { typeKeySql } from '../types/graph.js';
 //   JS twin the phone uses offline;
 // - the same built from Postgres' own parser over kept.normalize(q), so tokens the parser keeps
 //   whole (`2.1`, `-12345`, `/ab` in `HDMI 2.1` or `SN-12345/AB`) are matched as the document
-//   stored them: the JS twin splits them into words the document never had;
+//   stored them: the JS twin splits them into words the document never had. In both, a run of a
+//   script written without spaces is a phrase of its letters, found anywhere in a name (`充电宝` in
+//   `小米磁吸充电宝5000`, #861);
 // - a trigram match of the normalised name (pg_trgm's default threshold, 0.3);
 // - the normalised serial, exactly;
 // - a 6-character Crockford code of the thing (any of its codes), which also ranks first;
@@ -109,6 +113,10 @@ export type Terms = {
   normalized: string;
   /** tsQuery(raw), or null when it has no word. */
   jsTsq: string | null;
+  /** What Postgres' own parser reads: `raw`, less its runs of a script written without spaces,
+   * which `inside` holds as tsQuery() writes them (#861). Null: none, and `rest` is `raw`. */
+  rest: string;
+  inside: string | null;
   /** A short code the query could be (normalised), or null. */
   code: string | null;
   /** The query as a legacy or own code is stored (`upper(btrim())`, D146, D208), or null. */
@@ -126,6 +134,7 @@ export function termsOf(q: string | undefined): Terms {
     raw,
     normalized: normalize(raw),
     jsTsq: tsQuery(raw),
+    ...splitQuery(raw),
     code: isShortCode(folded) ? folded : null,
     legacy: raw && raw.length <= 100 ? legacyCodeOf(raw) : null,
   };
@@ -134,20 +143,23 @@ export function termsOf(q: string | undefined): Terms {
 /**
  * A CTE `terms(tsq, ptsq, nq, code)`: the JS tsquery, the parser-built one, the normalised text
  * and the short code. The parser-built query quotes every lexeme (doubling quotes and
- * backslashes), so nothing typed can become tsquery syntax.
+ * backslashes), so nothing typed can become tsquery syntax; a query with nothing but an unspaced
+ * script has none (the JS one says it all).
  */
 export function termsCte(p: Params, t: Terms): string {
   const raw = p.add(t.raw);
+  const rest = t.inside === null ? raw : p.add(t.rest);
+  const inside = t.inside === null ? '' : ` && to_tsquery('simple', ${p.add(t.inside)}::text)`;
   return `terms AS (
     SELECT CASE WHEN ${p.add(t.jsTsq)}::text IS NULL THEN NULL
                 ELSE to_tsquery('simple', ${p.add(t.jsTsq)}::text) END AS tsq,
            (SELECT string_agg(CASE WHEN s <> l THEN '(' || ql || ' | ' || qs || ')' ELSE ql END,
-                              ' & ')::tsquery
+                              ' & ')::tsquery${inside}
               FROM (SELECT l, s,
                            '''' || replace(replace(l, '\\', '\\\\'), '''', '''''') || ''':*' AS ql,
                            '''' || replace(replace(s, '\\', '\\\\'), '''', '''''') || ''':*' AS qs
                       FROM unnest(tsvector_to_array(
-                             to_tsvector('simple', kept.normalize(${raw}::text)))) l,
+                             to_tsvector('simple', kept.normalize(${rest}::text)))) l,
                            LATERAL kept.strip_prefixes(l) s) x) AS ptsq,
            kept.normalize(${raw}::text) AS nq,
            ${p.add(t.code)}::text AS code,
@@ -582,8 +594,6 @@ export const searchVendors = (
 // Did you mean
 // ---------------------------------------------------------------------------------------------
 
-const WORD = /[\p{L}\p{N}]+/gu;
-
 /** The most query words "did you mean" varies, and the longest (security review #32). */
 export const NEAR_MAX_WORDS = 6;
 export const NEAR_MAX_LETTERS = 32;
@@ -601,7 +611,7 @@ export function nearWords(q: string): { literals: string[]; patterns: string[] }
   // Bounded (security review #32): each word of n letters makes ~4n variants that every visible
   // name's words are compared against, so only the first NEAR_MAX_WORDS words of 3 to
   // NEAR_MAX_LETTERS letters count; a longer word is no typo of a name.
-  const words = (normalize(q).match(WORD) ?? [])
+  const words = searchWords(q)
     .filter((word) => {
       const n = Array.from(word).length;
       return n >= 3 && n <= NEAR_MAX_LETTERS;

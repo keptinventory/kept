@@ -9,7 +9,7 @@
  * rule (search/documents.ts): where money is hidden, receipts and invoices are not results and
  * the others carry `moneyHidden` in place of a snippet.
  */
-import { normalize, searchVariants } from '@kept/shared';
+import { matchSpans, queryWords, searchMatches } from '@kept/shared';
 import type { MockState } from '../../mock/fixtures';
 import { forbidden, type MockRoute, notFound, reply, route, sessionGate } from '../../mock/kit';
 import { inventoryPaths as p } from '../paths';
@@ -43,25 +43,9 @@ import { attentionMatch } from './home';
 import { meaningOnly, semanticMock } from './semantic';
 
 const SHORT_CODE = /^[0-9A-HJKMNP-TV-Z]{6}$/;
-const WORD = /[\p{L}\p{N}]+/gu;
 
-/** Both search forms of every word of `text` (normalised, and without ال/و/ب/ف/ك/لل). */
-function indexOf(text: string): string[] {
-  return (normalize(text).match(WORD) ?? []).flatMap((w) => searchVariants(w));
-}
-
-/**
- * Every word of `q` matches, as a prefix, some indexed form of `text`: the mock's stand-in for
- * `search_tsv @@ tsQuery(q)` (each query word is `(normalised:* | stripped:*)`, words ANDed).
- */
-export function searchMatches(text: string, q: string): boolean {
-  const index = indexOf(text);
-  const words = normalize(q).match(WORD) ?? [];
-  return (
-    words.length > 0 &&
-    words.every((w) => searchVariants(w).some((v) => index.some((x) => x.startsWith(v))))
-  );
-}
+/** The mock's stand-in for `search_tsv @@ tsQuery(q)`. */
+export { searchMatches };
 
 /** Characters kept before and after the first matching word, as the server's snippet. */
 const SNIPPET_BEFORE = 60;
@@ -70,14 +54,14 @@ const SNIPPET_AFTER = 140;
 /** An excerpt of `text` around the first word a query word prefixes; the opening otherwise. */
 export function snippetOf(text: string, q: string): string {
   const flat = text.replace(/\s+/g, ' ').trim();
-  const forms = (normalize(q).match(WORD) ?? []).map((w) => searchVariants(w));
+  const forms = queryWords(q).flat();
   let at = 0;
   let end = 0;
   for (const m of flat.matchAll(/\S+/g)) {
-    const index = indexOf(m[0]);
-    if (forms.some((f) => f.some((v) => index.some((x) => x.startsWith(v))))) {
-      at = m.index ?? 0;
-      end = at + m[0].length;
+    const [hit] = matchSpans(m[0], forms);
+    if (hit) {
+      at = m.index + hit[0];
+      end = m.index + hit[1];
       break;
     }
   }

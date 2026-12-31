@@ -17,7 +17,7 @@
  * - Actions: Search for the words, Add a thing (the create sheet), Activity, Trash, Settings.
  * - Ask the assistant: hands the words typed so far to the assistant (assistant/open.ts, D42).
  */
-import { can, normalize, stripPrefixes } from '@kept/shared';
+import { can, hasUnspaced, normalize, searchMatches, stripPrefixes } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
@@ -67,8 +67,10 @@ type Entry =
     }
   | { id: string; kind: 'action'; label: string; icon: ReactNode; run: () => void; hint?: string };
 
-/** Whether `name` matches `q` the way search does: each word of q starts some word of name. */
+/** Whether `name` matches `q` the way search does: each word of q starts some word of name, or, in
+ * a script written without spaces, stands anywhere in it (#861). */
 function nameMatches(name: string, q: string): boolean {
+  if (hasUnspaced(name)) return searchMatches(name, q);
   const words = normalize(name).split(/[\s›,.\u00b7-]+/);
   const all = new Set([...words, ...words.map((w) => stripPrefixes(w))]);
   const qs = normalize(q).split(' ').filter(Boolean);

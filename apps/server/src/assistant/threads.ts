@@ -8,7 +8,7 @@ import type {
   ThreadMessage,
   TurnStatus,
 } from '@kept/shared';
-import { CONTEXT_KINDS } from '@kept/shared';
+import { CONTEXT_KINDS, hasUnspaced, tsQuery } from '@kept/shared';
 import type pg from 'pg';
 import { notFound } from '../http/errors.js';
 import { findRef } from '../tools/resolve.js';
@@ -137,8 +137,14 @@ export async function listThreads(
   const args: unknown[] = [page.limit + 1];
   let where = 'TRUE';
   if (q?.trim()) {
-    args.push(q.trim().slice(0, 200));
-    where += ` AND search_tsv @@ plainto_tsquery('simple', kept.search_text($${args.length}))`;
+    const words = q.trim().slice(0, 200);
+    // Whole words, in both forms. A script written without spaces has none to be whole: its runs
+    // are found anywhere, as in search (#861).
+    const inside = hasUnspaced(words) ? tsQuery(words) : null;
+    args.push(inside ?? words);
+    where += inside
+      ? ` AND search_tsv @@ to_tsquery('simple', $${args.length})`
+      : ` AND search_tsv @@ plainto_tsquery('simple', kept.search_text($${args.length}))`;
   }
   if (page.after) {
     args.push(page.after[0], page.after[1]);

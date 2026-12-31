@@ -316,6 +316,19 @@ describe('a shop that is not in the list', () => {
     expect(screen.queryByText(/isn't saved yet/)).toBeNull();
   });
 
+  it('is chosen once on a phone, by the tap that leaves the box (#867)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const { user, onChange, onOpenName, box } = await renderShop();
+    await user.click(box);
+    await user.keyboard('amazon.EG');
+    act(() => box.blur());
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByLabelText('Price'));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('v0');
+    expect(box).toHaveValue('Amazon.eg');
+    expect(onOpenName).toHaveBeenLastCalledWith(null);
+  });
+
   it('Escape empties a name that is no choice, and the list closes', async () => {
     const { user, onChange, onOpenName, box } = await renderShop();
     await user.click(box);

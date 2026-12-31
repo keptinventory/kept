@@ -8,9 +8,7 @@
  * contains it, or, for words of four letters or more, when a word of the text is one edit away
  * from it (a typo). Every typed word must match; the score orders the results.
  */
-import { normalize, searchVariants } from '@kept/shared';
-
-const WORD = /[\p{L}\p{N}]+/gu;
+import { normalize, queryWords, searchWords } from '@kept/shared';
 
 /** At most one insertion, deletion, substitution or adjacent swap between `a` and `b`. */
 function oneEdit(a: string, b: string): boolean {
@@ -32,13 +30,12 @@ function oneEdit(a: string, b: string): boolean {
 /** How well `query` matches `text`: higher is better, `null` when it doesn't. An empty query
  * matches everything with 0. */
 export function fuzzyScore(query: string, text: string): number | null {
-  const words = normalize(query).match(WORD) ?? [];
+  const words = queryWords(query);
   if (words.length === 0) return 0;
   const hay = normalize(text);
-  const tokens = hay.match(WORD) ?? [];
+  const tokens = searchWords(text);
   let score = 0;
-  for (const word of words) {
-    const variants = searchVariants(word);
+  for (const variants of words) {
     let best = -1;
     for (const v of variants) {
       if (hay.startsWith(v)) best = Math.max(best, 4);
