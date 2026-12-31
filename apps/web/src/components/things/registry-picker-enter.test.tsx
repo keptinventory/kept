@@ -238,6 +238,30 @@ describe('a shop that is not in the list', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  it('closes the list a phone’s Done left open while it is being added (#874)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const { user, onChange, box } = await renderShop();
+    await user.click(box);
+    await user.keyboard('Corner shop');
+    act(() => box.blur());
+    const server = globalThis.fetch;
+    let answer = () => {};
+    const slow = new Promise<void>((done) => {
+      answer = done;
+    });
+    vi.stubGlobal('fetch', (...asking: Parameters<typeof server>) =>
+      slow.then(() => server(...asking)),
+    );
+    await user.click(screen.getByRole('option', { name: 'Add “Corner shop”' }));
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    // The box is grey with the name in it until the answer.
+    expect(box).toBeDisabled();
+    expect(box).toHaveValue('Corner shop');
+    answer();
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith('v-new'));
+    expect(box).toHaveValue('Corner shop');
+  });
+
   it('is found, not added twice, when the account has it past the ones listed', async () => {
     const { user, asked, onChange, box } = await renderShop([
       { id: 'v-near', name: 'Corner shop Maadi' },
@@ -290,6 +314,19 @@ describe('a shop that is not in the list', () => {
     expect(box).toHaveValue('Amazon.eg');
     expect(onOpenName).toHaveBeenLastCalledWith(null);
     expect(screen.queryByText(/isn't saved yet/)).toBeNull();
+  });
+
+  it('is chosen once on a phone, by the tap that leaves the box (#867)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const { user, onChange, onOpenName, box } = await renderShop();
+    await user.click(box);
+    await user.keyboard('amazon.EG');
+    act(() => box.blur());
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByLabelText('Price'));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('v0');
+    expect(box).toHaveValue('Amazon.eg');
+    expect(onOpenName).toHaveBeenLastCalledWith(null);
   });
 
   it('Escape empties a name that is no choice, and the list closes', async () => {

@@ -93,6 +93,9 @@ type WhereOption = IconOption & {
   depth?: number;
 };
 
+/** The deepest indent in the tree: a phone's list has room for a name beside no more. */
+const MAX_INDENT = 5;
+
 const withoutDepth = ({ depth: _, ...option }: WhereOption): WhereOption => option;
 
 /** A place or a box, one of the list's `total`. */
@@ -129,7 +132,11 @@ function WhereContent({ item, total }: { item: WhereOption; total: number }) {
     <span
       data-slot="where"
       className="flex min-w-0 flex-1 items-center gap-2.5"
-      style={isTree ? { paddingInlineStart: `${(item.depth ?? 0) * 1.25}rem` } : undefined}
+      style={
+        isTree
+          ? { paddingInlineStart: `${Math.min(item.depth ?? 0, MAX_INDENT) * 1.25}rem` }
+          : undefined
+      }
     >
       <TypeIcon icon={item.icon} className="size-[18px] text-ink-2" />
       <span className="grid min-w-0 flex-1 gap-0.5">

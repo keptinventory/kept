@@ -113,7 +113,7 @@ export function useAddress(kind: AddressKind, param: string): Address {
 
 /**
  * Once the row is loaded: when it has a short ID and the address isn't exactly it, replace the
- * address in place, keeping the search (tab, sheet, list state).
+ * address in place, keeping the search (tab, sheet, list state) and the section (#864).
  */
 export function useCanonicalAddress(
   kind: AddressKind,
@@ -130,6 +130,7 @@ export function useCanonicalAddress(
       to: kind === 'thing' ? '/t/$id' : '/p/$id',
       params: { id: shortCode },
       search: ((prev: Record<string, unknown>) => prev) as never,
+      hash: true,
       replace: true,
     });
   }, [kind, param, shortCode, id, navigate]);
@@ -188,6 +189,7 @@ export function useCanonicalLocationAddress(
       to: '/loc/$id',
       params: { id: target },
       search: ((prev: Record<string, unknown>) => prev) as never,
+      hash: true,
       replace: true,
     });
   }, [param, target, navigate]);

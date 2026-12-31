@@ -918,6 +918,8 @@ export function thingsRoutes(state: MockState): MockRoute[] {
       if (b.value !== undefined) found.reading.value = b.value;
       if (b.takenAt !== undefined) found.reading.takenAt = b.takenAt;
       if (b.note !== undefined) found.reading.note = b.note;
+      // A note says nothing of the order: a jump that was kept stays kept.
+      if (b.value === undefined && b.takenAt === undefined) return found.reading;
       // An edited reading is checked again against the one before it (D112).
       const before = found.list
         .filter((r) => r.id !== found.reading.id && r.state === 'accepted')

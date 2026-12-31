@@ -10592,6 +10592,7 @@ msgid "Edit {0}"
 msgstr "编辑 {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "编辑 {name}"
 
@@ -28570,6 +28571,10 @@ msgstr "文件仍在传输中，请稍后再试。"
 #: src/components/import/labels.ts
 msgid "The file isn't in the archive, so it's left out."
 msgstr "归档包中没有此文件，因此未导入。"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "前 {first} 个会一起打开。其余的会留在这里，直到这些打印完成。"
 
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."

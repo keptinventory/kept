@@ -99,12 +99,19 @@ export function useChecklistSync(home: HomeResponse | undefined) {
 /** The hint that says an instance admin is staying on their home network (no HTTPS). */
 export const HOME_NETWORK_HINT = 'checklist.home_network';
 
-/** Whether this person chose "Staying on my home network", and the way to choose it. */
+/**
+ * Whether this person chose "Staying on my home network", and the way to choose it. `asks` once it
+ * is known that they didn't: until then the HTTPS step would show for a moment, and go again.
+ */
 export function useHomeNetwork() {
   const hints = useHints(false);
   const mark = useMarkHint();
   const chosen = !!hints.data?.hints.find((h) => h.key === HOME_NETWORK_HINT)?.dismissedAt;
-  return { chosen, choose: () => void mark(HOME_NETWORK_HINT, { dismissed: true }) };
+  return {
+    chosen,
+    asks: !hints.isPending && !chosen,
+    choose: () => void mark(HOME_NETWORK_HINT, { dismissed: true }),
+  };
 }
 
 // ----- the checklist ---------------------------------------------------------------------------
@@ -129,13 +136,13 @@ export function openStepCount(
   home: HomeResponse,
   me: Me,
   locations: LocationSummary[],
-  homeNetwork = false,
+  asksHttps = true,
 ): number {
   const hasShared = locations.some((l) => l.kind !== 'personal');
   const server = home.checklist.items.filter(
     (i) => !i.done && !(i.key === 'locationCreated' && hasShared),
   ).length;
-  return server + (me.user.instanceAdmin && servedOverHttp() && !homeNetwork ? 1 : 0);
+  return server + (me.user.instanceAdmin && servedOverHttp() && asksHttps ? 1 : 0);
 }
 
 export function GetStarted({
@@ -187,7 +194,7 @@ export function GetStarted({
   });
 
   const steps: Step[] = [];
-  if (me.user.instanceAdmin && servedOverHttp()) {
+  if (me.user.instanceAdmin && servedOverHttp() && (homeNetwork.asks || homeNetwork.chosen)) {
     steps.push({
       key: 'https',
       done: homeNetwork.chosen,
@@ -313,7 +320,7 @@ export function GetStarted({
 
   const finished = steps.filter((s) => s.done);
   const open = steps.filter((s) => !s.done);
-  if (openStepCount(home, me, locations, homeNetwork.chosen) === 0) return null;
+  if (openStepCount(home, me, locations, homeNetwork.asks) === 0) return null;
   const next = open[0];
   // `done` and `total` keep the reader's digits (D143).
   const done = f.num(finished.length);
@@ -442,7 +449,7 @@ function StepRow({
 
 export function HttpsNotice() {
   const homeNetwork = useHomeNetwork();
-  if (homeNetwork.chosen) return null;
+  if (!homeNetwork.asks) return null;
   return (
     <Notice
       tone="warn"

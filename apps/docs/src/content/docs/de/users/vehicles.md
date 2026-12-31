@@ -11,6 +11,8 @@ Diese Seite behandelt das Erfassen von Ablesungen und Wartungen, Zeitpläne, Kra
 
 Eine Ablesung funktioniert von zu Hause aus, vom Fahrzeug und offline. Eine Ablesung, die nicht zwischen ihren Nachbarn passt, wird abgelehnt, und Kept sagt warum. Ein Dashboard-Foto schließt sich den Nachweis-Fotos des Fahrzeugs an.
 
+Eine falsche Ablesung, auch die erste, hat **Bearbeiten** neben sich: auf der Registerkarte **Ablesungen** des Fahrzeugs. Eine, die von einer Tankfüllung oder einer Wartung stammt, änderst du dort.
+
 ## Erfassen einer Wartung
 
 Ein Wartungseintrag hält den Besuch in der Werkstatt fest:

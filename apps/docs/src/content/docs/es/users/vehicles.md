@@ -11,6 +11,8 @@ Esta página cubre registrar lecturas y servicios, horarios, combustible e infor
 
 Una lectura funciona desde Inicio, desde el vehículo y sin conexión. Una lectura que no encaja entre sus vecinas se rechaza, y Kept te dice por qué. Una foto del tablero se une a las fotos de prueba del vehículo.
 
+Una lectura equivocada, incluida la primera, tiene **Editar** al lado, en la pestaña **Lecturas** del vehículo. La que viene de una carga de combustible o de un servicio se cambia allí.
+
 ## Registrar un servicio
 
 Un registro de servicio guarda la visita al taller:

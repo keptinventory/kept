@@ -270,6 +270,31 @@ describe('the single Move’s picker', () => {
     expect(path()).toHaveClass('sr-only');
   });
 
+  it('stops indenting a deep tree, so a phone has room for the name (#874)', async () => {
+    const DEEP = 9;
+    const { user } = await renderPicker(picker(vi.fn()), (box) =>
+      Array.from({ length: DEEP }, (_, i) => ({
+        ...box,
+        id: newId(20 + i),
+        shortCode: null,
+        name: `Nested ${i + 1}`,
+        placeId: null,
+        containerId: i === 0 ? BOX : newId(19 + i),
+      })),
+    );
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.click(box);
+    const indent = (n: number) =>
+      screen
+        .getByRole('option', { name: new RegExp(`^Nested ${n}`) })
+        .querySelector<HTMLElement>('[data-slot=where]')?.style.paddingInlineStart;
+    await screen.findByRole('option', { name: /^Nested 9/ });
+    expect(indent(1)).not.toBe(indent(2));
+    expect(indent(DEEP)).toBe('6.25rem');
+    expect(indent(DEEP - 1)).toBe('6.25rem');
+  });
+
   // In the tree a box comes before the rooms after its own, and Enter takes the first match.
   it('takes the room on Enter, not a box in an earlier room whose name starts the same', async () => {
     for (const name of ['Kitchen stuff', 'Kitchen']) {
