@@ -1,0 +1,282 @@
+{
+  "media": [
+    {
+      "file": "select-rows.mp4",
+      "path": "/p/01926f00-0000-7000-8000-0000000c0003",
+      "setup": [
+        {
+          "wait": 1200
+        },
+        {
+          "scroll": 545
+        },
+        {
+          "wait": 300
+        },
+        {
+          "glide": [760, 420]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Select"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "text": "/kettle/"
+          }
+        },
+        {
+          "wait": 350
+        },
+        {
+          "click": {
+            "text": "Fire extinguisher"
+          }
+        },
+        {
+          "wait": 350
+        },
+        {
+          "click": {
+            "text": "/^AA batteries/"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "glide": [720, 125]
+        }
+      ],
+      "crop": [512, 84, 752, 470],
+      "hold": 1500
+    },
+    {
+      "file": "several-choices.mp4",
+      "path": "/types/01926f00-0000-7000-8000-0000000e0050",
+      "setup": [
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Add a field"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "Add a field"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "/^Label/",
+            "in": {
+              "role": "dialog",
+              "name": "Add a field"
+            }
+          },
+          "text": "Good for"
+        },
+        {
+          "click": {
+            "role": "combobox",
+            "name": "/Kind/",
+            "in": {
+              "role": "dialog",
+              "name": "Add a field"
+            }
+          }
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "Several choices"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "/^Choices/",
+            "in": {
+              "role": "dialog",
+              "name": "Add a field"
+            }
+          },
+          "text": "Two players, Families, Kids, Parties, Travel"
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog",
+              "name": "Add a field"
+            }
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "Home",
+            "nth": 1
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Living room/"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Thing"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Add a thing/"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "/^Name/",
+            "in": {
+              "role": "dialog",
+              "name": "/^Add a thing/"
+            }
+          },
+          "text": "Chess set"
+        },
+        {
+          "fill": {
+            "role": "combobox",
+            "name": "/^Type/",
+            "in": {
+              "role": "dialog",
+              "name": "/^Add a thing/"
+            }
+          },
+          "text": "Board"
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/^Board game/"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Add",
+            "in": {
+              "role": "dialog",
+              "name": "/^Add a thing/"
+            }
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/Chess set/"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Edit"
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "hover": {
+            "role": "combobox",
+            "name": "Good for"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "glide": [960, 560]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "combobox",
+            "name": "Good for"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "Two players"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "type": "tra"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "Travel"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "glide": [960, 560]
+        }
+      ],
+      "crop": [518, 326, 560, 350],
+      "hold": 1500
+    }
+  ]
+}
