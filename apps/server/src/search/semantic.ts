@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import {
   isShortCode,
   normaliseInputCode,
-  normalize,
   RRF_K,
   SEMANTIC_LIMIT,
   type SemanticState,
+  searchWords,
 } from '@kept/shared';
 import type pg from 'pg';
 import { FOREVER } from '../ai/breaker.js';
@@ -73,7 +73,6 @@ export const SEMANTIC_MAX_DISTANCE = 0.65;
 
 /** A query shorter than this (one word) is left to keywords. */
 const SHORT_WORD = 4;
-const WORD = /[\p{L}\p{N}]+/gu;
 /** A code, serial or model number: letters and digits run together, at least one digit. */
 const CODE_SHAPED = /^(?=.*\d)[\p{L}\p{N}][\p{L}\p{N}./_-]{3,}$/u;
 
@@ -83,7 +82,7 @@ export function wantsMeaning(q: string | undefined): boolean {
   if (!raw) return false;
   if (isShortCode(normaliseInputCode(raw))) return false;
   if (!/\s/.test(raw) && CODE_SHAPED.test(raw)) return false;
-  const words = normalize(raw).match(WORD) ?? [];
+  const words = searchWords(raw);
   if (words.length === 0) return false;
   if (words.length === 1) {
     const [w] = words as [string];

@@ -5,6 +5,8 @@ description: "Trouvez des objets par nom, marque, numéro de série, identifiant
 
 La recherche trouve des objets par nom, marque, numéro de série, identifiant, emplacement ou les mots que l'IA a ajoutés comme alias, et regroupe les résultats en objets, emplacements, personnes, magasins et documents (avec un extrait du texte du reçu).
 
+En chinois, japonais, thaï, lao, khmer et birman, n'importe quelle partie du nom suffit : `充电宝` trouve `磁吸充电宝5000`.
+
 Cette page présente ce que vous pouvez rechercher, les filtres, les recherches enregistrées, la recherche hors ligne et la recherche sémantique.
 
 ## Filtres

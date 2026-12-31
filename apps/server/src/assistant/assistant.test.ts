@@ -1489,6 +1489,25 @@ describe('privacy, pauses and redaction', () => {
     ).toEqual([]);
   });
 
+  it('threads are found by any part of a Chinese title, and by whole words in English (#861)', async () => {
+    const [zh] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.assistant_threads (user_id, title, locale)
+       VALUES ($1, '我的充电宝在哪里', 'zh'), ($1, 'Snowblower manual', 'en') RETURNING id`,
+      [louis.userId],
+    );
+    const found = async (q: string) =>
+      (
+        ok(
+          await call(t, `/api/v1/assistant/threads?q=${encodeURIComponent(q)}`, { as: louis }),
+        ) as unknown as { items: { id: string }[] }
+      ).items.map((i) => i.id);
+    expect(await found('充电宝')).toEqual([zh?.id]);
+    expect(await found('宝电')).toEqual([]);
+    expect(await found('snowblower')).toHaveLength(1);
+    expect(await found('snowb')).toEqual([]);
+  });
+
   it('the job data is a turn id and a locale only', () => {
     const id = crypto.randomUUID();
     expect(turnJobData({ turnId: id.toUpperCase(), locale: 'ar' })).toEqual({

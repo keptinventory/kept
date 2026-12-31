@@ -206,6 +206,8 @@ const FUNCTIONS: Record<string, { roles: string[]; definer: boolean }> = {
   'kept.normalize(text)': { roles: BOTH, definer: false },
   'kept.search_text(text)': { roles: BOTH, definer: false },
   'kept.strip_prefixes(text)': { roles: BOTH, definer: false },
+  // (0197) The same, for scripts written without spaces (#861).
+  'kept.split_unspaced(text)': { roles: BOTH, definer: false },
   // (0012) Account scope for the account registries, and the recovery-kit gate for writers.
   'kept.admin_account_ids()': { roles: APP, definer: true },
   'kept.recovery_kit_acknowledged()': { roles: APP, definer: true },

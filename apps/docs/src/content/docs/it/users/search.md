@@ -6,6 +6,9 @@ description: Trova oggetti per nome, marca, seriale, ID, posto o le parole che l
 La ricerca trova oggetti per nome, marca, seriale, ID, posto o le parole che l'IA ha aggiunto come alias, e raggruppa
 i risultati in oggetti, posti, persone, negozi e documenti (con un estratto del testo dello scontrino).
 
+In cinese, giapponese, thailandese, lao, khmer e birmano basta una parte qualsiasi del nome: `充电宝`
+trova `磁吸充电宝5000`.
+
 Questa pagina copre cosa puoi cercare, filtri, ricerche salvate, ricerca offline e ricerca semantica.
 
 ## Filtri

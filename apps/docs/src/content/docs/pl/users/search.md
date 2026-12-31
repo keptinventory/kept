@@ -7,6 +7,9 @@ Wyszukiwanie znajduje przedmioty po nazwie, marce, numerze seryjnym, identyfikat
 słowach, które AI dodało jako aliasy, i grupuje wyniki na przedmioty, miejsca, osoby, sklepy i
 dokumenty (z fragmentem tekstu paragonu).
 
+W językach chińskim, japońskim, tajskim, laotańskim, khmerskim i birmańskim wystarczy dowolna część
+nazwy: `充电宝` znajduje `磁吸充电宝5000`.
+
 Ta strona opisuje, czego możesz szukać, filtry, zapisane wyszukiwania, wyszukiwanie offline i
 wyszukiwanie semantyczne.
 
