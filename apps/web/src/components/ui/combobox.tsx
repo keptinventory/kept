@@ -18,6 +18,8 @@
  * as they are, and Enter after typing only ever adds (#820).
  *
  * On a phone, putting the keyboard away leaves the list open (#835): see KeptOpen and ListPopover.
+ * Leaving the box there chooses what was typed if it names one choice; anything else goes back to
+ * the choice (#867).
  */
 import { useLingui } from '@lingui/react/macro';
 import {
@@ -117,6 +119,31 @@ type Touches = {
 const isAround = (target: EventTarget | null, box: Element | null) =>
   target instanceof Node && target.contains(box);
 
+/** Whether `target` is something else than the box, its buttons and its list. */
+const isBeside = (target: EventTarget | null, box: Element | null) =>
+  target instanceof Element &&
+  !box?.parentElement?.contains(target) &&
+  !target.closest('[data-slot="combobox-popover"]');
+
+/** The same comparison as React Aria's filter: case and accents ignored. */
+function useNameCollator() {
+  const { locale } = useLocale();
+  return useMemo(
+    () => new Intl.Collator(locale, { usage: 'search', sensitivity: 'base' }),
+    [locale],
+  );
+}
+
+/** The rows named exactly `typed`; without one, those that differ only in case or accents. */
+function rowsNamed<T extends { textValue: string }>(
+  rows: T[],
+  typed: string,
+  collator: Intl.Collator,
+) {
+  const exact = rows.filter((n) => n.textValue === typed);
+  return exact.length ? exact : rows.filter((n) => collator.compare(n.textValue, typed) === 0);
+}
+
 const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
 
 /**
@@ -126,6 +153,9 @@ const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
  * drops what was typed on any loss of focus. That one blur is kept from React Aria until the box is really left: a tap outside the box and its list, the
  * focus going to another control, Escape, or the list closing (a choice). Only for a box that holds
  * a choice; free text is an answer already.
+ *
+ * Left by a tap or for another control, the box takes what was typed if that names one choice
+ * (#867): React Aria only puts the old choice back, and a Save tapped then would save that one.
  */
 function KeptOpen({
   showsChoice,
@@ -136,7 +166,9 @@ function KeptOpen({
   touches: RefObject<Touches>;
   children: ReactNode;
 }) {
-  const isOpen = !!useContext(ComboBoxStateContext)?.isOpen;
+  const state = useContext(ComboBoxStateContext);
+  const isOpen = !!state?.isOpen;
+  const collator = useNameCollator();
   // React Aria's own props for the input.
   const context = useContext(InputContext);
   const own = (context ?? {}) as InputProps;
@@ -144,11 +176,23 @@ function KeptOpen({
   const kept = useRef<FocusEvent<HTMLInputElement> | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
   const leave = useRef(() => {});
+  const chooseTyped = useRef(() => {});
   useEffect(() => {
     leave.current = () => {
       const blur = kept.current;
       kept.current = null;
       if (blur) own.onBlur?.(blur);
+    };
+    chooseTyped.current = () => {
+      if (!showsChoice || !state?.isOpen || !isTouch()) return;
+      const typed = state.inputValue.trim();
+      const { selectionManager } = state;
+      // Every row: a space the keyboard put after the name leaves none in the filtered list.
+      const rows = [...selectionManager.collection].filter((n) => n.type === 'item');
+      const [named, ...others] = typed ? rowsNamed(rows, typed, collator) : [];
+      // Two of one name: only a tap says which. And one chosen already is never taken off.
+      if (!named || others.length || selectionManager.isSelected(named.key)) return;
+      if (selectionManager.canSelectItem(named.key)) selectionManager.select(named.key);
     };
   });
   useEffect(() => {
@@ -156,16 +200,18 @@ function KeptOpen({
       leave.current();
       return;
     }
-    const isOutside = (target: EventTarget | null) =>
-      target instanceof Element &&
-      !input.current?.parentElement?.contains(target) &&
-      !target.closest('[data-slot="combobox-popover"]');
     const onPointerDown = (e: PointerEvent) => {
-      touches.current.outside = isOutside(e.target);
-      if (touches.current.outside) leave.current();
+      touches.current.outside = isBeside(e.target, input.current);
+      if (!touches.current.outside) return;
+      // A blur held back goes first: with it React Aria says the old choice again.
+      leave.current();
+      chooseTyped.current();
     };
     const onFocusIn = (e: Event) => {
-      if (isOutside(e.target) && !isAround(e.target, input.current)) leave.current();
+      if (!kept.current || !isBeside(e.target, input.current)) return;
+      if (isAround(e.target, input.current)) return;
+      leave.current();
+      chooseTyped.current();
     };
     // The focus is on the sheet or on nothing, so neither the box nor the list hears Escape, and the
     // sheet leaves it to the list on top. It closes the list here, and goes no further.
@@ -201,7 +247,10 @@ function KeptOpen({
     const toNoControl = !e.relatedTarget || isAround(e.relatedTarget, e.currentTarget);
     if (showsChoice && isOpen && toNoControl && !touches.current.outside && isTouch())
       kept.current = Object.create(e, { currentTarget: { value: e.currentTarget } });
-    else own.onBlur?.(e);
+    else {
+      own.onBlur?.(e);
+      if (isBeside(e.relatedTarget, e.currentTarget)) chooseTyped.current();
+    }
   };
   return (
     <InputContext.Provider value={{ ...context, onFocus, onBlur }}>
@@ -286,12 +335,7 @@ function BoxInput({
   ...props
 }: InputProps & { showsChoice: boolean; synthetic: ReadonlySet<Key> }) {
   const state = useContext(ComboBoxStateContext);
-  const { locale } = useLocale();
-  // The same comparison as React Aria's filter: case and accents ignored.
-  const collator = useMemo(
-    () => new Intl.Collator(locale, { usage: 'search', sensitivity: 'base' }),
-    [locale],
-  );
+  const collator = useNameCollator();
   // Focus selected the choice; a click right after it selects it again (see onClick).
   const freshFocus = useRef(false);
   return (
@@ -328,9 +372,7 @@ function BoxInput({
         // The row named exactly what was typed, else the first real one. Never a made-up row
         // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
         const rows = [...state.collection].filter((n) => n.type === 'item');
-        const exact =
-          rows.find((n) => n.textValue === typed) ??
-          rows.find((n) => collator.compare(n.textValue, typed) === 0);
+        const [exact] = rowsNamed(rows, typed, collator);
         // Several choices: the first match not chosen yet, chosen here, since React Aria would leave
         // it highlighted and the next Enter would take it off again. Nothing to add: the text stays,
         // unless it names one that is chosen already.
