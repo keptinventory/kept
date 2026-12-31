@@ -10,7 +10,6 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { completeSetup, getSetupStatus } from '@/api/account';
 import { putAdminSettings } from '@/api/admin';
-import { signInWithPassword } from '@/api/auth';
 import { isApiError } from '@/api/client';
 import { keys, useSetupStatus } from '@/api/queries';
 import { AuthFrame, type FrameStep, StepCounter } from '@/components/auth-frame';
@@ -236,16 +235,16 @@ function AccountStep({
     password: password.length < 8 ? t`At least 8 characters.` : undefined,
   };
   const create = useMutation({
-    mutationFn: async () => {
-      await completeSetup({
+    // The answer signs this browser in. No sign-in after it: when that one failed, the page showed
+    // an error with the account already made.
+    mutationFn: () =>
+      completeSetup({
         // Canonical form: 6 characters, upper case, no dash (the server normalises too).
         ...(code === null ? {} : { code }),
         email: email.trim(),
         password,
         displayName: displayName.trim(),
-      });
-      await signInWithPassword(email.trim(), password);
-    },
+      }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: keys.setup });
       await qc.invalidateQueries({ queryKey: keys.me });

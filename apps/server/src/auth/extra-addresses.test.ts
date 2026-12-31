@@ -994,6 +994,8 @@ describe('first-run setup', () => {
     expect(refused.json()).toMatchObject({ code: 'origin_mismatch', expectedOrigin: MAIN });
     const done = await send(t, '/api/v1/setup', { origin: EXTRA, body: body('done') });
     expect(done.statusCode, done.body).toBe(201);
+    // The answer signs that address in: the setup page makes no sign-in of its own.
+    expect((await send(t, '/api/v1/me', { cookie: jar(done) })).statusCode).toBe(200);
     await t.app.close();
   });
 });
