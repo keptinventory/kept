@@ -38,14 +38,15 @@ function formatOf(value: string | undefined): RecoveryKitFormat {
 }
 
 /** The address as the server uses it. The kit prints whatever the setting says: one that isn't an
- * address at all is left out, never an error. */
-function kitAddress(value: string | undefined): string | null {
-  if (!value?.trim()) return null;
-  try {
-    return addressAlone(value);
-  } catch {
-    return null;
-  }
+ * address at all is left out, with a line saying so, never an error. `kept.example:8080` parses as
+ * a URL too, of the scheme `kept.example`, hence the look at how it starts. */
+function kitAddress(value: string | undefined, warn: (line: string) => void): string | null {
+  const text = value?.trim();
+  if (!text) return null;
+  if (/^https?:\/\//i.test(text) && URL.canParse(text)) return addressAlone(text);
+  // Never the value: it may hold a login.
+  warn("kept admin recovery-kit: KEPT_PUBLIC_URL isn't an address, so the kit leaves it out.");
+  return null;
 }
 
 /** Writes `content` to `file`, readable and writable by its owner only. */
@@ -105,7 +106,7 @@ export async function recoveryKitCommand(
 
   const kit: RecoveryKitInput = {
     generatedAt: new Date(),
-    publicUrl: kitAddress(source.KEPT_PUBLIC_URL),
+    publicUrl: kitAddress(source.KEPT_PUBLIC_URL, out.warn),
     version: KEPT_VERSION,
     revision: source.KEPT_REVISION?.trim() || null,
     keys: kitKeysOf(material),
