@@ -59,6 +59,20 @@ function capture() {
 const kitState = () => asOwner(db, (c) => recoveryKitStatus(c));
 
 describe('kept admin recovery-kit', () => {
+  it('names the address as the server uses it, and prints without one', async () => {
+    const instance = async (url: string) => {
+      const { out, io } = capture();
+      const from = { KEPT_CONFIG_DIR: configDir, KEPT_PUBLIC_URL: url };
+      expect(await recoveryKitCommand(from, {}, io)).toBe(0);
+      expect(out.stdout).toContain('KEPT_SECRET_KEY=');
+      return out.stdout;
+    };
+    const kit = await instance('https://someone:hunter2@kept.example/kept');
+    expect(kit).toContain('https://kept.example\n');
+    expect(kit).not.toContain('hunter2');
+    expect(await instance('kept.example')).not.toContain('kept.example');
+  });
+
   it('writes the full printable kit to a 0600 file, records and audits it; a rotation makes it stale', async () => {
     const file = path.join(dir, 'kit.html');
     await writeFile(file, 'old', { mode: 0o644 });

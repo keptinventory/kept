@@ -2,7 +2,12 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { link, mkdir, open, readFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { mixedSchemes, parseExtraAddresses, withoutMainAddress } from '../auth/addresses.js';
+import {
+  addressAlone,
+  mixedSchemes,
+  parseExtraAddresses,
+  withoutMainAddress,
+} from '../auth/addresses.js';
 import { parseTrustedProxies } from '../auth/client-ip.js';
 import { isCrockford, normaliseCrockford } from '../crypto/crockford.js';
 import { completeDatabaseUrls } from './db-passwords.js';
@@ -67,14 +72,7 @@ const vapidSubjectUrl = () =>
       { message: 'an https: URL or a mailto: address' },
     );
 const httpUrl = () => z.url({ protocol: /^https?$/ });
-// Kept serves from the root, as `kept init` says when it asks for the address. Better Auth takes a
-// path in its base URL for its own: every sign-in route would then answer 404, while setup, which
-// calls it in-process, still made the account.
-const publicUrl = () =>
-  httpUrl().transform((value) => {
-    const url = new URL(value);
-    return url.pathname === '/' && !url.search && !url.hash ? value : url.origin;
-  });
+const publicUrl = () => httpUrl().transform(addressAlone);
 // comma-separated lists, empty items dropped; empty or unset is [].
 const csvList = () =>
   z
@@ -151,7 +149,7 @@ const schema = z.object({
       'earlier `KEPT_SECRET_KEY` versions, still needed to open values and backups sealed before a rotation: comma-separated `version:key` pairs; never logged',
     ),
   KEPT_PUBLIC_URL: publicUrl().describe(
-    'required; the address alone (scheme, host and port), as anything after it is left out; source of truth for links and QR codes',
+    'required; the address alone (scheme, host and port), as a path or a login in it is left out; source of truth for links and QR codes',
   ),
   KEPT_ROLE: z.enum(KEPT_ROLES).default('all').describe('`all`, `web`, `worker`'),
   KEPT_STORAGE: z.enum(KEPT_STORAGES).default('local').describe('`local`, `s3` (+ `KEPT_S3_*`)'),
@@ -1096,9 +1094,9 @@ export async function loadEnv(
   } = parsed.data;
 
   // Never the value as written: it may hold a login.
-  if (env.KEPT_PUBLIC_URL !== source.KEPT_PUBLIC_URL) {
+  if (env.KEPT_PUBLIC_URL !== source.KEPT_PUBLIC_URL?.trim()) {
     opts.logger?.(
-      `kept: KEPT_PUBLIC_URL has something after the address. Kept serves from the root, so it uses ${env.KEPT_PUBLIC_URL}; set that.`,
+      `kept: KEPT_PUBLIC_URL is more than an address (scheme, host and port). Kept serves from the root, so it uses ${env.KEPT_PUBLIC_URL}; set that.`,
     );
   }
 

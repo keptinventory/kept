@@ -50,6 +50,19 @@ function originOf(entry: string, place: number): string {
   return url.origin;
 }
 
+/** An address with nothing in it to leave out: no path, query, fragment or login. A backslash is a
+ * slash to a URL, and a lone `?` or `#` is there though `search` and `hash` read empty. */
+const ADDRESS_ALONE = /^https?:\/\/[^/\\?#@\s]+\/?$/i;
+
+/** KEPT_PUBLIC_URL as Kept uses it: as written when it is the address alone, else its origin. Kept
+ * serves from the root, as `kept init` says. Better Auth takes a path in its base URL for its own:
+ * its sign-in routes would then answer 404, while setup, which calls it in-process, still made the
+ * account. */
+export function addressAlone(value: string): string {
+  const text = value.trim();
+  return ADDRESS_ALONE.test(text) ? text : new URL(text).origin;
+}
+
 /** The value's addresses, each as the origin a browser sends, once each. Throws on the first bad
  * entry, saying where it is and what's wrong with it. Empty entries are dropped. */
 export function parseExtraAddresses(value: string | undefined): readonly string[] {

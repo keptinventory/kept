@@ -2,6 +2,7 @@ import { open } from 'node:fs/promises';
 import { KEPT_VERSION, RECOVERY_KIT_FORMATS, type RecoveryKitFormat } from '@kept/shared';
 import { asOwner, CliError } from '../admin/cli.js';
 import { audited } from '../audit/audited.js';
+import { addressAlone } from '../auth/addresses.js';
 import { readBackupForKit } from '../backup/recovery-kit-source.js';
 import { readKeyMaterial } from '../config/env.js';
 import { fixedSecretKeys, keyringOfMaterial } from '../crypto/keyring.js';
@@ -34,6 +35,17 @@ function formatOf(value: string | undefined): RecoveryKitFormat {
     throw new CliError(`--format takes ${RECOVERY_KIT_FORMATS.join(' or ')}`);
   }
   return format as RecoveryKitFormat;
+}
+
+/** The address as the server uses it. The kit prints whatever the setting says: one that isn't an
+ * address at all is left out, never an error. */
+function kitAddress(value: string | undefined): string | null {
+  if (!value?.trim()) return null;
+  try {
+    return addressAlone(value);
+  } catch {
+    return null;
+  }
 }
 
 /** Writes `content` to `file`, readable and writable by its owner only. */
@@ -93,7 +105,7 @@ export async function recoveryKitCommand(
 
   const kit: RecoveryKitInput = {
     generatedAt: new Date(),
-    publicUrl: source.KEPT_PUBLIC_URL?.trim() || null,
+    publicUrl: kitAddress(source.KEPT_PUBLIC_URL),
     version: KEPT_VERSION,
     revision: source.KEPT_REVISION?.trim() || null,
     keys: kitKeysOf(material),
