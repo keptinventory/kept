@@ -13,7 +13,7 @@ import type { ModuleId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useClaims, useThingLoans } from '@/api/household/queries';
 import { inventoryKeys, useThing } from '@/api/inventory/queries';
 import { useInvalidateThing } from '@/api/inventory/thing-api';
@@ -68,7 +68,7 @@ import { MoveSheet } from './move-sheet';
 import { Overview } from './overview';
 import { PaperworkSection } from './paperwork';
 import { RetypeSheet } from './retype-sheet';
-import { SectionPills } from './section-pills';
+import { SectionPills, sectionInAddress } from './section-pills';
 import { SplitSheet } from './split-sheet';
 import { ThingStepper } from './stepper';
 import { useStepKeys, useThingSteps } from './steps';
@@ -258,7 +258,9 @@ function Loaded({
   const openClaims = (claims.data?.items ?? []).filter(
     (c) => c.status === 'open' || c.status === 'in_repair',
   ).length;
-  const current: ThingTab = tab && tabs.includes(tab) ? tab : (tabs[0] ?? 'overview');
+  // A link to a section, copied on a phone, opens its tab on a wide screen (#864).
+  const linked = tab && tabs.includes(tab) ? undefined : sectionInAddress(tabs);
+  const current: ThingTab = tab && tabs.includes(tab) ? tab : (linked ?? tabs[0] ?? 'overview');
   const viewer = !can('things.edit') && !can('things.mark-seen');
 
   const setSearch = (
@@ -274,6 +276,20 @@ function Loaded({
       }) as never,
       replace,
     });
+  // A phone turned to its side and back draws the pills anew, long after the page opened.
+  const opening = useRef(true);
+  const openedWide = useRef(wide);
+  useLayoutEffect(() => {
+    if (wide !== openedWide.current) opening.current = false;
+  }, [wide]);
+  // Opened wide, the address then says the tab itself: a filter in it, or Next, would drop the
+  // section. Not after a turn: writing the address goes to the top of the page.
+  const said = useRef<ThingTab | undefined>(undefined);
+  useEffect(() => {
+    if (!wide || !opening.current || said.current === linked) return;
+    said.current = linked;
+    if (linked) setSearch({ tab: linked }, true);
+  });
   // A link's `?sheet=move` opens it; from the page it opens without touching the address.
   const [sheet, setSheet] = useAddressSheet(
     asked,
@@ -517,6 +533,7 @@ function Loaded({
               label={t`Sections`}
               sections={tabs.map((x) => ({ id: x, title: titles[x] }))}
               first={current}
+              opening={opening}
             />
             {tabs.map((x) => (
               <div

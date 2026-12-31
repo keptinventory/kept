@@ -277,6 +277,62 @@ describe('loadEnv', () => {
     expect(env.KEPT_PUBLIC_URL).toBe('https://kept.example.com');
   });
 
+  it.each([
+    ['https://kept.example.com/kept', 'https://kept.example.com'],
+    ['http://kept.lan:8080/kept/', 'http://kept.lan:8080'],
+    ['https://kept.example.com/?from=mail', 'https://kept.example.com'],
+    ['https://kept.example.com/#/', 'https://kept.example.com'],
+    ['https://kept.example.com/#', 'https://kept.example.com'],
+    ['https://kept.example.com#', 'https://kept.example.com'],
+    ['https://kept.example.com/?', 'https://kept.example.com'],
+    ['https://kept.example.com\\kept', 'https://kept.example.com'],
+    ['https://someone:hunter2@kept.example.com/kept', 'https://kept.example.com'],
+    ['https://someone:hunter2@kept.example.com', 'https://kept.example.com'],
+  ])(
+    'KEPT_PUBLIC_URL=%s is used as the address alone, and the log says so',
+    async (given, used) => {
+      const lines: string[] = [];
+      const env = await loadEnv(
+        { ...validEnv, KEPT_PUBLIC_URL: given },
+        { configDir: await unusedConfigDir(), logger: (line) => lines.push(line) },
+      );
+      expect(env.KEPT_PUBLIC_URL).toBe(used);
+      const said = lines.filter((l) => l.includes('KEPT_PUBLIC_URL'));
+      expect(said).toHaveLength(1);
+      expect(said[0]).toContain(`it uses ${used};`);
+      expect(said[0]).not.toContain('hunter2');
+      expect(
+        loadAdminEnv({
+          KEPT_OWNER_DATABASE_URL: 'postgres://kept_owner:x@db:5432/kept',
+          KEPT_PUBLIC_URL: given,
+        }).publicUrl,
+      ).toBe(used);
+    },
+  );
+
+  it.each(['https://kept.example.com', 'https://kept.example.com/', 'http://kept.lan:8080'])(
+    'KEPT_PUBLIC_URL=%s stays as written, with nothing in the log',
+    async (given) => {
+      const lines: string[] = [];
+      const env = await loadEnv(
+        { ...validEnv, KEPT_PUBLIC_URL: given },
+        { configDir: await unusedConfigDir(), logger: (line) => lines.push(line) },
+      );
+      expect(env.KEPT_PUBLIC_URL).toBe(given);
+      expect(lines.filter((l) => l.includes('KEPT_PUBLIC_URL'))).toEqual([]);
+    },
+  );
+
+  it('a space around KEPT_PUBLIC_URL goes, with nothing in the log', async () => {
+    const lines: string[] = [];
+    const env = await loadEnv(
+      { ...validEnv, KEPT_PUBLIC_URL: ' https://kept.example.com ' },
+      { configDir: await unusedConfigDir(), logger: (line) => lines.push(line) },
+    );
+    expect(env.KEPT_PUBLIC_URL).toBe('https://kept.example.com');
+    expect(lines.filter((l) => l.includes('KEPT_PUBLIC_URL'))).toEqual([]);
+  });
+
   it('KEPT_TRUSTED_PROXIES: empty by default, a frozen list of addresses and ranges when set', async () => {
     const plain = await loadEnv(validEnv, { configDir: await unusedConfigDir() });
     expect(plain.KEPT_TRUSTED_PROXIES).toEqual([]);

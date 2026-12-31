@@ -255,7 +255,43 @@ describe('POST /api/v1/captures', () => {
     expect((await capture(ibrahim, tooLong)).statusCode).toBe(400);
   });
 
-  it('refuses a capture with neither a photo nor a name, and one without an Idempotency-Key', async () => {
+  it.each([
+    ['barcode', '9780306406157'],
+    ['serial', 'K7Q2X9'],
+  ])(
+    'a scanned code alone is a draft that waits in the Inbox for its name (%s)',
+    async (field, code) => {
+      const b = body(home, { target: { placeId: shelf }, [field]: code });
+      const res = ok(await capture(louis, b), 201);
+      expect(await thingRow(b.id as string)).toMatchObject({
+        name: null,
+        review_state: 'draft',
+        place_id: shelf,
+      });
+      expect(await inboxOf(b.id as string)).toEqual([
+        expect.objectContaining({ id: res.inboxItemId, kind: 'draft', extraction_id: null }),
+      ]);
+      const inbox = ok(
+        await call(t, `/api/v1/inbox?locationId=${home.id}&limit=200`, { as: louis }),
+      );
+      const item = (inbox.items as Json[]).find((i) => i.id === res.inboxItemId);
+      expect(item?.thing).toMatchObject({ id: b.id, name: null, [field]: code });
+    },
+  );
+
+  it('a code of only spaces, or one sent for an existing thing or a receipt, is no capture', async () => {
+    const drill = await createThing(t, louis, home, { name: 'Drill' });
+    for (const over of [
+      { barcode: '  ' },
+      { barcode: '9780306406157', attachToThingId: drill.id },
+      { barcode: '9780306406157', mode: 'receipt' },
+    ]) {
+      const res = await capture(louis, body(home, over));
+      expect(res.statusCode, JSON.stringify(over)).toBe(400);
+    }
+  });
+
+  it('refuses a capture with no photo, name or code, and one without an Idempotency-Key', async () => {
     expect((await capture(ibrahim, body(home))).statusCode).toBe(400);
     const res = await capture(ibrahim, body(home, { name: 'Tape' }), null);
     expect(res.statusCode).toBe(400);

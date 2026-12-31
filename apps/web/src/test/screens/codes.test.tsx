@@ -48,6 +48,16 @@ describe('short-ID addresses', () => {
     expect(pathOf(router)).toBe(`/t/${T.scarves}`);
   });
 
+  it('keeps the section an address names, whichever way the thing is (#864)', async () => {
+    for (const typed of [T.drill, '2hx-9rb']) {
+      const { router, unmount } = await renderApp(`/t/${typed}#thing-history`);
+      await findHeading('Bosch drill, 18 V');
+      await waitFor(() => expect(pathOf(router)).toBe('/t/2HX9RB'));
+      expect(router.state.location.hash).toBe('thing-history');
+      unmount();
+    }
+  });
+
   it('a place opens by its short ID or its UUID, and the address becomes the short ID', async () => {
     const { router } = await renderApp(`/p/${P.office}`);
     await findHeading('Office');

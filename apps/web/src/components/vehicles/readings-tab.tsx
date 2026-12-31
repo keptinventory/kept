@@ -2,11 +2,11 @@
  * A vehicle's Readings tab (D26, D27, D52, D195): Log a reading; the odometer proof
  * strip; the readings over time with the usage estimate dashed to the next threshold, and "Show as
  * table"; then the readings list (the `readings` surface: date, source, state). A reading made by
- * a fill or a service says so and opens its owner, where it is changed.
+ * a fill or a service says so and opens its owner, where it is changed; any other has Edit.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import type { ReadingSource, ReadingState } from '@/api/inventory/types';
+import type { ReadingSource, ReadingState, ThingMeter } from '@/api/inventory/types';
 import { useMeterSeries, useReadings } from '@/api/vehicles/queries';
 import type { ReadingRow, ReadingsParams } from '@/api/vehicles/types';
 import { ChartTable } from '@/components/charts/chart-table';
@@ -19,7 +19,7 @@ import { EmptyState, Pill, Section } from '@/components/page';
 import { accessOf } from '@/components/schedules/access';
 import { useThingCtx } from '@/components/things/context';
 import { useReviewReasonLabels } from '@/components/things/labels';
-import { useMeterName } from '@/components/things/meters-section';
+import { EditReadingButton, ReadingSheet, useMeterName } from '@/components/things/meters-section';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/lib/format';
 import { formatLocale, usePrefs } from '@/lib/prefs';
@@ -84,7 +84,7 @@ export function VehicleReadings() {
       </Section>
       <ProofStrip meterId={meter.id} unit={unitOf(meter.unit)} />
       <ReadingsChart meterId={meter.id} unit={unitOf(meter.unit)} name={meterName(meter)} />
-      <ReadingsList meterId={meter.id} unit={unitOf(meter.unit)} />
+      <ReadingsList meter={meter} unit={unitOf(meter.unit)} />
       {canLog ? (
         <LogReadingSheet
           target={
@@ -193,12 +193,13 @@ function ReadingsChart({ meterId, unit, name }: { meterId: string; unit: string;
 }
 
 /** The readings list (the `readings` surface). */
-function ReadingsList({ meterId, unit }: { meterId: string; unit: string }) {
+function ReadingsList({ meter, unit }: { meter: ThingMeter; unit: string }) {
   const { t } = useLingui();
   const [list] = useListState();
   const f = useFilterRegistry();
   const sources = useReadingSourceLabels();
-  const query = useReadings(meterId, readingsParams(list));
+  const query = useReadings(meter.id, readingsParams(list));
+  const [editing, setEditing] = useState<ReadingRow | null>(null);
   const filters: FilterDef[] = [
     f.date('when', t`Date`),
     {
@@ -232,18 +233,32 @@ function ReadingsList({ meterId, unit }: { meterId: string; unit: string }) {
         sorts={[{ value: 'takenAt', label: t`Date`, kind: 'date' }]}
         query={query}
         getKey={(r) => r.id}
-        renderRow={(r) => <ReadingLine reading={r} unit={unit} />}
+        renderRow={(r) => <ReadingLine reading={r} unit={unit} onEdit={() => setEditing(r)} />}
         empty={
           <p className="m-0 rounded-[10px] border border-dashed border-line px-4 py-6 text-center text-ink-2">
             <Trans>No readings yet.</Trans>
           </p>
         }
       />
+      <ReadingSheet
+        meter={meter}
+        isOpen={editing !== null}
+        reading={editing}
+        onClose={() => setEditing(null)}
+      />
     </Section>
   );
 }
 
-function ReadingLine({ reading: r, unit }: { reading: ReadingRow; unit: string }) {
+function ReadingLine({
+  reading: r,
+  unit,
+  onEdit,
+}: {
+  reading: ReadingRow;
+  unit: string;
+  onEdit: () => void;
+}) {
   const fmt = useFormat();
   const nav = useVehicleNav();
   const reasons = useReviewReasonLabels();
@@ -286,6 +301,7 @@ function ReadingLine({ reading: r, unit }: { reading: ReadingRow; unit: string }
           ) : null}
         </div>
       </div>
+      <EditReadingButton reading={r} unit={unit} onEdit={onEdit} />
     </div>
   );
 }

@@ -390,7 +390,15 @@ describe('first-run setup in app mode (§8.4)', () => {
     const res = await setup({ ...viaIngress({}, ADMIN), origin: HA }, account());
     expect(res.statusCode).toBe(201);
     const { userId } = res.json() as { userId: string };
-    for (const c of setCookies(res)) expect(c).toContain(`; Path=${PREFIX}/`);
+    const cookies = setCookies(res);
+    expect(cookies.length).toBeGreaterThan(0);
+    for (const c of cookies) expect(c).toContain(`; Path=${PREFIX}/`);
+    // The setup page doesn't sign in after this: the answer's session is the only one.
+    const me = await fromSupervisor(t, {
+      url: '/api/v1/me',
+      headers: { ...viaIngress({}, ADMIN), cookie: jar(res) },
+    });
+    expect(me.json()).toMatchObject({ user: { id: userId, instanceAdmin: true } });
     const audit = await asOwner(db, (c) =>
       c.query(
         `SELECT actor_id, action, diff FROM public.audit_events WHERE action = 'instance.setup'`,

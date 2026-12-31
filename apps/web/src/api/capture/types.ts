@@ -86,6 +86,7 @@ export type CreateCaptureBody = {
   /** READING with AI off: the value the person typed (a decimal string). */
   readingValue?: string;
   barcode?: string;
+  serial?: string;
   templateId?: string;
   /** A scanned blank label to claim for the new container (D43). */
   claimCode?: string;

@@ -3,7 +3,7 @@
  * variants, Arabic right to left, secrets, the create sheet, lifecycle, split, re-type, links and
  * meters. Conflicts are in conflict.test.tsx; uploads in upload.test.tsx.
  */
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
@@ -117,6 +117,162 @@ describe('header and layout', () => {
     await waitFor(() =>
       expect(mock.calls.some((c) => c.method === 'POST' && c.path.endsWith('/accept'))).toBe(true),
     );
+  });
+
+  it('any reading of yours can be corrected, the first one included (#859)', async () => {
+    const { user, mock } = await renderApp(`/t/${T.car}`);
+    await findHeading('Toyota Corolla');
+    await user.click(await screen.findByRole('button', { name: 'Edit 51,200 km' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit the reading' }));
+    const value = dialog.getByLabelText('Reading (km)');
+    expect(value).toHaveValue('51200');
+    await user.clear(value);
+    await user.type(value, '51000');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    const first = mock.state.inventory.readings[INV_IDS.meter.carOdometer]?.[0];
+    await waitFor(() => expect(first?.value).toBe('51000'));
+    expect(await screen.findByRole('button', { name: 'Edit 51,000 km' })).toBeInTheDocument();
+  });
+
+  it('a reading’s note alone never checks its value again, and a value to review says so (#859)', async () => {
+    const { user, mock } = await renderApp(`/t/${T.car}`);
+    await findHeading('Toyota Corolla');
+    const open = async () => {
+      await user.click(await screen.findByRole('button', { name: 'Edit 52,340 km' }));
+      return within(await screen.findByRole('dialog', { name: 'Edit the reading' }));
+    };
+    const sent = () => mock.calls.filter((c) => c.method === 'PATCH').map((c) => c.body);
+    const gone = () =>
+      waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit the reading' })).toBeNull());
+
+    await user.click((await open()).getByRole('button', { name: 'Save' }));
+    await gone();
+    expect(sent()).toEqual([]);
+
+    let dialog = await open();
+    await user.type(dialog.getByLabelText('Note (optional)'), 'At the garage');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await gone();
+    expect(sent()).toEqual([{ note: 'At the garage' }]);
+    expect(await screen.findByText('Reading updated')).toBeInTheDocument();
+
+    dialog = await open();
+    await user.clear(dialog.getByLabelText('Reading (km)'));
+    await user.type(dialog.getByLabelText('Reading (km)'), '5000');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await gone();
+    expect(sent()[1]).toEqual({ value: '5000' });
+    expect(await screen.findByText('Saved for review')).toBeInTheDocument();
+    expect(await screen.findByText('2 to review')).toBeInTheDocument();
+  });
+
+  it('Save checks a reading in review again, changed or not (#859)', async () => {
+    const { user, mock } = await renderApp(`/t/${T.car}`);
+    await findHeading('Toyota Corolla');
+    await screen.findByText('1 to review');
+    const row = screen.getByRole('button', { name: 'Keep' }).parentElement as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: 'Edit' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit the reading' }));
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([
+        { value: '5234' },
+      ]),
+    );
+  });
+
+  it('a link to a section opens its tab on a wide screen, and the address says the tab (#864)', async () => {
+    desktop();
+    for (const typed of [T.drill, '2HX9RB']) {
+      // The app under test has its own address; the section is read from the browser's.
+      window.history.replaceState(null, '', '/#thing-history');
+      const { router, user, unmount } = await renderApp(`/t/${typed}#thing-history`);
+      expect(await screen.findByRole('tab', { name: 'History', selected: true })).toBeVisible();
+      await waitFor(() =>
+        expect(router.state.location).toMatchObject({
+          pathname: '/t/2HX9RB',
+          search: { tab: 'history' },
+        }),
+      );
+      expect(router.history.length).toBe(1);
+      await user.click(screen.getByRole('tab', { name: 'Paperwork' }));
+      expect(screen.getByRole('tab', { name: 'Paperwork', selected: true })).toBeVisible();
+      unmount();
+    }
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a phone turned to its side and back leaves the page where the reader was (#864)', async () => {
+    let wide = false;
+    const turned = new Set<() => void>();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      get matches() {
+        return wide && q.includes('min-width: 768px');
+      },
+      media: q,
+      onchange: null,
+      addEventListener: (_: string, run: () => void) => turned.add(run),
+      removeEventListener: (_: string, run: () => void) => turned.delete(run),
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }));
+    const turn = (to: boolean) =>
+      act(() => {
+        wide = to;
+        for (const run of [...turned]) run();
+      });
+    const into = vi.fn();
+    const own = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.id.startsWith('thing-')) into(this.id);
+    };
+    try {
+      window.history.replaceState(null, '', '/#thing-history');
+      // With a tab in the address too, the section stays in it on a wide screen.
+      const { unmount } = await renderApp(`/t/2HX9RB?tab=paperwork#thing-history`);
+      await screen.findByRole('navigation', { name: 'Sections' });
+      expect(into).toHaveBeenCalledWith('thing-history');
+      into.mockReset();
+      turn(true);
+      expect(screen.getByRole('tab', { name: 'Paperwork', selected: true })).toBeVisible();
+      turn(false);
+      expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+      expect(into).not.toHaveBeenCalled();
+      unmount();
+
+      // A tapped pill: its tab shows, and the address isn't changed, which would go to the top.
+      window.history.replaceState(null, '', '/');
+      const { router } = await renderApp('/t/2HX9RB');
+      await screen.findByRole('navigation', { name: 'Sections' });
+      window.history.replaceState(null, '', '/#thing-history');
+      const moved = vi.fn();
+      router.subscribe('onBeforeNavigate', moved);
+      turn(true);
+      expect(screen.getByRole('tab', { name: 'History', selected: true })).toBeVisible();
+      turn(false);
+      expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+      expect(moved).not.toHaveBeenCalled();
+      expect(router.state.location.search).toEqual({});
+      expect(into).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = own;
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('a member corrects their own readings, not another person’s (#859)', async () => {
+    const state = ownerScenario();
+    const car = state.inventory.things.find((x) => x.id === T.car);
+    const home = state.locations.find((l) => l.id === car?.locationId);
+    if (home) home.role = 'member';
+    const theirs = state.inventory.readings[INV_IDS.meter.carOdometer]?.[2];
+    if (theirs) Object.assign(theirs, { value: '52400', state: 'accepted', reviewReason: null });
+    await renderApp(`/t/${T.car}`, { state });
+    await findHeading('Toyota Corolla');
+    expect(await screen.findByRole('button', { name: 'Edit 52,340 km' })).toBeInTheDocument();
+    expect(screen.getAllByText('52,400 km').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Edit 52,400 km' })).toBeNull();
   });
 
   it('logs a reading with Eastern Arabic digits', async () => {

@@ -103,6 +103,8 @@ export function createMockApi(state: MockState): MockApi {
     if (!codeless && (b.code ?? '').replace(/-/g, '').toUpperCase() !== state.setupCode)
       return err(400, 'setup_code_invalid', 'The setup code is not valid.');
     state.setupNeeded = false;
+    // Like the server: the answer carries the new admin's session.
+    state.signedIn = true;
     state.me.user.displayName = b.displayName;
     state.me.user.email = b.email;
     return { userId: state.me.user.id };
