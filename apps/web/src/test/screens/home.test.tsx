@@ -393,6 +393,12 @@ describe('Home: Get started', () => {
     expect(items[0]).toHaveTextContent('Print your first label');
   });
 
+  it('shows no HTTPS step until it knows whether you chose your home network (#874)', async () => {
+    await renderApp('/', { setup: (m) => m.hang('GET', p.hints) });
+    expect(within(await startedRegion()).getByText('3 of 6 done')).toBeInTheDocument();
+    expect(screen.queryByText('Put Kept on HTTPS')).not.toBeInTheDocument();
+  });
+
   it('over HTTPS there is no HTTPS step', async () => {
     https.plain = false;
     const { user } = await renderApp('/');

@@ -4,15 +4,25 @@
  * higher than the one after is refused (409 with the neighbour, D26): the sheet says which value
  * it collides with and to check it, or record the meter's replacement first (D52). An
  * implausible jump is kept as "Needs review" with Keep, Edit or Discard (D112). The inbox item
- * for it is step 3.
+ * for it is step 3. Any other reading has Edit too, the first one included (#859), except one that
+ * a fill or a service made: that is changed there.
  */
 import { newId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { isApiError } from '@/api/client';
+import { householdKeys } from '@/api/household/queries';
 import { inventoryApi } from '@/api/inventory/queries';
 import { thingApi, useInvalidateThing, useReadings } from '@/api/inventory/thing-api';
-import type { Reading, ReadingConflictDetails, ThingMeter } from '@/api/inventory/types';
+import type {
+  Reading,
+  ReadingConflictDetails,
+  ThingMeter,
+  UpdateReadingBody,
+} from '@/api/inventory/types';
+import { vehicleKeys } from '@/api/vehicles/queries';
+import type { ReadingRow as ListedReading } from '@/api/vehicles/types';
 import { ListSurface } from '@/components/list-surface';
 import { EmptyState, Row, Section, useErrorText } from '@/components/page';
 import { LogReadingSheet } from '@/components/readings/log-reading-sheet';
@@ -35,6 +45,35 @@ export function useMeterName() {
   const { t } = useLingui();
   return (m: Pick<ThingMeter, 'kind' | 'label'>) =>
     m.label ?? (m.kind === 'distance' ? t`Odometer` : m.kind === 'hours' ? t`Hours` : m.kind);
+}
+
+/** Whether you may change or remove a reading: your own, or anyone's for an owner or admin. */
+function useMayChange() {
+  const { can, me } = useThingCtx();
+  return (r: Reading) =>
+    can(r.loggedBy.displayName === me ? 'logs.edit-own' : 'logs.edit-delete-others');
+}
+
+/** Opens a reading's own sheet. Nothing for one you may not change, or that a fill or service owns. */
+export function EditReadingButton({
+  reading,
+  unit,
+  onEdit,
+}: {
+  reading: ListedReading;
+  unit: string;
+  onEdit: () => void;
+}) {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const mayChange = useMayChange();
+  if (reading.ownedBy || !mayChange(reading)) return null;
+  const name = `${fmt.num(Number(reading.value))} ${unit}`;
+  return (
+    <Button size="small" variant="ghost" aria-label={t`Edit ${name}`} onPress={onEdit}>
+      <Trans>Edit</Trans>
+    </Button>
+  );
 }
 
 export function MetersSection() {
@@ -157,15 +196,14 @@ function ReadingRow({
   unit: string;
   onEdit: () => void;
 }) {
-  const { can, me, thing } = useThingCtx();
+  const { thing } = useThingCtx();
   const { t } = useLingui();
   const fmt = useFormat();
   const reasons = useReviewReasonLabels();
   const errorText = useErrorText();
   const confirm = useConfirm();
   const invalidate = useInvalidateThing();
-  const mine = reading.loggedBy.displayName === me;
-  const mayChange = mine ? can('logs.edit-own') : can('logs.edit-delete-others');
+  const mayChange = useMayChange()(reading);
   const review = reading.state === 'needs_review';
   const run = async (fn: () => Promise<unknown>, done: string) => {
     try {
@@ -196,7 +234,13 @@ function ReadingRow({
           ) : null}
         </>
       }
-      trailing={review ? <StatusPill state="needs_review" /> : undefined}
+      trailing={
+        review ? (
+          <StatusPill state="needs_review" />
+        ) : (
+          <EditReadingButton reading={reading} unit={unit} onEdit={onEdit} />
+        )
+      }
     >
       {review ? (
         <div className="grid gap-2 pt-1">
@@ -245,7 +289,7 @@ function nowLocalIso() {
   return new Date().toISOString();
 }
 
-function ReadingSheet({
+export function ReadingSheet({
   meter,
   isOpen,
   reading,
@@ -263,6 +307,7 @@ function ReadingSheet({
   const unitOf = useMeterUnit();
   const reasons = useReviewReasonLabels();
   const invalidate = useInvalidateThing();
+  const qc = useQueryClient();
   const name = useMeterName();
   const [value, setValue] = useState('');
   const [note, setNote] = useState('');
@@ -285,15 +330,32 @@ function ReadingSheet({
       setError(t`Enter a number, 0 or more.`);
       return;
     }
+    // Only what changed: a value sent is checked against its neighbours again, and a jump that
+    // someone kept would go back to review for a note.
+    const changes: UpdateReadingBody = {
+      ...(reading && n !== Number(reading.value) ? { value: String(n) } : {}),
+      ...((note || null) !== (reading?.note ?? null) ? { note: note || null } : {}),
+    };
+    if (reading && Object.keys(changes).length === 0) {
+      if (reading.state !== 'needs_review') {
+        onClose();
+        return;
+      }
+      // One in review is checked again: the reading it disagreed with may be corrected by now.
+      changes.value = String(n);
+    }
     setBusy(true);
     try {
       if (reading) {
-        await thingApi.updateReading(
-          reading.id,
-          { value: String(n), note: note || null },
-          reading.rowVersion,
+        const r = await thingApi.updateReading(reading.id, changes, reading.rowVersion);
+        toast(
+          'value' in changes && r.state === 'needs_review'
+            ? {
+                title: t`Saved for review`,
+                description: r.reviewReason ? reasons[r.reviewReason] : undefined,
+              }
+            : { title: t`Reading updated`, tone: 'ok' },
         );
-        toast({ title: t`Reading updated`, tone: 'ok' });
       } else {
         const r = await inventoryApi.logReading(meter.id, {
           id: newId(),
@@ -310,7 +372,12 @@ function ReadingSheet({
             : { title: t`Reading logged`, tone: 'ok' },
         );
       }
-      await invalidate(thing.id);
+      await Promise.all([
+        invalidate(thing.id),
+        // A vehicle's page and the Vehicles list say its latest reading too.
+        qc.invalidateQueries({ queryKey: householdKeys.thing(thing.id) }),
+        qc.invalidateQueries({ queryKey: vehicleKeys.all }),
+      ]);
       onClose();
     } catch (e) {
       setError(backwardsText(e) ?? errorText(e));

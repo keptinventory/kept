@@ -108,7 +108,7 @@ function Home() {
   const inviteFor = shared.filter(
     (l) => canManage(l) && l.memberCount <= 1 && l.pendingInviteCount === 0,
   );
-  const open = home.data ? openStepCount(home.data, me.data, all, homeNetwork.chosen) : 0;
+  const open = home.data ? openStepCount(home.data, me.data, all, homeNetwork.asks) : 0;
   const dismissed = home.data?.checklist.dismissed ?? false;
   const metered = (home.data as HomeResponseV5 | undefined)?.meteredThings;
   const inbox = home.data?.counts?.inbox ?? 0;

@@ -184,6 +184,13 @@ describe('GET/POST /api/v1/setup', () => {
       personalLocationId: expect.any(String),
       instance: { recoveryKitAcknowledged: false },
     });
+    // The setup page's last step, with that session alone.
+    const options = await call(t, '/api/v1/admin/settings', {
+      method: 'PUT',
+      body: { signupOpen: false },
+      as: { cookie: jar(done) },
+    });
+    expect(options.statusCode).toBe(200);
     expect(await storedCode()).toBeNull();
     const audit = await asOwner(db, (c) =>
       c.query(`SELECT actor_type, actor_id, action FROM public.audit_events

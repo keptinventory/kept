@@ -133,7 +133,9 @@ function PendingIn({
   list: readonly SnapThing[];
 }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const more = list.length - SHOWN;
+  const first = fmt.num(BATCH);
   return (
     <div className="grid min-w-0 gap-2">
       {name === null ? null : (
@@ -168,6 +170,13 @@ function PendingIn({
       >
         <Trans>Print these</Trans>
       </LinkButton>
+      {list.length > BATCH ? (
+        <p className="m-0 text-small text-ink-2">
+          <Trans>
+            The first {first} open together. The rest stay here until those are printed.
+          </Trans>
+        </p>
+      ) : null}
     </div>
   );
 }

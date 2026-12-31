@@ -101,6 +101,7 @@ export function RegionSelect({
         void Promise.resolve(onChange(key as RegionChoice)).finally(() => setChoosing(null));
       }}
       showsChoice
+      choosesOnLeave={false}
       placeholder={items.find((i) => i.id === shown)?.label ?? ''}
       className={className}
     />

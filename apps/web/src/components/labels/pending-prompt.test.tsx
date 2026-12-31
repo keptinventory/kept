@@ -161,6 +161,7 @@ describe('"Print pending labels"', () => {
     await heading(42);
     expect(screen.getAllByText(/^Thing \d+$/)).toHaveLength(3);
     expect(screen.getByText('39 more')).toBeInTheDocument();
+    expect(screen.queryByText(/open together/)).toBeNull();
     const href = screen.getByRole('link', { name: 'Print these' }).getAttribute('href') ?? '';
     for (const t of many) expect(href).toContain(t.id);
   });
@@ -174,6 +175,9 @@ describe('"Print pending labels"', () => {
     expect(things.split(',')).toEqual(many.slice(0, 500).map((t) => t.id));
     // What the labels page reads from its address.
     expect(things.length).toBeLessThan(20_000);
+    expect(
+      screen.getByText('The first 500 open together. The rest stay here until those are printed.'),
+    ).toBeInTheDocument();
   });
 
   it("counts in the reader's digits (#871)", async () => {

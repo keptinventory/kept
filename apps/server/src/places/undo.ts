@@ -1,7 +1,7 @@
 import type { StoredCell } from '@kept/shared';
 import type pg from 'pg';
 import { actorOf } from '../audit/actor.js';
-import type { FieldClass } from '../audit/classes.js';
+import { type FieldClass, moneyShaped } from '../audit/classes.js';
 import {
   changedSince,
   lastChangedBy,
@@ -39,9 +39,10 @@ import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 // under the same action. A parent it would go back under must still be a live place of the same
 // location (a trashed one is a 409), a kind it goes back to must still be offered (an archived or
 // deleted one is a 409), and the place-loop trigger still guards the tree (409). A
-// money field of the place's kind is undone only by someone who sees money there, as for an edit
-// (409 `module_off`). A compartment moved out of its furniture goes back in its cell (`cell`),
-// when that is still free there; else it is a plain place inside (compartment-cells.ts).
+// money field of the place's kind, or a custom value shaped like money, is undone only by someone
+// who sees money there, as for an edit (409 `module_off`). A compartment moved out of its
+// furniture goes back in its cell (`cell`), when that is still free there; else it is a plain
+// place inside (compartment-cells.ts).
 //
 // `place.trash` (T20): the trashed batch comes back, and what the trash moved out goes back in
 // (undoPlaceTrash below).
@@ -119,7 +120,9 @@ async function undoPlace(args: UndoArgs): Promise<void> {
   for (const [field, change] of Object.entries(diff)) {
     if (!('before' in change)) throw notUndoable();
     const was = change.before ?? null;
-    if (change.class === 'money') classes[field] = 'money';
+    if (change.class === 'money' || moneyShaped(was) || moneyShaped(change.after)) {
+      classes[field] = 'money';
+    }
     if (IS_COLUMN.has(field)) back[field as Column] = was;
     else if (field.startsWith('custom.')) {
       const key = field.slice('custom.'.length);

@@ -4,10 +4,14 @@
  * after a tap, Back and while scrolling, brought into view when the row is wider than the screen
  * (#822).
  *
+ * An address that names a section (a link to it, or the page loaded again after a tap) opens there
+ * (#864). The browser and the router look for the section before the thing is here, so the row goes
+ * to it, and again while what is above it still loads and grows.
+ *
  * It sets `--page-bar`, the top bar's height, on the element around it and the sections, so a
  * section that is jumped to stops under both.
  */
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hashHref } from '@/lib/base-path';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +22,15 @@ const REACH = 24;
  * the tap's own however late it comes: a busy phone can take longer.
  */
 const JUMP = 400;
+/** What says that a person moves the page now. */
+const BY_HAND = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+
+/** How long the page may still be loading above the section it was opened at, in ms. */
+const SETTLING = 5000;
+
+/** The section the address names. In Try Kept the route comes before it: `#/t/1#thing-history`. */
+export const sectionInAddress = <T extends string>(ids: readonly T[]): T | undefined =>
+  ids.find((id) => window.location.hash.endsWith(`#thing-${id}`));
 
 const topOf = (id: string) => document.getElementById(`thing-${id}`)?.getBoundingClientRect().top;
 
@@ -25,11 +38,15 @@ export function SectionPills<T extends string>({
   label,
   sections,
   first,
+  opening,
 }: {
   label: string;
   sections: readonly { id: T; title: string }[];
   /** The one marked before anything scrolls. */
   first: T;
+  /** False once the page has opened and the pills come back, as when a phone is turned upright:
+   * the page stays where the reader was. */
+  opening?: RefObject<boolean>;
 }) {
   const nav = useRef<HTMLElement>(null);
   const [marked, setCurrent] = useState<T>(first);
@@ -93,17 +110,51 @@ export function SectionPills<T extends string>({
       release();
       onScroll();
     };
-    const byHand = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('hashchange', onHash);
-    for (const type of byHand) window.addEventListener(type, release, { passive: true });
+    for (const type of BY_HAND) window.addEventListener(type, release, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('hashchange', onHash);
-      for (const type of byHand) window.removeEventListener(type, release);
+      for (const type of BY_HAND) window.removeEventListener(type, release);
     };
   }, [ids]);
+
+  // Once, as the thing's page opens: a later tap or Back is the browser's own. The section may come
+  // a little later than the page: a vehicle of the household's own type shows its Fuel by then.
+  const here = useRef(ids);
+  useLayoutEffect(() => {
+    here.current = ids;
+  }, [ids]);
+  useEffect(() => {
+    const body = nav.current?.closest('[data-slot="page-body"]');
+    const { current: opens } = opening ?? { current: true };
+    if (!body || !window.location.hash || !opens) return;
+    const go = () => {
+      const id = sectionInAddress(here.current.split(' ') as T[]);
+      if (!id) return;
+      held.current = { id, at: performance.now(), top: topOf(id), jumped: false };
+      setCurrent(id);
+      document.getElementById(`thing-${id}`)?.scrollIntoView?.({ block: 'start' });
+    };
+    go();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(go);
+    observer.observe(body);
+    const stop = () => {
+      clearTimeout(settled);
+      observer.disconnect();
+      for (const type of BY_HAND) window.removeEventListener(type, stop, { capture: true });
+      window.removeEventListener('hashchange', stop);
+    };
+    const settled = setTimeout(stop, SETTLING);
+    // On the way down: a button of React Aria's lets no press come up to the window.
+    for (const type of BY_HAND)
+      window.addEventListener(type, stop, { capture: true, passive: true });
+    window.addEventListener('hashchange', stop);
+    return stop;
+  }, [opening]);
 
   // Only the row moves, never the page: scrollIntoView could move both.
   useEffect(() => {

@@ -11,6 +11,8 @@ Cette page couvre l'enregistrement des relevés et des entretiens, les échéanc
 
 Un relevé fonctionne depuis Accueil, depuis le véhicule et hors ligne. Un relevé qui ne s'encadre pas entre ses voisins est refusé, et Kept explique pourquoi. Une photo du tableau de bord rejoint les photos de preuve du véhicule.
 
+Un relevé erroné, même le premier, a **Modifier** à côté de lui, sur l'onglet **Relevés** du véhicule. Celui qui vient d'un plein ou d'un entretien se modifie à cet endroit-là.
+
 ## Enregistrer un entretien
 
 Une fiche d'entretien conserve la visite à l'atelier :

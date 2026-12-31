@@ -155,6 +155,27 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     expect(await editor('Tabletop game')).toBeInTheDocument();
   });
 
+  it('keeps its list of things as it is through a Save (#874)', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.boardGame));
+    const game = await editor('Board game');
+    const search = within(game).getByRole('searchbox');
+    await user.type(search, 'cat');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'cat' }));
+    const name = within(game).getByRole('textbox', { name: 'Name' });
+    await user.clear(name);
+    await user.type(name, 'Tabletop game');
+    await user.click(within(game).getByRole('button', { name: 'Review and save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Save changes to Board game?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    const saved = await editor('Tabletop game');
+    // The very same list, not a new one at the top of the page with its saved view.
+    expect(within(saved).getByRole('searchbox')).toBe(search);
+    expect(search).toHaveValue('cat');
+    // And the form starts from what was saved: nothing is left to save.
+    expect(within(saved).getByRole('textbox', { name: 'Name' })).toHaveValue('Tabletop game');
+    expect(within(saved).queryByRole('button', { name: 'Review and save' })).toBeNull();
+  });
+
   it('a cycle is refused with its own message', async () => {
     const state = ownerScenario();
     const card: TypeDetail = {

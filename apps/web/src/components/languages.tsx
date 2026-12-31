@@ -140,6 +140,7 @@ export function LanguageSelect({
         void Promise.resolve(onChange(key as Locale)).finally(() => setChoosing(null));
       }}
       showsChoice
+      choosesOnLeave={false}
       leading={<LanguageFlag locale={shown} />}
       placeholder={LANGUAGE_NAMES[shown]}
       inputProps={{ lang: shown, className: compact ? 'min-h-10 py-1.5' : undefined }}

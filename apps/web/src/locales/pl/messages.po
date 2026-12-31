@@ -10596,6 +10596,7 @@ msgid "Edit {0}"
 msgstr "Edytuj: {0}"
 
 #: src/components/registries/registry-edit-sheet.tsx
+#: src/components/things/meters-section.tsx
 msgid "Edit {name}"
 msgstr "Edytuj: {name}"
 
@@ -25923,6 +25924,7 @@ msgstr "numer seryjny"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -28577,6 +28579,10 @@ msgstr "Plik jest jeszcze pobierany. Spróbuj ponownie za chwilę."
 #: src/components/import/labels.ts
 msgid "The file isn't in the archive, so it's left out."
 msgstr "Pliku nie ma w archiwum, więc go pominięto."
+
+#: src/components/labels/pending-prompt.tsx
+msgid "The first {first} open together. The rest stay here until those are printed."
+msgstr "Pierwsze {first} otwiera się razem. Reszta zostaje tutaj, dopóki tamte nie zostaną wydrukowane."
 
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
