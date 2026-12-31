@@ -1,5 +1,6 @@
 import { can, canonicalMoney, type Role } from '@kept/shared';
 import type { auditEvents } from '../db/schema/index.js';
+import { moneyShaped } from './classes.js';
 
 // renderAudit(): the one renderer every view of the audit goes through: thing history, the
 // activity feed, MCP `thing_history`, the undo list (D110). It applies
@@ -7,7 +8,8 @@ import type { auditEvents } from '../db/schema/index.js';
 // - secret fields show only that they changed, whatever the stored diff holds;
 // - money fields show their values only to a viewer `can(role, 'money.view')` allows, and only
 //   while the Money module is on in the event's location (serialisers strip gated fields
-//   per row's location);
+//   per row's location); a custom value shaped like money is one whatever class it was stored
+//   with (up to 1.14.17 a place's amount whose field had changed was stored as plain);
 // - D183: a thing's move from (or to) a location the viewer can't see renders with no diff at
 //   all, so neither the old household's ids nor its path reach the new one ("moved in from
 //   another location"); see crossingOf().
@@ -72,16 +74,23 @@ export type RenderedAuditEvent = {
 
 type StoredLike = { class?: unknown; before?: unknown; after?: unknown };
 
-function renderChange(change: StoredLike, showMoney: boolean): RenderedChange {
+/** A money entry's value in the one wire form (`"350"`, not numeric's `"350.0000"`), as every
+ * money output. A custom amount always has its currency beside it, so a custom entry's bare string
+ * is text from a field of another kind: as written. */
+function moneyValue(field: string, value: unknown): unknown {
+  if (typeof value === 'string' && customKeyOf(field) !== null) return value;
+  return canonicalMoney(value ?? null);
+}
+
+function renderChange(field: string, change: StoredLike, showMoney: boolean): RenderedChange {
   if (change.class === 'plain') {
     return { before: change.before ?? null, after: change.after ?? null, class: 'plain' };
   }
   if (change.class === 'money') {
     return showMoney
       ? {
-          // The one wire form (`"350"`, not numeric's `"350.0000"`), as every money output.
-          before: canonicalMoney(change.before ?? null),
-          after: canonicalMoney(change.after ?? null),
+          before: moneyValue(field, change.before),
+          after: moneyValue(field, change.after),
           class: 'money',
         }
       : { changed: true, class: 'money', hidden: true };
@@ -150,6 +159,13 @@ function homeboxCodesSummary(rows: unknown): unknown {
   };
 }
 
+/** The entry as money when it is a custom value shaped like money stored as plain. */
+function moneyAware(field: string, change: StoredLike): StoredLike {
+  if (change.class !== 'plain' || customKeyOf(field) === null) return change;
+  if (!moneyShaped(change.before) && !moneyShaped(change.after)) return change;
+  return { ...change, class: 'money' };
+}
+
 function compact(field: string, change: StoredLike): StoredLike {
   if (field !== 'homebox_codes' || !change || typeof change !== 'object') return change;
   return {
@@ -173,7 +189,7 @@ export function renderAudit(
     diff = {};
     for (const [field, change] of Object.entries(event.diff as Record<string, StoredLike>)) {
       diff[field] = withLabel(
-        renderChange(compact(field, change ?? {}), showMoney),
+        renderChange(field, moneyAware(field, compact(field, change ?? {})), showMoney),
         field,
         opts.labelOf,
       );

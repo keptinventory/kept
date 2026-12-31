@@ -699,6 +699,18 @@ async function addCompartmentsOf(
   return offer.ok ? { parentCode: offer.parentCode } : null;
 }
 
+/** The place's custom values the caller may see (customForView, by its kind's fields). */
+export async function placeCustomFor(
+  tx: Tx,
+  client: pg.ClientBase,
+  scope: Scope,
+  place: PlaceRow,
+): Promise<Record<string, unknown>> {
+  const gate = await gateFor(tx, place.locationId, scope);
+  const kind = await placeKindOf(client, place.ownerAccountId, place.kindKey);
+  return customForView(gate, await kindFields(client, kind), place.custom);
+}
+
 /** GET /api/v1/places/:id: the whole view, gated for the caller (money in custom, secrets). */
 export async function placeView(
   tx: Tx,

@@ -20,7 +20,7 @@ import type pg from 'pg';
 import type { Scope, Tx } from '../db/scope.js';
 import { withScope } from '../db/scope.js';
 import { AppError, notFound } from '../http/errors.js';
-import { findPlace, type PlaceRow, requirePlace } from '../places/view.js';
+import { findPlace, type PlaceRow, placeCustomFor, requirePlace } from '../places/view.js';
 import { layoutOf } from '../templates/furniture-view.js';
 import { viewOf } from '../things/view.js';
 import { runTool, unavailable as unavailableRefusal } from '../tools/context.js';
@@ -271,12 +271,16 @@ function beforeOf(
 }
 
 /** update_place's `before`: the place's version and each field the call changes, as it is (the
- * web's confirm-rows.ts reads them in the tool's words). */
-function placeBeforeOf(
+ * web's confirm-rows.ts reads them in the tool's words). Its custom values are those the person
+ * may see, as on the place's page: a hidden amount is null. */
+async function placeBeforeOf(
+  tx: Tx,
+  client: pg.ClientBase,
+  scope: Scope,
   callId: string,
   args: Record<string, unknown>,
   place: PlaceRow,
-): Record<string, unknown> {
+): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = { callId, rowVersion: place.rowVersion };
   const asked = (args.fields ?? {}) as Record<string, unknown>;
   if ('name' in asked) out.name = place.name;
@@ -286,8 +290,8 @@ function placeBeforeOf(
   if ('child_order' in asked) out.child_order = place.childOrder;
   if ('custom' in asked) {
     const custom: Record<string, unknown> = {};
-    for (const k of Object.keys((asked.custom ?? {}) as object))
-      custom[k] = place.custom[k] ?? null;
+    const shown = await placeCustomFor(tx, client, scope, place);
+    for (const k of Object.keys((asked.custom ?? {}) as object)) custom[k] = shown[k] ?? null;
     out.custom = custom;
   }
   // #484: a rack as it is (null: not a rack yet, so the call sets one up).
@@ -347,7 +351,7 @@ export async function propose(
   const { refs, thing, place } = await refsOf(tx, client, scope, p.args, location);
   const before =
     p.tool === 'update_place' && place
-      ? placeBeforeOf(p.callId, p.args, place)
+      ? await placeBeforeOf(tx, client, scope, p.callId, p.args, place)
       : beforeOf(p.callId, p.tool, p.args, thing);
   const { rows } = await client.query<{ id: string }>(
     `INSERT INTO public.assistant_proposals
@@ -506,7 +510,7 @@ async function conflictOf(
       typeof row.args.place_id === 'string' ? await findRef(client, row.args.place_id) : null;
     const now = at?.kind === 'place' ? await findPlace(client, at.id) : null;
     if (!at || !now) return { field: 'place', before: null, now: null, by: '' };
-    const current = comparable(placeBeforeOf('', row.args, now));
+    const current = comparable(await placeBeforeOf(tx, client, scope, '', row.args, now));
     const by = await changedBy(client, at.id, 'place');
     for (const [field, was] of Object.entries(before)) {
       if (canonicalJson(was) !== canonicalJson(current[field] ?? null)) {

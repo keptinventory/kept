@@ -1,5 +1,6 @@
 import { can, canonicalMoney, type FieldKind, type ModuleId, type Role } from '@kept/shared';
 import { sql } from 'drizzle-orm';
+import { moneyShaped } from '../audit/classes.js';
 import type { Scope, Tx } from '../db/scope.js';
 import { notFound } from '../http/errors.js';
 import { locationModuleSet } from '../http/modules.js';
@@ -185,10 +186,10 @@ export function stripMoney<T extends object>(gate: Gate, obj: T, paths: readonly
 export type GatedField = { key: string; kind: FieldKind; secret?: boolean | null };
 
 /**
- * The custom values a viewer may see: money-kind values only when the gate shows money, secret
- * fields never (their values live in secret_values; this drops a stray key too), and keys
- * with no field definition never (fail closed: pass the definitions of every key to show,
- * archived fields included).
+ * The custom values a viewer may see: money-kind values, and any value shaped like money whatever
+ * its field says now (moneyShaped()), only when the gate shows money; secret fields never (their
+ * values live in secret_values; this drops a stray key too); and keys with no field definition
+ * never (fail closed: pass the definitions of every key to show, archived fields included).
  */
 export function customForView(
   gate: Gate,
@@ -200,9 +201,10 @@ export function customForView(
   for (const [key, value] of Object.entries(custom ?? {})) {
     const field = byKey.get(key);
     if (!field || field.secret) continue;
-    if (field.kind === 'money' && !gate.showMoney) continue;
+    const money = field.kind === 'money' || moneyShaped(value);
+    if (money && !gate.showMoney) continue;
     // Money in the one wire form (`"12.5"`), however it was stored.
-    out[key] = field.kind === 'money' ? canonicalMoney(value) : value;
+    out[key] = money ? canonicalMoney(value) : value;
   }
   return out;
 }

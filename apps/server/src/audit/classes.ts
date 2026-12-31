@@ -54,6 +54,29 @@ export const CACHE_COLUMNS: readonly string[] = Object.freeze(['search_tsv', 'pl
 /** Field names that hold credentials whatever entity they're on. */
 const SECRET_NAME = /(^|_)(password|secret|token|token_hash|api_key|private_key|passphrase)(_|$)/;
 
+/** A custom value shaped like money (`{amount, currency}`), or a list holding one (a repeatable
+ * money field's value): money even when no field says so (its field is gone, or the thing or place
+ * has another type or kind now), so an amount never shows as plain. */
+export function moneyShaped(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(moneyShaped);
+  return value !== null && typeof value === 'object' && 'amount' in value && 'currency' in value;
+}
+
+/** Classes for every custom entry of the images that holds a money-shaped value. */
+export function moneyShapedClasses(
+  ...images: (Readonly<Record<string, unknown>> | null)[]
+): Record<string, FieldClass> {
+  const out: Record<string, FieldClass> = {};
+  for (const image of images) {
+    for (const [k, v] of Object.entries(image ?? {})) {
+      if ((k.startsWith('custom.') || k.startsWith('archived_custom.')) && moneyShaped(v)) {
+        out[k] = 'money';
+      }
+    }
+  }
+  return out;
+}
+
 const rank = (c: FieldClass) => FIELD_CLASSES_ORDER.indexOf(c);
 
 /** The more sensitive of two classes. */
