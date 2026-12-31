@@ -55,6 +55,26 @@ describe('renderAudit(): the Money module', () => {
     expect(JSON.stringify(out)).not.toMatch(/(?<![0-9a-f-])(350|"200"|"100")(?![0-9a-f-])/);
   });
 
+  it('a custom value that is an amount is money, whatever class it was stored with', () => {
+    const worth = { amount: '1200.0000', currency: 'EGP' };
+    const stored = event({
+      diff: {
+        'custom.worth': { before: worth, after: 'Sold', class: 'plain' },
+        'archived_custom.paid': { before: null, after: [worth], class: 'plain' },
+        'custom.paint': { before: 'white', after: 'Sage', class: 'plain' },
+      },
+    });
+    const hidden = { changed: true, class: 'money', hidden: true };
+    expect(renderAudit(stored, { role: 'viewer', moneyVisibleToViewers: false }).diff).toEqual({
+      'custom.worth': hidden,
+      'archived_custom.paid': hidden,
+      'custom.paint': { before: 'white', after: 'Sage', class: 'plain' },
+    });
+    expect(
+      renderAudit(stored, { role: 'member', moneyVisibleToViewers: false }).diff?.['custom.worth'],
+    ).toEqual({ before: { amount: '1200', currency: 'EGP' }, after: 'Sold', class: 'money' });
+  });
+
   it('shows money where Money is on (and when the flag is left out)', () => {
     for (const moneyModule of [true, undefined]) {
       const out = renderAudit(event(), {

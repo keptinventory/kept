@@ -1,6 +1,8 @@
 import type pg from 'pg';
 import type { FieldClass } from '../audit/classes.js';
 
+export { moneyShaped, moneyShapedClasses } from '../audit/classes.js';
+
 // A thing as its audit diff sees it (D110, D183; plan "custom-field
 // audit"). audited() diffs two images field by field, so `custom` and `archived_custom` are
 // flattened into one entry per key (`custom.<key>`, `archived_custom.<key>`): a single nested
@@ -127,27 +129,6 @@ export function customClasses(
     if (!cls) continue;
     out[`custom.${f.key}`] = cls;
     out[`archived_custom.${f.key}`] = cls;
-  }
-  return out;
-}
-
-/** A custom value shaped like money (`{amount, currency}`), or a list holding one (a repeatable
- * money field's value): classed money even when no field says so (an archived value whose field
- * is gone), so an amount never shows as plain. */
-export function moneyShaped(value: unknown): boolean {
-  if (Array.isArray(value)) return value.some(moneyShaped);
-  return value !== null && typeof value === 'object' && 'amount' in value && 'currency' in value;
-}
-
-/** Classes for every custom entry of the images that holds a money-shaped value. */
-export function moneyShapedClasses(...images: (ThingImage | null)[]): Record<string, FieldClass> {
-  const out: Record<string, FieldClass> = {};
-  for (const image of images) {
-    for (const [k, v] of Object.entries(image ?? {})) {
-      if ((k.startsWith('custom.') || k.startsWith('archived_custom.')) && moneyShaped(v)) {
-        out[k] = 'money';
-      }
-    }
   }
   return out;
 }

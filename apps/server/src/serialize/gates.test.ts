@@ -129,6 +129,16 @@ describe('response helpers', () => {
     );
   });
 
+  it('customForView: an amount is money whatever its field says (the kind can have changed)', () => {
+    const worth = { amount: '99.0000', currency: 'EGP' };
+    const values = { colour: worth };
+    expect(customForView(hidden, fields, values)).toEqual({});
+    expect(customForView(hidden, fields, { colour: [worth] })).toEqual({});
+    expect(customForView(shown, fields, values)).toEqual({
+      colour: { amount: '99', currency: 'EGP' },
+    });
+  });
+
   it("mayRevealSecret: the module, then the field's policy (admins and up by default)", () => {
     const on = (role: Role) => gate(role, ['secrets']);
     expect(mayRevealSecret(on('admin'), {})).toBe(true);
