@@ -1,4 +1,4 @@
-import { newId, normalize, parseAmount, tsQuery } from '@kept/shared';
+import { newId, normalize, parseAmount, searchWords, tsQuery } from '@kept/shared';
 import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
 import { audited } from '../audit/audited.js';
@@ -50,7 +50,7 @@ const CANDIDATES = 10;
 
 /** Words worth searching on: three characters or more, with a letter in them. */
 function wordsOf(text: string): string[] {
-  const words = normalize(text).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words = searchWords(text);
   return [...new Set(words.filter((w) => w.length >= 3 && /\p{L}/u.test(w)))].slice(0, 20);
 }
 

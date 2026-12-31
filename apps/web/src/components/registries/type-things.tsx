@@ -36,8 +36,15 @@ export function TypeThings({ typeId }: { typeId: string }) {
   } as ThingListParams;
   const query = useThingsQuery(params, true);
   const any = (query.data?.pages[0]?.items.length ?? 0) > 0;
-  const isNarrowed = !!list.q || Object.values(list.filters).some((v) => v?.length);
+  // Not by a filter this list doesn't have: a default saved view may bring one for the type.
+  const isNarrowed =
+    !!list.q || Object.entries(list.filters).some(([key, v]) => key !== 'type' && v?.length);
   const heading = t`Things of this type`;
+  const empty = (
+    <EmptyState title={<Trans>Nothing yet</Trans>}>
+      <Trans>Things show here when you set their type.</Trans>
+    </EmptyState>
+  );
   return (
     <Section
       title={heading}
@@ -67,11 +74,8 @@ export function TypeThings({ typeId }: { typeId: string }) {
         surface="things"
         getKey={(x) => x.id}
         renderRow={(x) => <ThingRowView thing={x} showPath />}
-        empty={
-          <EmptyState title={<Trans>Nothing yet</Trans>}>
-            <Trans>Things show here when you set their type.</Trans>
-          </EmptyState>
-        }
+        empty={empty}
+        {...(isNarrowed ? {} : { noMatch: empty })}
       />
     </Section>
   );

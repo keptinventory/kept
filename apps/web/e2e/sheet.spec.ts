@@ -157,6 +157,43 @@ test('edit in place, then a bulk move, saved and read back after a reload', asyn
   await expect(await cell(page, 'Garden hose, 15 m', 'Where')).toHaveText(bay);
 });
 
+test('Back with a change not saved: Stay keeps the table, Leave goes back (#860)', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'desktop', 'the Table is a desktop layout');
+  await signIn(page);
+  await openGarage(page);
+  const before = page.url();
+  await page
+    .getByRole('radiogroup', { name: 'Layout' })
+    .getByText('Table', { exact: true })
+    .click();
+  await (await cell(page, 'Claw hammer', 'Model')).click();
+  const table = page.url();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('CH-unsaved');
+  await page.keyboard.press('Enter');
+  const bar = page.getByRole('region', { name: 'Changes' });
+  const question = page.getByRole('alertdialog', { name: 'Leave without saving?' });
+  await expect(bar).toContainText('1 change');
+
+  // Twice: a Stay leaves nothing behind that the next Back would trip over.
+  for (const _ of [1, 2]) {
+    await page.goBack();
+    await expect(question).toBeVisible();
+    await question.getByRole('button', { name: 'Stay', exact: true }).click();
+    await expect(question).toBeHidden();
+    await expect(page).toHaveURL(table);
+    await expect(bar).toContainText('1 change');
+    await expect(await cell(page, 'Claw hammer', 'Model')).toHaveText('CH-unsaved');
+  }
+
+  await page.goBack();
+  await question.getByRole('button', { name: 'Leave', exact: true }).click();
+  await expect(page).toHaveURL(before);
+  await expect(page.getByRole('grid')).toBeHidden();
+});
+
 test('one Undo takes a whole save back', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'the Table is a desktop layout');
   await signIn(page);

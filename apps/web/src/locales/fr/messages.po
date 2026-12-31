@@ -63,8 +63,7 @@ msgstr "« {clash} » est déjà un champ de ce type, d’un type dont il hér
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "« {typed} » n'est pas encore enregistré. Choisissez-le dans la liste ou videz le champ."
 
-#: src/components/places/place-fields.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "« {value} » n'est plus un choix possible. Retirez-le pour enregistrer."
 
@@ -3824,6 +3823,7 @@ msgid "A type's field…"
 msgstr "Champ d'un type…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "Une valeur a besoin d’une devise."
 
@@ -9237,7 +9237,7 @@ msgstr "devise"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10876,14 +10876,13 @@ msgstr "Saisissez un nombre, comme 60250."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "Saisissez un nombre."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "Saisissez une adresse web commençant par https://."
 
@@ -10914,7 +10913,7 @@ msgstr "Saisissez un montant supérieur à zéro."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19664,6 +19663,7 @@ msgstr "Pas encore configuré : {names}"
 msgid "Not set: name things by hand"
 msgstr "Non défini : nommez les objets à la main"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "Masqué aux lecteurs de ce lieu"
@@ -25891,7 +25891,7 @@ msgstr "Envoi actif"
 msgid "Sending…"
 msgstr "Envoi…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "Séparez plusieurs valeurs par des virgules."
 
@@ -29973,8 +29973,7 @@ msgstr "L’élément sera déplacé vers {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Ceci nécessite une connexion sécurisée (HTTPS) à Kept."
 
-#: src/components/places/place-fields.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "Une valeur est requise."
 
@@ -32951,6 +32950,10 @@ msgstr "Ne fonctionne que tant que la configuration n’est pas terminée. Rempl
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Écrire"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "Écrivez chaque date sous la forme année-mois-jour, comme 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

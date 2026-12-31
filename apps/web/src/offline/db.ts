@@ -22,6 +22,7 @@ import type {
   SnapThing,
   SnapType,
 } from '@kept/shared';
+import { hasUnspaced } from '@kept/shared';
 import Dexie, { type DexieOptions, type Table } from 'dexie';
 import type { LockRecord, Sealed } from './lock';
 import {
@@ -34,7 +35,7 @@ import {
 } from './store';
 
 /** The schema version. Raise it with a new `this.version(n).stores(…)` block, never edit v1. */
-export const DB_VERSION = 6;
+export const DB_VERSION = 7;
 
 /** v1's tables and indexes, unchanged in v2. */
 export const V1_STORES = {
@@ -278,6 +279,20 @@ export class KeptDb extends Dexie {
       .upgrade(async (tx) => {
         for (const table of SNAPSHOT_TABLES) await tx.table(table).clear();
         await tx.table('meta').bulkDelete([...SNAPSHOT_META_KEYS]);
+      });
+    // v7: a name in a script written without spaces is found by any part of it (#861), so its
+    // terms hold the name from each letter on. As in v3 they are rebuilt in place, with no new
+    // pull, and only for the things that have such a name.
+    this.version(7)
+      .stores(V5_STORES)
+      .upgrade(async (tx) => {
+        const codes = legacyCodesByThing(await tx.table<LegacyRow>('legacyCodes').toArray());
+        await tx
+          .table<ThingRow>('things')
+          .filter((row) => row.terms.some((w) => hasUnspaced(w)))
+          .modify((row) => {
+            row.terms = termsOf(row, codes.get(codesKey(row)));
+          });
       });
   }
 }

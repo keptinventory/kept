@@ -6,6 +6,9 @@ description: "Find things by name, brand, serial, ID, place or the words AI adde
 Search finds things by name, brand, serial, ID, place, or the words AI added as aliases, and groups
 results into things, places, people, shops and documents (with a snippet of the receipt text).
 
+In Chinese, Japanese, Thai, Lao, Khmer and Burmese, any part of a name finds it: `充电宝` finds
+`磁吸充电宝5000`.
+
 This page covers what you can search, filters, saved searches, offline search and semantic search.
 
 ## Filters

@@ -94,6 +94,9 @@ export function invalidateBrowse(
     ...(gone ? [qc.invalidateQueries({ predicate: own, refetchType: 'none' })] : []),
     qc.invalidateQueries({ queryKey: k.home }),
     qc.invalidateQueries({ queryKey: keys.locations }),
+    // How many things each type and tag has, read again where it shows next (#865).
+    qc.invalidateQueries({ queryKey: k.types.all, refetchType: 'none' }),
+    qc.invalidateQueries({ queryKey: k.registry.all('tags'), refetchType: 'none' }),
   ]);
 }
 

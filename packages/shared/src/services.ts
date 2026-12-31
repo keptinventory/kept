@@ -5,7 +5,7 @@
  */
 
 import { fromScaled, SCALE, toScaled } from './decimal.js';
-import { normalize, stripPrefixes } from './normalize.js';
+import { normalize, searchWords, stripPrefixes } from './normalize.js';
 
 /** Words too common to decide a match (3 letters or more only matter), in their normalised form. */
 const STOP_WORDS: ReadonlySet<string> = new Set(
@@ -35,11 +35,10 @@ const STOP_WORDS: ReadonlySet<string> = new Set(
 
 /** A single-letter Arabic conjunction or preposition written on the word (و ف ب ك ل). */
 const ARABIC_PROCLITIC = /^[وفبكل]/u;
-const WORD = /[\p{L}\p{N}]+/gu;
 
 /** A name's words after Kept's normalisation (D42) and the article stripped. */
 function wordsOf(text: string): string[] {
-  return stripPrefixes(normalize(text)).match(WORD) ?? [];
+  return searchWords(stripPrefixes(normalize(text)));
 }
 
 /** The words of a schedule's name that decide a match: 3 characters or more, not a stop word. */

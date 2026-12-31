@@ -16,6 +16,7 @@
  */
 import {
   comparePlaceSiblings,
+  insideEntries,
   legacyCodeKey,
   normalize,
   PAYLOAD_VERSION,
@@ -32,6 +33,7 @@ import {
   type SyncOpResult,
   stripPrefixes,
 } from '@kept/shared';
+import { matchesAll, queryWords } from './local-search';
 
 /** Where a queued op is (T24's `queue.state`). */
 export type QueueState =
@@ -162,16 +164,21 @@ export interface OfflineStore {
 
 /**
  * The search terms of a row: its name, aliases, short code and `codes` (its legacy and own
- * codes, `legacyCodesByThing()`), normalised and stripped (D42, D208).
+ * codes, `legacyCodesByThing()`), normalised and stripped (D42, D208), and what a script written
+ * without spaces adds (`insideEntries()`, #861).
  */
 export function termsOf(
   t: Pick<SnapThing, 'name' | 'aliases' | 'shortCode'>,
   codes: readonly string[] = [],
 ): string[] {
-  const words = [t.name ?? '', ...Object.values(t.aliases).flat(), t.shortCode ?? '', ...codes]
-    .flatMap((s) => normalize(s).split(' '))
-    .filter((w) => w !== '');
-  return [...new Set(words.flatMap((w) => [w, stripPrefixes(w)]))];
+  const texts = [t.name ?? '', ...Object.values(t.aliases).flat(), t.shortCode ?? '', ...codes];
+  const words = texts.flatMap((s) => normalize(s).split(' ')).filter((w) => w !== '');
+  return [
+    ...new Set([
+      ...words.flatMap((w) => [w, stripPrefixes(w)]),
+      ...texts.flatMap((s) => insideEntries(s)),
+    ]),
+  ];
 }
 
 /** Where `legacyCodesByThing()` files a thing's codes: its location and id. */
@@ -331,17 +338,11 @@ export class MemoryStore implements OfflineStore {
       }));
   }
   async search(q: string, limit: number) {
-    const words = normalize(q)
-      .split(' ')
-      .filter((w) => w !== '')
-      .map((w) => stripPrefixes(w));
+    const words = queryWords(q);
     if (words.length === 0) return [];
     const codes = legacyCodesByThing(this.legacy.values());
     return this.view()
-      .filter((t) => {
-        const terms = termsOf(t, codes.get(codesKey(t)));
-        return words.every((w) => terms.some((term) => term.startsWith(w)));
-      })
+      .filter((t) => matchesAll(termsOf(t, codes.get(codesKey(t))), words))
       .slice(0, limit);
   }
 

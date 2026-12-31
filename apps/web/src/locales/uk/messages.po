@@ -63,8 +63,7 @@ msgstr "«{clash}» уже є полем цього типу, типу, який
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "«{typed}» ще не збережено. Виберіть зі списку або очистьте поле."
 
-#: src/components/places/place-fields.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "«{value}» більше немає серед варіантів. Видаліть, щоб зберегти."
 
@@ -3824,6 +3823,7 @@ msgid "A type's field…"
 msgstr "Поле типу…"
 
 #: src/components/money/value-section.tsx
+#: src/components/things/custom-input.tsx
 msgid "A value needs a currency."
 msgstr "Значенню потрібна валюта."
 
@@ -9237,7 +9237,7 @@ msgstr "валюта"
 #: src/components/money/value-section.tsx
 #: src/components/services/fields.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -10876,14 +10876,13 @@ msgstr "Введіть число, як-от 60250."
 #: src/components/ai/prices.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/mailin/mailbox-settings.tsx
-#: src/components/places/place-fields.tsx
 #: src/components/templates/template-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/size.tsx
 msgid "Enter a number."
 msgstr "Введіть число."
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Enter a web address starting with https://."
 msgstr "Введіть веб-адресу, що починається з https://."
 
@@ -10914,7 +10913,7 @@ msgstr "Введіть суму більшу за нуль."
 #: src/components/schedules/complete-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/things/create-sheet.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 #: src/components/things/lifecycle-sheet.tsx
 #: src/components/things/purchase-sheet.tsx
 msgid "Enter an amount, like 1250 or 1250.50."
@@ -19664,6 +19663,7 @@ msgstr "Ще не налаштовано: {names}"
 msgid "Not set: name things by hand"
 msgstr "Не задано: називайте речі вручну"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/purchase-section.tsx
 msgid "Not shown to viewers here"
 msgstr "Тут не показується спостерігачам"
@@ -25891,7 +25891,7 @@ msgstr "Надсилання"
 msgid "Sending…"
 msgstr "Надсилання…"
 
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "Separate several with commas."
 msgstr "Кілька значень розділяйте комами."
 
@@ -29973,8 +29973,7 @@ msgstr "Це перемістить його в {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Це потребує захищеного (HTTPS) з’єднання з Kept."
 
-#: src/components/places/place-fields.tsx
-#: src/components/things/edit-form.tsx
+#: src/components/things/custom-input.tsx
 msgid "This needs a value."
 msgstr "Це потребує значення."
 
@@ -32951,6 +32950,10 @@ msgstr "Працює лише до завершення налаштування
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Написати"
+
+#: src/components/things/custom-input.tsx
+msgid "Write each date as year-month-day, like 2026-03-14."
+msgstr "Пишіть кожну дату як рік-місяць-день, наприклад 2026-03-14."
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

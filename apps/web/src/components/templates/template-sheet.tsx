@@ -2,14 +2,16 @@
  * The template sheet (D76, D177; T19's `templateSchema`): a name, a type, the details a
  * new thing starts with (brand, model, colour, quantity, notes, and the type's own fields), and
  * the locations it is shared with. Never money or secrets: the type's money and secret fields
- * aren't offered, and the payload has no key for them.
+ * aren't offered, and the payload has no key for them. The type's fields have a thing's inputs
+ * and are read as a thing's form reads them (`CustomInput`, form-model.ts; #873); a date is a
+ * fixed day, the same for every thing made from the template.
  *
  * A new template is POST /accounts/:accountId/templates; an existing one is PATCH /templates/:id
  * with If-Match. Only locations you administer can be chosen (editing needs admin of every one).
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { captureApi, captureKeys } from '@/api/capture/queries';
 import { type AccountTemplate, TEMPLATE_NAME_MAX, type TemplatePayload } from '@/api/capture/types';
 import { inventoryApi, inventoryKeys } from '@/api/inventory/queries';
@@ -17,7 +19,17 @@ import type { ResolvedField } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { useErrorText } from '@/components/page';
 import { Sheet } from '@/components/places/sheet';
-import { numberText, parseNumber } from '@/components/things/form-model';
+import { CustomInput, useCustomMessages } from '@/components/things/custom-input';
+import {
+  customChanged,
+  customProblem,
+  customToForm,
+  customToWire,
+  editableFields,
+  type FormValue,
+  numberText,
+  parseNumber,
+} from '@/components/things/form-model';
 import { useFieldLabel } from '@/components/things/names';
 import {
   goToOpenName,
@@ -28,20 +40,15 @@ import {
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectItem } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
+import { useGoToProblem } from '@/lib/go-to-problem';
 import { useLocationName } from '@/lib/labels';
 import { useChosenAtOpen } from '@/lib/personal-name';
 
-/** Field kinds the sheet can hold as a template value (D177: never money or secrets). */
-const TEMPLATE_KINDS = new Set(['text', 'number', 'url', 'select', 'boolean']);
-
-/** The type's fields a template may carry: not money, not secret, not archived. */
+/** The type's fields a template may carry: a thing's form's, without money (D177). */
 export const templateFields = (fields: readonly ResolvedField[]) =>
-  fields.filter(
-    (f) => !f.secret && f.kind !== 'money' && !f.archivedAt && TEMPLATE_KINDS.has(f.kind),
-  );
+  editableFields(fields).filter((f) => f.kind !== 'money');
 
 type Draft = {
   name: string;
@@ -52,10 +59,10 @@ type Draft = {
   /** As typed, in the reader's format (#677); read with `parseNumber` on save. */
   quantity: string;
   notes: string;
+  /** The type's fields as the template has them, by key. */
   custom: Record<string, unknown>;
-  /** A number field's text as typed, by key, until it is saved: read with `parseNumber` then, so
-   * "1." and "1," can be typed on the way to "1.5" and "1,5". */
-  typed: Record<string, string>;
+  /** The ones edited here, as their inputs hold them; read on save. */
+  edited: Record<string, FormValue>;
   locationIds: string[];
 };
 
@@ -68,7 +75,7 @@ const draftOf = (t: AccountTemplate | null): Draft => ({
   quantity: numberText(t?.payload.quantity),
   notes: t?.payload.notes ?? '',
   custom: t?.payload.custom ?? {},
-  typed: {},
+  edited: {},
   locationIds: t?.locations.map((l) => l.id) ?? [],
 });
 
@@ -123,6 +130,8 @@ function TemplateForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   // A brand typed and not picked: Save waits for it.
   const [openBrand, setOpenBrand] = useState<OpenName>(null);
+  const messages = useCustomMessages();
+  const form = useGoToProblem(errors);
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
 
   // Shared only with locations of this account you administer (the policy).
@@ -138,24 +147,38 @@ function TemplateForm({
     queryFn: () => inventoryApi.type(d.typeId ?? ''),
     enabled: !!d.typeId,
   });
-  const fields = d.typeId ? templateFields(type.data?.fields ?? []) : [];
-
-  // Numbers in the reader's format (#677): "1,5" in German, "1.5" in English. A number field
-  // typed into is read from its text; one left alone keeps the template's value.
-  const quantity = parseNumber(d.quantity);
-  const typedNumbers = Object.fromEntries(
-    fields
-      .filter((f) => f.kind === 'number' && f.key in d.typed)
-      .map((f) => [f.key, parseNumber(d.typed[f.key] ?? '')]),
+  const typeFields = d.typeId ? type.data?.fields : undefined;
+  const fields = useMemo(() => templateFields(typeFields ?? []), [typeFields]);
+  // The template's own values as the inputs show them: the same objects until it changes.
+  const stored = useMemo(
+    () => Object.fromEntries(fields.map((f) => [f.key, customToForm(f, d.custom[f.key])])),
+    [fields, d.custom],
   );
+  const inputOf = (f: ResolvedField): FormValue =>
+    (f.key in d.edited ? d.edited[f.key] : stored[f.key]) ?? null;
+
+  // In the reader's format (#677): "1,5" in German, "1.5" in English.
+  const quantity = parseNumber(d.quantity);
   const save = useMutation({
     mutationFn: () => {
-      const values: Record<string, unknown> = { ...d.custom, ...typedNumbers };
-      const custom = Object.fromEntries(
-        Object.entries(values).filter(
-          ([k, v]) => fields.some((f) => f.key === k) && v !== '' && v !== undefined && v !== null,
-        ),
-      );
+      // A field left alone keeps the template's value, one emptied leaves the template. Until the
+      // type's fields are here none was edited, and all are kept. So is a value of the same type
+      // that has no input here (several yes-or-no answers, which only the API can make).
+      const noInput = (key: string) =>
+        d.typeId === template?.typeId &&
+        !!typeFields?.some((f) => f.key === key) &&
+        !fields.some((f) => f.key === key);
+      const custom = typeFields
+        ? Object.fromEntries([
+            ...Object.entries(d.custom).filter(([key]) => noInput(key)),
+            ...fields.flatMap((f) => {
+              const v = customChanged(stored[f.key], inputOf(f))
+                ? customToWire(f, inputOf(f))
+                : d.custom[f.key];
+              return v === undefined || v === null || v === '' ? [] : [[f.key, v]];
+            }),
+          ])
+        : d.custom;
       const payload: TemplatePayload = {
         ...(d.brandId ? { brandId: d.brandId } : {}),
         ...(d.model.trim() ? { model: d.model.trim() } : {}),
@@ -193,23 +216,28 @@ function TemplateForm({
     if (d.locationIds.length === 0) e.locations = t`Share it with at least one location.`;
     if (quantity !== null && (Number.isNaN(quantity) || quantity < 0))
       e.quantity = t`Enter a number.`;
-    for (const [key, n] of Object.entries(typedNumbers))
-      if (Number.isNaN(n)) e[`custom.${key}`] = t`Enter a number.`;
+    for (const f of fields) {
+      // What a thing must have, its template may leave out.
+      const optional = { ...f, required: false };
+      const problem = customProblem(optional, stored[f.key], inputOf(f), messages);
+      if (problem) e[`custom.${f.key}`] = problem;
+    }
     setErrors(e);
-    if (Object.keys(e).length === 0 && !openBrand) save.mutate();
+    if (Object.keys(e).length === 0) save.mutate();
   };
 
   const locationItems = shareable.map((l) => ({ id: l.id, name: locationName(l) }));
 
   return (
     <form
+      ref={form}
       noValidate
       aria-label={template ? t`Edit template` : t`New template`}
       className="grid gap-3.5"
       onSubmit={(ev) => {
         ev.preventDefault();
         if (openBrand) goToOpenName(ev.currentTarget);
-        submit();
+        else submit();
       }}
     >
       <TextField
@@ -225,7 +253,7 @@ function TemplateForm({
         accountId={accountId}
         label={t`Type`}
         value={d.typeId}
-        onChange={(typeId) => set({ typeId, custom: {}, typed: {} })}
+        onChange={(typeId) => set({ typeId, custom: {}, edited: {} })}
       />
       <RegistryPicker
         kind="brands"
@@ -267,39 +295,22 @@ function TemplateForm({
           <legend className="px-1 text-small font-semibold text-ink-3">
             <Trans>The type's fields</Trans>
           </legend>
-          {fields.map((f) =>
-            f.kind === 'boolean' ? (
-              <Switch
-                key={f.key}
-                isSelected={d.custom[f.key] === true}
-                onChange={(v) => set({ custom: { ...d.custom, [f.key]: v } })}
-              >
-                {fieldLabel(f)}
-              </Switch>
-            ) : (
-              <TextField
-                key={f.key}
-                label={fieldLabel(f)}
-                value={
-                  f.kind === 'number'
-                    ? (d.typed[f.key] ?? numberText(d.custom[f.key]))
-                    : String(d.custom[f.key] ?? '')
-                }
-                onChange={(v) =>
-                  f.kind === 'number'
-                    ? set({ typed: { ...d.typed, [f.key]: v } })
-                    : set({ custom: { ...d.custom, [f.key]: v } })
-                }
-                inputProps={{
-                  dir: f.kind === 'text' ? 'auto' : 'ltr',
-                  ...(f.kind === 'number' ? { inputMode: 'decimal' as const } : {}),
-                }}
-                {...(errors[`custom.${f.key}`]
-                  ? { errorMessage: errors[`custom.${f.key}`], isInvalid: true }
-                  : {})}
-              />
-            ),
-          )}
+          {fields.map((f) => (
+            <CustomInput
+              key={f.key}
+              field={f}
+              label={fieldLabel(f)}
+              value={inputOf(f)}
+              onChange={(v) =>
+                setD((prev) => ({ ...prev, edited: { ...prev.edited, [f.key]: v } }))
+              }
+              id={`template-${f.key}`}
+              autoFocus={false}
+              {...(errors[`custom.${f.key}`]
+                ? { errorMessage: errors[`custom.${f.key}`] as string }
+                : {})}
+            />
+          ))}
           <p className="m-0 text-small text-ink-3">
             <Trans>Prices and secret fields are never part of a template.</Trans>
           </p>

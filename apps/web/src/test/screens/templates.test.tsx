@@ -8,7 +8,11 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { capturePaths as cp } from '@/api/capture/paths';
 import { captureApi } from '@/api/capture/queries';
-import type { CreateTemplateBody, SaveAsTemplateBody } from '@/api/capture/types';
+import type {
+  CreateTemplateBody,
+  SaveAsTemplateBody,
+  UpdateTemplateBody,
+} from '@/api/capture/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as ip } from '@/api/inventory/paths';
 import type { CreateThingBody, ResolvedField } from '@/api/inventory/types';
@@ -144,5 +148,130 @@ describe('templates', () => {
       notes: 'Stackable, 40 L',
       templateId: expect.any(String),
     });
+  });
+});
+
+describe('the type’s fields in a template (#873)', () => {
+  const FIELDS = [
+    field('size', 'select', { label: 'Size', options: ['Cabin', 'Hold'], required: true }),
+    field('trips', 'multi_select', { label: 'Trips', options: ['Beach', 'City'], sort: 1 }),
+    field('checked_on', 'date', { label: 'Checked on', sort: 2 }),
+    field('stickers', 'text', { label: 'Stickers', repeatable: true, sort: 3 }),
+    field('site', 'url', { label: 'Site', sort: 4 }),
+    field('worth', 'money', { label: 'Worth', sort: 5 }),
+    // Only the API makes a list of these: there is no input for it.
+    field('checks', 'boolean', { label: 'Checks', repeatable: true, sort: 6 }),
+  ];
+  /** The safe type with these fields, and its template with these values. */
+  function withTemplate(custom: Record<string, unknown> = {}) {
+    const state = ownerScenario();
+    const safe = state.inventory.types.find((t) => t.id === INV_IDS.type.safe);
+    const template = state.capture.templates[0];
+    if (!safe || !template) throw new Error('fixture');
+    safe.fields = FIELDS;
+    template.typeId = safe.id;
+    template.payload = { custom };
+    return { state, template };
+  }
+  async function editTemplate(custom?: Record<string, unknown>) {
+    const { state, template } = withTemplate(custom);
+    const r = await renderApp('/settings/account/templates', { state });
+    const list = await screen.findByRole('list', { name: 'Templates' });
+    await r.user.click(within(list).getByRole('button', { name: 'Edit' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Edit template' }));
+    await sheet.findByRole('combobox', { name: 'Size' });
+    return {
+      ...r,
+      sheet,
+      save: () => r.user.click(sheet.getByRole('button', { name: 'Save' })),
+      custom: () =>
+        (r.mock.lastCall('PATCH', cp.template(template.id))?.body as UpdateTemplateBody | undefined)
+          ?.payload?.custom,
+    };
+  }
+
+  it('One choice is a list to choose from, Several choices and Date are there too', async () => {
+    const { user, sheet, save, custom } = await editTemplate();
+    await user.click(sheet.getByRole('combobox', { name: 'Size' }));
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Cabin', 'Hold']);
+    await user.click(screen.getByRole('option', { name: 'Cabin' }));
+    await user.click(sheet.getByRole('combobox', { name: 'Trips' }));
+    await user.click(await screen.findByRole('option', { name: 'Beach' }));
+    await user.click(screen.getByRole('option', { name: 'City' }));
+    await user.keyboard('{Escape}');
+    const day = within(sheet.getByRole('group', { name: 'Checked on' })).getAllByRole('spinbutton');
+    await user.click(day[0] as HTMLElement);
+    await user.keyboard('03142026');
+    await user.type(sheet.getByRole('textbox', { name: 'Stickers' }), 'Cairo, Rome');
+    // Never money (D177).
+    expect(sheet.queryByRole('textbox', { name: 'Worth' })).toBeNull();
+    expectLogicalOnly();
+    await save();
+    await waitFor(() =>
+      expect(custom()).toEqual({
+        size: 'Cabin',
+        trips: ['Beach', 'City'],
+        checked_on: '2026-03-14',
+        stickers: ['Cairo', 'Rome'],
+      }),
+    );
+  });
+
+  it('shows what the template has, keeps what is left alone and drops what is emptied', async () => {
+    const { user, sheet, save, custom } = await editTemplate({
+      size: 'Hold',
+      trips: ['Beach', 'City'],
+      checked_on: '2026-03-14',
+      site: 'https://example.com',
+      checks: [true, false],
+    });
+    expect(sheet.getByRole('combobox', { name: 'Size' })).toHaveValue('Hold');
+    await user.clear(sheet.getByRole('textbox', { name: 'Site' }));
+    await user.click(sheet.getByRole('button', { name: 'Remove Beach' }));
+    await save();
+    await waitFor(() =>
+      expect(custom()).toEqual({
+        size: 'Hold',
+        trips: ['City'],
+        checked_on: '2026-03-14',
+        checks: [true, false],
+      }),
+    );
+  });
+
+  it('a type’s required field may stay empty; a wrong one is said, and gets the focus', async () => {
+    const { user, sheet, save, custom } = await editTemplate({ size: 'Hold' });
+    await user.clear(sheet.getByRole('combobox', { name: 'Size' }));
+    await user.tab();
+    const site = sheet.getByRole('textbox', { name: 'Site' });
+    await user.type(site, 'example.com');
+    await save();
+    expect(
+      await sheet.findByText('Enter a web address starting with https://.'),
+    ).toBeInTheDocument();
+    expect(site).toHaveFocus();
+    expect(custom()).toBeUndefined();
+    await user.clear(site);
+    await user.type(site, 'https://example.com');
+    await save();
+    await waitFor(() => expect(custom()).toEqual({ site: 'https://example.com' }));
+  });
+
+  it('saved before the type’s fields are here, it keeps every value', async () => {
+    const values = { size: 'Hold', checked_on: '2026-03-14' };
+    const { state, template } = withTemplate(values);
+    const { user, mock } = await renderApp('/settings/account/templates', {
+      state,
+      setup: (m) => m.hang('GET', ip.type(INV_IDS.type.safe)),
+    });
+    const list = await screen.findByRole('list', { name: 'Templates' });
+    await user.click(within(list).getByRole('button', { name: 'Edit' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Edit template' }));
+    await user.click(sheet.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', cp.template(template.id))?.body).toMatchObject({
+        payload: { custom: values },
+      }),
+    );
   });
 });

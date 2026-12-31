@@ -330,6 +330,29 @@ describe('the single Move’s picker', () => {
     expect(where().path).not.toHaveClass('sr-only');
   });
 
+  it('asks once for a page of boxes that fails, opens, and finds a box by name (#869)', async () => {
+    const asked = vi.fn();
+    const secondFails =
+      (fetch: Fetch): Fetch =>
+      async (input, init) => {
+        const url = new URL(
+          input instanceof Request ? input.url : String(input),
+          'http://kept.test',
+        );
+        if (url.searchParams.get('cursor') !== 'more')
+          return neverEnds(newId(1))(fetch)(input, init);
+        asked();
+        return new Response('{}', { status: 500 });
+      };
+    const { user } = await renderPicker(picker(vi.fn()), pouch, secondFails);
+    expect(await screen.findByText(NOTE)).toBeInTheDocument();
+    const box = screen.getByRole('combobox', { name: 'Room, spot or box' });
+    expect(box).toBeEnabled();
+    await user.type(box, 'Pouch');
+    expect(await screen.findByRole('option', { name: /Pouch/ })).toBeInTheDocument();
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
   it('waits for every page of boxes before it opens', async () => {
     let answer = () => {};
     const second = new Promise<void>((done) => {

@@ -94,6 +94,21 @@ afterEach(async () => {
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 });
 
+it('a window that opens leaves the page scrolled where it is (#863)', async () => {
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockReturnValue(undefined);
+  try {
+    await show('/thing', createBrowserHistory);
+    // The visit itself starts at the top.
+    expect(scrollTo).toHaveBeenCalled();
+    scrollTo.mockClear();
+    await press('Actions');
+    expect(screen.getByRole('dialog', { name: 'Actions' })).toBeInTheDocument();
+    expect(scrollTo).not.toHaveBeenCalled();
+  } finally {
+    scrollTo.mockRestore();
+  }
+});
+
 it.each([
   ['its button', () => press('Cancel')],
   ['Back', back],

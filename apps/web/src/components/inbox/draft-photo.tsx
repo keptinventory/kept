@@ -99,18 +99,28 @@ export function useDraftPhotos(
       className={cn(
         'cursor-zoom-in rounded-[10px] outline-none focus-visible:outline-2 focus-visible:outline-info',
         pane
-          ? 'h-[clamp(10rem,36vh,20rem)] w-full overflow-hidden border border-line bg-sunken'
+          ? 'relative h-[clamp(10rem,36vh,20rem)] w-full overflow-hidden border border-line bg-sunken'
           : 'shrink-0',
       )}
     >
       {pane ? (
-        <img
-          src={src}
-          alt=""
-          onLoad={() => onLoaded(at)}
-          onError={() => onFailed(at)}
-          className="size-full object-contain"
-        />
+        <>
+          <img
+            src={src}
+            alt=""
+            onLoad={() => onLoaded(at)}
+            onError={() => onFailed(at)}
+            className="size-full object-contain"
+          />
+          {photos.length > 1 ? (
+            <span
+              aria-hidden="true"
+              className="absolute end-2 bottom-2 rounded-full bg-black/55 px-2 py-0.5 text-[12px] text-white tabular-nums"
+            >
+              {fmt.num(at + 1)} / {fmt.num(photos.length)}
+            </span>
+          ) : null}
+        </>
       ) : (
         <Thumb photo={photos[at]} />
       )}

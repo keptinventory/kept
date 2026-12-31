@@ -6,7 +6,7 @@ import { newId, type SnapThing } from '@kept/shared';
 import Dexie from 'dexie';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeIdb, makeDexieStore } from '@/test/dexie';
-import { firstPage, storeContract } from '@/test/store-contract';
+import { firstPage, snapThing, storeContract } from '@/test/store-contract';
 import { dbName, V1_STORES, V5_STORES } from './db';
 import { StorageFullError } from './persist';
 
@@ -171,6 +171,27 @@ describe('DexieStore', () => {
     expect(await s.meta('lastSyncAt')).toBe(1);
     expect(await s.tray()).toEqual([DRILL]);
     expect(await s.db.queue.count()).toBe(1);
+  });
+
+  it('v7 finds a synced Chinese name by any part of it, with no new pull (#861)', async () => {
+    const idb = fakeIdb();
+    const userId = newId();
+    const BANK = newId();
+    // A phone that synced under v6: a name's terms were its whole words.
+    const v6 = new Dexie(dbName(userId), idb);
+    v6.version(6).stores(V5_STORES);
+    const [drill] = firstPage().changes.things;
+    await v6.table('things').bulkPut([
+      { ...snapThing(BANK, LOC, '小米磁吸充电宝5000'), terms: ['小米磁吸充电宝5000'] },
+      { ...drill, terms: ['bosch', 'drill', '7kq4mz', 'left as it was'] },
+    ]);
+    await v6.table('meta').put({ key: 'cursor', value: 'v6-cursor' });
+    v6.close();
+
+    const s = makeDexieStore(userId, idb);
+    expect((await s.search('充电宝', 10)).map((t) => t.id)).toEqual([BANK]);
+    expect(await s.cursor()).toBe('v6-cursor');
+    expect((await s.db.things.get(DRILL))?.terms).toContain('left as it was');
   });
 
   it('finds الكابل offline by its bare form كابل and by its Arabic alias', async () => {
