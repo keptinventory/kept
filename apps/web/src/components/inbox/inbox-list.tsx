@@ -461,7 +461,8 @@ export function roomsFirst(items: readonly InboxItem[]): InboxItem[] {
 
 export function unnamedToName(items: InboxItem[], aiOf: Map<string, AiStatus>): InboxItem[] {
   return items.filter((i) => {
-    if (i.kind !== 'draft' || !i.thing || i.thing.name) return false;
+    // Named from its photo: one that came from a scanned code (#883) has none to read.
+    if (i.kind !== 'draft' || !i.thing || i.thing.name || !i.thing.photos.length) return false;
     if (!aiOf.get(i.locationId)?.resolved) return false;
     const x = i.extraction;
     return (

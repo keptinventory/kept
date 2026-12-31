@@ -409,14 +409,19 @@ export async function capture(
   // 1. Who: 404 for a location the caller can't see, 403 for a viewer.
   const role = await requireRole(client, locationId, 'things.edit');
 
-  // 2. What (D19): at least one file or a name; the evidence modes need a photo.
+  // 2. What (D19): at least one file, a name, or for a new thing the code a scan read (#883: it
+  // waits in the inbox to be named, as the scan sheet says); the evidence modes need a photo.
   filesOf(input);
   const fileIds = await dedupedFileIds(client, locationId, input.files);
   const name = input.name?.trim() || null;
   // Quick add: a new thing from a template may come with neither; its name is the template's.
   const fromTemplate = !!input.templateId && !input.attachToThingId;
-  if (fileIds.length === 0 && !name && !fromTemplate) {
-    throw invalid('A capture needs a photo or a name.');
+  const fromScan =
+    (input.mode === 'thing' || input.mode === 'label') &&
+    !input.attachToThingId &&
+    !!(input.barcode?.trim() || input.serial?.trim());
+  if (fileIds.length === 0 && !name && !fromTemplate && !fromScan) {
+    throw invalid('A capture needs a photo, a name or a scanned code.');
   }
   if ((input.mode === 'receipt' || input.mode === 'reading') && fileIds.length === 0) {
     throw invalid(`A ${input.mode} capture needs a photo.`);
