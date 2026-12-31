@@ -80,6 +80,8 @@ Hintergrundjobs ausführt, braucht `KEPT_OWNER_DATABASE_URL`.
   ergänzt hat, funktioniert weiter und kann weg.
   Eine Installation von vor 1.13.0, die `KEPT_DB_OWNER_PASSWORD` in `.env` behält, hat dieses Passwort stattdessen in der URL, also in der Umgebung des `kept`-Containers (`docker inspect` zeigt es).
 - **Helm:** `backup.enabled` (standardmäßig an) gibt ihn dem Pod, der die Jobs ausführt.
+- **Proxmox VE:** Die Installation gibt ihn Kept. **Unraid:** Er ist nicht eingerichtet, also sichere
+  den appdata-Ordner ([auf Unraid installieren](/de/install/unraid/#backups)).
 - Ohne ihn zeigt Admin → Sicherungen "Sicherungen können noch nicht laufen", und **Jetzt ausführen** wartet;
   ein trotzdem eingerichtetes Backup löst jede Nacht eine Admin-Warnung aus, statt still auszufallen.
 

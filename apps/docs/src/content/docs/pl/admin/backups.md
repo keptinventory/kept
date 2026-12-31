@@ -85,6 +85,8 @@ uruchamia zadania w tle Kept, potrzebuje `KEPT_OWNER_DATABASE_URL`.
   Instalacja sprzed 1.13.0, która trzyma `KEPT_DB_OWNER_PASSWORD` w `.env`, ma to hasło zamiast
   tego w adresie URL, więc jest ono w środowisku kontenera `kept` (pokazuje je `docker inspect`).
 - **Helm:** `backup.enabled` (domyślnie włączone) przekazuje je podowi, który uruchamia zadania.
+- **Proxmox VE:** instalacja przekazuje je Kept. **Unraid:** nie są skonfigurowane, więc kopiuj folder
+  appdata ([instalacja na Unraid](/pl/install/unraid/#kopie-zapasowe)).
 - Bez nich Administracja → Kopie zapasowe pokazuje „Kopie zapasowe nie mogą jeszcze działać”,
   a **Uruchom teraz** czeka; kopia zapasowa skonfigurowana mimo to co noc wywołuje alert
   administracyjny, a nie cichą lukę.

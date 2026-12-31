@@ -8,17 +8,21 @@
 # successful `ci` run on main, so nothing is released that CI didn't pass. No laptop run is needed
 # (`release.sh --run-gate` stays for a release cut from the laptop, the fallback).
 #
-# Three jobs, no emulation (docs/runbooks/release.md has the timings):
+# No emulation (docs/runbooks/release.md has the timings):
 #   preflight  everything that can refuse in seconds, before a build minute is spent;
 #   build      one per architecture, in parallel, each on a runner of that architecture
 #              (`ubuntu-24.04` x64, `ubuntu-24.04-arm`; both offered to private repositories):
 #              `release.sh --ci --arch <a>` builds that platform natively, pushes it BY DIGEST
 #              (no tag) with its SBOM and provenance, pulls it back and smokes it natively; the
-#              same for the Home Assistant app's image (ghcr.io/keptinventory/kept-ha, D272);
+#              same for the Home Assistant app's image (ghcr.io/keptinventory/kept-ha, D272) and
+#              the Unraid image (ghcr.io/keptinventory/kept-unraid);
 #   publish    `release.sh --ci --publish` joins the two smoked digests into one index by digest
 #              (`imagetools create`: no layer is rebuilt, so the published manifests are the
 #              smoked ones), signs it, tags X.Y.Z (X.Y, X), pushes the chart and writes the
-#              record; then the GitHub release.
+#              record; then the GitHub release;
+#   tarball    one per architecture, beside publish and never in its way: the tarball for installs
+#              without Docker, and the Proxmox install smoked with it;
+#   tarballs   signs SHA256SUMS over both and attaches them to the GitHub release.
 # Nothing is tagged before both architectures passed and the signature verified: the build
 # jobs push by digest only.
 #
@@ -27,8 +31,8 @@
 # tag could never read an earlier tag's cache. A missing cache is a warning, never a failure.
 #
 # Signing is key-based (D187): the cosign key and its password are repository secrets
-# COSIGN_PRIVATE_KEY and COSIGN_PASSWORD (runbook W1), used by the publish job only. While the
-# repository is private no signature goes to the public transparency log; once it is
+# COSIGN_PRIVATE_KEY and COSIGN_PASSWORD (runbook W1), used by the publish and tarballs jobs only.
+# While the repository is private no signature goes to the public transparency log; once it is
 # public, the run signs into it (KEPT_RELEASE_TLOG=1) and the release notes say so. Pushes use
 # GITHUB_TOKEN (packages: write).
 #
@@ -134,8 +138,9 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
-    # The Home Assistant app's image and its smoke add some minutes to each leg.
-    timeout-minutes: 50
+    # The Home Assistant app's image, the Unraid image and their smokes add some minutes to each
+    # leg.
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write # GHCR: the image by digest, and the layer cache
@@ -150,6 +155,11 @@ jobs:
       ha_amd64_manifest: ${{ steps.release.outputs.ha_amd64_manifest }}
       ha_arm64_index: ${{ steps.release.outputs.ha_arm64_index }}
       ha_arm64_manifest: ${{ steps.release.outputs.ha_arm64_manifest }}
+      # The Unraid image (Dockerfile --target unraid, ghcr.io/keptinventory/kept-unraid).
+      unraid_amd64_index: ${{ steps.release.outputs.unraid_amd64_index }}
+      unraid_amd64_manifest: ${{ steps.release.outputs.unraid_amd64_manifest }}
+      unraid_arm64_index: ${{ steps.release.outputs.unraid_arm64_index }}
+      unraid_arm64_manifest: ${{ steps.release.outputs.unraid_arm64_manifest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -254,6 +264,10 @@ jobs:
           KEPT_RELEASE_HA_AMD64_MANIFEST: ${{ needs.build.outputs.ha_amd64_manifest }}
           KEPT_RELEASE_HA_ARM64_INDEX: ${{ needs.build.outputs.ha_arm64_index }}
           KEPT_RELEASE_HA_ARM64_MANIFEST: ${{ needs.build.outputs.ha_arm64_manifest }}
+          KEPT_RELEASE_UNRAID_AMD64_INDEX: ${{ needs.build.outputs.unraid_amd64_index }}
+          KEPT_RELEASE_UNRAID_AMD64_MANIFEST: ${{ needs.build.outputs.unraid_amd64_manifest }}
+          KEPT_RELEASE_UNRAID_ARM64_INDEX: ${{ needs.build.outputs.unraid_arm64_index }}
+          KEPT_RELEASE_UNRAID_ARM64_MANIFEST: ${{ needs.build.outputs.unraid_arm64_manifest }}
         run: bash scripts/release.sh "$VERSION" --ci --publish
 
       - name: The GitHub release
@@ -328,3 +342,102 @@ jobs:
     with:
       tag: v${{ needs.preflight.outputs.version }}
     secrets: inherit
+
+  # The release tarball for one platform (deploy/proxmox/, scripts/release/tarball.sh): the same
+  # commit, its stages from the layer cache the build job wrote; then the Proxmox install smoked on
+  # a clean Debian 13 with it. On its own, beside publish: it downloads from Debian, PostgreSQL,
+  # nodejs.org and restic, and none of those being down may hold back the images.
+  tarball:
+    needs: [preflight, build]
+    if: needs.preflight.outputs.unsigned != '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: read # GHCR: the layer cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
+      - name: The tarball, and the Proxmox install on it
+        env:
+          TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          KEPT_RELEASE_BUILDER: kept-tarball
+          KEPT_RELEASE_CACHE_FROM: type=registry,ref=ghcr.io/${{ github.repository_owner }}/kept-cache:buildcache-${{ matrix.arch }}
+          KEPT_RELEASE_SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          export DOCKER_CONFIG=$HOME/.docker
+          mkdir -p "$DOCKER_CONFIG"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # A registry cache needs a builder in a container, as release.sh makes for the images.
+          buildkit=$(sed -n 's/^BUILDKIT_IMAGE=//p' scripts/release.sh)
+          docker buildx create --name "$KEPT_RELEASE_BUILDER" --driver docker-container \
+            --driver-opt "image=${buildkit:?}" >/dev/null
+          bash scripts/release/tarball.sh build "$VERSION" "$ARCH" "$RUNNER_TEMP/tarballs"
+          docker logout ghcr.io
+          bash scripts/smoke-proxmox.sh "$RUNNER_TEMP"/tarballs/kept-*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball-${{ matrix.arch }}
+          path: ${{ runner.temp }}/tarballs/kept-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  # The release tarballs, for installs without Docker (deploy/proxmox/): SHA256SUMS over both and
+  # the two Proxmox scripts, signed with the release key like the image (the installer checks it
+  # with openssl against cosign.pub), then attached to the GitHub release. Not for an unsigned
+  # release: the installer refuses an unsigned SHA256SUMS.
+  tarballs:
+    needs: [preflight, tarball, publish]
+    if: needs.preflight.outputs.unsigned != '1'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: write # the GitHub release's files
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
+      - run: bash scripts/tools.sh fetch cosign
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tarball-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/tarballs
+      - name: The signing key, to a file only this job can read
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$COSIGN_PRIVATE_KEY" >"$RUNNER_TEMP/cosign.key"
+          echo "KEPT_COSIGN_KEY=$RUNNER_TEMP/cosign.key" >>"$GITHUB_ENV"
+      - name: Sign SHA256SUMS and attach the tarballs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          KEPT_RELEASE_TLOG: ${{ github.event.repository.private == false && '1' || '' }}
+        run: |
+          dir=$RUNNER_TEMP/tarballs
+          ls -l "$dir/kept-$VERSION-linux-x64.tar.gz" "$dir/kept-$VERSION-linux-arm64.tar.gz"
+          bash scripts/release/tarball.sh sums "$dir"
+          bash scripts/release/tarball.sh sign "$dir"
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
+            "$dir/kept-$VERSION-linux-x64.tar.gz" "$dir/kept-$VERSION-linux-arm64.tar.gz" \
+            "$dir/SHA256SUMS" "$dir/SHA256SUMS.sigstore.json"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cosign.key"

@@ -73,6 +73,8 @@ ejecuta los trabajos en segundo plano de Kept necesita `KEPT_OWNER_DATABASE_URL`
   de sesión sigue funcionando y se puede quitar.
   Una instalación anterior a 1.13.0 que mantiene `KEPT_DB_OWNER_PASSWORD` en `.env` tiene esa contraseña en la URL, así que está en el entorno del contenedor `kept` (`docker inspect` la muestra).
 - **Helm:** `backup.enabled` (activado por defecto) se lo da al pod que ejecuta los trabajos.
+- **Proxmox VE:** la instalación se lo da a Kept. **Unraid:** no está configurado, así que copia la
+  carpeta appdata ([instalar en Unraid](/es/install/unraid/#copias-de-seguridad)).
 - Sin él, Administrador → Copias de seguridad dice "Las copias de seguridad aún no pueden ejecutarse" y
   **Ejecutar ahora** espera; una copia configurada de todos modos genera una alerta a los administradores cada
   noche, no un hueco silencioso.

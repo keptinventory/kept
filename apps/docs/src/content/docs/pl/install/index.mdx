@@ -1,6 +1,6 @@
 ---
 title: Instalacja Kept
-description: Wybierz, jak uruchomisz Kept – przez Docker Compose, w Kubernetes, ze źródeł albo jako aplikację Home Assistant – i przejdź kroki tej ścieżki, ze sprawdzeniem po każdym z nich.
+description: Wybierz, jak uruchomisz Kept – przez Docker Compose, w Kubernetes, ze źródeł, na Proxmox VE, na Unraid albo jako aplikację Home Assistant – i przejdź kroki tej ścieżki, ze sprawdzeniem po każdym z nich.
 sidebar:
   order: 0
   label: Zacznij tutaj
@@ -180,6 +180,51 @@ W Windows uruchom te polecenia w WSL. Ten sam `compose.yaml` co w wydaniu, opisa
 [Instalacja z Docker Compose](/pl/install/compose/).
 
 </InstallPath>
+<InstallPath id="proxmox">
+
+<Need>
+Proxmox VE 8 lub 9 na amd64 i powłoka hosta jako root. Kontener domyślnie dostaje 2 rdzenie CPU, 2 GB
+pamięci i 8 GB dysku. Jeszcze nie testowane na prawdziwym hoście Proxmox VE: traktuj pierwszą
+instalację jak test.
+</Need>
+
+<Steps>
+
+1. **Uruchom skrypt** w powłoce hosta Proxmox VE. Wybierz **Default**, sprawdź ustawienia i polecenie
+   `pct create`, które pokazuje, i potwierdź.
+
+   <Code code={commands.proxmox.install} lang="sh" />
+
+   <See>
+   Po kilku minutach ten wiersz, a pod nim adres do otwarcia:
+
+   <Code code={printed.proxmox} lang="text" />
+   </See>
+
+2. **Znajdź kod konfiguracji.** Jest w kontenerze, w `/root/kept.creds`.
+
+   <Code code={commands.proxmox.creds} lang="sh" />
+
+   <See>
+   Wiersz zaczynający się od `Setup code:`.
+   </See>
+
+   Otwórz adres, wpisz kod i utwórz pierwsze konto: zostanie ono administratorem serwera.
+
+3. **Zabezpiecz klucze.** Wypisz zestaw odzyskiwania i przechowuj go poza tym serwerem.
+
+   <Code code={commands.proxmox.recoveryKit} lang="sh" />
+
+   <See>
+   Tekst zaczynający się od `KEPT RECOVERY KIT`.
+   </See>
+
+</Steps>
+
+`<CTID>` to ID kontenera, które wypisuje skrypt. Czytanie skryptu przed uruchomieniem, wartości
+domyślne, aktualizacje, kopie zapasowe i usuwanie: [Instalacja na Proxmox VE](/pl/install/proxmox/).
+
+</InstallPath>
 <InstallPath id="home-assistant">
 
 <Need>
@@ -216,6 +261,48 @@ Assistant Container ani Core. Maszyna `aarch64` lub `amd64`, np. Raspberry Pi 4 
 </Steps>
 
 Adres Kept, https i kopie zapasowe: [Instalacja jako aplikacja Home Assistant](/pl/install/home-assistant/).
+
+</InstallPath>
+<InstallPath id="unraid">
+
+<Need>
+Unraid z włączonym Dockerem i około 500 MB wolnej pamięci (1 GB na importy i kopie zapasowe). Jedno
+polecenie w terminalu Unraid.
+</Need>
+
+<Steps>
+
+1. **Dodaj szablon.** Kept nie ma jeszcze w Community Applications (karta **Apps**). W terminalu
+   Unraid:
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   Potem karta **Docker**, **Add Container** i **Kept** w polu **Template**.
+
+2. **Ustaw adres Kept** (**Kept's address**), np. `http://tower.local:8080`, potem **Apply**. Używaj
+   nazwy, a nie adresu IP: trafia on na drukowane etykiety.
+
+   <See>
+   Na karcie **Docker**, ikona Kept, **Logs**: adres Kept i kod konfiguracji.
+
+   <Code code={printed.unraid} lang="text" />
+
+   <Code code={printed.setupCode} lang="text" />
+   </See>
+
+3. **Skonfiguruj.** Ikona Kept, **WebUI**: **Wpisz kod konfiguracji**, a potem utwórz pierwsze konto.
+
+4. **Zabezpiecz klucze.** Ikona Kept, **Console**, potem:
+
+   <Code code={commands.unraid.recoveryKit} lang="sh" />
+
+   <See>
+   Tekst zaczynający się od `KEPT RECOVERY KIT`. Przechowuj go poza tym serwerem.
+   </See>
+
+</Steps>
+
+Folder appdata, kopie zapasowe i aktualizacje: [Instalacja na Unraid](/pl/install/unraid/).
 
 </InstallPath>
 </InstallPicker>
@@ -279,8 +366,11 @@ Wszystko inne: [Rozwiązywanie problemów](/pl/admin/troubleshooting/).
 
 - **Kubernetes:** każde wydanie publikuje chart o tej samej wersji, a jego migracje uruchamiają się w
   Jobie, zanim nowa wersja zacznie obsługiwać ruch.
+- **Proxmox VE:** `update` w konsoli kontenera. Najpierw pyta, a jeśli nowa wersja się nie uruchomi,
+  przełącza z powrotem.
 - **Home Assistant:** Home Assistant zaproponuje aktualizację. Włącz **Zachowaj kopię zapasową poprzedniej
   wersji** w oknie aktualizacji.
+- **Unraid:** aktualizację proponuje karta **Docker**: **apply update**.
 
 Gdy ustawione jest miejsce docelowe kopii zapasowych, Kept robi migawkę przed migracją.
 [Aktualizacje i wycofywanie](/pl/admin/upgrades/).

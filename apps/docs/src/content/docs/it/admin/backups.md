@@ -85,6 +85,8 @@ esegue i job in background di Kept ha bisogno di `KEPT_OWNER_DATABASE_URL`.
   che aggiungeva il login funziona ancora e si può togliere.
   Un'installazione precedente alla 1.13.0 che tiene `KEPT_DB_OWNER_PASSWORD` in `.env` ha invece quella password nell'URL, quindi nell'ambiente del container `kept` (`docker inspect` la mostra).
 - **Helm:** `backup.enabled` (attivo per impostazione predefinita) lo dà al pod che esegue i job.
+- **Proxmox VE:** l’installazione lo dà a Kept. **Unraid:** non è configurato, quindi fai il backup
+  della cartella appdata ([installare su Unraid](/it/install/unraid/#backup)).
 - Senza di esso, Admin → Backup dice "I backup non possono ancora essere eseguiti" e **Esegui ora**
   resta in attesa; un backup configurato comunque genera ogni notte un avviso per gli amministratori,
   non un vuoto silenzioso.

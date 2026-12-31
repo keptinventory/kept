@@ -98,7 +98,7 @@ description: "كل ما يفعله Kept، في قائمة واحدة: الجرد
 
 ## تشغيله
 
-- **[تثبيت Kept](/ar/install/)**: اختر كيف تشغّل Kept (Docker Compose أو Kubernetes أو من الشيفرة المصدرية أو Home Assistant) واتبع خطواته في صفحة واحدة.
+- **[تثبيت Kept](/ar/install/)**: اختر كيف تشغّل Kept (Docker Compose أو Kubernetes أو من الشيفرة المصدرية أو Proxmox VE أو Unraid أو Home Assistant) واتبع خطواته في صفحة واحدة.
 - **[النسخ الاحتياطي](/ar/admin/backups/)**: ليلي، مشفَّر، إلى دليل، S3 أو SFTP، لكلٍّ نسخة
   [تُفتح بدون Kept](/ar/admin/read-with-restic/)؛ يُضبط ويُختبر في الإدارة ← النسخ الاحتياطية. لا
   تحتاج حاوية S3 أو خادم SFTP إلى شيء آخر متى شغّل Docker Compose ملف `compose.yaml` من الإصدار 1.14.9

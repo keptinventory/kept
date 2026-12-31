@@ -19,13 +19,18 @@ both architectures and checked at `/version` **before any tag**, signed with cos
 `X.Y.Z` (and `X.Y`, `X` when it is the newest final release of that line; a prerelease gets only
 its exact tag; never `latest`); and the Helm chart as an OCI artifact beside it, its image pinned by
 the signed digest, signed too. `docs/releases/X.Y.Z.md` records the digests and the verify commands.
+A signed release also carries, on its GitHub release page, the tarballs for installs without
+Docker (`deploy/proxmox/`): `kept-X.Y.Z-linux-x64.tar.gz` and `kept-X.Y.Z-linux-arm64.tar.gz`, with
+`SHA256SUMS` (over both tarballs and the two Proxmox scripts, `kept.sh` and `kept-install.sh`) and
+its signature, `SHA256SUMS.sigstore.json`, made with the release key. The Proxmox scripts refuse a
+release without them.
 
 ## Push the tag; the workflow does the rest
 
 `release.yml` runs **only** on a pushed tag in Kept's version format (`vX.Y.Z` or
 `vX.Y.Z-<prerelease>`, checked exactly by `scripts/release/version.mjs`) and on a manual run for an
 existing tag. Never on a branch push or a pull request, so Actions minutes go to releases only.
-Three jobs, and no emulation anywhere:
+Three jobs make the release, and no emulation anywhere:
 
 1. **preflight** (`ubuntu-24.04`, seconds) refuses before any build: a tag that isn't a release
    version, a half-done signing setup (one secret, or the secrets without `cosign.pub`), an
@@ -47,6 +52,13 @@ Three jobs, and no emulation anywhere:
    `X.Y.Z` (`X.Y`, `X`), push and sign the chart, write the release record; and the job creates
    the GitHub release `vX.Y.Z` (its notes composed by `scripts/release/compose-notes.mjs`, below,
    `THIRD-PARTY-NOTICES.txt` and `X.Y.Z.md` attached, a prerelease for `X.Y.Z-…`).
+
+Beside **publish**, for signed releases only, two **tarball** jobs (one per architecture) each build
+their platform's tarball from the same commit (`scripts/release/tarball.sh build`, from the build
+job's layer cache), smoke the Proxmox install on it (`scripts/smoke-proxmox.sh`), and keep it as a
+workflow artifact for 7 days. Nothing waits for them but the **tarballs** job: after **publish** it
+writes `SHA256SUMS`, signs it and attaches the four files to the GitHub release. If either fails, the
+release is out without them: "When the tarballs job fails", below.
 
 What the Dockerfile's `build` stage compiles (shared, mcp, server, the web bundle) is the same
 JavaScript for every architecture and runs on the build platform (`--platform=$BUILDPLATFORM`); per
@@ -157,6 +169,16 @@ capabilities is checked the same way before release: `journalctl _TRANSPORT="aud
 'apparmor="DENIED"'` empty for the app's profile. A denial is a missing rule: add the narrowest one
 and run again.
 
+**W3c. The Unraid image, the first time.** Every release from the one that carries the `unraid`
+target also pushes `ghcr.io/keptinventory/kept-unraid`, and the dockerhub job copies it to
+`docker.io/keptinventory/kept-unraid`. Before the first such release:
+
+- **Docker Hub:** create the repository `keptinventory/kept-unraid` (Docker Hub, the
+  `keptinventory` organisation, Create repository, public), so the copy has somewhere to go.
+- **GHCR:** after that release, make `kept-unraid` public (the package's settings, Change
+  visibility), as for `kept-ha`: Unraid pulls without a login, so a private package fails every
+  install from the template (`unraid/kept.xml`).
+
 **W4. Push `main`.** The tagged commit must be on `origin/main`, and a tag push runs the
 `release.yml` **in the tagged commit**, so the commit that adds it must be pushed before the first
 tag. Actions must stay enabled for the repository (it is, with "all actions" allowed: read
@@ -192,11 +214,13 @@ pull request.
    git switch -c release-X.Y.Z
    node scripts/changelog.mjs --version X.Y.Z --from vPREVIOUS --highlights .tmp/highlights-X.Y.Z.md \
      --write CHANGELOG.md   # no --from for the first; run again to replace the section
-   # The install pins: the tag in compose.yaml's download URL, and the two Compose files' default
-   # image (scripts/check-compose-files.mjs fails when compose.full.yaml's differs).
-   PINS="README.md compose.yaml compose.full.yaml apps/docs/src/content/docs/install/compose.md apps/docs/src/content/docs/ar/install/compose.md apps/docs/src/content/docs/install/https.md"
-   for f in $PINS; do sed -i.bak -E -e 's|keptinventory/kept/v[0-9]+\.[0-9]+\.[0-9]+/|keptinventory/kept/vX.Y.Z/|g' \
-     -e 's|(ghcr\.io/keptinventory/kept):[0-9]+\.[0-9]+\.[0-9]+\}|\1:X.Y.Z}|g' "$f" && rm "$f.bak"; done
+   # The install pins: the tag in every download URL (the README and the docs in every language,
+   # release-pins.test.ts), the two Compose files' default image (scripts/check-compose-files.mjs
+   # fails when compose.full.yaml's differs) and the Proxmox scripts' release (proxmox.test.mjs).
+   PINS="README.md compose.yaml compose.full.yaml deploy/proxmox/kept.sh deploy/proxmox/kept-install.sh $(git grep -lE 'keptinventory/kept/(releases/download/)?v[0-9]' -- apps/docs/src/content/docs | tr '\n' ' ')"
+   for f in $(echo $PINS); do sed -i.bak -E -e 's#keptinventory/kept/(releases/download/)?v[0-9]+\.[0-9]+\.[0-9]+/#keptinventory/kept/\1vX.Y.Z/#g' \
+     -e 's#(ghcr\.io/keptinventory/kept):[0-9]+\.[0-9]+\.[0-9]+\}#\1:X.Y.Z}#g' \
+     -e 's#^KEPT_VERSION=[0-9]+\.[0-9]+\.[0-9]+$#KEPT_VERSION=X.Y.Z#' "$f" && rm "$f.bak"; done
    git commit -m "chore(release): X.Y.Z" -- CHANGELOG.md $PINS
    git push -u origin release-X.Y.Z
    gh pr create --base main --title "chore(release): X.Y.Z" --body "The X.Y.Z changelog section."
@@ -344,6 +368,47 @@ its build jobs stop at "already published" in their first minutes, at the cost o
 between releases; `docker buildx rm kept-release` drops it. Never prune it right before a release
 (a cold build is much slower).
 
+**No tarballs from the laptop.** `release.sh` without `--ci` builds no tarballs and no
+`SHA256SUMS`, and the workflow's run stops at "already published" before its tarball step, so a
+release cut from the laptop has none, and the Proxmox scripts refuse it. Add them by hand once the
+GitHub release exists, as in "When the tarballs job fails", below.
+
+## When the tarballs job fails
+
+The release itself is published (the images, the chart, the GitHub release): only the four files
+are missing. "Re-run failed jobs" runs the **tarball** or **tarballs** job that failed again, and
+nothing of the release itself (the finished tarballs are kept 7 days). Otherwise, build them from the
+tagged commit, with M1 (the key) and M3 (`gh`):
+
+```sh
+git switch --detach vX.Y.Z
+out=.tmp/tarballs-X.Y.Z && rm -rf "$out"
+bash scripts/release/tarball.sh build X.Y.Z amd64 "$out"     # amd64 is emulated on an arm64 laptop: slow
+bash scripts/release/tarball.sh build X.Y.Z arm64 "$out"
+bash scripts/smoke-proxmox.sh "$out"/kept-X.Y.Z-linux-arm64.tar.gz   # this machine's architecture
+bash scripts/release/tarball.sh sums "$out"
+export KEPT_COSIGN_KEY=~/kept-signing/cosign.key
+read -rs COSIGN_PASSWORD && export COSIGN_PASSWORD
+# The repository is public: the signature goes into the transparency log, as the workflow's does.
+KEPT_RELEASE_TLOG=1 bash scripts/release/tarball.sh sign "$out"
+gh release upload vX.Y.Z -R keptinventory/kept --clobber \
+  "$out"/kept-X.Y.Z-linux-x64.tar.gz "$out"/kept-X.Y.Z-linux-arm64.tar.gz \
+  "$out"/SHA256SUMS "$out"/SHA256SUMS.sigstore.json
+git switch main
+```
+
+`sign` verifies the signature with cosign and the way the installer does (openssl against
+`cosign.pub`) before anything is uploaded. Then check from outside: the release page lists the four
+files, and on any Linux machine
+
+```sh
+curl -fsSLO https://github.com/keptinventory/kept/releases/download/vX.Y.Z/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/vX.Y.Z/deploy/proxmox/kept.sh
+sha256sum -c --ignore-missing SHA256SUMS
+```
+
+says `kept.sh: OK`.
+
 ## The dry run
 
 ```sh
@@ -382,4 +447,5 @@ exercise the later stages meanwhile, a dry run (never a release) can smoke with 
 | sign | `COSIGN_PASSWORD` wrong, or no registry login for cosign | W1 (the secret), M1–M2 on the laptop |
 | chart | "chart X.Y.Z is already published" | Release the next version (the chart's version is the release's; never bump `Chart.yaml`) |
 | chart, sign | "helm push failed 4 times", "cosign verify failed" right after signing: the registry (1.14.16) | "Re-run failed jobs"; if the tag's scripts can't resume, `chart.yml` (above) |
+| tarball, tarballs | a failed build or Proxmox smoke of a tarball, or the signing | The release is out without its tarballs: "Re-run failed jobs", then "When the tarballs job fails", above |
 | GitHub release | the last step failed after everything was published | The notes are in that step's log: save them to a file, then `gh release create vX.Y.Z --verify-tag --title "Kept X.Y.Z" --notes-file <file>`, attaching `THIRD-PARTY-NOTICES.txt` (`docker run --rm --entrypoint cat ghcr.io/keptinventory/kept:X.Y.Z /app/THIRD-PARTY-NOTICES.txt`) |

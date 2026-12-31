@@ -147,7 +147,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 ## Come si esegue
 
 - **[Installa Kept](/it/install/)**: scegli come esegui Kept (Docker Compose, Kubernetes, dal codice
-  sorgente o Home Assistant) e segui i suoi passi in una sola pagina.
+  sorgente, Proxmox VE, Unraid o Home Assistant) e segui i suoi passi in una sola pagina.
 - **[Backup](/it/admin/backups/)**: ogni notte, cifrati, verso una cartella, S3 o SFTP, ognuno con una copia
   che [si apre senza Kept](/it/admin/read-with-restic/); configurati e provati in Admin → Backup. Un
   bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9

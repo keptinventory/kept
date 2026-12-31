@@ -81,6 +81,8 @@ các công việc nền của Kept cần `KEPT_OWNER_DATABASE_URL`.
   này vẫn hoạt động và có thể bỏ đi.
   Một bản cài đặt từ trước 1.13.0 giữ `KEPT_DB_OWNER_PASSWORD` trong `.env` thì có mật khẩu đó trong URL, nên nó nằm trong môi trường của container `kept` (`docker inspect` hiển thị nó).
 - **Helm:** `backup.enabled` (bật theo mặc định) cấp nó cho pod chạy các công việc.
+- **Proxmox VE:** bản cài đặt cấp nó cho Kept. **Unraid:** chưa được thiết lập, nên hãy sao lưu thư mục
+  appdata ([cài đặt trên Unraid](/vi/install/unraid/#sao-lưu)).
 - Nếu không có nó, Quản trị → Sao lưu báo "Chưa thể chạy sao lưu" và **Chạy ngay** phải chờ; một bản
   sao lưu vẫn được thiết lập dù vậy sẽ thành một cảnh báo cho quản trị viên mỗi đêm, không phải một
   khoảng trống im lặng.

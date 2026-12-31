@@ -53,6 +53,7 @@ sidebar:
 
 - **Docker Compose：** 从 1.14.9 起，`compose.yaml` 会把所有者登录交给 `kept` 服务，其密码从 `kept-owner` 卷中只读读取。如果 `compose.yaml` 较旧，请下载这个版本的（见[升级](/zh/admin/upgrades/)）；之前为此添加登录的 `compose.override.yaml` 仍然可用，也可以删掉。1.13.0 之前的安装如果在 `.env` 中保存了 `KEPT_DB_OWNER_PASSWORD`，这个密码会直接出现在 URL 里，因此也在 `kept` 容器的环境中（`docker inspect` 可以看到）。
 - **Helm：** `backup.enabled`（默认开启）会把它交给运行后台任务的 pod。
+- **Proxmox VE：** 安装时会把它交给 Kept。**Unraid：** 没有设置它，请备份 appdata 文件夹（[安装到 Unraid](/zh/install/unraid/#备份)）。
 - 没有它时，管理员 → 备份 会显示“备份暂时无法运行”，**立即运行** 会一直等待；即使仍然设置了备份，每晚也会发出管理员告警，而不是悄无声息地漏掉。
 
 ### 目录目标
