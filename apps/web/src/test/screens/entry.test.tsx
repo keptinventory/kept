@@ -33,7 +33,8 @@ describe('first-run setup', () => {
       password: 'correct horse battery',
       displayName: 'Ibrahim',
     });
-    expect(mock.lastCall('POST', paths.auth.signInEmail)).toBeTruthy();
+    // Setup's own answer signs in: no second request that could fail with the account made.
+    expect(mock.lastCall('POST', paths.auth.signInEmail)).toBeUndefined();
     await user.click(screen.getByRole('button', { name: 'Finish setup' }));
     expect(await findHeading('Welcome, Ibrahim')).toBeInTheDocument();
     expect(mock.lastCall('PUT', paths.admin.settings)?.body).toEqual({ signupOpen: false });
