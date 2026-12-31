@@ -75,6 +75,25 @@ describe('renderAudit(): the Money module', () => {
     ).toEqual({ before: { amount: '1200', currency: 'EGP' }, after: 'Sold', class: 'money' });
   });
 
+  it('text that took an amount’s place is shown as written, not as a number', () => {
+    const stored = event({
+      diff: {
+        'custom.worth': {
+          before: { amount: '1200.0000', currency: 'EGP' },
+          after: '0042.50',
+          class: 'plain',
+        },
+      },
+    });
+    expect(renderAudit(stored, { role: 'owner', moneyVisibleToViewers: false }).diff).toEqual({
+      'custom.worth': {
+        before: { amount: '1200', currency: 'EGP' },
+        after: '0042.50',
+        class: 'money',
+      },
+    });
+  });
+
   it('shows money where Money is on (and when the flag is left out)', () => {
     for (const moneyModule of [true, undefined]) {
       const out = renderAudit(event(), {

@@ -163,6 +163,17 @@ describe('an amount whose field is no longer Money', () => {
     },
   );
 
+  it.each(['Sold', null])('nor in the same save that changes the kind (%s)', async (worth) => {
+    const id = await movedTo('vault_room');
+    await withMoneyOff(async () => {
+      const res = await send(max, id, { kindKey: 'plain_room', custom: { worth } });
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toMatchObject({ code: 'module_off' });
+    });
+    const now = await view(max, id);
+    expect(now).toMatchObject({ kindKey: 'vault_room', custom: { worth: WORTH } });
+  });
+
   it('is put back by Undo only for someone who sees money, as a money entry again', async () => {
     const id = await movedTo('plain_room');
     ok(await send(max, id, { custom: { worth: 'Sold' } }));

@@ -74,16 +74,23 @@ export type RenderedAuditEvent = {
 
 type StoredLike = { class?: unknown; before?: unknown; after?: unknown };
 
-function renderChange(change: StoredLike, showMoney: boolean): RenderedChange {
+/** A money entry's value in the one wire form (`"350"`, not numeric's `"350.0000"`), as every
+ * money output. A custom amount always has its currency beside it, so a custom entry's bare string
+ * is text from a field of another kind: as written. */
+function moneyValue(field: string, value: unknown): unknown {
+  if (typeof value === 'string' && customKeyOf(field) !== null) return value;
+  return canonicalMoney(value ?? null);
+}
+
+function renderChange(field: string, change: StoredLike, showMoney: boolean): RenderedChange {
   if (change.class === 'plain') {
     return { before: change.before ?? null, after: change.after ?? null, class: 'plain' };
   }
   if (change.class === 'money') {
     return showMoney
       ? {
-          // The one wire form (`"350"`, not numeric's `"350.0000"`), as every money output.
-          before: canonicalMoney(change.before ?? null),
-          after: canonicalMoney(change.after ?? null),
+          before: moneyValue(field, change.before),
+          after: moneyValue(field, change.after),
           class: 'money',
         }
       : { changed: true, class: 'money', hidden: true };
@@ -182,7 +189,7 @@ export function renderAudit(
     diff = {};
     for (const [field, change] of Object.entries(event.diff as Record<string, StoredLike>)) {
       diff[field] = withLabel(
-        renderChange(moneyAware(field, compact(field, change ?? {})), showMoney),
+        renderChange(field, moneyAware(field, compact(field, change ?? {})), showMoney),
         field,
         opts.labelOf,
       );
