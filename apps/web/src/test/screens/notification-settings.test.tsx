@@ -234,6 +234,14 @@ describe('channels', () => {
       urls: 'discord://id/token tgram://bot/chat',
     });
     expect(screen.getByText('discord, tgram')).toBeInTheDocument();
+    // One that stopped after an update says the same on Test, not that a server is on a private network.
+    mock.on('POST', householdPaths.channelTest(':id'), () => ({
+      ok: false,
+      error: 'private_address',
+    }));
+    await user.click(screen.getByRole('button', { name: 'Send a test to Apprise' }));
+    expect(await screen.findByText(/Only services with an address of their own/)).toBeVisible();
+    expect(screen.queryByText(/on a private network/)).toBeNull();
     expect(screen.queryByText(/discord:\/\/id/)).toBeNull();
     expect(
       screen.getByRole('switch', { name: 'Schedules due by Apprise in all locations' }),

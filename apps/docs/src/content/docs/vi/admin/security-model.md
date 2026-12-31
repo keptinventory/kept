@@ -83,6 +83,8 @@ Kept chỉ tải các địa chỉ ai đó đã cấu hình: URL cơ sở của 
 
 Một địa chỉ bị từ chối là `400 private_address`. Trên một máy chủ tự lưu trữ, một quản trị viên máy chủ có thể cho phép các địa chỉ riêng (**Quản trị → Cài đặt → Cho phép địa chỉ riêng tư**), điều mà một nhà cung cấp trên mạng của bạn, chẳng hạn như [Ollama](/vi/admin/ollama/), cần. Nó bị tắt theo mặc định.
 
+Apprise tự gửi các yêu cầu của nó, nên cổng kiểm duyệt này không thể kiểm tra chúng. Khi địa chỉ riêng tư chưa được cho phép, Kept chỉ đưa cho nó các dịch vụ có địa chỉ riêng của chúng ([Apprise](/vi/admin/notifications/)).
+
 ## Đầu vào thù địch
 
 Nhập và tải lên được coi là thù địch. Các giá trị mặc định:

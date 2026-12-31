@@ -172,6 +172,9 @@ Odrzucony adres to `400 private_address`. Na własnym serwerze administrator ser
 adresy prywatne (**Administracja → Ustawienia → Zezwól na adresy prywatne**), czego potrzebuje
 dostawca w Twojej sieci, na przykład [Ollama](/pl/admin/ollama/). Domyślnie jest to wyłączone.
 
+Apprise sam wysyła swoje żądania, więc ta ochrona nie może ich sprawdzić. Dopóki adresy prywatne nie
+są dozwolone, Kept przekazuje mu tylko usługi z własnym adresem ([Apprise](/pl/admin/notifications/)).
+
 ## Złośliwe dane wejściowe
 
 Importy i przesyłane pliki są traktowane jako potencjalnie złośliwe. Ustawienia domyślne:

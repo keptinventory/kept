@@ -86,9 +86,17 @@ function Item({
   );
 }
 
-/** Test a channel or a device and say how it went (T15's error codes in the reader's words). */
-function useTest() {
+/** Why Kept won't send to an Apprise URL (the server's notify/apprise.ts): not only for an address
+ * on a private network, but for every service that could be at one. */
+function useAppriseRefusal() {
   const { t } = useLingui();
+  return t`Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first.`;
+}
+
+/** Test a channel or a device and say how it went (T15's error codes in the reader's words). */
+function useTest(kind?: Channel['kind']) {
+  const { t } = useLingui();
+  const appriseRefusal = useAppriseRefusal();
   const errorText = useErrorText();
   const why = (r: ChannelTestResult): string => {
     const code = r.status;
@@ -100,6 +108,7 @@ function useTest() {
       case 'mail_failed':
         return t`The mail server didn't take it. Try again later.`;
       case 'private_address':
+        if (kind === 'apprise') return appriseRefusal;
         return t`That server is on a private network, which this Kept doesn't allow. An instance admin can allow it.`;
       case 'webhook_gone':
         return t`That webhook no longer exists. Remove it here and add a new one.`;
@@ -691,7 +700,7 @@ function RelayChannels({
   const qc = useQueryClient();
   const confirm = useConfirm();
   const errorText = useErrorText();
-  const test = useTest();
+  const test = useTest(kind);
   const online = useOnline();
   const [adding, setAdding] = useState(false);
   const mine = settings.channels.filter((c) => c.kind === kind);
@@ -817,6 +826,7 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
   const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const appriseRefusal = useAppriseRefusal();
   // An Apprise service that can send to any address: the admin's switch decides.
   const [adminOnly, setAdminOnly] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -847,11 +857,7 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
     } catch (e) {
       const refused = isPrivateAddressError(e);
       setAdminOnly(refused);
-      setError(
-        refused
-          ? t`Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first.`
-          : errorText(e),
-      );
+      setError(refused && kind === 'apprise' ? appriseRefusal : errorText(e));
     } finally {
       setBusy(false);
     }

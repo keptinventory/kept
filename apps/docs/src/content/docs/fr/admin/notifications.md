@@ -83,7 +83,7 @@ KEPT_APPRISE_URL: http://apprise:8000
 - Chaque personne ajoute ses propres **URL Apprise** (une ou plusieurs, comme `discord://…` ou `tgram://…`). Elles sont chiffrées comme le secret d'un webhook, jamais affichées de nouveau, et couvertes par la [rotation de clé](/fr/admin/recovery-kit/).
 - Kept utilise le `POST /notify/` sans état de l'API Apprise et envoie les URL avec chaque message, donc le serveur Apprise ne conserve rien. On l'atteint sur votre réseau privé à dessein, les redirections étant refusées.
 - C'est Apprise qui décide où va un message, pas Kept. Kept n'accepte donc que les services qui ont leur propre adresse, comme `discord://`, `slack://`, `tgram://` ou `pover://`. Ceux qui peuvent envoyer à n'importe quelle adresse, y compris à des machines de votre réseau (`gotify://`, `ntfy://`, `matrix://`, `mailto://`, `json://` et d'autres), demandent **Autoriser les adresses privées** (Administration → Paramètres). C'est aussi le cas d'une URL Discord, Slack ou Telegram avec son propre `template`.
-- Un canal ajouté avant la 1.14.18 qui a besoin de ce réglage n'envoie rien et affiche « En échec depuis » tant que vous ne l'activez pas.
+- Un canal ajouté avant la 1.14.18 avec une telle URL n'envoie rien, à ses autres services non plus, et affiche « En échec depuis » tant que vous n'activez pas le réglage. Un lien `https://` de Discord ou de Slack en fait partie : ajoutez de nouveau le canal avec `discord://…` ou `slack://…`.
 - Un envoi échoué (Apprise répond 424 lorsqu'un service a refusé) est réessayé avec le rappel et marque le canal « En échec depuis ». Les alertes d'administration vont à Apprise quand un administrateur d'instance l'active.
 
 ## Alertes d’administration

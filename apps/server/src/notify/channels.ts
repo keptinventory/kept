@@ -236,7 +236,7 @@ export async function createWebhook(
 
 /** POST /api/v1/me/channels for ntfy, Telegram (D227), Apprise (D232), Discord or Slack (#611):
  * the settings sealed, never shown again, and audited by kind, label and host only.
- * `allowPrivate`: the instance's setting, for Apprise's generic URLs. */
+ * `allowPrivate`: the instance's setting, for the Apprise services that can be at any address (apprise.ts). */
 export async function createRelayChannel(
   tx: Tx,
   client: pg.ClientBase,

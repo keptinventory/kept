@@ -142,8 +142,10 @@ KEPT_APPRISE_URL: http://apprise:8000
   `matrix://`, `mailto://`, `json://` und andere), brauchen **Private Adressen erlauben**
   (Admin → Einstellungen). Das gilt auch für eine Discord-, Slack- oder Telegram-URL mit eigenem
   `template`.
-- Ein Kanal aus der Zeit vor 1.14.18, der diese Einstellung braucht, sendet nichts und zeigt
-  „Failing seit“, bis du sie einschaltest.
+- Ein Kanal aus der Zeit vor 1.14.18 mit einer solchen URL sendet nichts, auch nicht an seine
+  anderen Dienste, und zeigt „Failing seit“, bis du die Einstellung einschaltest. Auch ein
+  `https://`-Link von Discord oder Slack gehört dazu: Füge den Kanal mit `discord://…` oder
+  `slack://…` neu hinzu.
 - Ein fehlgeschlagener Sendeverlauf (Apprise antwortet 424, wenn ein Dienst ablehnt) wird mit der
   Erinnerung wiederholt und markiert den Kanal als „Failing seit“. Administrator-Warnungen gehen an Apprise, wenn ein Instanz-Admin es dafür einschaltet.
 

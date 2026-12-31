@@ -13407,6 +13407,10 @@ msgstr "Si c'est un meuble, changez d'abord son type"
 msgid "If this phone is lost"
 msgstr "Si ce téléphone est perdu"
 
+#: src/routes/_app/admin.settings.tsx
+msgid "If this server has Apprise, anyone with an account can make it send requests there."
+msgstr "Si ce serveur dispose d’Apprise, toute personne ayant un compte peut lui faire envoyer des requêtes vers ce réseau."
+
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "Si vous perdez votre téléphone, chacun de ces codes vous connecte une fois. Conservez-les ailleurs que sur ce téléphone : dans un gestionnaire de mots de passe ou sur une page imprimée."
@@ -20654,8 +20658,8 @@ msgid "Only say yes once the two keys from kept admin recovery-kit are stored aw
 msgstr "Ne répondez oui qu’une fois les deux clés de kept admin recovery-kit stockées loin de ce serveur. Kept ne peut pas le vérifier."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
-msgstr "Seuls les services qui ont leur propre adresse fonctionnent ici, comme Discord ou Telegram. Pour tout autre service, un administrateur de l’instance doit d’abord autoriser les adresses privées."
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Seuls les services qui ont leur propre adresse fonctionnent ici, écrits comme discord://… ou tgram://…. Pour tout autre service, un administrateur de l’instance doit d’abord autoriser les adresses privées."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx

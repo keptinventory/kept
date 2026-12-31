@@ -101,6 +101,8 @@ la vérification de mise à jour, la boîte aux lettres électroniques entrantes
 
 Une adresse refusée retourne `400 private_address`. Sur un serveur auto-hébergé, un administrateur d'instance peut autoriser les adresses privées (**Administration → Paramètres → Autoriser les adresses privées**), ce dont a besoin un fournisseur sur votre propre réseau, tel qu'[Ollama](/fr/admin/ollama/). Cette option est désactivée par défaut.
 
+Apprise envoie ses propres requêtes, donc ce garde-fou ne peut pas les vérifier. Tant que les adresses privées ne sont pas autorisées, Kept ne lui transmet que les services qui ont leur propre adresse ([Apprise](/fr/admin/notifications/)).
+
 ## Entrées hostiles
 
 Les importations et les téléversements sont considérés comme hostiles. Les valeurs par défaut :

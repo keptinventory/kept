@@ -153,6 +153,8 @@ Un indirizzo rifiutato è `400 private_address`. Su un server self-hosted un amm
 gli indirizzi privati (**Admin → Impostazioni → Consenti gli indirizzi privati**), di cui ha bisogno un provider sulla tua
 rete, come [Ollama](/it/admin/ollama/). È disattivato per default.
 
+Apprise invia le proprie richieste, quindi questa protezione non può controllarle. Finché gli indirizzi privati non sono consentiti, Kept gli passa solo servizi con un indirizzo proprio ([Apprise](/it/admin/notifications/)).
+
 ## Input ostile
 
 Importazioni e upload sono trattati come ostili. I valori predefiniti:

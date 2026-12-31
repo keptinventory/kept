@@ -140,8 +140,9 @@ KEPT_APPRISE_URL: http://apprise:8000
   address, machines on your network included (`gotify://`, `ntfy://`, `matrix://`, `mailto://`,
   `json://` and others), need **Allow private addresses** (Admin → Settings). So does a Discord,
   Slack or Telegram URL with its own `template`.
-- A channel from before 1.14.18 that needs the switch sends nothing and shows "Failing since" until
-  you turn it on.
+- A channel from before 1.14.18 that has such a URL sends nothing, to its other services either, and
+  shows "Failing since" until you turn the switch on. An `https://` link from Discord or Slack is
+  one of them: add the channel again with `discord://…` or `slack://…`.
 - A failed send (Apprise answers 424 when a service refused) is retried with the reminder and marks
   the channel "Failing since". Admin alerts go to Apprise when an instance admin turns it on.
 

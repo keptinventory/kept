@@ -5,10 +5,10 @@ import { AppError } from '../http/errors.js';
 // service whose address Apprise fixes itself is let through. Any other service, a new one or one
 // missing here, needs the instance to allow private addresses, as every address a person types.
 //
-// Read in caronc/apprise's plugins at v2.0.0 (the release the docs name) and v2.5.0: each of these
-// sends to its own hosts whatever the URL says. Before adding one, check that no part of its URL
-// becomes the host (zulip://'s organisation can, revolt:// takes a host from 2.5 on) and that no
-// setting makes Apprise read an address or a file.
+// Read in caronc/apprise's plugins at v2.0.0 and at v2.5.0: each of these sends to its own hosts
+// whatever the URL says. Before adding one, check that no part of its URL becomes the host
+// (zulip://'s organisation can, revolt:// takes a host from 2.5 on) and that no setting makes
+// Apprise read an address or a file.
 
 const FIXED_ADDRESS = new Set(
   (

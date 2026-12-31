@@ -13407,6 +13407,10 @@ msgstr "If this is furniture, change its kind first"
 msgid "If this phone is lost"
 msgstr "If this phone is lost"
 
+#: src/routes/_app/admin.settings.tsx
+msgid "If this server has Apprise, anyone with an account can make it send requests there."
+msgstr "If this server has Apprise, anyone with an account can make it send requests there."
+
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
@@ -20654,8 +20658,8 @@ msgid "Only say yes once the two keys from kept admin recovery-kit are stored aw
 msgstr "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
-msgstr "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx

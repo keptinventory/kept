@@ -260,6 +260,9 @@ function SettingsPage() {
                 requests to machines on its network, such as your router or other services. A
                 webhook's test shows the status they answer with. The Homebox import and OIDC
                 sign-in can reach that network too.
+              </Trans>{' '}
+              <Trans>
+                If this server has Apprise, anyone with an account can make it send requests there.
               </Trans>
             </Notice>
           </li>

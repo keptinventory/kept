@@ -137,8 +137,9 @@ KEPT_APPRISE_URL: http://apprise:8000
   a qualsiasi indirizzo, comprese le macchine della tua rete (`gotify://`, `ntfy://`, `matrix://`,
   `mailto://`, `json://` e altri), richiedono **Consenti gli indirizzi privati** (Admin → Impostazioni).
   Lo stesso vale per un URL Discord, Slack o Telegram con un proprio `template`.
-- Un canale aggiunto prima della 1.14.18 che richiede questa impostazione non invia nulla e mostra
-  "In errore da" finché non la attivi.
+- Un canale aggiunto prima della 1.14.18 con un URL del genere non invia nulla, nemmeno agli altri suoi
+  servizi, e mostra "In errore da" finché non attivi l'impostazione. Anche un link `https://` di Discord
+  o Slack è uno di questi: aggiungi di nuovo il canale con `discord://…` o `slack://…`.
 - Un invio fallito (Apprise risponde 424 quando un servizio rifiuta) viene riprovato con il promemoria e segna
   il canale "In errore da". Gli avvisi amministrativi vanno ad Apprise quando un amministratore dell'istanza lo attiva.
 

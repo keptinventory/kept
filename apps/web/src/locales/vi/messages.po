@@ -13407,6 +13407,10 @@ msgstr "Nếu đây là đồ nội thất, hãy đổi loại của nó trướ
 msgid "If this phone is lost"
 msgstr "Nếu điện thoại này bị mất"
 
+#: src/routes/_app/admin.settings.tsx
+msgid "If this server has Apprise, anyone with an account can make it send requests there."
+msgstr "Nếu máy chủ này có Apprise, bất kỳ ai có tài khoản đều có thể khiến nó gửi yêu cầu đến đó."
+
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "Nếu bạn mất điện thoại, mỗi mã này sẽ đăng nhập cho bạn một lần. Hãy giữ chúng ở nơi khác ngoài điện thoại này: trình quản lý mật khẩu hoặc một trang giấy in."
@@ -20654,8 +20658,8 @@ msgid "Only say yes once the two keys from kept admin recovery-kit are stored aw
 msgstr "Chỉ đồng ý khi hai khóa từ kept admin recovery-kit đã được lưu ở nơi khác ngoài máy chủ này. Kept không thể kiểm tra việc này."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
-msgstr "Ở đây chỉ dùng được các dịch vụ có địa chỉ riêng của chúng, như Discord hoặc Telegram. Với dịch vụ khác, quản trị viên máy chủ phải cho phép địa chỉ riêng tư trước."
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Ở đây chỉ dùng được các dịch vụ có địa chỉ riêng của chúng, viết như discord://… hoặc tgram://…. Với dịch vụ khác, quản trị viên máy chủ phải cho phép địa chỉ riêng tư trước."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx

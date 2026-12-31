@@ -13407,6 +13407,10 @@ msgstr "如果这是家具，请先更改它的类型"
 msgid "If this phone is lost"
 msgstr "如果这台手机丢失"
 
+#: src/routes/_app/admin.settings.tsx
+msgid "If this server has Apprise, anyone with an account can make it send requests there."
+msgstr "如果此服务器装有 Apprise，任何拥有账户的人都可以让它向该网络发送请求。"
+
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "如果不慎遗失手机，每个恢复码都可用于单次登录。请将它们妥善保存在手机之外的地方：例如密码管理器或打印纸页。"
@@ -20654,8 +20658,8 @@ msgid "Only say yes once the two keys from kept admin recovery-kit are stored aw
 msgstr "请仅在通过 kept admin recovery-kit 导出的两份密钥已安全存放在本服务器之外的地点后再选「是」。Kept 无法自行核验。"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Only services with an address of their own work here, like Discord or Telegram. For any other, an instance admin has to allow private addresses first."
-msgstr "此处仅支持有固定地址的服务，例如 Discord 或 Telegram。其他服务需要实例管理员先允许内网地址。"
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "此处仅支持有固定地址的服务，写法如 discord://… 或 tgram://…。其他服务需要实例管理员先允许内网地址。"
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx

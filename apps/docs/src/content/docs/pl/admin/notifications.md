@@ -146,8 +146,9 @@ KEPT_APPRISE_URL: http://apprise:8000
   wysyłać pod dowolny adres, także do maszyn w Twojej sieci (`gotify://`, `ntfy://`, `matrix://`,
   `mailto://`, `json://` i inne), wymagają włączenia **Zezwól na adresy prywatne** (Administracja →
   Ustawienia). Dotyczy to też adresu URL Discorda, Slacka lub Telegrama z własnym `template`.
-- Kanał dodany przed wersją 1.14.18, który wymaga tego ustawienia, niczego nie wysyła i pokazuje
-  „Nie działa od”, dopóki go nie włączysz.
+- Kanał dodany przed wersją 1.14.18 z takim adresem URL niczego nie wysyła, także do swoich innych
+  usług, i pokazuje „Nie działa od”, dopóki nie włączysz ustawienia. Należy do nich też link
+  `https://` z Discorda lub Slacka: dodaj kanał ponownie z `discord://…` albo `slack://…`.
 - Nieudana wysyłka (Apprise odpowiada 424, gdy usługa odmówiła) jest ponawiana razem
   z przypomnieniem i oznacza kanał jako „Nie działa od”. Alerty administracyjne trafiają do Apprise,
   gdy administrator serwera to włączy.
