@@ -3,6 +3,13 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.18
+
+- Click a row to select it. With Select on, a click or a tap anywhere on a thing's row ticks it, not only its checkbox (#846). In a location, a place or a box, Shift-click ticks every row from the last one. Cmd-click or Ctrl-click still opens the thing in a new tab.
+- Choose several options from a list. A custom field of the kind Several choices is now a drop-down: typing finds an option, it stays open while you choose, and each choice has its own remove button (#820). Rooms and furniture can fill in such a field too, and amounts as well (#830, #862). A template holds choices and dates (#873).
+- Easier to move, name and correct. Moving a thing shows rooms, spots and boxes under the place they are in, and each match says where it is (#844). In the Inbox, a draft's photo is large while you name it (#840). A type's page in Account settings lists the things that use it (#842). Any reading can be edited, the first one included (#859). The icon picker has about 350 more icons (#848), and search finds any part of a Chinese name (#861).
+- Fixes, and two things to check after updating. Apprise now sends only to services with an address of their own, like Discord, Slack or Pushover. If anyone uses it for email or for their own Gotify, ntfy or Matrix, an instance admin has to turn on Allow private addresses in Admin → Settings, or those reminders stop. An `https://` link from Discord or Slack has to be added again as `discord://…` or `slack://…`. And a public shared list saved with a very short search can show a few more things than before, so have a look at yours. Fixed: a code scanned without a name waits in the Inbox instead of being lost (#883). A pick list keeps a name you typed in full (#867), and on a phone it stays open when you put the keyboard away (#835). Going back from a form with changes and choosing Stay keeps them (#860), and a Save that is refused goes to the field that needs you (#866). Closing a window leaves the page where it was (#821, #828). A link to a section of a thing opens there (#864). Print pending labels leaves out labels that are done or turned off, and has Dismiss (#725). The setup page no longer stops on an error once the account is made (#890), and a path in `KEPT_PUBLIC_URL` no longer breaks signing in (#891).
+
 ## 1.14.17
 
 - An icon for each place. A room, a piece of furniture, a shelf or a drawer can have an icon of its own: on its page, choose Rename, then Change icon (#790). It shows in the place tree, lists, search and history. The assistant and connected AI apps can set it too, and a place of a kind you made shows that kind's icon everywhere.
