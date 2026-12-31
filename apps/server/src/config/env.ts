@@ -2,7 +2,12 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { link, mkdir, open, readFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { mixedSchemes, parseExtraAddresses, withoutMainAddress } from '../auth/addresses.js';
+import {
+  addressAlone,
+  mixedSchemes,
+  parseExtraAddresses,
+  withoutMainAddress,
+} from '../auth/addresses.js';
 import { parseTrustedProxies } from '../auth/client-ip.js';
 import { isCrockford, normaliseCrockford } from '../crypto/crockford.js';
 import { completeDatabaseUrls } from './db-passwords.js';
@@ -67,6 +72,7 @@ const vapidSubjectUrl = () =>
       { message: 'an https: URL or a mailto: address' },
     );
 const httpUrl = () => z.url({ protocol: /^https?$/ });
+const publicUrl = () => httpUrl().transform(addressAlone);
 // comma-separated lists, empty items dropped; empty or unset is [].
 const csvList = () =>
   z
@@ -142,7 +148,9 @@ const schema = z.object({
     .describe(
       'earlier `KEPT_SECRET_KEY` versions, still needed to open values and backups sealed before a rotation: comma-separated `version:key` pairs; never logged',
     ),
-  KEPT_PUBLIC_URL: httpUrl().describe('required; source of truth for links and QR codes'),
+  KEPT_PUBLIC_URL: publicUrl().describe(
+    'required; the address alone (scheme, host and port), as a path or a login in it is left out; source of truth for links and QR codes',
+  ),
   KEPT_ROLE: z.enum(KEPT_ROLES).default('all').describe('`all`, `web`, `worker`'),
   KEPT_STORAGE: z.enum(KEPT_STORAGES).default('local').describe('`local`, `s3` (+ `KEPT_S3_*`)'),
   KEPT_SMTP_URL: z
@@ -1085,6 +1093,13 @@ export async function loadEnv(
     ...env
   } = parsed.data;
 
+  // Never the value as written: it may hold a login.
+  if (env.KEPT_PUBLIC_URL !== source.KEPT_PUBLIC_URL?.trim()) {
+    opts.logger?.(
+      `kept: KEPT_PUBLIC_URL is more than an address (scheme, host and port). Kept serves from the root, so it uses ${env.KEPT_PUBLIC_URL}; set that.`,
+    );
+  }
+
   // #405 (D275): cookies, HSTS and the https-only gates follow the main address, so one scheme.
   const otherScheme = mixedSchemes(env.KEPT_PUBLIC_URL, env.KEPT_EXTRA_ADDRESSES);
   if (otherScheme) {
@@ -1231,7 +1246,7 @@ export const envSchema = schema;
 
 const adminSchema = z.object({
   KEPT_OWNER_DATABASE_URL: postgresUrl(),
-  KEPT_PUBLIC_URL: httpUrl().optional(),
+  KEPT_PUBLIC_URL: publicUrl().optional(),
   KEPT_SMTP_URL: schema.shape.KEPT_SMTP_URL,
   KEPT_SMTP_FROM: schema.shape.KEPT_SMTP_FROM,
 });
