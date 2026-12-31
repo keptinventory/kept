@@ -45,9 +45,17 @@ overrides:
   # Then glob GHSA-qxr8-q827-836c (Dependabot #83) and GHSA-c6wh-w8c3-cv3g, both up to 14.0.5,
   # patched in 14.0.6; minimatch GHSA-cf2h-pxjq-68xw (Dependabot #85, 11.0.0 to 11.0.6),
   # GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (to 11.0.7) and GHSA-3924-r96c-gp9w (11.0.6 to
-  # 11.0.9), patched in 11.0.10. Same named exports and require() entry again.
-  'glob@>=9.0.0 <14.0.6': 14.0.6
-  'minimatch@>=7.0.0 <11.0.10': 11.0.10
+  # 11.0.9), patched in 11.0.10. Same named exports and require() entry again. Then
+  # GHSA-p9q2-3w37-w9wr (Dependabot #104, 11.0.0 to 11.0.24), with GHSA-2mvf-44v5-7m6v,
+  # GHSA-49wm-jrhm-7jr8, GHSA-x3pc-7mcg-p4r2 and GHSA-69rp-mmxg-f33g (which is also in its own
+  # @isaacs/nonrecursive-glob-match, patched in 1.1.11): all patched from 11.0.25 on. And glob
+  # GHSA-hp5p-9wvv-f553 (Dependabot #105, 14.0.6 to 14.0.7) and GHSA-c2rc-mfgr-7g6v (to 14.0.8),
+  # patched in 14.0.9. Two more are patched only in 15: GHSA-ph72-6qx5-m2gq (includeChildMatches:
+  # false) and GHSA-w4g8-mp59-hhc3 (an ignore object with childrenIgnored()). Nothing here sets
+  # either. glob's entry bundles its own, older minimatch, so the minimatch override reaches only
+  # @fastify/otel.
+  'glob@>=9.0.0 <14.0.9': 14.0.9
+  'minimatch@>=7.0.0 <11.0.25': 11.0.25
   # GHSA-ghv9-86vm-4v8m (Dependabot #84), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f, all
   # Windows-only, patched in 7.1.1: dev-only, via @modelcontextprotocol/client.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
