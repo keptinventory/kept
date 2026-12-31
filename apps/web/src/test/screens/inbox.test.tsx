@@ -572,18 +572,24 @@ describe('the inbox', () => {
     );
   });
 
-  it('a draft from a scanned code shows the code, and is no unnamed photo (#883)', async () => {
-    const state = ownerScenario();
-    const early = state.capture.inbox.find((i) => i.thingId === S.early);
-    const seed = state.capture.seedThings.find((s) => s.id === S.early);
-    if (!early || !seed) throw new Error('no early draft');
-    early.photos = [];
-    seed.barcode = '9780306406157';
-    await renderApp('/inbox?f.kind=draft', { state });
-    const list = await inboxList();
-    await waitFor(() => expect(list.textContent).toContain('9780306406157'));
-    expect(screen.queryByRole('button', { name: /unnamed photo/ })).toBeNull();
-  });
+  it.each([
+    ['barcode', 'Barcode', '9780306406157'],
+    ['serial', 'Serial number', 'AT-00417'],
+  ] as const)(
+    'a draft from a scanned %s shows it, and is no unnamed photo (#883)',
+    async (field, label, code) => {
+      const state = ownerScenario();
+      const early = state.capture.inbox.find((i) => i.thingId === S.early);
+      const seed = state.capture.seedThings.find((s) => s.id === S.early);
+      if (!early || !seed) throw new Error('no early draft');
+      early.photos = [];
+      seed[field] = code;
+      await renderApp('/inbox?f.kind=draft', { state });
+      const list = await inboxList();
+      await waitFor(() => expect(list.textContent).toContain(`${label} ${code}`));
+      expect(screen.queryByRole('button', { name: /unnamed photo/ })).toBeNull();
+    },
+  );
 
   it('a draft that waits for a provider says so, and where to connect one', async () => {
     const state = ownerScenario();
