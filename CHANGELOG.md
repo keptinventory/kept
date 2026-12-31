@@ -3,6 +3,60 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.18 (2026-12-31)
+
+### Highlights
+
+- **Click a row to select it.** With Select on, a click or a tap anywhere on a thing's row ticks it, not only its checkbox (#846). In a location, a place or a box, Shift-click ticks every row from the last one. Cmd-click or Ctrl-click still opens the thing in a new tab.
+  <!-- whats-new ![things](select-rows.mp4) -->
+- **Choose several options from a list.** A custom field of the kind Several choices is now a drop-down: typing finds an option, it stays open while you choose, and each choice has its own remove button (#820). Rooms and furniture can fill in such a field too, and amounts as well (#830, #862). A template holds choices and dates (#873).
+  <!-- whats-new ![things](several-choices.mp4) -->
+- **Easier to move, name and correct.** Moving a thing shows rooms, spots and boxes under the place they are in, and each match says where it is (#844). In the Inbox, a draft's photo is large while you name it (#840). A type's page in Account settings lists the things that use it (#842). Any reading can be edited, the first one included (#859). The icon picker has about 350 more icons (#848), and search finds any part of a Chinese name (#861).
+- **Fixes, and two things to check after updating.** Apprise now sends only to services with an address of their own, like Discord, Slack or Pushover. If anyone uses it for email or for their own Gotify, ntfy or Matrix, an instance admin has to turn on Allow private addresses in Admin → Settings, or those reminders stop. An `https://` link from Discord or Slack has to be added again as `discord://…` or `slack://…`. And a public shared list saved with a very short search can show a few more things than before, so have a look at yours. Fixed: a code scanned without a name waits in the Inbox instead of being lost (#883). A pick list keeps a name you typed in full (#867), and on a phone it stays open when you put the keyboard away (#835). Going back from a form with changes and choosing Stay keeps them (#860), and a Save that is refused goes to the field that needs you (#866). Closing a window leaves the page where it was (#821, #828). A link to a section of a thing opens there (#864). Print pending labels leaves out labels that are done or turned off, and has Dismiss (#725). The setup page no longer stops on an error once the account is made (#890), and a path in `KEPT_PUBLIC_URL` no longer breaks signing in (#891).
+
+### Features
+
+- **inbox:** show a draft's photo large while naming it (#841, closes #840) (77b891f)
+- **web:** the place picker shows the location's tree (#845, closes #844) (7367236)
+- **web:** a type's page lists its things (#843, closes #842) (075cf14)
+- **labels:** the pending labels banner keeps its size and can be dismissed (#833, closes #725, reported by @ITensEI) (2849fce)
+- **web:** with Select on, a click on a row ticks the thing (#847, closes #846) (cc4cecf)
+
+### Fixes
+
+- **notify:** Apprise takes only services with an address of their own (#889) (79328e3)
+- **server:** a place's amount follows the money setting after its kind changes (#884) (841a46c)
+- **server:** a path in the public address no longer breaks sign-in (#891) (3985bc4)
+- **web:** creating the first account signs in once (#890) (1a854b6)
+- **web:** pick lists keep what you typed, section links open their section, and readings can be edited (#879, closes #864, #868, #871, #874) (1b42583)
+- **capture:** a scanned code without a name waits in the Inbox (#886, closes #883, reported by @hanklords) (b116598)
+- **web:** a pick list on a phone takes a choice typed in full (#877, closes #867, reported by @ibrahimroshdy) (c655643)
+- **search:** any part of a Chinese name finds the thing (#881, closes #861) (db00d33)
+- a place's fields and a template's fields take the kinds a thing's form does (#880, closes #862, #873) (ab494e4)
+- a first fill in gallons, a refused Save goes to its field, and other small fixes (#876, closes #865, #866, #869, #872) (1cb6989)
+- **web:** Stay keeps unsaved changes after Back, and a window leaves the page where it is (#875, closes #860, #863) (234b56a)
+- **web:** a pick list on a phone stays above the keyboard, and open after it (#836, closes #835) (76a0c61)
+- **web:** links to a section of the page work in Try Kept (#857) (7c2c4db)
+- **web:** closing a window no longer scrolls to a section tapped earlier (#837, closes #828, reported by @ibrahimroshdy) (7456bf3)
+- **web:** moving a thing to Trash always opens the place it was in (#852, closes #827, reported by @ibrahimroshdy) (d01897a)
+- **image:** name the web app's packages in the third-party notices (#854) (90682d7)
+- **web:** finish Select on photos and a tag's page, and a place's Several choices (#855) (759fbe5)
+- **web:** offer Several choices fields in a place's form (#831, closes #830, reported by @ibrahimroshdy) (39969a7)
+- **web:** an update keeps the language in use for when it takes over (#801) (a637d2a)
+- **web:** Back never reopens a closed window, and a thing's section pills stay in view (#824, closes #821, #822, reported by @ITensEI) (558db74)
+- **web:** a Several choices field is a drop-down of its options (#825, closes #820, reported by @ITensEI) (ff82bd2)
+- **labels:** a thing with a claimed label leaves "Print pending labels" (#814) (3248057)
+
+### Documentation
+
+- a type's things, the Move list, a draft's photo and Dismiss (#858) (a4ca0e6)
+- a claimed label leaves Print pending labels, in every language (#816) (ef3ae0f)
+- **release:** the 1.14.17 record (#817) (f2de429)
+
+### Contributors
+
+@drdixit, @Freak4365, @ibrahimroshdy, @jessejamesjohnston, @nabeelbaghoor, @swayamDev, @valentindotxyz
+
 ## 1.14.17 (2026-12-24)
 
 ### Highlights

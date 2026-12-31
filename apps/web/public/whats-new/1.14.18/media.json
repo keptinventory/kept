@@ -1,0 +1,14 @@
+{
+  "select-rows.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "select-rows.webp",
+    "webm": "select-rows.webm"
+  },
+  "several-choices.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "several-choices.webp",
+    "webm": "several-choices.webm"
+  }
+}
