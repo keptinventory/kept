@@ -103,6 +103,29 @@ describe('POST /api/v1/sync/ops', () => {
     ]);
   });
 
+  it('applies a scanned code without a name: a draft in the Inbox, not a drop (#883)', async () => {
+    const shelf = await place(db, home, 'Bookshelf');
+    const id = newId();
+    const item = op('create_thing', home.id, {
+      id,
+      target: { placeId: shelf },
+      mode: 'thing',
+      batchId: newId(),
+      files: [],
+      barcode: '9780306406157',
+    });
+    const [r] = await sent(t, louis, [item]);
+    expect(r).toMatchObject({ outcome: 'applied', entity: { type: 'thing', id } });
+    const rows = await own<{ name: string | null; barcode: string; kind: string }>(
+      db,
+      `SELECT t.name, t.barcode, i.kind FROM public.things t
+         JOIN public.inbox_items i ON i.thing_id = t.id AND i.resolved_at IS NULL
+        WHERE t.id = $1`,
+      [id],
+    );
+    expect(rows).toEqual([{ name: null, barcode: '9780306406157', kind: 'draft' }]);
+  });
+
   it('answers the same key with another body as idempotency_mismatch, and changes nothing', async () => {
     const shelf = await place(db, home, 'Shelf B');
     const first = captureOp(home.id, { placeId: shelf }, { name: 'Drill' });
