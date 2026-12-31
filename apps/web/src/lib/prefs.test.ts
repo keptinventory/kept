@@ -50,9 +50,10 @@ afterEach(() => {
 
 describe('languages', () => {
   it('has the languages, and knows a tag by its language', () => {
-    expect(LOCALES).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']);
+    expect(LOCALES).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh']);
     expect(isLocale('it')).toBe(true);
     expect(isLocale('vi')).toBe(true);
+    expect(isLocale('ru')).toBe(true);
     expect(isLocale('uk')).toBe(true);
     expect(isLocale('es')).toBe(true);
     expect(isLocale('zh')).toBe(true);
@@ -293,6 +294,11 @@ describe('the pre-paint script (index.html)', () => {
     expect(prePaint({}, 'it').lang).toBe('it');
     expect(prePaint({}, 'pt-BR').lang).toBe('en');
     expect(prePaint({ 'kept.width': 'wide' }).width).toBe('centered');
+  });
+
+  it('knows Russian, left to right, whether stored or the browser’s', () => {
+    expect(prePaint({ 'kept.locale': 'ru' })).toMatchObject({ lang: 'ru', dir: 'ltr' });
+    expect(prePaint({}, 'ru-RU')).toMatchObject({ lang: 'ru', dir: 'ltr' });
   });
 
   it('knows Ukrainian, left to right, whether stored or the browser’s', () => {

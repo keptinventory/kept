@@ -3,6 +3,7 @@ import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, peopleApp, person } from '../../test/people.js';
 import { ownerTx } from '../../test/tenancy.js';
+import { mailLocale } from '../mail/messages.js';
 
 // GET /api/v1/me: the web shell's first query.
 
@@ -198,7 +199,7 @@ describe('GET /api/v1/me', () => {
       ).rowCount,
     ).toBe(1);
 
-    for (const locale of ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']) {
+    for (const locale of ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh']) {
       const ok = await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { locale } });
       expect(ok.statusCode, locale).toBe(200);
     }
@@ -206,6 +207,18 @@ describe('GET /api/v1/me', () => {
       const bad = await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { locale } });
       expect(bad.statusCode, String(locale)).toBe(400);
     }
+  });
+
+  it('PATCH takes a language the app speaks before its mail does, and mail stays English', async () => {
+    const me = await person(t, db, 'russian');
+    const set = await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { locale: 'ru' } });
+    expect(set.statusCode, set.body).toBe(200);
+    expect((await call(t, '/api/v1/me', { as: me })).json().profile.locale).toBe('ru');
+    const mail = await ownerTx(db, (c) =>
+      c.query<{ locale: string }>('SELECT kept.mail_locale($1) AS locale', [me.email]),
+    );
+    expect(mail.rows[0]?.locale).toBe('ru');
+    expect(mailLocale(mail.rows[0]?.locale)).toBe('en');
   });
 
   it('PATCH keeps the region for dates and numbers on the person, apart from the language (#500)', async () => {

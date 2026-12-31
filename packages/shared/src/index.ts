@@ -1,6 +1,7 @@
 export const KEPT_VERSION: string = process.env.KEPT_VERSION ?? '0.0.0-dev';
 
 export * from './ai.js';
+export * from './app-locales.js';
 export * from './assistant.js';
 export * from './audit-actions.js';
 export * from './builtin-names.js';

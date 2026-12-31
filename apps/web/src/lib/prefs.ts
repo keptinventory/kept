@@ -10,7 +10,7 @@ import { useSyncExternalStore } from 'react';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 /** D204: the launch languages. Arabic is the only right-to-left one. */
-export type Locale = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
+export type Locale = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'ru' | 'uk' | 'vi' | 'zh';
 /** D143: in Arabic, Western (0123) or Eastern Arabic (٠١٢٣) digits. Other languages are always Western. */
 export type Digits = 'western' | 'eastern';
 /** D203: page content in the readable column (the default) or across the whole space. */
@@ -47,6 +47,7 @@ export const LOCALES: readonly Locale[] = [
   'fr',
   'it',
   'pl',
+  'ru',
   'uk',
   'vi',
   'zh',

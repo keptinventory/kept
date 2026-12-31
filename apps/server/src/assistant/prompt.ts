@@ -16,6 +16,7 @@ const LANGUAGES: Record<string, string> = {
   fr: 'French',
   it: 'Italian',
   pl: 'Polish',
+  ru: 'Russian',
   uk: 'Ukrainian',
   vi: 'Vietnamese',
   zh: 'Simplified Chinese',

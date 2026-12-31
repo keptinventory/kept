@@ -7,10 +7,10 @@ import {
 } from './builtin-names.js';
 import { BUILTIN_TYPES } from './builtin-types.js';
 
-const MORE = ['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const;
+const MORE = ['de', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh'] as const;
 
 describe('built-in names in every language that has them', () => {
-  it('names every built-in type and field in French, German, Italian, Polish, Simplified Chinese, Spanish, Ukrainian and Vietnamese', () => {
+  it('names every built-in type and field in French, German, Italian, Polish, Russian, Simplified Chinese, Spanish, Ukrainian and Vietnamese', () => {
     const typeKeys = BUILTIN_TYPES.map((t) => t.key).sort();
     const fieldKeys = [...new Set(BUILTIN_TYPES.flatMap((t) => t.fields.map((f) => f.key)))].sort();
     expect(Object.keys(BUILTIN_TYPE_NAMES_MORE).sort()).toEqual(typeKeys);
@@ -31,6 +31,8 @@ describe('built-in names in every language that has them', () => {
     expect(builtinTypeName('furniture', 'ar')).toBe('أثاث');
     expect(builtinTypeName('furniture', 'fr')).toBe(BUILTIN_TYPE_NAMES_MORE.furniture?.fr);
     expect(builtinFieldName('imei', 'de')).toBe(BUILTIN_FIELD_NAMES_MORE.imei?.de);
+    expect(builtinTypeName('furniture', 'ru')).toBe('Мебель');
+    expect(builtinFieldName('voltage', 'ru')).toBe('Напряжение');
     expect(builtinTypeName('furniture', 'uk')).toBe('Меблі');
     expect(builtinTypeName('furniture', 'es')).toBe('Muebles');
     expect(builtinTypeName('furniture', 'vi')).toBe('Nội thất');

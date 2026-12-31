@@ -3,7 +3,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { profileRegion, safeCsvCell } from '@kept/shared';
+import { APP_LOCALES, profileRegion, safeCsvCell } from '@kept/shared';
 import type pg from 'pg';
 import yazl from 'yazl';
 import { z } from 'zod';
@@ -15,7 +15,7 @@ import { downloadName } from '../files/views.js';
 import { AppError, conflict, invalid, notFound, pgErrorOf } from '../http/errors.js';
 import type { JobQueue } from '../jobs/queue.js';
 import { requireCan, requireMembership } from '../locations/access.js';
-import { REPORT_LOCALES, type ReportLocale, reportLocaleOf } from '../reports/locale.js';
+import { type ReportLocale, reportLocaleOf } from '../reports/locale.js';
 import { prepareInsurance, renderPrepared, todayFor } from '../reports/service.js';
 import { exportKey, type FileStorage } from '../storage/blob-store.js';
 import type { InsuranceOptions } from './report.js';
@@ -58,7 +58,7 @@ export const CreateClaimPackBody = z
         .object({ locationId: z.uuid(), thingIds: z.array(z.uuid()).min(1).max(MAX_PACK_THINGS) })
         .strict(),
     ]),
-    locale: z.enum(REPORT_LOCALES).optional(),
+    locale: z.enum(APP_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
     /** D158: the "this includes prices and documents" warning was shown and accepted. */
     acknowledged: z.boolean().optional(),

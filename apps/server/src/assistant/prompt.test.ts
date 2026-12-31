@@ -112,7 +112,9 @@ describe('the tools as the model sees them', () => {
 
 describe('the instructions', () => {
   it("answer in each of Kept's languages", () => {
-    expect(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'].map(languageOf)).toEqual([
+    expect(
+      ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh'].map(languageOf),
+    ).toEqual([
       'Arabic',
       'German',
       'English',
@@ -120,6 +122,7 @@ describe('the instructions', () => {
       'French',
       'Italian',
       'Polish',
+      'Russian',
       'Ukrainian',
       'Vietnamese',
       'Simplified Chinese',

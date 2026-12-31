@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
+  APP_LOCALES,
   can,
   MAX_SHEET_BOXES,
   newId,
@@ -41,7 +42,7 @@ import {
   type RunScope,
   TooManyThingsError,
 } from './gather.js';
-import { REPORT_LOCALES, reportLocaleOf } from './locale.js';
+import { reportLocaleOf } from './locale.js';
 import { gatherMove, type MoveReportOptions } from './move/gather.js';
 import { buildMoveView } from './move/view.js';
 import {
@@ -141,7 +142,7 @@ export const InventoryReportBody = z
       .strict()
       .optional(),
     /** Omitted: the requester's own language (#465: every language Kept speaks). */
-    locale: z.enum(REPORT_LOCALES).optional(),
+    locale: z.enum(APP_LOCALES).optional(),
     /** Omitted: the requester's own setting (D143). Applies to Arabic only. */
     digits: z.enum(['western', 'eastern']).optional(),
     /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
@@ -218,7 +219,7 @@ async function optionsOf(client: pg.ClientBase, body: InventoryReportBody): Prom
     'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const profile = rows[0];
-  const locale = body.locale ?? reportLocaleOf(profile?.locale);
+  const locale = reportLocaleOf(body.locale ?? profile?.locale);
   const dedupe = (ids: string[] | undefined) => [
     ...new Set((ids ?? []).map((i) => i.toLowerCase())),
   ];
@@ -374,7 +375,7 @@ export const InsuranceReportBody = z
       .optional(),
     include: z.object({ photos: z.boolean().optional() }).strict().optional(),
     /** The report's language (#465: every language Kept speaks). Omitted: the requester's own. */
-    locale: z.enum(REPORT_LOCALES).optional(),
+    locale: z.enum(APP_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
     /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
     region: z.enum(REGIONS).nullable().optional(),
@@ -542,7 +543,7 @@ export const VehicleHistoryReportBody = z
       })
       .strict()
       .optional(),
-    locale: z.enum(REPORT_LOCALES).optional(),
+    locale: z.enum(APP_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
     /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
     region: z.enum(REGIONS).nullable().optional(),
@@ -579,7 +580,7 @@ export async function createVehicleRun(
   }>(
     'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
-  const locale = body.locale ?? reportLocaleOf(me[0]?.locale);
+  const locale = reportLocaleOf(body.locale ?? me[0]?.locale);
   const options: VehicleReportOptions = {
     kind: 'vehicle_history',
     thingId,
@@ -637,7 +638,7 @@ export const ConditionReportBody = z
     /** Another report of the same location, printed beside this one, room by room. */
     compareWith: z.uuid().optional(),
     include: z.object({ photos: z.boolean().optional() }).strict().optional(),
-    locale: z.enum(REPORT_LOCALES).optional(),
+    locale: z.enum(APP_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
     /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
     region: z.enum(REGIONS).nullable().optional(),
@@ -677,7 +678,7 @@ export async function createConditionRun(
   }>(
     'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
-  const locale = body.locale ?? reportLocaleOf(me[0]?.locale);
+  const locale = reportLocaleOf(body.locale ?? me[0]?.locale);
   const options: ConditionReportOptions = {
     kind: 'condition',
     reportId,
@@ -725,7 +726,7 @@ export const MoveReportBody = z
     moveId: z.uuid(),
     /** Only these boxes (their containers); omitted: every box of the move. */
     containerIds: z.array(z.uuid()).min(1).max(MAX_SHEET_BOXES).optional(),
-    locale: z.enum(REPORT_LOCALES).optional(),
+    locale: z.enum(APP_LOCALES).optional(),
     digits: z.enum(['western', 'eastern']).optional(),
     /** Omitted: the requester's own region for dates and numbers (#500); null: the language's usual. */
     region: z.enum(REGIONS).nullable().optional(),
@@ -757,7 +758,7 @@ export async function createMoveRun(
   }>(
     'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
-  const locale = body.locale ?? reportLocaleOf(me[0]?.locale);
+  const locale = reportLocaleOf(body.locale ?? me[0]?.locale);
   const containerIds = body.containerIds
     ? [...new Set(body.containerIds.map((x) => x.toLowerCase()))]
     : null;

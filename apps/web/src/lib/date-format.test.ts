@@ -101,8 +101,10 @@ describe('a region apart from the language (#500)', () => {
   it('each language starts in its usual region, or the browser’s in that language', () => {
     vi.stubGlobal('navigator', { language: 'pt-BR' });
     expect(
-      ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi'].map((l) => regionOf(l as never, null)),
-    ).toEqual(['EG', 'DE', 'US', 'ES', 'FR', 'IT', 'PL', 'UA', 'VN']);
+      ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi'].map((l) =>
+        regionOf(l as never, null),
+      ),
+    ).toEqual(['EG', 'DE', 'US', 'ES', 'FR', 'IT', 'PL', 'RU', 'UA', 'VN']);
     vi.stubGlobal('navigator', { language: 'de-AT' });
     expect(regionOf('de', null)).toBe('AT');
     expect(regionOf('fr', null)).toBe('FR');

@@ -61,11 +61,28 @@ describe('compareCatalogues', () => {
 
 describe('the languages the app ships', () => {
   it('requires every shipped language in the config', () => {
-    expect(missingLocales(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])).toEqual(
-      [],
-    );
-    expect(missingLocales(['en', 'ar'])).toEqual(['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']);
-    expect(missingLocales(['ar', 'de', 'en', 'fr', 'it'])).toEqual(['es', 'pl', 'uk', 'vi', 'zh']);
+    expect(
+      missingLocales(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh']),
+    ).toEqual([]);
+    expect(missingLocales(['en', 'ar'])).toEqual([
+      'de',
+      'es',
+      'fr',
+      'it',
+      'pl',
+      'ru',
+      'uk',
+      'vi',
+      'zh',
+    ]);
+    expect(missingLocales(['ar', 'de', 'en', 'fr', 'it'])).toEqual([
+      'es',
+      'pl',
+      'ru',
+      'uk',
+      'vi',
+      'zh',
+    ]);
   });
 
   it('flags a translation that drops a placeholder, a tag or a plural', () => {
@@ -131,6 +148,19 @@ describe('a plural whose one branch is also 21, 31, 101', () => {
     expect(r.uk).toEqual([{ id: 'k', why: expect.stringContaining('=1') }]);
     const fixed = shapeProblems(new Map([['k', { message: source }]]), { uk: { k: kept } });
     expect(fixed.uk).toEqual([]);
+  });
+
+  it('holds Russian to it too', () => {
+    const source = '{n, plural, one {Opened once} other {Opened # times}}';
+    const ruLost =
+      '{n, plural, one {Открыто один раз} few {Открыто # раза} many {Открыто # раз} other {Открыто # раза}}';
+    const ruKept =
+      '{n, plural, =1 {Открыто один раз} one {Открыто # раз} few {Открыто # раза} many {Открыто # раз} other {Открыто # раза}}';
+    const src = new Map([['k', { message: source }]]);
+    expect(shapeProblems(src, { ru: { k: ruLost } }).ru).toEqual([
+      { id: 'k', why: expect.stringContaining('=1') },
+    ]);
+    expect(shapeProblems(src, { ru: { k: ruKept } }).ru).toEqual([]);
   });
 });
 
