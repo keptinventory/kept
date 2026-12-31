@@ -5236,6 +5236,10 @@ msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't 
 msgstr "此后任何人打开此链接都会看到“此链接已过期”，且无法重新启用。"
 
 #: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "任何拥有账户的人也可以通过自己的 webhook、ntfy 或 Apprise 渠道做到这一点。"
+
+#: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
 msgstr "任何能访问此地址的人都可以创建账号"
 
@@ -13406,10 +13410,6 @@ msgstr "如果这是家具，请先更改它的类型"
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
 msgstr "如果这台手机丢失"
-
-#: src/routes/_app/admin.settings.tsx
-msgid "If this server has Apprise, anyone with an account can make it send requests there."
-msgstr "如果此服务器装有 Apprise，任何拥有账户的人都可以让它向该网络发送请求。"
 
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."

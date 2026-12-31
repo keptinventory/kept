@@ -5236,6 +5236,10 @@ msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't 
 msgstr "Từ giờ, bất kỳ ai mở liên kết này cũng sẽ thấy \"Liên kết này đã hết hạn\". Không thể bật lại được."
 
 #: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "Bất kỳ ai có tài khoản cũng có thể làm vậy, qua kênh webhook, ntfy hoặc Apprise của riêng họ."
+
+#: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
 msgstr "Bất kỳ ai có địa chỉ đều có thể tạo tài khoản"
 
@@ -13406,10 +13410,6 @@ msgstr "Nếu đây là đồ nội thất, hãy đổi loại của nó trướ
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
 msgstr "Nếu điện thoại này bị mất"
-
-#: src/routes/_app/admin.settings.tsx
-msgid "If this server has Apprise, anyone with an account can make it send requests there."
-msgstr "Nếu máy chủ này có Apprise, bất kỳ ai có tài khoản đều có thể khiến nó gửi yêu cầu đến đó."
 
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."

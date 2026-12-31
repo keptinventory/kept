@@ -262,7 +262,8 @@ function SettingsPage() {
                 sign-in can reach that network too.
               </Trans>{' '}
               <Trans>
-                If this server has Apprise, anyone with an account can make it send requests there.
+                Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of
+                their own.
               </Trans>
             </Notice>
           </li>

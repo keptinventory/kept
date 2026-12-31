@@ -5236,6 +5236,10 @@ msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't 
 msgstr "Chi lo apre da ora vede «Questo link è scaduto». Non si può riattivare."
 
 #: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "Può farlo anche chiunque abbia un account, tramite un proprio canale webhook, ntfy o Apprise."
+
+#: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
 msgstr "Chiunque abbia l’indirizzo può creare un account"
 
@@ -13406,10 +13410,6 @@ msgstr "Se è un mobile, cambia prima il suo tipo"
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
 msgstr "Se perdi questo telefono"
-
-#: src/routes/_app/admin.settings.tsx
-msgid "If this server has Apprise, anyone with an account can make it send requests there."
-msgstr "Se questo server ha Apprise, chiunque abbia un account può fargli inviare richieste lì."
 
 #: src/components/totp-setup.tsx
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
