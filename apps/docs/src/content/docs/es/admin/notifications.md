@@ -80,9 +80,10 @@ Desde la 1.14.15 la gente también puede añadir canales de **Discord** y **Slac
 KEPT_APPRISE_URL: http://apprise:8000
 ```
 
-- Cada persona añade sus propias **URLs de Apprise** (una o más, como `discord://…` o `mailto://…`). Se cifran como el secreto de un webhook, no se vuelven a mostrar y están cubiertas por la [rotación de claves](/es/admin/recovery-kit/).
+- Cada persona añade sus propias **URLs de Apprise** (una o más, como `discord://…` o `tgram://…`). Se cifran como el secreto de un webhook, no se vuelven a mostrar y están cubiertas por la [rotación de claves](/es/admin/recovery-kit/).
 - Kept usa el `POST /notify/` sin estado de Apprise API y envía las URLs con cada mensaje, así que el servidor de Apprise no guarda nada. Se accede a él en tu red privada a propósito, con las redirecciones rechazadas.
-- Las URLs genéricas `json://`, `xml://` y `form://` de Apprise (y sus formas `s`) pueden apuntar a cualquier host, incluidas máquinas de tu red, así que Kept las rechaza salvo que **Permitir direcciones privadas** esté activado (Administrador → Configuración).
+- Es Apprise quien decide adónde va un mensaje, no Kept. Por eso Kept solo acepta servicios con una dirección propia, como `discord://`, `slack://`, `tgram://` o `pover://`. Los que pueden enviar a cualquier dirección, incluidas máquinas de tu red (`gotify://`, `ntfy://`, `matrix://`, `mailto://`, `json://` y otros), necesitan **Permitir direcciones privadas** (Administrador → Configuración). También una URL de Discord, Slack o Telegram con su propio `template`.
+- Un canal anterior a 1.14.18 con una URL así no envía nada, tampoco a sus otros servicios, y muestra "Failing since" hasta que actives el ajuste. Un enlace `https://` de Discord o Slack es una de ellas: añade el canal de nuevo con `discord://…` o `slack://…`.
 - Un envío fallido (Apprise responde 424 cuando un servicio lo rechazó) se reintenta con el recordatorio y marca el canal "Failing since". Las alertas de admin van a Apprise cuando un admin de la instancia lo activa.
 
 ## Alertas de administración

@@ -928,7 +928,7 @@ describe('Apprise channels', () => {
     expect(failed.body).not.toContain('webhook_token');
   });
 
-  it('refuses generic json/xml/form URLs unless private addresses are allowed, and bad URLs', async () => {
+  it('takes only services with a fixed address unless private addresses are allowed, and no bad URLs', async () => {
     const bruce = await person(t, db, 'bruce');
     const make = (urls: string) =>
       call(t, '/api/v1/me/channels', { as: bruce, body: { kind: 'apprise', urls } });
@@ -936,15 +936,25 @@ describe('Apprise channels', () => {
     expect(
       (await make(Array.from({ length: 11 }, (_, i) => `ntfys://topic${i}`).join(' '))).statusCode,
     ).toBe(400);
-    // This file allows private addresses for its local receivers; turned off, generic URLs go.
+    // This file allows private addresses for its local receivers; turned off, only a service with
+    // an address of its own is taken.
     await own(
       db,
       "UPDATE public.instance_settings SET value = 'false'::jsonb WHERE key = 'ssrf_allow_private'",
     );
     try {
-      const generic = await make('json://192.168.1.10/hook');
-      expect(generic.statusCode).toBe(400);
-      expect(generic.json()).toMatchObject({ hint: expect.stringContaining('private addresses') });
+      for (const urls of [
+        'json://192.168.1.10/hook',
+        'discord://a/b gotify://192.168.1.10/token',
+      ]) {
+        const refused = await make(urls);
+        expect(refused.statusCode, urls).toBe(400);
+        expect(refused.json()).toMatchObject({
+          code: 'private_address',
+          hint: expect.stringContaining('private addresses'),
+        });
+      }
+      expect((await make('discord://a/b tgram://c/d')).statusCode).toBe(201);
     } finally {
       await own(
         db,

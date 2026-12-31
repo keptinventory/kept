@@ -5236,6 +5236,10 @@ msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't 
 msgstr "من يفتحه من الآن يرى «انتهت صلاحية هذا الرابط». لا يمكن إعادة تشغيله."
 
 #: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "ويمكن لأي شخص لديه حساب أن يفعل ذلك أيضًا، عبر قناة webhook أو ntfy أو Apprise خاصة به."
+
+#: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
 msgstr "يمكن لأي شخص لديه العنوان إنشاء حساب"
 
@@ -20535,8 +20539,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "أحد عناوين المزوّد ليس https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "رابط واحد أو أكثر، تفصل بينها مسافات أو فواصل، مثل discord://… أو mailto://…. توثيق Apprise يسرد كل الخدمات."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "رابط واحد أو أكثر، تفصل بينها مسافات أو فواصل، مثل discord://… أو tgram://…. توثيق Apprise يسرد كل الخدمات."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20653,6 +20657,10 @@ msgstr "جزء فقط من Kept موجود على هذا الهاتف."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "لا تقل نعم إلا بعد حفظ المفتاحين من kept admin recovery-kit بعيدًا عن هذا الخادم. لا يستطيع Kept التحقق من ذلك."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "لا تعمل هنا إلا الخدمات التي لها عنوان خاص بها، وتُكتب مثل discord://… أو tgram://…. ولأي خدمة أخرى، على مسؤول الخادم أن يسمح بالعناوين الخاصة أولًا."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -23736,8 +23744,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "تذكيرات حان موعدها، وإعارات تأخرت، وأخبار مواقعك، والخطوة التالية على بُعد لمسة."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "تذكيرات إلى Discord وSlack وMatrix وSignal وأكثر من 100 خدمة أخرى، عبر Apprise الخاص بهذا الخادم."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "تذكيرات إلى Discord وSlack وWhatsApp وPushover وأكثر من 100 خدمة أخرى، عبر Apprise الخاص بهذا الخادم."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx

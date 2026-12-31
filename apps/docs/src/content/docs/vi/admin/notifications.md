@@ -80,9 +80,10 @@ Từ 1.14.15, người dùng cũng có thể thêm kênh **Discord** và **Slack
 KEPT_APPRISE_URL: http://apprise:8000
 ```
 
-- Mỗi người thêm các **URL Apprise** của riêng mình (một hoặc nhiều, như `discord://…` hoặc `mailto://…`). Chúng được mã hóa như bí mật của webhook, không bao giờ hiển thị lại, và được bao phủ bởi [xoay khóa](/vi/admin/recovery-kit/).
+- Mỗi người thêm các **URL Apprise** của riêng mình (một hoặc nhiều, như `discord://…` hoặc `tgram://…`). Chúng được mã hóa như bí mật của webhook, không bao giờ hiển thị lại, và được bao phủ bởi [xoay khóa](/vi/admin/recovery-kit/).
 - Kept sử dụng `POST /notify/` không trạng thái của Apprise API và gửi các URL với mỗi thông điệp, nên máy chủ Apprise không giữ gì. Nó được truy cập trên mạng riêng của bạn theo ý định, với chuyển hướng bị từ chối.
-- Các URL chung của Apprise như `json://`, `xml://` và `form://` (và các dạng `s` của chúng) có thể trỏ đến bất kỳ máy chủ nào, bao gồm máy trong mạng của bạn, nên Kept từ chối chúng trừ khi **Cho phép địa chỉ riêng tư** được bật (**Quản trị → Cài đặt**).
+- Apprise quyết định thông điệp đi đâu, không phải Kept. Vì vậy Kept chỉ nhận các dịch vụ có địa chỉ riêng của chúng, như `discord://`, `slack://`, `tgram://` hoặc `pover://`. Những dịch vụ có thể gửi đến bất kỳ địa chỉ nào, kể cả máy trong mạng của bạn (`gotify://`, `ntfy://`, `matrix://`, `mailto://`, `json://` và các dịch vụ khác), cần bật **Cho phép địa chỉ riêng tư** (**Quản trị → Cài đặt**). URL Discord, Slack hoặc Telegram có `template` riêng cũng vậy.
+- Kênh được thêm trước 1.14.18 có URL như vậy sẽ không gửi gì, kể cả đến các dịch vụ khác của kênh, và hiển thị "Thất bại kể từ" cho đến khi bạn bật cài đặt. Liên kết `https://` của Discord hoặc Slack cũng thuộc loại này: hãy thêm lại kênh với `discord://…` hoặc `slack://…`.
 - Một lần gửi thất bại (Apprise trả lời 424 khi một dịch vụ từ chối) được thử lại với lời nhắc và đánh dấu kênh "Thất bại kể từ". Cảnh báo quản trị được gửi đến Apprise khi một quản trị viên phiên bật nó.
 
 ## Cảnh báo quản trị

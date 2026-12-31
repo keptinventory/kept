@@ -83,7 +83,7 @@ all of these encrypted and never shows them again. **Test** sends one now.
 ### Apprise
 
 When your server has Apprise, paste one or more Apprise URLs, like `discord://…`, to reach
-Discord, Slack, Matrix, Signal and more. Kept keeps all of these encrypted and never shows them
+Discord, Slack, WhatsApp, Pushover and more. Kept keeps all of these encrypted and never shows them
 again. **Test** sends one now.
 
 ### Discord and Slack

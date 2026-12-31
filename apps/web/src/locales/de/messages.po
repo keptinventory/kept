@@ -5236,6 +5236,10 @@ msgid "Anyone who opens it sees \"This link has expired\" from now on. It can't 
 msgstr "Wer ihn öffnet, sieht ab jetzt „Dieser Link ist abgelaufen“. Er lässt sich nicht wieder einschalten."
 
 #: src/routes/_app/admin.settings.tsx
+msgid "Anyone with an account can do so too, through a webhook, ntfy or Apprise channel of their own."
+msgstr "Das kann auch jeder mit einem Konto, über einen eigenen Webhook-, ntfy- oder Apprise-Kanal."
+
+#: src/routes/_app/admin.settings.tsx
 msgid "Anyone with the address can create an account"
 msgstr "Jede Person mit der Adresse kann ein Konto erstellen"
 
@@ -20535,8 +20539,8 @@ msgid "One of the provider's addresses isn't https."
 msgstr "Eine der Adressen des Anbieters ist kein https."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "One or more, separated by spaces or commas, like discord://… or mailto://…. Apprise's documentation lists every service."
-msgstr "Eine oder mehrere, durch Leerzeichen oder Kommas getrennt, etwa discord://… oder mailto://…. Die Dokumentation von Apprise listet alle Dienste."
+msgid "One or more, separated by spaces or commas, like discord://… or tgram://…. Apprise's documentation lists every service."
+msgstr "Eine oder mehrere, durch Leerzeichen oder Kommas getrennt, etwa discord://… oder tgram://…. Die Dokumentation von Apprise listet alle Dienste."
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
@@ -20653,6 +20657,10 @@ msgstr "Nur ein Teil deines Kept ist auf diesem Telefon."
 #: src/routes/_app/admin.status.tsx
 msgid "Only say yes once the two keys from kept admin recovery-kit are stored away from this server. Kept can't check."
 msgstr "Sag erst Ja, wenn die beiden Schlüssel aus kept admin recovery-kit getrennt von diesem Server aufbewahrt sind. Kept kann das nicht prüfen."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Only services with an address of their own work here, written like discord://… or tgram://…. For any other, an instance admin has to allow private addresses first."
+msgstr "Hier funktionieren nur Dienste mit eigener Adresse, geschrieben wie discord://… oder tgram://…. Für jeden anderen muss ein Instanz-Admin zuerst private Adressen erlauben."
 
 #: src/components/registries/registry-list.tsx
 #: src/components/tags/tag-page.tsx
@@ -23736,8 +23744,8 @@ msgid "Reminders that are due, loans that are overdue, and news about your locat
 msgstr "Fällige Erinnerungen, überfällige Ausleihen und Neuigkeiten zu Ihren Orten, mit dem nächsten Schritt nur einen Tipp entfernt."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this server's Apprise."
-msgstr "Erinnerungen an Discord, Slack, Matrix, Signal und über 100 weitere Dienste, über das Apprise dieses Servers."
+msgid "Reminders to Discord, Slack, WhatsApp, Pushover and over 100 other services, through this server's Apprise."
+msgstr "Erinnerungen an Discord, Slack, WhatsApp, Pushover und über 100 weitere Dienste, über das Apprise dieses Servers."
 
 #: src/components/ai/caps.tsx
 #: src/components/claims/claim-sheet.tsx

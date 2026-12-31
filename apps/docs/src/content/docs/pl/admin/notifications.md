@@ -136,14 +136,19 @@ KEPT_APPRISE_URL: http://apprise:8000
 ```
 
 - Każda osoba dodaje własne **Adresy URL Apprise** (jeden lub więcej, na przykład `discord://…` lub
-  `mailto://…`). Są szyfrowane tak jak sekret webhooka, nigdy więcej nie są pokazywane i są objęte
+  `tgram://…`). Są szyfrowane tak jak sekret webhooka, nigdy więcej nie są pokazywane i są objęte
   [rotacją kluczy](/pl/admin/recovery-kit/).
 - Kept używa bezstanowego `POST /notify/` z Apprise API i wysyła adresy URL z każdą wiadomością, więc
   serwer Apprise niczego nie przechowuje. Celowo łączy się z nim w Twojej sieci prywatnej,
   a przekierowania są odrzucane.
-- Ogólne adresy URL Apprise `json://`, `xml://` i `form://` (oraz ich wersje z `s`) mogą wskazywać
-  dowolny host, także maszyny w Twojej sieci, więc Kept je odrzuca, chyba że włączone jest
-  **Zezwól na adresy prywatne** (Administracja → Ustawienia).
+- O tym, dokąd trafia wiadomość, decyduje Apprise, a nie Kept. Dlatego Kept przyjmuje tylko usługi
+  z własnym adresem, takie jak `discord://`, `slack://`, `tgram://` czy `pover://`. Te, które mogą
+  wysyłać pod dowolny adres, także do maszyn w Twojej sieci (`gotify://`, `ntfy://`, `matrix://`,
+  `mailto://`, `json://` i inne), wymagają włączenia **Zezwól na adresy prywatne** (Administracja →
+  Ustawienia). Dotyczy to też adresu URL Discorda, Slacka lub Telegrama z własnym `template`.
+- Kanał dodany przed wersją 1.14.18 z takim adresem URL niczego nie wysyła, także do swoich innych
+  usług, i pokazuje „Nie działa od”, dopóki nie włączysz ustawienia. Należy do nich też link
+  `https://` z Discorda lub Slacka: dodaj kanał ponownie z `discord://…` albo `slack://…`.
 - Nieudana wysyłka (Apprise odpowiada 424, gdy usługa odmówiła) jest ponawiana razem
   z przypomnieniem i oznacza kanał jako „Nie działa od”. Alerty administracyjne trafiają do Apprise,
   gdy administrator serwera to włączy.

@@ -92,12 +92,12 @@ Kept 向 ntfy 服务器的 JSON 端点和 Telegram 的 Bot API（`api.telegram.o
 KEPT_APPRISE_URL: http://apprise:8000
 ```
 
-- 每个人添加自己的 **Apprise URL**（一个或多个，例如 `discord://…` 或 `mailto://…`）。它们像 webhook 的密钥一样加密，不会再次显示，并纳入
+- 每个人添加自己的 **Apprise URL**（一个或多个，例如 `discord://…` 或 `tgram://…`）。它们像 webhook 的密钥一样加密，不会再次显示，并纳入
   [密钥轮换](/zh/admin/recovery-kit/)。
 - Kept 使用 Apprise API 的无状态接口 `POST /notify/`，每条消息都附带这些 URL，因此
   Apprise 服务器不保存任何内容。它有意通过你的内网访问，并拒绝重定向。
-- Apprise 的通用 `json://`、`xml://` 和 `form://` URL（以及它们带 `s` 的形式）可以指向任何主机，包括你网络中的机器，所以除非开启了 **允许内网地址**（管理员 → 设置），
-  Kept 会拒绝它们。
+- 消息发往何处由 Apprise 决定，而不是 Kept。因此 Kept 只接受有固定地址的服务，例如 `discord://`、`slack://`、`tgram://` 或 `pover://`。能向任意地址发送的服务，包括你网络中的机器（`gotify://`、`ntfy://`、`matrix://`、`mailto://`、`json://` 等），需要开启 **允许内网地址**（管理员 → 设置）。带有自定义 `template` 的 Discord、Slack 或 Telegram URL 也是如此。
+- 在 1.14.18 之前添加、且包含此类 URL 的渠道不会发送任何消息（发往其他服务的也不会），并显示“自 … 起持续失败”，直到你开启此设置。来自 Discord 或 Slack 的 `https://` 链接也属于此类：请用 `discord://…` 或 `slack://…` 重新添加该渠道。
 - 发送失败时（某个服务拒绝时 Apprise 返回 424）会随提醒重试，并把该渠道标记为
   “自 … 起持续失败”。实例管理员开启后，管理员告警也会发给 Apprise。
 

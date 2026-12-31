@@ -83,6 +83,8 @@ Kept ruft nur Adressen ab, die jemand konfiguriert hat: die Basis-URL eines KI-A
 
 Eine verweigerte Adresse ist `400 private_address`. Auf einem selbst gehosteten Server kann ein Instanz-Admin private Adressen erlauben (**Admin → Einstellungen → Private Adressen erlauben**), was ein Anbieter in deinem eigenen Netzwerk, wie [Ollama](/de/admin/ollama/), benötigt. Standardmäßig ist es aus.
 
+Apprise stellt seine Anfragen selbst, daher kann diese Schutzroutine sie nicht prüfen. Solange private Adressen nicht erlaubt sind, gibt Kept ihm nur Dienste mit eigener Adresse ([Apprise](/de/admin/notifications/)).
+
 ## Feindliche Eingaben
 
 Importe und Uploads werden als feindlich behandelt. Die Standardwerte:

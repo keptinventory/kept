@@ -162,6 +162,10 @@ A refused address is `400 private_address`. On a self-hosted server an instance 
 private addresses (**Admin → Settings → Allow private addresses**), which a provider on your own
 network, such as [Ollama](/admin/ollama/), needs. It is off by default.
 
+Apprise makes its own requests, so this guard can't check them. While private addresses aren't
+allowed, Kept gives it only services with an address of their own
+([Apprise](/admin/notifications/)).
+
 ## Hostile input
 
 Imports and uploads are treated as hostile. The defaults:

@@ -69,7 +69,7 @@ Erstelle einen Bot mit @BotFather, sende ihm eine Nachricht, dann füge dessen T
 
 ### Apprise
 
-Wenn dein Server Apprise hat, füge eine oder mehrere Apprise-URLs hinzu, wie `discord://…`, um Discord, Slack, Matrix, Signal und mehr zu erreichen. Kept speichert alle verschlüsselt und zeigt sie nie wieder an.
+Wenn dein Server Apprise hat, füge eine oder mehrere Apprise-URLs hinzu, wie `discord://…`, um Discord, Slack, WhatsApp, Pushover und mehr zu erreichen. Kept speichert alle verschlüsselt und zeigt sie nie wieder an.
 **Testen** sendet jetzt eine.
 
 ### Discord und Slack

@@ -66,7 +66,7 @@ Tạo một bot với @BotFather, gửi cho nó một tin nhắn, sau đó thêm
 
 ### Apprise
 
-Khi máy chủ của bạn có Apprise, dán một hoặc nhiều URL Apprise, như `discord://…`, để tiếp cận Discord, Slack, Matrix, Signal và nhiều hơn nữa. Kept giữ tất cả các thứ này được mã hóa và không bao giờ hiển thị chúng lại. **Kiểm tra** gửi một ngay bây giờ.
+Khi máy chủ của bạn có Apprise, dán một hoặc nhiều URL Apprise, như `discord://…`, để tiếp cận Discord, Slack, WhatsApp, Pushover và nhiều hơn nữa. Kept giữ tất cả các thứ này được mã hóa và không bao giờ hiển thị chúng lại. **Kiểm tra** gửi một ngay bây giờ.
 
 ### Discord và Slack
 

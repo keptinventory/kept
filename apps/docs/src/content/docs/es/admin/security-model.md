@@ -83,6 +83,8 @@ Kept solo accede a direcciones que alguien configuró: la URL base de un proveed
 
 Una dirección rechazada devuelve `400 private_address`. En un servidor autoalojado, un administrador de instancia puede permitir direcciones privadas (**Administrador → Configuración → Permitir direcciones privadas**), algo que necesita un proveedor en tu propia red, como [Ollama](/es/admin/ollama/). Está desactivado por defecto.
 
+Apprise hace sus propias solicitudes, así que esta protección no puede comprobarlas. Mientras las direcciones privadas no estén permitidas, Kept solo le pasa servicios con una dirección propia ([Apprise](/es/admin/notifications/)).
+
 ## Entrada hostil
 
 Las importaciones y las subidas se tratan como hostiles. Los valores predeterminados:

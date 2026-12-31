@@ -257,11 +257,11 @@ export function notifyRoutes(state: MockState): MockRoute[] {
           if (!h().settings.apprise.available) return invalid('kind: no Apprise server.');
           const urls = b.urls.split(/[\s,]+/).filter(Boolean);
           if (urls.length === 0 || urls.some((u) => !/^[a-z][a-z0-9+.-]*:\/\/\S+$/i.test(u)))
-            return invalid('urls: each one a service URL, like discord://… or mailto://….');
-          if (urls.some((u) => /^(json|jsons|xml|xmls|form|forms):/i.test(u)))
-            return invalid(
-              "urls: json://, xml:// and form:// URLs can reach this server's own network. An instance admin can allow private addresses in Admin → Settings.",
-            );
+            return invalid('urls: each one a service URL, like discord://… or tgram://….');
+          // The server knows which services have an address of their own (notify/apprise.ts); here,
+          // the usual ones that don't.
+          if (urls.some((u) => /^(json|xml|form|gotify|ntfy|matrix|mmost|mailto)s?:/i.test(u)))
+            return err(400, 'private_address', 'urls: an instance admin can allow it.');
           host = [...new Set(urls.map((u) => (u.split(':')[0] ?? '').toLowerCase()))].join(', ');
         } else if (b.kind === 'ntfy') {
           if (!/^[-_A-Za-z0-9]{1,64}$/.test(b.topic.trim()))

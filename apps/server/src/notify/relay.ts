@@ -5,6 +5,7 @@ import { invalid } from '../http/errors.js';
 import type { Message } from '../mail/message-kit.js';
 import type { MailLocale } from '../mail/messages.js';
 import { guardedFetch, PrivateAddressError } from '../net/ssrf.js';
+import { appriseNeedsPrivate, appriseRefusal, appriseScheme, isAppriseUrl } from './apprise.js';
 import {
   CHAT_HOSTS,
   type ChatConfig,
@@ -35,9 +36,9 @@ import { webhookAad } from './webhook.js';
 //   `add()` splits them). 200 is sent, 424 means a destination failed, 400 a bad request. The
 //   Apprise API server is the operator's (KEPT_APPRISE_URL, usually a container beside Kept), so
 //   it is reached on the private network on purpose, still with no redirects. Apprise itself
-//   then reaches the services the URLs name; the generic ones (`json://`, `xml://`, `form://`
-//   and their `s` forms) can point at any host, so they are refused unless the instance allows
-//   private addresses, as for every other user-supplied target (D128).
+//   then reaches the services the URLs name, so the ones that can point at any host are refused
+//   unless the instance allows private addresses, as for every other user-supplied target (D128;
+//   which ones: apprise.ts).
 // - Discord and Slack (1.14.15, #611; chat.ts): the reminder email's words, JSON POSTed to the
 //   person's incoming webhook on the service's own host (pinned, so never a private address,
 //   whatever the instance allows). Discord's with `?wait=true`, so a message it couldn't post is
@@ -67,15 +68,6 @@ const RELAY_TIMEOUT_MS = 10_000;
 /** Apprise fans out to every URL before it answers: give it longer. */
 const APPRISE_TIMEOUT_MS = 20_000;
 export const MAX_APPRISE_URLS = 10;
-/** An Apprise URL: a service scheme, `://`, then the service's own part. */
-const APPRISE_URL = /^([a-z][a-z0-9+.-]{0,31}):\/\/\S{1,480}$/i;
-/** Apprise's generic schemes, which reach any host (json://, xml://, form://, and https forms). */
-const GENERIC_SCHEMES = new Set(['json', 'jsons', 'xml', 'xmls', 'form', 'forms']);
-
-const schemeOf = (url: string) => (APPRISE_URL.exec(url)?.[1] ?? '').toLowerCase();
-/** Whether these Apprise URLs need the instance to allow private addresses. */
-export const appriseNeedsPrivate = (urls: readonly string[]) =>
-  urls.some((u) => GENERIC_SCHEMES.has(schemeOf(u)));
 const TELEGRAM_MAX = 4096;
 /** ntfy's message limit is 4,096 bytes before it turns the text into an attachment. */
 const NTFY_MAX_BYTES = 4000;
@@ -123,15 +115,11 @@ export function relayConfigFrom(
       throw invalid(`urls: at most ${MAX_APPRISE_URLS} Apprise URLs.`);
     }
     for (const u of urls) {
-      if (!APPRISE_URL.test(u)) {
-        throw invalid('urls: each one a service URL, like discord://… or mailto://….');
+      if (!isAppriseUrl(u)) {
+        throw invalid('urls: each one a service URL, like discord://… or tgram://….');
       }
     }
-    if (!opts.allowPrivate && appriseNeedsPrivate(urls)) {
-      throw invalid(
-        "urls: json://, xml:// and form:// URLs can reach this server's own network. An instance admin can allow private addresses in Admin → Settings.",
-      );
-    }
+    if (!opts.allowPrivate && appriseNeedsPrivate(urls)) throw appriseRefusal();
     return { kind: 'apprise', urls };
   }
   if (body.kind === 'ntfy') {
@@ -158,7 +146,7 @@ export function relayConfigFrom(
 export function relayDisplayHost(config: RelayConfig): string {
   if (config.kind === 'discord' || config.kind === 'slack') return CHAT_HOSTS[config.kind];
   if (config.kind === 'apprise') {
-    return [...new Set(config.urls.map(schemeOf))].join(', ').slice(0, 255);
+    return [...new Set(config.urls.map(appriseScheme))].join(', ').slice(0, 255);
   }
   return config.kind === 'ntfy' ? new URL(config.server).host : new URL(TELEGRAM_API).host;
 }
