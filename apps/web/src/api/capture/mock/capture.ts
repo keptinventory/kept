@@ -101,9 +101,10 @@ export function captureRoutes(state: MockState): MockRoute[] {
       if (!access().visible(b.locationId)) return notFound();
       if (!access().canWrite(b.locationId)) return forbidden();
       const name = b.name?.trim();
-      // D19: at least one file or a name.
-      if (!name && b.files.length === 0)
-        return err(400, 'validation', 'A capture needs a photo or a name.');
+      // D19: at least one file, a name, or the code a scan read (#883).
+      const scanned = !b.attachToThingId && !!(b.barcode?.trim() || b.serial?.trim());
+      if (!name && b.files.length === 0 && !scanned)
+        return err(400, 'validation', 'A capture needs a photo, a name or a scanned code.');
       const where = resolveTarget(b);
       if (!where) return notFound();
       const ai = cap().aiStatus[b.locationId];

@@ -546,9 +546,9 @@ function DraftDetails({
 
 /**
  * #730: the fields Accept takes that the card doesn't show elsewhere, each only when it is set,
- * with the thing page's own labels and formats: quantity (when not 1), condition, barcode, other
- * names, whose it is, the minimum to keep, where it came from, its size, expiry, manual and tags.
- * People's words are shown as text in their own direction.
+ * with the thing page's own labels and formats: quantity (when not 1), condition, barcode, serial
+ * number, other names, whose it is, the minimum to keep, where it came from, its size, expiry,
+ * manual and tags. People's words are shown as text in their own direction.
  */
 function useAcceptFields(thing: NonNullable<InboxItem['thing']>): [string, string, ReactNode][] {
   const { t } = useLingui();
@@ -564,6 +564,7 @@ function useAcceptFields(thing: NonNullable<InboxItem['thing']>): [string, strin
   add('quantity', t`Quantity`, thing.quantity !== 1 ? fmt.num(thing.quantity) : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
   add('barcode', t`Barcode`, filled(thing.barcode) ? <Printed>{thing.barcode}</Printed> : null);
+  add('serial', t`Serial number`, filled(thing.serial) ? <Printed>{thing.serial}</Printed> : null);
   const aliases = Object.values(thing.aliases ?? {})
     .flat()
     .filter((a) => !!a.trim());
