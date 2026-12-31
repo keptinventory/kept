@@ -1581,7 +1581,10 @@ describe('place fields', () => {
       await user.click(screen.getByRole('button', { name: 'Edit' }));
       const amount = screen.getByRole('textbox', { name: 'Worth' });
       expect(amount).toHaveValue('1250.5');
-      expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EGP');
+      // Its currencies come from the server, a moment after the form.
+      await waitFor(() =>
+        expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EGP'),
+      );
       await user.clear(amount);
       await user.type(amount, '1300');
       await saveFields(user);
