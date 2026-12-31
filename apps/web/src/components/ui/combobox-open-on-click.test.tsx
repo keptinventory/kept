@@ -4,13 +4,14 @@
  * except the free-text fields that open on focus by choice (a vendor, station or person name).
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VendorField, type VendorValue } from '@/components/services/vendor-field';
 import { Sheet } from '@/components/things/sheet';
 import { renderUI } from '@/test/render';
-import { Combobox } from './combobox';
+import { Button } from './button';
+import { Combobox, type ComboboxOption } from './combobox';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -425,17 +426,23 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
       { id: 'fair2', label: 'Fair' },
     ]);
     done(box);
+    // The first tap only shows the old choice again.
+    await user.click(save());
+    expect(onSave).not.toHaveBeenCalled();
+    expect(box).toHaveValue('Good');
     await user.click(save());
     expect(onSave).toHaveBeenCalledExactlyOnceWith('good');
-    expect(box).toHaveValue('Good');
   });
 
   it('keeps the old choice when the one that was typed is disabled', async () => {
     const { user, box, onSave } = await saving('Fair', conditions, ['fair']);
     done(box);
+    // The first tap only shows the old choice again.
+    await user.click(save());
+    expect(onSave).not.toHaveBeenCalled();
+    expect(box).toHaveValue('Good');
     await user.click(save());
     expect(onSave).toHaveBeenCalledExactlyOnceWith('good');
-    expect(box).toHaveValue('Good');
   });
 
   it('chooses nothing on Escape', async () => {
@@ -514,5 +521,251 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
     const { box } = await searching();
     done(box);
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  describe('what is typed when the box is left (#867)', () => {
+    const onSave = vi.fn();
+    const form = async (typed: string, ui: ReactElement = <Condition />) => {
+      onSave.mockReset();
+      const { user } = await renderUI(
+        <>
+          {ui}
+          <Button onPress={() => onSave(screen.getByRole<HTMLInputElement>('combobox').value)}>
+            Save
+          </Button>
+          <input aria-label="Notes" />
+        </>,
+      );
+      const box = screen.getByRole('combobox');
+      await user.click(box);
+      if (typed) await user.keyboard(typed);
+      return { user, box, save: () => user.click(screen.getByText('Save')) };
+    };
+
+    it("is chosen when it is a choice's whole name, and Save takes it", async () => {
+      const { box, save } = await form('poor');
+      done(box);
+      expect(box).toHaveValue('poor');
+      await save();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Poor');
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
+    it('gives way to the old choice otherwise, and Save waits for another tap', async () => {
+      const { box, save } = await form('oo');
+      done(box);
+      await save();
+      expect(onSave).not.toHaveBeenCalled();
+      expect(screen.queryByRole('listbox')).toBeNull();
+      expect(box).toHaveValue('Good');
+      await save();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Good');
+    });
+
+    it('does the same with the keyboard still up', async () => {
+      const { box, save } = await form('oo');
+      await save();
+      expect(onSave).not.toHaveBeenCalled();
+      expect(box).toHaveValue('Good');
+    });
+
+    it('is chosen when the keyboard goes on to the next field', async () => {
+      const { box } = await form('poor');
+      act(() => screen.getByLabelText('Notes').focus());
+      expect(box).toHaveValue('Poor');
+    });
+
+    it('is let go by Escape', async () => {
+      const { user, box } = await form('poor');
+      done(box);
+      await user.keyboard('{Escape}');
+      expect(box).toHaveValue('Good');
+    });
+
+    it('presses Save at once when nothing was typed', async () => {
+      const { box, save } = await form('');
+      done(box);
+      await save();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Good');
+    });
+
+    it('is None typed in full, as Enter takes it, and no other row Kept adds', async () => {
+      const onSelectionChange = vi.fn();
+      const box = (items: ComboboxOption[]) => (
+        <Combobox label="Condition" items={items} onSelectionChange={onSelectionChange} />
+      );
+      const none = await form(
+        'none',
+        box([...conditions, { id: 'none', label: 'None', synthetic: true }]),
+      );
+      await none.save();
+      expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith('none');
+      cleanup();
+      onSelectionChange.mockReset();
+      const added = await form(
+        'worn',
+        box([...conditions, { id: 'add', label: 'Add “worn”', synthetic: true }]),
+      );
+      await added.save();
+      expect(onSelectionChange).not.toHaveBeenCalled();
+      expect(onSave).not.toHaveBeenCalled();
+    });
+
+    it("is chosen with the space a phone's keyboard adds, on leaving, by Tab and by Enter", async () => {
+      const tapped = await form('poor ');
+      expect(screen.getByText('No matches')).toBeInTheDocument();
+      await tapped.save();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Poor');
+      for (const key of ['{Tab}', '{Enter}']) {
+        cleanup();
+        const { user, box } = await form('poor ');
+        await user.keyboard(key);
+        expect(box).toHaveValue('Poor');
+      }
+    });
+
+    it('is neither of two choices with that name: the person says which', async () => {
+      const onSelectionChange = vi.fn();
+      const shelves = (
+        <Combobox
+          label="Place"
+          items={[
+            { id: 'kitchen', label: 'Shelf 1', description: 'Kitchen' },
+            { id: 'garage', label: 'Shelf 1', description: 'Garage' },
+          ]}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      const { save } = await form('shelf 1', shelves);
+      await save();
+      expect(onSave).not.toHaveBeenCalled();
+      cleanup();
+      const { user } = await form('Shelf 1', shelves);
+      await user.tab();
+      cleanup();
+      const next = await form('Shelf 1', shelves);
+      act(() => screen.getByLabelText('Notes').focus());
+      expect(next.box).toHaveValue('');
+      expect(onSelectionChange.mock.calls.filter(([key]) => key != null)).toEqual([]);
+    });
+
+    it('is left alone in a box where a choice acts at once', async () => {
+      const onSelectionChange = vi.fn();
+      const person = (
+        <Combobox
+          label="Person"
+          items={conditions}
+          choosesOnLeave={false}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+      const { save } = await form('poor', person);
+      await save();
+      expect(onSave).toHaveBeenCalledOnce();
+      cleanup();
+      const { user } = await form('poor', person);
+      await user.tab();
+      expect(onSelectionChange.mock.calls.filter(([key]) => key != null)).toEqual([]);
+      cleanup();
+      const again = await form('poor', person);
+      await again.user.keyboard('{Enter}');
+      expect(onSelectionChange).toHaveBeenLastCalledWith('poor');
+    });
+
+    it('is added to the choices of a box that takes several', async () => {
+      const onChange = vi.fn();
+      const { box, save } = await form(
+        'poor',
+        <Combobox
+          label="Colours"
+          items={conditions}
+          selectionMode="multiple"
+          onChange={onChange}
+        />,
+      );
+      done(box);
+      await save();
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(['poor']);
+      expect(onSave).toHaveBeenCalledOnce();
+    });
+
+    it('is chosen by Tab and by a click beside the box with a mouse too', async () => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      const { user, box, save } = await form('poor');
+      await user.tab();
+      expect(box).toHaveValue('Poor');
+      await user.click(box);
+      await user.keyboard('good');
+      await save();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Good');
+    });
+  });
+});
+
+/** jsdom lays nothing out: rows of 40 px in a list that ends up 100 px high, at the given scroll. */
+describe('a pick list opens at the chosen row (#868)', () => {
+  const observers = new Set<(entries: unknown[]) => void>();
+  beforeEach(() => {
+    observers.clear();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private run: (entries: unknown[]) => void) {}
+        observe(target: Element) {
+          if (target.matches('[data-slot="combobox-popover"]')) observers.add(this.run);
+        }
+        unobserve() {}
+        disconnect() {
+          observers.delete(this.run);
+        }
+      },
+    );
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const rows = this.closest('[data-slot="combobox-popover"]');
+      const nth = [...(rows?.querySelectorAll('[role="option"]') ?? [])].indexOf(this);
+      const top = nth < 0 ? 0 : nth * 40 - (rows?.scrollTop ?? 0);
+      return new DOMRect(0, top, 200, nth < 0 ? 100 : 40);
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  const measured = () =>
+    act(() => {
+      for (const run of [...observers]) run([]);
+    });
+  const listed = async (start: string) => {
+    const { user } = await renderUI(<Condition start={start} />);
+    await user.click(screen.getByRole('combobox'));
+    const rows = screen
+      .getByRole('listbox')
+      .closest<HTMLElement>('[data-slot="combobox-popover"]') as HTMLElement;
+    // React Aria measured the list at its full height, which scrolled it back.
+    rows.scrollTop = 0;
+    return { user, rows };
+  };
+
+  it('brings a chosen row near its end back into view after the list was measured', async () => {
+    const { rows } = await listed('poor');
+    measured();
+    expect(rows.scrollTop).toBe(64);
+    rows.scrollTop = 0;
+    measured();
+    expect(rows.scrollTop).toBe(64);
+  });
+
+  it('leaves the list alone when the chosen row is in view', async () => {
+    const { rows } = await listed('good');
+    measured();
+    expect(rows.scrollTop).toBe(0);
+  });
+
+  it('leaves it to the person from the first key, finger or wheel on', async () => {
+    const { rows } = await listed('poor');
+    fireEvent.wheel(rows);
+    measured();
+    expect(rows.scrollTop).toBe(0);
   });
 });

@@ -1,7 +1,8 @@
 /**
  * A note's field (#613): Write is the text area, Preview the note as it will show, rendered by
  * the same <Markdown> the page uses. The text area keeps the note's raw text; nothing is
- * converted on the way to the server, which stores what was typed.
+ * converted on the way to the server, which stores what was typed. A Save that refuses the note
+ * goes back to Write: `problems` is the form's, a new object for each Save.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
@@ -18,15 +19,22 @@ export function MarkdownField({
   value,
   onChange,
   errorMessage,
+  problems,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
   errorMessage?: string;
+  problems?: object;
 }) {
   const { t } = useLingui();
   const [mode, setMode] = useState<Mode>('write');
+  const [seen, setSeen] = useState(problems);
+  if (seen !== problems) {
+    setSeen(problems);
+    if (errorMessage) setMode('write');
+  }
   return (
     <TextFieldPrimitive
       id={id}
