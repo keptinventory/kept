@@ -25,7 +25,7 @@ overrides:
   undici@>=7.0.0 <7.30.1: ^7.30.1
   undici@>=8.0.0 <8.12.2: ^8.12.2
   zod@>=4.0.0 <4.6.6: ^4.6.6
-  glob@>=9.0.0 <14.0.6: 14.0.6
+  glob@>=9.0.0 <14.0.9: 14.0.9
   minimatch@>=7.0.0 <11.0.25: 11.0.25
   cross-spawn@>=7.0.0 <7.1.1: 7.1.1
   css-what@<8.1.0: 8.1.0
@@ -4421,8 +4421,8 @@ packages:
   github-slugger@2.0.0:
     resolution: {integrity: sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw==}
 
-  glob@14.0.6:
-    resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
+  glob@14.0.9:
+    resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
   gopd@1.2.0:
@@ -7694,7 +7694,7 @@ snapshots:
       content-disposition: 3.0.0
       fastify-plugin: 6.0.0
       fastq: 1.20.3
-      glob: 14.0.6
+      glob: 14.0.9
 
   '@fastify/swagger@9.9.0(supports-color@10.2.2)':
     dependencies:
@@ -8576,7 +8576,7 @@ snapshots:
     dependencies:
       '@serwist/utils': 9.5.12(browserslist@4.29.1)
       common-tags: 1.8.2
-      glob: 14.0.6
+      glob: 14.0.9
       pretty-bytes: 6.1.1
       source-map: 0.8.0
       type-fest: 5.8.0
@@ -8594,7 +8594,7 @@ snapshots:
     dependencies:
       '@serwist/build': 9.5.12(browserslist@4.29.1)(typescript@7.0.2)
       '@serwist/utils': 9.5.12(browserslist@4.29.1)
-      glob: 14.0.6
+      glob: 14.0.9
       kolorist: 1.8.0
       serwist: 9.5.12(browserslist@4.29.1)(typescript@7.0.2)
       vite: 8.3.8(@types/node@26.6.3)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
@@ -10279,7 +10279,7 @@ snapshots:
 
   github-slugger@2.0.0: {}
 
-  glob@14.0.6:
+  glob@14.0.9:
     dependencies:
       minimatch: 11.0.25
       minipass: 7.1.3
