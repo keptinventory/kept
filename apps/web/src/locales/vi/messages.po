@@ -4141,6 +4141,10 @@ msgstr "Thêm một dòng"
 msgid "Add a logo"
 msgstr "Thêm logo"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Add a new thing"
+msgstr "Thêm một đồ vật mới"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Add a parameter"
 msgstr "Thêm một tham số"
@@ -15395,6 +15399,10 @@ msgstr "Nhãn {at}, hàng {rn}, cột {cn2}: {nm}, {cd}"
 msgid "Label <0/>"
 msgstr "Nhãn <0/>"
 
+#: src/components/sync-status.tsx
+msgid "Label <0/> couldn't be used. The thing has its own ID instead: <1/>"
+msgstr "Không dùng được nhãn <0/>. Thay vào đó, đồ vật có ID riêng: <1/>"
+
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/labels.ts
 msgid "Label already claimed"
@@ -20755,6 +20763,7 @@ msgstr "mở"
 #: src/components/paperwork/rows.tsx
 #: src/components/places/add-here-sheet.tsx
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/sync-status.tsx
 #: src/components/things/paperwork.tsx
 #: src/components/things/split-sheet.tsx
 #: src/components/vehicles/overview.tsx
@@ -27782,6 +27791,10 @@ msgstr "Đưa ra khỏi lần chuyển nhà"
 msgid "Take it out of the tray"
 msgstr "Lấy nó ra khỏi khay"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Take its photo, or type its name"
+msgstr "Chụp ảnh hoặc nhập tên của nó"
+
 #: src/map/put-on.tsx
 msgid "Take off"
 msgstr "Lấy xuống"
@@ -28842,6 +28855,10 @@ msgstr "Mã đánh số tiếp theo, {0}, không khớp quy tắc định dạng
 #: src/components/codes/code-settings.tsx
 msgid "The next thing gets <0/>."
 msgstr "Đồ vật tiếp theo nhận <0/>."
+
+#: src/components/capture/capture-screen.tsx
+msgid "The next thing gets this label:"
+msgstr "Đồ vật tiếp theo sẽ nhận nhãn này:"
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The nightly backup failed"

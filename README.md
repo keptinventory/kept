@@ -120,7 +120,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   holding the code only, on built-in stocks or your own sheet templates, with a printer's
   calibration and a test page,
   [with or without the place](https://keptinventory.info/users/short-ids/#printing) under each
-  name; scan one to open the box it is on, or, in Move, the shelf or box it goes to. Scan sessions
+  name; scan one to open the box it is on, or, in Move, the shelf or box it goes to; scan a blank
+  one to put it on a box, a place or a new thing. Scan sessions
   count a shelf, pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
   scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
   cameras; on a phone, sheets stay above the keyboard. On Android and computers, the installed

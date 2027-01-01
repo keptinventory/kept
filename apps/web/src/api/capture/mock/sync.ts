@@ -150,6 +150,7 @@ export function syncRoutes(state: MockState): MockRoute[] {
           mode: string;
           attachToThingId?: string;
           pageOf?: string;
+          claimCode?: string;
           target: { placeId?: string; containerId?: string; unplaced?: true };
         };
         // "+ photo" adds files to a thing (or pages to a receipt) that exists already; a receipt
@@ -179,15 +180,22 @@ export function syncRoutes(state: MockState): MockRoute[] {
         if (b.pageOf || (b.mode !== 'thing' && b.mode !== 'label'))
           return { ...base, outcome: 'applied' };
         const unplaced = inv().places.find((x) => x.locationId === item.locationId && x.isUnplaced);
+        // A scanned blank becomes the thing's code; one that can't be claimed says nothing here.
+        const blank = cap().codes.find(
+          (c) => c.code === b.claimCode && c.locationId === item.locationId && c.state === 'blank',
+        );
         const t = {
           ...contentsTemplate(),
           id: b.id,
           locationId: item.locationId,
-          shortCode: allocateCode(
-            (code) =>
-              inv().things.some((x) => x.shortCode === code) ||
-              cap().codes.some((c) => c.code === code),
-          ),
+          shortCode:
+            blank?.code ??
+            allocateCode(
+              (code) =>
+                inv().things.some((x) => x.shortCode === code) ||
+                cap().codes.some((c) => c.code === code),
+            ),
+          labelPrinted: !!blank,
           name: b.name ?? null,
           type: null,
           placeId: b.target.placeId ?? (b.target.unplaced ? (unplaced?.id ?? null) : null),
@@ -196,6 +204,11 @@ export function syncRoutes(state: MockState): MockRoute[] {
           reviewState: b.name ? 'confirmed' : 'draft',
         } as StoredThing;
         inv().things.push(t);
+        if (blank) {
+          blank.state = 'assigned';
+          blank.target = { kind: 'thing', id: t.id, name: t.name ?? '' };
+          blank.printedAt ??= now();
+        }
         // The batch, as POST /captures records it: "Undo this batch" and the inbox's grouping.
         const batchId = (payload as { batchId: string }).batchId;
         let batch = cap().batches.find((x) => x.batchId === batchId);

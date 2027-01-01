@@ -44,6 +44,8 @@ export type CaptureInput = {
   pageOf?: string;
   /** Quick add: the template the thing starts from; what was typed wins. */
   templateId?: string;
+  /** A scanned blank label (D43): the server claims it for the new thing, as its own code. */
+  claimCode?: string;
   /** Idempotency keys of queued ops this one needs (the capture it adds to). */
   dependsOn?: string[];
 };
@@ -96,6 +98,7 @@ export async function enqueueCapture(
     ...(input.meterId ? { meterId: input.meterId } : {}),
     ...(input.pageOf ? { pageOf: input.pageOf } : {}),
     ...(input.templateId ? { templateId: input.templateId } : {}),
+    ...(input.claimCode ? { claimCode: input.claimCode } : {}),
   };
   const item: Omit<QueueItem, 'clientVersion' | 'payloadVersion'> = {
     clientId: id,

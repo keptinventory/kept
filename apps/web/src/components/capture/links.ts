@@ -14,3 +14,12 @@ export const captureLabelHref = (thingId: string) =>
 
 /** ROOM mode into a place (#194): "Fill from photos", "Photograph this room". */
 export const captureRoomSearch = (placeId: string) => ({ mode: 'room' as const, place: placeId });
+
+/** A blank label that was scanned, and the location its sheet was printed for. */
+export type BlankLabel = { code: string; locationId: string };
+
+/** "Add a new thing" on a scanned blank label (#765): the next new thing captured gets it. */
+export const captureClaimSearch = (label: BlankLabel) => ({
+  claim: label.code,
+  loc: label.locationId,
+});

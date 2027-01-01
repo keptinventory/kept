@@ -11,6 +11,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
+import { captureClaimSearch } from '@/components/capture/links';
 import { openSearch, type ScanTarget } from '@/components/scan/resolve';
 import { ScanScreen } from '@/components/scan/scan-screen';
 import { useSessionPersist } from '@/components/scan/session/use-persist';
@@ -83,6 +84,7 @@ function ScanPage() {
       onExit={exit}
       onOpen={open}
       onQueued={kick}
+      onCapture={(label) => void navigate({ to: '/capture', search: captureClaimSearch(label) })}
       onSession={() => void navigate({ to: '/scan-session' })}
       sessionOpen={sessionOpen}
     />

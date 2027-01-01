@@ -82,7 +82,7 @@ async function storageFor(browser: Browser, login: string): Promise<string> {
 async function person(
   browser: Browser,
   login: string,
-  opts: { locale?: 'ar' } = {},
+  opts: { locale?: 'ar' | 'de' } = {},
 ): Promise<{ context: BrowserContext; page: Page }> {
   const use = test.info().project.use;
   const context = await browser.newContext({
@@ -504,6 +504,79 @@ test('the claim race: two phones claim one blank label offline; the first to syn
   await axe(b.page, 'Inbox: label claim');
   await a.context.close();
   await b.context.close();
+});
+
+test('a blank label for a new thing: scan it, Add a new thing, one photo; the thing has that label and nothing waits to be printed (#765)', async ({
+  browser,
+}) => {
+  onlyOn('phone');
+  test.setTimeout(120_000);
+  const { context, page } = await person(browser, 'ibrahim@kept.test');
+  await page.goto('/');
+  const locationId = await garageId(page);
+  const created = await api(page).send('POST', '/api/v1/labels/batches', {
+    locationId,
+    kind: 'blank',
+    blankCount: 1,
+    stock: 'a4_24_70x37',
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const code = ((await created.json()) as { batch: { labels: { code: string }[] } }).batch.labels[0]
+    ?.code as string;
+
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Type the code' }).click();
+  await page.getByRole('textbox', { name: 'Code on the label' }).fill(code);
+  await page.getByRole('button', { name: 'Find', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a new thing' }).click();
+  await expect(page).toHaveURL(/\/capture\?/);
+  const waiting = page.getByText('The next thing gets this label:');
+  await expect(waiting).toBeVisible();
+  await expect(page.getByRole('button', { name: /Capturing into Garage/ })).toBeVisible();
+  await axe(page, 'Capture with a blank label');
+  await page.getByRole('textbox', { name: /^Name/ }).fill('Torque wrench');
+  const shutter = page.getByRole('button', { name: /^Take photo/ });
+  await expect(shutter).toBeEnabled();
+  await shutter.click();
+  // On the thing: gone from the screen and from the address, so a reload doesn't offer it again.
+  await expect(waiting).toBeHidden();
+  await expect(page).toHaveURL(/\/capture$/);
+
+  await expect(async () => {
+    const res = await api(page).get('/api/v1/search?q=Torque%20wrench&kind=things');
+    const body = (await res.json()) as {
+      things: { items: { name: string; shortCode: string; labelPrinted?: boolean }[] };
+    };
+    expect(body.things.items).toMatchObject([
+      { name: 'Torque wrench', shortCode: code, labelPrinted: true },
+    ]);
+  }).toPass({ timeout: 60_000, intervals: [2_000] });
+  await page.goto('/labels');
+  await expect(page.getByRole('heading', { name: 'Labels', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Print pending labels/ })).toHaveCount(0);
+  await context.close();
+});
+
+test('a blank label for a new thing on a small phone: the shutter stays whole on the screen, in German and Arabic (#765)', async ({
+  browser,
+}) => {
+  onlyOn('phone');
+  for (const [locale, line, name] of [
+    ['de', 'Der nächste Gegenstand bekommt dieses Etikett:', 'Foto aufnehmen: neuer Gegenstand'],
+    ['ar', 'الشيء التالي يأخذ هذا الملصق:', 'التقاط صورة: شيء جديد'],
+  ] as const) {
+    const { context, page } = await person(browser, 'ibrahim@kept.test', { locale });
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    const loc = await garageId(page);
+    // The label is only offered here, never used: any short ID the phone doesn't know will do.
+    await page.goto(`/capture?claim=${NOWHERE[0]}&loc=${loc}`);
+    await expect(page.getByText(line)).toBeInViewport({ ratio: 1 });
+    const shutter = page.getByRole('button', { name });
+    await expect(shutter).toBeEnabled();
+    await expect(shutter).toBeInViewport({ ratio: 1 });
+    await context.close();
+  }
 });
 
 test('receipt: a `$` receipt picked from the Gallery in Receipt mode asks USD or CAD, and its review creates the things', async ({

@@ -2,7 +2,7 @@
  * The Dexie store on fake-indexeddb: the T3 contract suite, plus what only a real database
  * shows (atomic pages, bytes round-tripping, quota handling, the 10,000-thing sanity check).
  */
-import { newId, type SnapThing } from '@kept/shared';
+import { newId, type SnapThing, type SyncOpResult } from '@kept/shared';
 import Dexie from 'dexie';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeIdb, makeDexieStore } from '@/test/dexie';
@@ -91,6 +91,53 @@ describe('DexieStore', () => {
       }),
     );
     expect(await s.meta('printPending')).toEqual([CABLE]);
+  });
+
+  it('a thing captured with a pre-printed label joins "Print pending labels" only when it didn\'t get it (#765)', async () => {
+    const s = makeDexieStore();
+    const capture = async (
+      id: string,
+      claimCode: string,
+      shortCode: string,
+      answer: Pick<SyncOpResult, 'outcome' | 'reason'> = { outcome: 'applied' },
+    ) => {
+      const key = `cap:${id}`;
+      await s.enqueue(
+        {
+          clientId: id,
+          idempotencyKey: key,
+          op: 'create_thing',
+          takenAt: '2026-12-26T09:00:00.000Z',
+          locationId: LOC,
+          payload: { id, target: { placeId: GARAGE }, mode: 'thing', files: [], claimCode },
+        },
+        [],
+      );
+      await s.settle({
+        clientId: id,
+        idempotencyKey: key,
+        ...answer,
+        entity: { type: 'thing', id, shortCode },
+      });
+    };
+    await capture(newId(), 'BQNK4X', 'BQNK4X');
+    expect(await s.meta('printPending')).toBeUndefined();
+    // The label couldn't be claimed: the thing kept its own code, which was never printed.
+    const own = newId();
+    await capture(own, 'BQNK4Y', '7KQ4MB');
+    expect(await s.meta('printPending')).toEqual([own]);
+    // The server says nothing more about it, so the phone does; the label isn't on the thing.
+    const unused = { kind: 'label_unused', code: 'BQNK4Y', result: { entity: { id: own } } };
+    expect(await s.notices()).toMatchObject([unused]);
+    expect(await s.byCode('BQNK4Y')).toBeUndefined();
+    // Another phone claimed it first: the same, and the Inbox says so.
+    const lost = newId();
+    await capture(lost, 'BQNK4Z', '7KQ4MC', {
+      outcome: 'needs_review',
+      reason: 'already_claimed',
+    });
+    expect(await s.meta('printPending')).toEqual([own, lost]);
+    expect(await s.notices()).toMatchObject([unused, { kind: 'needs_review' }]);
   });
 
   it('"Print pending labels" loses nothing that a sync adds while it is being dismissed', async () => {

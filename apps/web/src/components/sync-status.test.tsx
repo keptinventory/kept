@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Offline } from '@/offline/open';
 import { OfflineContext } from '@/offline/provider';
@@ -129,6 +129,36 @@ describe('the sync status line', () => {
     await user.click(screen.getByRole('link', { name: 'Restore' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/inbox'));
     expect(router.state.location.search).toMatchObject({ 'f.kind': 'sync_drop' });
+  });
+
+  it("says a scanned label couldn't be used, with the thing's own ID and a way to it (#765)", async () => {
+    const { user, dismissNotice } = await showRouted({
+      ...base,
+      counts: { ...base.counts, needsAttention: 1 },
+      notices: [
+        {
+          id: 7,
+          at: '2026-12-29T10:00:00.000Z',
+          kind: 'label_unused',
+          idempotencyKey: 'cap:1',
+          code: 'BQNK4X',
+          result: {
+            clientId: '1',
+            idempotencyKey: 'cap:1',
+            outcome: 'applied',
+            entity: { type: 'thing', id: 'thing-1', shortCode: '7KQ4MB' },
+          },
+        },
+      ],
+    });
+    const line = await screen.findByTestId('sync-status');
+    expect(line).toHaveTextContent(/Label BQN.K4X couldn't be used\./);
+    expect(within(line).getByRole('img', { name: '7KQ4MB' })).toBeInTheDocument();
+    expect(within(line).getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/t/thing-1');
+    // Its capture was applied, so the change that needs a look is another one.
+    expect(screen.getByText('1 change needs a look')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(dismissNotice).toHaveBeenCalledWith(7);
   });
 
   it('names at most three; the others, and reviews, are counted', async () => {

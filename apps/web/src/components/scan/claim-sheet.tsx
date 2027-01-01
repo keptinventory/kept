@@ -1,6 +1,7 @@
 /**
  * A blank label, claimed on its first scan (D43): "New box here"
- * (a name and a place), "Attach to an existing thing" (search) or "Attach to an existing place"
+ * (a name and a place), "Add a new thing" (#765: the capture screen, which puts the label on the
+ * next thing captured; nothing is claimed here), "Attach to an existing thing" (search) or "Attach to an existing place"
  * (#329: a room, shelf or spot, searchable, from the phone's places). Only for things and places in
  * the location the sheet was printed for. Opened from a place's "Add a label" (`forPlace`), it
  * leads with that place.
@@ -28,6 +29,7 @@ import {
   ChevronEndIcon,
   HomeIcon,
   LinkIcon,
+  PlusIcon,
   SearchIcon,
   TagIcon,
 } from '@/components/icons';
@@ -66,9 +68,13 @@ export function ClaimSheet({
   onOpen,
   onAgain,
   onQueued,
+  onCapture,
   forPlace,
   onClaimed,
-}: Pick<AnswerProps, 'store' | 'online' | 'onCamera' | 'onOpen' | 'onAgain' | 'onQueued'> & {
+}: Pick<
+  AnswerProps,
+  'store' | 'online' | 'onCamera' | 'onOpen' | 'onAgain' | 'onQueued' | 'onCapture'
+> & {
   code: string;
   locationId: string;
   /** The place whose page asked for a label (#329): offered first. */
@@ -245,6 +251,14 @@ export function ClaimSheet({
         title={<Trans>New box here</Trans>}
         sub={here?.name ? <bdi>{here.name}</bdi> : null}
       />
+      {onCapture ? (
+        <Choice
+          icon={<PlusIcon />}
+          onPress={() => onCapture({ code, locationId })}
+          title={<Trans>Add a new thing</Trans>}
+          sub={<Trans>Take its photo, or type its name</Trans>}
+        />
+      ) : null}
       <Choice
         icon={<LinkIcon />}
         onPress={() => setS({ step: 'attach' })}

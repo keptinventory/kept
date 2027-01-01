@@ -235,6 +235,43 @@ export function storeContract(name: string, makeStore: () => OfflineStore | Prom
       expect(await s.byLegacy('csv', '000-001')).toEqual([]);
     });
 
+    it('a blank label waiting in the queue counts as taken, until its op is taken back', async () => {
+      const s = await makeStore();
+      await s.applySnapshot(firstPage());
+      const a = '01926f00-0000-7000-8000-00000020003a';
+      const base = capture(a);
+      await s.enqueue({ ...base, payload: { ...base.payload, claimCode: 'B7NK4X' } }, []);
+      expect(await s.byCode('B7NK4X')).toEqual({ kind: 'thing', id: a, locationId: LOC });
+      await s.unqueue([base.idempotencyKey]);
+      expect(await s.byCode('B7NK4X')).toEqual({ kind: 'blank', locationId: LOC });
+
+      // The scan's own claims: a place, a thing, a new box. One the snapshot doesn't have yet too.
+      const box = '01926f00-0000-7000-8000-00000020003b';
+      const claims = [
+        ['B7NK4X', { placeId: SHELF }, { kind: 'place', id: SHELF }],
+        ['B7NK4Y', { thingId: DRILL }, { kind: 'thing', id: DRILL }],
+        [
+          'B7NK4Z',
+          { newContainer: { id: box, name: 'Box', placeId: SHELF } },
+          { kind: 'thing', id: box },
+        ],
+      ] as const;
+      for (const [code, target, hit] of claims) {
+        await s.enqueue(
+          {
+            clientId: `claim-${code}`,
+            idempotencyKey: `claim:${code}`,
+            op: 'claim_label',
+            takenAt: base.takenAt,
+            locationId: LOC,
+            payload: { code, target },
+          },
+          [],
+        );
+        expect(await s.byCode(code)).toEqual({ ...hit, locationId: LOC });
+      }
+    });
+
     it('keeps own codes and drops one removed by its key', async () => {
       const s = await makeStore();
       const own = {

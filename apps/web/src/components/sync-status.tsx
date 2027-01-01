@@ -10,6 +10,8 @@
  * - "A change couldn't apply: the drill was trashed by Alfred" for each drop whose answer names
  *   what changed (D35, T14's `result.notice`), with Restore
  *   (the inbox's dropped changes, where the op can be applied again) and × to dismiss it;
+ * - "Label BQN-K4X couldn't be used" when the server gave a thing captured into it another code
+ *   and has nothing in the inbox to say so (#765), with a link to the thing;
  * - "2 changes need a look", to the inbox, for the other drops and reviews (D35).
  *
  * A polite live region says "12 waiting to sync" when the queue grows; the capture
@@ -21,6 +23,7 @@ import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { AlertIcon, InfoIcon, XIcon } from '@/components/icons';
+import { IdChip } from '@/components/id-chip';
 import { Pill, type PillTone } from '@/components/page';
 import { formatLocale, usePrefs } from '@/lib/prefs';
 import { asOfTime } from '@/offline/as-of';
@@ -52,17 +55,41 @@ function ChangeNotice({ notice, onDismiss }: { notice: SyncNotice; onDismiss: ()
       </Trans>
     );
   return (
+    <NoticePill onDismiss={onDismiss}>
+      {text}{' '}
+      <Link to="/inbox" search={{ 'f.kind': 'sync_drop' }} className={linkClass}>
+        {t`Restore`}
+      </Link>
+    </NoticePill>
+  );
+}
+
+/** "Label BQN-K4X couldn't be used. The thing has its own ID instead: 7KQ-4MB." (#765) */
+function LabelNotice({ notice, onDismiss }: { notice: SyncNotice; onDismiss: () => void }) {
+  const { t } = useLingui();
+  const thing = notice.result?.entity;
+  if (!notice.code || !thing?.shortCode) return null;
+  return (
+    <NoticePill onDismiss={onDismiss}>
+      <Trans>
+        Label <IdChip code={notice.code} /> couldn't be used. The thing has its own ID instead:{' '}
+        <IdChip code={thing.shortCode} variant="quiet" />
+      </Trans>{' '}
+      <Link to="/t/$id" params={{ id: thing.id }} className={linkClass}>
+        {t`Open`}
+      </Link>
+    </NoticePill>
+  );
+}
+
+const linkClass = 'font-semibold underline underline-offset-2';
+
+/** One notice, with × to dismiss it. */
+function NoticePill({ children, onDismiss }: { children: ReactNode; onDismiss: () => void }) {
+  const { t } = useLingui();
+  return (
     <Pill tone="warn" icon={<AlertIcon />} className="max-w-full rounded-[12px]">
-      <span className="min-w-0 [overflow-wrap:anywhere]">
-        {text}{' '}
-        <Link
-          to="/inbox"
-          search={{ 'f.kind': 'sync_drop' }}
-          className="font-semibold underline underline-offset-2"
-        >
-          {t`Restore`}
-        </Link>
-      </span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
       <AriaButton
         aria-label={t`Dismiss`}
         onPress={onDismiss}
@@ -132,7 +159,9 @@ export function SyncStatus() {
     else if (waiting > 0 && appleMobile())
       lines.push({ key: 'open', tone: 'info', text: t`Open to finish syncing (${waiting})` });
     notices.push(...status.notices.slice(0, SHOWN_NOTICES));
-    const unexplained = status.counts.needsAttention - notices.length;
+    // A label notice's capture was applied: it isn't among those that need attention.
+    const drops = notices.filter((n) => n.kind === 'dropped').length;
+    const unexplained = status.counts.needsAttention - drops;
     if (unexplained > 0)
       lines.push({
         key: 'attention',
@@ -166,13 +195,16 @@ export function SyncStatus() {
     <>
       {lines.length + notices.length > 0 && (
         <div className="flex flex-wrap gap-2 px-4 pt-3 md:px-6" data-testid="sync-status">
-          {notices.map((n) => (
-            <ChangeNotice
-              key={n.id}
-              notice={n}
-              onDismiss={() => void offline?.engine.dismissNotice(n.id)}
-            />
-          ))}
+          {notices.map((n) => {
+            const Shown = n.kind === 'label_unused' ? LabelNotice : ChangeNotice;
+            return (
+              <Shown
+                key={n.id}
+                notice={n}
+                onDismiss={() => void offline?.engine.dismissNotice(n.id)}
+              />
+            );
+          })}
           {lines.map((l) => (
             <Pill
               key={l.key}

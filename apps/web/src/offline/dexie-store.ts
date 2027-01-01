@@ -48,6 +48,7 @@ import {
   printedThings,
   type QueueEntry,
   type QueueState,
+  queuedClaim,
   reissuedHit,
   type SharedInto,
   type SyncNotice,
@@ -274,13 +275,19 @@ export class DexieStore implements SyncStore {
   async byCode(code: string): Promise<CodeHit | undefined> {
     const c = await this.db.codes.get(code);
     if (c && c.state !== 'retired') {
-      if (c.state === 'blank') return { kind: 'blank', locationId: c.locationId };
+      if (c.state === 'blank')
+        return (await this.queuedClaim(code)) ?? { kind: 'blank', locationId: c.locationId };
       if (c.thingId) return { kind: 'thing', id: c.thingId, locationId: c.locationId };
       if (c.placeId) return { kind: 'place', id: c.placeId, locationId: c.locationId };
     }
     const t = await this.db.things.where('shortCode').equals(code).first();
     if (t) return { kind: 'thing', id: t.id, locationId: t.locationId };
-    return reissuedHit(await this.byLegacy('kept', code));
+    return (await this.queuedClaim(code)) ?? reissuedHit(await this.byLegacy('kept', code));
+  }
+
+  private async queuedClaim(code: string) {
+    const rows = await this.db.queue.where('state').anyOf(OVERLAID_STATES).toArray();
+    return queuedClaim(code, rows.map(toEntry));
   }
 
   async byLegacy(source: LegacySource, code: string): Promise<LegacyHit[]> {
@@ -507,12 +514,26 @@ export class DexieStore implements SyncStore {
       await db.queue.update(entry.seq, { state, result, settledAt: Date.now() });
       // Answered either way: the files are on the server (a drop's restore re-uses them).
       await db.blobs.where('queueSeq').equals(entry.seq).delete();
+      // A capture into a pre-printed label (`claimCode`) has it as its code: nothing to print.
+      // One that lost the label to another phone (`already_claimed`) keeps its own, unprinted.
+      const code = result.entity?.shortCode;
+      const claimed = (entry.payload as { claimCode?: string } | null)?.claimCode;
+      const ownCode = entry.op === 'create_thing' && !!code && code !== claimed;
+      if (ownCode && result.entity && result.outcome !== 'dropped') {
+        const list = ((await db.meta.get('printPending'))?.value as string[] | undefined) ?? [];
+        if (!list.includes(result.entity.id))
+          await db.meta.put({ key: 'printPending', value: [...list, result.entity.id] });
+      }
       if (result.outcome === 'applied') {
-        if (entry.op === 'create_thing' && result.entity?.shortCode) {
-          const list = ((await db.meta.get('printPending'))?.value as string[] | undefined) ?? [];
-          if (!list.includes(result.entity.id))
-            await db.meta.put({ key: 'printPending', value: [...list, result.entity.id] });
-        }
+        // A label that couldn't be claimed at all: the server opens no Inbox item, so say it here.
+        if (ownCode && claimed)
+          await db.notices.add({
+            at: new Date().toISOString(),
+            kind: 'label_unused',
+            idempotencyKey: result.idempotencyKey,
+            code: claimed,
+            result,
+          });
         return;
       }
       await db.notices.add({

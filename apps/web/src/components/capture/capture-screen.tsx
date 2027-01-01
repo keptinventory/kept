@@ -13,6 +13,7 @@
  * - Every capture, from any source, is one queued `create_thing` (./enqueue.ts), shown at once
  *   in its place as "ID pending"; the sync engine sends it when online.
  * - A Kept label in view offers "Open", "Capture into" (D137).
+ * - A scanned blank label (`claim`, #765) goes on the next new thing, and only on that one.
  * - Done → the summary, then back.
  * - No camera (HTTP, denied, none) → the file picker, always reachable.
  *
@@ -55,6 +56,7 @@ import { tourLedger } from '@/components/hints/tour-ledger';
 import { hintSlot } from '@/components/hints/use-hint';
 import { UNDO_TOAST_MS } from '@/components/history/undo';
 import { CameraIcon, GalleryIcon } from '@/components/icons';
+import { IdChip } from '@/components/id-chip';
 import { usePlaceName } from '@/components/places/labels';
 import { enqueueReading } from '@/components/readings/enqueue-reading';
 import { readingValueOf } from '@/components/readings/reading-field';
@@ -79,6 +81,7 @@ import {
 } from './enqueue';
 import { FileFallback } from './file-fallback';
 import { FilePick, GalleryImport, SideButton } from './gallery-import';
+import type { BlankLabel } from './links';
 import { ModeStrip, rememberMode, storedMode, swipeMode } from './mode-strip';
 import { NameField } from './name-field';
 import { PhotoToThis } from './photo-to-this';
@@ -118,6 +121,13 @@ export type CaptureScreenProps = {
    * reads it (a vehicle's registration card becomes a suggested document).
    */
   labelFor?: string;
+  /**
+   * `?claim=<code>&loc=<location id>` ("Add a new thing" on a scanned blank label): the next new
+   * thing gets this label. A label belongs to one location, so until then captures stay there.
+   */
+  claim?: BlankLabel;
+  /** `claim` went to a thing: the route drops it, so a reload doesn't offer it again. */
+  onClaimUsed?: () => void;
   /** `?mode=room`: start in ROOM mode. */
   startMode?: CaptureMode;
   onExit: () => void;
@@ -191,6 +201,8 @@ export function CaptureScreen({
   into,
   placeId,
   labelFor,
+  claim,
+  onClaimUsed,
   startMode,
   onExit,
   onOpen,
@@ -259,6 +271,17 @@ export function CaptureScreen({
     void setSuggestLocation(on).catch(() => undefined);
   };
   const decided = useRef(false);
+  /** The blank label waiting for the next new thing. The ref is what a queued step reads: two
+   * quick shots are both pressed before the first one has used it. */
+  const [blank, setBlank] = useState<BlankLabel | null>(claim ?? null);
+  const blankRef = useRef(blank);
+  const dropBlank = useCallback(() => {
+    blankRef.current = null;
+    setBlank(null);
+  }, []);
+  /** The locations to offer: the blank label's own while one waits. */
+  const offered = (all: SnapLocation[]) =>
+    blank ? all.filter((l) => l.id === blank.locationId) : shownLocations(all, hiddenLocationId);
 
   const locate = useCallback(
     async (locations: SnapLocation[]) => {
@@ -293,8 +316,17 @@ export function CaptureScreen({
         });
         return;
       }
+      let locations = world.locations;
+      const waiting = blankRef.current;
+      if (waiting) {
+        const own = locations.filter((l) => l.id === waiting.locationId);
+        const hit = await store.byCode(waiting.code);
+        // Claimed since (an old link, a page opened again), or nowhere to capture to: no label.
+        if (own.length === 0 || (hit && hit.kind !== 'blank')) dropBlank();
+        else locations = own;
+      }
       const first = defaultTarget({
-        locations: world.locations,
+        locations,
         placesOf,
         personalLocationId,
         hiddenLocationId,
@@ -304,10 +336,10 @@ export function CaptureScreen({
       setTarget(first);
       let next = first;
       if (first && first.why !== 'scanned' && first.why !== 'chosen' && suggestWhereOn() && geo) {
-        const near = await locate(shownLocations(world.locations, hiddenLocationId));
+        const near = await locate(shownLocations(locations, hiddenLocationId));
         if (near && near.id !== first.locationId) {
           next = defaultTarget({
-            locations: world.locations,
+            locations,
             placesOf,
             personalLocationId,
             hiddenLocationId,
@@ -335,6 +367,7 @@ export function CaptureScreen({
     store,
     geo,
     locate,
+    dropBlank,
   ]);
 
   const pick = (t2: ChipTarget) => {
@@ -395,7 +428,8 @@ export function CaptureScreen({
   // ----- label recognition (D137) ------------------------------------------------------------
   const [code, setCode] = useState<string | null>(null);
   const [label, setLabel] = useState<Recognised | null>(null);
-  const dismissed = useRef(new Set<string>());
+  // The blank label it came with is stuck on what is being photographed: never asked about.
+  const dismissed = useRef(new Set<string>(claim ? [claim.code] : []));
   useEffect(() => {
     const v = video.current;
     if (!v || cam.state !== 'live' || !detect || phase !== 'camera') return;
@@ -453,7 +487,7 @@ export function CaptureScreen({
 
   // ----- the session ---------------------------------------------------------------------------
   const [mode, setModeState] = useState<CaptureMode>(() =>
-    labelFor ? 'label' : (startMode ?? storedMode()),
+    labelFor ? 'label' : (startMode ?? (claim ? 'thing' : storedMode())),
   );
   /** `?label=`: the thing LABEL shots go on, once read from the phone's copy. */
   const [labelThing, setLabelThing] = useState<SnapThing | null>(null);
@@ -581,10 +615,14 @@ export function CaptureScreen({
     const parent = add ? shots.find((s) => s.id === add.id) : undefined;
     // `?label=`: a LABEL shot goes on that thing, in its location.
     const onThing = m === 'label' && !add && labelThing ? labelThing : null;
+    const isNew = (m === 'thing' || m === 'label') && !add && !onThing;
+    const label = blankRef.current;
+    const claimed = isNew && label?.locationId === target.locationId ? label : null;
     const templateId = text === 'name' && !add ? picked.current : null;
     picked.current = null;
     const q = await enqueueCapture(store, {
       ...(templateId ? { templateId } : {}),
+      ...(claimed ? { claimCode: claimed.code } : {}),
       target,
       batchId,
       mode: m,
@@ -596,8 +634,12 @@ export function CaptureScreen({
       ...(add?.receipt ? { pageOf: add.id } : {}),
       ...(parent ? { dependsOn: [parent.idempotencyKey] } : {}),
     });
+    if (claimed) {
+      dropBlank();
+      onClaimUsed?.();
+    }
     // A new thing gets the run's tags, queued behind it (#209).
-    if (captureTags.length && !add && !onThing && (m === 'thing' || m === 'label')) {
+    if (captureTags.length && isNew) {
       await queueTagThings(
         store,
         target.locationId,
@@ -972,6 +1014,12 @@ export function CaptureScreen({
   }
 
   const noPlace = world && world.locations.length === 0;
+  const nextLabel =
+    blank && (mode === 'thing' || mode === 'label') ? (
+      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-[12.5px]">
+        <Trans>The next thing gets this label:</Trans> <IdChip code={blank.code} />
+      </p>
+    ) : null;
   return (
     <div
       data-focused-task="capture"
@@ -1031,7 +1079,10 @@ export function CaptureScreen({
         }}
       >
         {cam.state === 'problem' ? (
-          <FileFallback problem={cam.problem} onFiles={takeFiles} />
+          <>
+            <FileFallback problem={cam.problem} onFiles={takeFiles} />
+            {nextLabel ? <div className="px-4 pb-4">{nextLabel}</div> : null}
+          </>
         ) : (
           <>
             <video
@@ -1074,6 +1125,12 @@ export function CaptureScreen({
                 {t`Use the system camera`}
               </FilePick>
             ) : null}
+            {nextLabel ? (
+              // On the picture, not above it: a line of its own pushes the shutter off a small phone.
+              <div className="absolute inset-x-2.5 bottom-2.5 w-fit rounded-[14px] bg-[#0F0E0D]/80 px-2.5 py-[7px]">
+                {nextLabel}
+              </div>
+            ) : null}
           </>
         )}
         {label && phase === 'camera' ? (
@@ -1092,6 +1149,7 @@ export function CaptureScreen({
               label.id &&
               label.locationId &&
               (label.kind === 'container' || label.kind === 'place') &&
+              (!blank || label.locationId === blank.locationId) &&
               world?.locations.some((l) => l.id === label.locationId)
                 ? () => {
                     const lid = label.locationId as string;
@@ -1279,9 +1337,7 @@ export function CaptureScreen({
           onClose={() => setSheet(false)}
           // A hidden Personal only while captures are going there.
           locations={world.locations.filter(
-            (l) =>
-              l.id === target.locationId ||
-              shownLocations(world.locations, hiddenLocationId).includes(l),
+            (l) => l.id === target.locationId || offered(world.locations).includes(l),
           )}
           placesOf={placesOf}
           value={target}
@@ -1297,7 +1353,7 @@ export function CaptureScreen({
               return;
             }
             setSuggest('finding');
-            void locate(shownLocations(world.locations, hiddenLocationId)).then((near) => {
+            void locate(offered(world.locations)).then((near) => {
               if (near) {
                 const next = defaultTarget({
                   locations: world.locations,

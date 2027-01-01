@@ -68,15 +68,17 @@ export type LocalBlob = {
 
 /**
  * Something the sync engine tells the person (D35): "1 change couldn't apply: the drill was
- * trashed by Bruce, Restore", "Update Kept to finish syncing", or a scan to re-check online.
+ * trashed by Bruce, Restore", "Update Kept to finish syncing", a scan to re-check online, or a
+ * scanned label the server couldn't give its thing.
  */
 export type SyncNotice = {
   id: number;
   at: string;
-  kind: 'dropped' | 'needs_review' | 'outdated' | 'scan_pending';
+  kind: 'dropped' | 'needs_review' | 'outdated' | 'scan_pending' | 'label_unused';
   idempotencyKey?: string;
   result?: SyncOpResult;
-  /** `scan_pending`: the code read offline that wasn't on this phone. */
+  /** `scan_pending`: the code read offline that wasn't on this phone. `label_unused`: the label's,
+   * with the code the thing got instead in `result.entity`. */
   code?: string;
 };
 
@@ -118,7 +120,8 @@ export interface OfflineStore {
   /** The live things with a meter in these locations (READING's targets, offline too). */
   metered(locationIds: readonly string[]): Promise<SnapThing[]>;
   /** A short ID: the codes, then a thing's own, then a `kept` legacy code (a label re-issued by
-   * a Kept import still opens its thing, offline too). */
+   * a Kept import still opens its thing, offline too). A blank label the queue has claimed
+   * already is what it was claimed for (`queuedClaim`), so it can't go on a second thing. */
   byCode(code: string): Promise<CodeHit | undefined>;
   byLegacy(source: LegacySource, code: string): Promise<LegacyHit[]>;
   /**
@@ -320,13 +323,14 @@ export class MemoryStore implements OfflineStore {
   async byCode(code: string): Promise<CodeHit | undefined> {
     const c = this.codes.get(code);
     if (c && c.state !== 'retired') {
-      if (c.state === 'blank') return { kind: 'blank', locationId: c.locationId };
+      if (c.state === 'blank')
+        return queuedClaim(code, this.queue) ?? { kind: 'blank', locationId: c.locationId };
       if (c.thingId) return { kind: 'thing', id: c.thingId, locationId: c.locationId };
       if (c.placeId) return { kind: 'place', id: c.placeId, locationId: c.locationId };
     }
     const t = [...this.things.values()].find((x) => x.shortCode === code);
     if (t) return { kind: 'thing', id: t.id, locationId: t.locationId };
-    return reissuedHit(await this.byLegacy('kept', code));
+    return queuedClaim(code, this.queue) ?? reissuedHit(await this.byLegacy('kept', code));
   }
   async byLegacy(source: LegacySource, code: string): Promise<LegacyHit[]> {
     return [...this.legacy.values()]
@@ -591,6 +595,34 @@ export function applyOptimistic(rows: Map<string, SnapThing>, e: QueueEntry) {
     const t = typeof p.containerId === 'string' ? rows.get(p.containerId) : undefined;
     if (t) rows.set(t.id, { ...t, placeId: p.placeId, containerId: null });
   }
+}
+
+/**
+ * What a blank label waiting in the queue was claimed for: a capture's new thing (`claimCode`),
+ * or a `claim_label` op's thing, place or new box. It counts until the snapshot has it; a capture
+ * the server gave another code didn't get the label.
+ */
+export function queuedClaim(code: string, queue: Iterable<QueueEntry>): CodeHit | undefined {
+  for (const e of queue) {
+    if (!UNANSWERED.has(e.state) && e.state !== 'applied') continue;
+    const { locationId } = e;
+    if (e.op === 'create_thing') {
+      const p = e.payload as { id: string; claimCode?: string };
+      if (p.claimCode !== code) continue;
+      if (e.state === 'applied' && e.result?.entity?.shortCode !== code) continue;
+      return { kind: 'thing', id: p.id, locationId };
+    }
+    if (e.op !== 'claim_label') continue;
+    const p = e.payload as {
+      code: string;
+      target: { thingId?: string; placeId?: string; newContainer?: { id: string } };
+    };
+    if (p.code !== code) continue;
+    if (p.target.placeId) return { kind: 'place', id: p.target.placeId, locationId };
+    const id = p.target.thingId ?? p.target.newContainer?.id;
+    if (id) return { kind: 'thing', id, locationId };
+  }
+  return undefined;
 }
 
 /** A re-issued Kept label's live target (`byCode`'s last step): the first legacy hit. */
