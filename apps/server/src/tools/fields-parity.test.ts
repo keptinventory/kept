@@ -74,6 +74,59 @@ describe('add_thing and update_thing take every field the app’s forms set', ()
   });
 });
 
+// #897: and get_thing gives each of them back, so an assistant can check what it set.
+const READ_BACK: Record<string, string> = {
+  // A type by id is `type_id`, beside its name.
+  place_id: 'untrusted.path',
+  rack_units: 'rack.units',
+  rack_at: 'rack.u',
+  custom: 'untrusted.fields',
+  'purchase.price': 'purchase.price.amount',
+  'purchase.currency': 'purchase.price.currency',
+  'purchase.shop': 'purchase.untrusted.shop',
+  'purchase.on_receipt': 'purchase.untrusted.on_receipt',
+};
+
+/** What get_thing doesn't give back, and why. */
+const NOT_READ_BACK: Record<string, string> = {
+  // The place it made is the thing's place now.
+  new_place: 'the path',
+  // The purchase's own notes: the thing page opens the purchase for them.
+  'purchase.notes': 'the purchase’s',
+};
+
+describe('get_thing gives back every field add_thing and update_thing take', () => {
+  type Shaped = { shape?: Record<string, unknown>; unwrap?: () => unknown };
+  const shapeOf = (schema: unknown): Record<string, unknown> | undefined => {
+    let s = schema as Shaped | undefined;
+    while (s && !s.shape && s.unwrap) s = s.unwrap() as Shaped;
+    return s?.shape;
+  };
+  const thing = TOOL_DEFS.get_thing.output.shape.thing;
+  const gives = (path: string) =>
+    path
+      .split('.')
+      .reduce<unknown>((at, key) => (at === undefined ? undefined : shapeOf(at)?.[key]), thing) !==
+    undefined;
+  const update = TOOL_DEFS.update_thing.input.shape.fields.shape;
+  const taken = [
+    ...new Set([
+      ...addKeys,
+      ...updateKeys,
+      ...keysOf(shapeOf(addThingItem.shape.purchase) ?? {}).map((k) => `purchase.${k}`),
+      ...keysOf(shapeOf(update.purchase) ?? {}).map((k) => `purchase.${k}`),
+    ]),
+  ];
+
+  it.each(taken)('%s', (key) => {
+    if (key in NOT_READ_BACK) return;
+    const at = READ_BACK[key];
+    expect(at ? gives(at) : gives(key) || gives(`untrusted.${key}`), `${key} isn’t read back`).toBe(
+      true,
+    );
+  });
+});
+
 // #313: the same for a place. PATCH /places/:id's UpdatePlaceBody is what the place page sends
 // (Rename: name, kind and icon; Move: the parent; its fields; Order of the places here).
 const PLACE_AS_TOOL: Record<string, string> = {

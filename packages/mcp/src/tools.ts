@@ -712,15 +712,28 @@ export const TOOL_DEFS = Object.freeze({
           brand: z.string().nullable(),
           model: z.string().nullable(),
           serial: z.string().nullable(),
+          barcode: z.string().nullable(),
+          colour: z.string().nullable(),
           notes: z.string().nullable(),
           fields: z.record(z.string(), z.unknown()).optional(),
+          // #897: the rest of what add_thing and update_thing take, each there once it is set.
+          belongs_to: z.string().optional(),
+          manual_url: z.string().optional(),
+          acquired_from: z.string().optional(),
+          provenance_notes: z.string().optional(),
         }),
-        // Where it was bought: `shop`, as add_thing and update_thing take it.
+        expires_on: z.string().optional(),
+        expiry_lead_days: z.number().optional(),
+        keep_at_least: z.number().optional(),
+        // Where it was bought: `shop` and `on_receipt`, as update_thing takes them (`on_receipt`
+        // where it isn't just the thing's name).
         purchase: z
           .object({
             purchased_on: z.string().nullable(),
             price: money.optional(),
-            untrusted: z.object({ shop: z.string() }).optional(),
+            untrusted: z
+              .object({ shop: z.string().optional(), on_receipt: z.string().optional() })
+              .optional(),
           })
           .optional(),
         meters: z

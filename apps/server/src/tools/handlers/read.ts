@@ -315,14 +315,25 @@ export const getThing: Handler<'get_thing'> = {
     const custom = Object.fromEntries(
       Object.entries(v.custom ?? {}).filter(([k]) => !v.secrets.some((s) => s.fieldKey === k)),
     );
+    // A line starts out as the thing's name: said only where the receipt words it differently.
+    const line = v.purchase?.lineDescription;
+    const onReceipt = line && line !== v.name ? line : null;
     const purchase = v.purchase
       ? {
           purchased_on: v.purchase.purchasedOn,
           ...(v.purchase.unitPrice !== undefined && v.purchase.currency
             ? { price: { amount: v.purchase.unitPrice, currency: v.purchase.currency } }
             : {}),
-          // The shop isn't money: the route shows it to every role, and so does this.
-          ...(v.purchase.vendor ? { untrusted: { shop: v.purchase.vendor.name } } : {}),
+          // The shop and the receipt's wording aren't money: the route shows them to every role,
+          // and so does this.
+          ...(v.purchase.vendor || onReceipt
+            ? {
+                untrusted: {
+                  ...(v.purchase.vendor ? { shop: v.purchase.vendor.name } : {}),
+                  ...(onReceipt ? { on_receipt: onReceipt } : {}),
+                },
+              }
+            : {}),
         }
       : undefined;
     const loans = await openLoansOf(op.client, [id]);
@@ -372,6 +383,13 @@ export const getThing: Handler<'get_thing'> = {
     );
     const lent = out[0];
     const kit = await kitView(op.client, id);
+    // #897: a consumable's minimum, where the location has Things you run out of on.
+    const { rows: rules } = loc.modules.has('consumables')
+      ? await op.client.query<{ min_quantity: string }>(
+          'SELECT min_quantity::text AS min_quantity FROM public.stock_rules WHERE thing_id = $1',
+          [id],
+        )
+      : { rows: [] };
     return {
       data: {
         thing: {
@@ -438,9 +456,18 @@ export const getThing: Handler<'get_thing'> = {
             brand: v.brand?.name ?? null,
             model: v.model,
             serial: v.serial,
+            barcode: v.barcode,
+            colour: v.colour,
             notes: v.notes,
             ...(Object.keys(custom).length > 0 ? { fields: custom } : {}),
+            ...(v.belongsTo ? { belongs_to: v.belongsTo.displayName } : {}),
+            ...(v.manualUrl ? { manual_url: v.manualUrl } : {}),
+            ...(v.acquiredFrom ? { acquired_from: v.acquiredFrom } : {}),
+            ...(v.provenanceNotes ? { provenance_notes: v.provenanceNotes } : {}),
           },
+          ...(v.expiresOn ? { expires_on: v.expiresOn } : {}),
+          ...(v.expiryLeadDays !== null ? { expiry_lead_days: v.expiryLeadDays } : {}),
+          ...(rules[0] ? { keep_at_least: Number(rules[0].min_quantity) } : {}),
           ...(purchase ? { purchase } : {}),
           ...(v.meters.length > 0
             ? {
