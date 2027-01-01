@@ -570,6 +570,59 @@ describe('every field a person can set, through add_thing and update_thing', () 
     });
   });
 
+  it('get_thing reads back every field an assistant can set, and leaves out what isn’t set (#897)', async () => {
+    const d = await data(louis, 'add_thing', {
+      location_id: home.id,
+      items: [
+        {
+          name: 'Field lantern',
+          type: 'بطاريات',
+          quantity: 3,
+          barcode: '5012345678917',
+          colour: 'Green',
+          belongs_to: 'Murdock',
+          manual_url: 'https://example.com/lantern',
+          expires_on: '2030-01-31',
+          expiry_lead_days: 0,
+          keep_at_least: 2,
+          acquired_from: 'A raffle',
+          purchase: { purchased_on: '2026-09-01' },
+        },
+        { name: 'Bare hook' },
+      ],
+    });
+    const id = d.things[0].id as string;
+    await data(louis, 'update_thing', {
+      thing_id: id,
+      fields: {
+        provenance_notes: 'Ticket 12',
+        purchase: { on_receipt: 'LANTERN GRN' },
+      },
+    });
+    const { thing } = await data(louis, 'get_thing', { thing_id: id });
+    expect(thing).toMatchObject({
+      expires_on: '2030-01-31',
+      expiry_lead_days: 0,
+      keep_at_least: 2,
+      untrusted: {
+        barcode: '5012345678917',
+        colour: 'Green',
+        belongs_to: 'Murdock',
+        manual_url: 'https://example.com/lantern',
+        acquired_from: 'A raffle',
+        provenance_notes: 'Ticket 12',
+      },
+    });
+    expect(thing.purchase.untrusted).toEqual({ on_receipt: 'LANTERN GRN' });
+
+    const bare = (await data(louis, 'get_thing', { thing_id: d.things[1].id })).thing;
+    expect(bare.untrusted).toMatchObject({ barcode: null, colour: null });
+    for (const key of ['expires_on', 'expiry_lead_days', 'keep_at_least'])
+      expect(bare).not.toHaveProperty(key);
+    for (const key of ['belongs_to', 'manual_url', 'acquired_from', 'provenance_notes'])
+      expect(bare.untrusted).not.toHaveProperty(key);
+  });
+
   it('a type is matched by its name in either language, a consumable keeps a minimum', async () => {
     const d = await data(louis, 'add_thing', {
       location_id: home.id,

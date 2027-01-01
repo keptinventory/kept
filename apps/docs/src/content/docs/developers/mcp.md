@@ -139,6 +139,13 @@ Nothing deletes a schedule, except the undo of an add, made by whoever made it w
 has touched it since (a connection undoes only its own); `active: false` turns one off. The two routes are open to a write
 token too, with If-Match on the list's `rowVersion`.
 
+**What was set can be read back.** `get_thing` gives every field `add_thing` and `update_thing`
+take (#897). A barcode, a colour, a brand, a model or a serial number nobody gave is `null`; the
+rarer ones (`belongs_to`, `manual_url`, `expires_on`, `expiry_lead_days`, `keep_at_least`,
+`acquired_from`, `provenance_notes`) are there only once set, and `keep_at_least` only where
+**Things you run out of** is on. `fields-parity.test.ts` in `apps/server` fails when a new field
+can be set but not read.
+
 **A thing's links.** `link_things` (#631) takes `POST /things/:id/links`' body (`LinkBody`:
 `to_thing_id`, `kind`) and calls `addLink()`; `unlink_things` takes a link's id, or the two things
 and the kind, and calls `removeLink()` (`apps/server/src/things/service.ts`). So `things.edit`,
