@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { requireScope } from '../auth/http.js';
 import { withScope } from '../db/scope.js';
 import type { KeptApp } from '../http/app.js';
 import { AppError, forbidden, notFound } from '../http/errors.js';
@@ -30,7 +29,7 @@ import { type HomeAssistantLinks, LINK_TOKEN_NAME } from './link.js';
 //                                                       confirmCrossLocation?}
 //                                                      → 202 {state: 'approved'} | 200 {warning}
 //                                                        (D179)
-// POST /api/v1/home-assistant/link-requests/:id/decline → 204
+// POST /api/v1/home-assistant/link-requests/:id/decline → 204 (an instance admin; others 403)
 //
 // The approval runs New token's checks (each location's `tokens.manage-own`, a viewer reads only,
 // D179's warning) and makes nothing (202): the claim that collects it makes a personal token named
@@ -184,8 +183,14 @@ export async function homeAssistantLinkRoutes(
     { schema: { params: Params } },
     async (req, reply) => {
       const l = required();
-      // A person signed in (the route's default auth), like the list.
-      requireScope(req);
+      // An instance admin's, as the app's other settings for everybody are.
+      const admin = await scopedRead(pools, req, async (_tx, client) => {
+        const { rows } = await client.query<{ admin: boolean }>(
+          'SELECT kept.is_instance_admin() AS admin',
+        );
+        return rows[0]?.admin === true;
+      });
+      if (!admin) throw forbidden();
       if (!l.decline(req.params.id.toLowerCase())) throw notFound(GONE);
       reply.code(204).send();
     },

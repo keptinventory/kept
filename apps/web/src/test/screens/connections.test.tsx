@@ -166,6 +166,28 @@ describe('Connections', () => {
     );
   });
 
+  it('offers Decline only to an instance admin', async () => {
+    await renderApp('/settings/connections', {
+      setup: (m) => {
+        m.state.me.user.instanceAdmin = false;
+        m.on('GET', connectionsPaths.homeAssistantLinks, () => ({
+          available: true,
+          items: [
+            {
+              id: '01926f00-0000-7000-8000-0000000b0004',
+              code: 'QRTW-3479',
+              createdAt: new Date().toISOString(),
+              expiresAt: new Date(Date.now() + 600_000).toISOString(),
+            },
+          ],
+        }));
+      },
+    });
+    const list = await screen.findByRole('list', { name: 'Home Assistant' });
+    expect(within(list).getByRole('button', { name: 'Allow' })).toBeVisible();
+    expect(within(list).queryByRole('button', { name: 'Decline' })).toBeNull();
+  });
+
   it('shows nothing about Home Assistant outside the app', async () => {
     await renderApp('/settings/connections');
     await screen.findByRole('list', { name: 'Tokens and connected apps' });
