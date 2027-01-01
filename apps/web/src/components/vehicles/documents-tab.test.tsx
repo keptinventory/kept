@@ -62,11 +62,12 @@ describe("a vehicle's documents", () => {
     await user.click(await screen.findByRole('button', { name: 'Add a document' }));
     const dialog = await screen.findByRole('dialog', { name: /^Expiring document for / });
     const segments = within(dialog).getAllByRole('spinbutton');
-    // Runs out on, then Issued on: month, day, year in English.
+    // Runs out on, then Issued on (last year's, so it is past on any day): month, day, year in
+    // English.
     await user.click(segments[0] as HTMLElement);
     await user.keyboard(`0101${year + 1}`);
     await user.click(segments[3] as HTMLElement);
-    await user.keyboard(`0102${year}`);
+    await user.keyboard(`0102${year - 1}`);
     await user.type(within(dialog).getByRole('textbox', { name: 'Cost (optional)' }), '450');
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(mock.lastCall('POST', hp.documents)).toBeTruthy());
@@ -74,7 +75,7 @@ describe("a vehicle's documents", () => {
       subject: { thingId: COROLLA.thing },
       kind: 'registration',
       expiresOn: `${year + 1}-01-01`,
-      issuedOn: `${year}-01-02`,
+      issuedOn: `${year - 1}-01-02`,
       cost: '450',
       currency: 'EGP',
     });

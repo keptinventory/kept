@@ -352,7 +352,8 @@ describe('a fill’s card (#745, #746)', () => {
     expect(screen.getByText('Wataniya Heliopolis')).toBeVisible();
     expect(screen.queryByText('Done by')).toBeNull();
     // The day and the time, in the tests' zone (Africa/Cairo), not the day alone.
-    expect(screen.getByText(/Dec\s10\D+08:15/)).toBeVisible();
+    // The year shows once it isn't this year's.
+    expect(screen.getByText(/Dec\s10\D+(2026\D+)?08:15/)).toBeVisible();
     expect(screen.getByText('Missed a fill-up before this one')).toBeVisible();
   });
 

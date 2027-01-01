@@ -155,7 +155,8 @@ describe('a draft a connection added', () => {
     ])
       expect(text).toContain(part);
     expect(text).toMatch(/Size\W+25\W+12\W+28\W+cm/);
-    expect(text).toMatch(/Expires\W+Jun\W+1\W+2027/);
+    // The year shows only when it isn't this year's.
+    expect(text).toMatch(/Expires\W+Jun\W+1(\W+2027)?\D/);
     expect(within(details).getByRole('link', { name: /manual\.pdf|example\.com/ })).toBeTruthy();
     // Its type's own field is on its page, one link away.
     const more = within(draft).getByRole('link', { name: '1 more field on its page' });

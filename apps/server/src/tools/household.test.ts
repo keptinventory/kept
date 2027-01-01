@@ -7,7 +7,7 @@ import {
   TOOL_DEFS,
   type ToolName,
 } from '@kept/mcp';
-import { addDays } from '@kept/shared';
+import { addDays, addMonthsClamped } from '@kept/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
@@ -358,7 +358,8 @@ describe('warranties and claims', () => {
       kind: 'manufacturer',
       term_months: 24,
     });
-    expect(w.ends_on.slice(0, 4)).toBe(String(Number(today.slice(0, 4)) + 2));
+    // The last day of the 24 months: started on 1 January, it ends on 31 December.
+    expect(w.ends_on).toBe(addDays(addMonthsClamped(today, 24), -1));
     // Undoable for 7 days, as the tools' other creates.
     expect(w.undo_until).toEqual(expect.any(String));
     const [row] = await own<{ term_months: number; starts_on: string }>(
