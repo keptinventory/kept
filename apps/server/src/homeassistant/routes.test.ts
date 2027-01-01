@@ -9,8 +9,8 @@ import { HomeAssistantLinks, LINK_CLAIM_MS, LINK_REQUEST_MS } from './link.js';
 
 // Linking the Kept integration from the Home Assistant app (#376). Kept is on plain http, as most
 // app installs are: New token refuses there, the link doesn't, because its secret never reaches a
-// browser. Ibrahim is the instance
-// admin and owns Home and Garage; Louis is an admin of Home, Talia a viewer of it.
+// browser. Ibrahim is the instance admin and owns Home and Garage; Louis is an admin of Home, Talia
+// a viewer of it.
 
 const LINK_SECRET = 'link-secret-for-tests-0123456789abcdefghijk';
 const PREFIX = '/api/v1/home-assistant/link-requests';

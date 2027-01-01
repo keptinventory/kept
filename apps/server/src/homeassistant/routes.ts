@@ -183,7 +183,7 @@ export async function homeAssistantLinkRoutes(
     { schema: { params: Params } },
     async (req, reply) => {
       const l = required();
-      // Nothing says whose request it is, so ending one for everybody is an instance admin's.
+      // An instance admin's, as the app's other settings for everybody are.
       const admin = await scopedRead(pools, req, async (_tx, client) => {
         const { rows } = await client.query<{ admin: boolean }>(
           'SELECT kept.is_instance_admin() AS admin',
