@@ -753,7 +753,10 @@ export function useValueWords() {
   const roles = useAttachmentRoleLabels() as Record<string, string>;
   // A link's kind (`accessory_of`) in words, as the Links section says it.
   const links = useLinkKindLabels() as Record<string, { from: string }>;
-  const states: Record<string, string> = { accepted: t`Kept`, needs_review: t`Needs review` };
+  const states: Record<string, string> = {
+    accepted: t({ message: 'Kept', context: 'review state' }),
+    needs_review: t`Needs review`,
+  };
   const reasons = useReviewReasonLabels() as Record<string, string>;
   // Step 4 (T29): a claim's status, a loan's direction, a valuation's source, a record's kind.
   const claimStatus = useClaimStatusLabels() as Record<string, string>;

@@ -210,7 +210,7 @@ export function useStaging({
           one: "# change isn't saved yet.",
           other: "# changes aren't saved yet.",
         }),
-        confirmLabel: t`Leave`,
+        confirmLabel: t({ message: 'Leave', context: 'discard changes' }),
         cancelLabel: t`Stay`,
         destructive: true,
       }),

@@ -464,7 +464,7 @@ function BoardView({ board }: { board: Board }) {
           filters={filters}
           surface="move-boxes"
           sorts={[
-            { value: 'number', label: t`Number` },
+            { value: 'number', label: t({ message: 'Number', context: 'sort option' }) },
             { value: 'state', label: t`State` },
           ]}
           groups={[

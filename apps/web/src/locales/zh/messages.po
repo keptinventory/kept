@@ -14786,8 +14786,12 @@ msgstr "妥善保存备用恢复码"
 msgid "Keeping {0} offline didn’t finish"
 msgstr "离线缓存 {0} 未完成"
 
-#: src/components/history/labels.ts
 #: src/components/history/timeline.tsx
+msgid "Kept"
+msgstr "Kept"
+
+#: src/components/history/labels.ts
+msgctxt "review state"
 msgid "Kept"
 msgstr "Kept"
 
@@ -15772,7 +15776,11 @@ msgid "Lease"
 msgstr "租赁"
 
 #: src/components/scan/session/summary.tsx
+msgid "Leave"
+msgstr "退出"
+
 #: src/components/sheet/staging.tsx
+msgctxt "discard changes"
 msgid "Leave"
 msgstr "退出"
 
@@ -20089,8 +20097,12 @@ msgstr "填写 ntfy.sh 或你自建的 ntfy 服务器地址。"
 msgid "number"
 msgstr "数值"
 
-#: src/components/moving/move-screen.tsx
 #: src/components/registries/labels.ts
+msgid "Number"
+msgstr "数字"
+
+#: src/components/moving/move-screen.tsx
+msgctxt "sort option"
 msgid "Number"
 msgstr "数字"
 
@@ -26005,8 +26017,12 @@ msgstr "保养服务记录包含金额，需要联网；仅记录表计读数可
 msgid "Sessions and devices"
 msgstr "会话与设备"
 
-#: src/components/ops/backup-target-form.tsx
 #: src/components/sheet/bulk.tsx
+msgid "Set"
+msgstr "已设置"
+
+#: src/components/ops/backup-target-form.tsx
+msgctxt "password state"
 msgid "Set"
 msgstr "已设置"
 
@@ -27937,7 +27953,11 @@ msgid "Tap to change"
 msgstr "轻点以更改"
 
 #: src/components/ops/backup-target-form.tsx
+msgid "Target"
+msgstr "目标"
+
 #: src/components/scan/session/session-screen.tsx
+msgctxt "scan target"
 msgid "Target"
 msgstr "目标"
 
@@ -31732,9 +31752,13 @@ msgid "Valuations"
 msgstr "估值"
 
 #: src/components/history/labels.ts
-#: src/components/label-webhook/connection-settings.tsx
 #: src/components/money/value-section.tsx
 #: src/components/things/thing-screen.tsx
+msgid "Value"
+msgstr "价值"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook parameter"
 msgid "Value"
 msgstr "价值"
 

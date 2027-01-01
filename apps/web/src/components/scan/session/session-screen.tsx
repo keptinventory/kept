@@ -837,7 +837,7 @@ export function SessionScreen({
             aria-pressed={awaitingTarget}
             className={`${darkBtn} border border-[#4A463F]`}
           >
-            <Trans>Target</Trans>
+            <Trans context="scan target">Target</Trans>
           </AriaButton>
         )}
         <AriaButton

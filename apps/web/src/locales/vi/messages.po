@@ -14786,8 +14786,12 @@ msgstr "Giữ mã dự phòng của bạn"
 msgid "Keeping {0} offline didn’t finish"
 msgstr "Giữ {0} ngoại tuyến chưa hoàn tất"
 
-#: src/components/history/labels.ts
 #: src/components/history/timeline.tsx
+msgid "Kept"
+msgstr "Kept"
+
+#: src/components/history/labels.ts
+msgctxt "review state"
 msgid "Kept"
 msgstr "Kept"
 
@@ -15772,7 +15776,11 @@ msgid "Lease"
 msgstr "Hợp đồng thuê"
 
 #: src/components/scan/session/summary.tsx
+msgid "Leave"
+msgstr "Rời đi"
+
 #: src/components/sheet/staging.tsx
+msgctxt "discard changes"
 msgid "Leave"
 msgstr "Rời đi"
 
@@ -20089,8 +20097,12 @@ msgstr "ntfy.sh, hoặc địa chỉ máy chủ ntfy của riêng bạn."
 msgid "number"
 msgstr "số"
 
-#: src/components/moving/move-screen.tsx
 #: src/components/registries/labels.ts
+msgid "Number"
+msgstr "Số"
+
+#: src/components/moving/move-screen.tsx
+msgctxt "sort option"
 msgid "Number"
 msgstr "Số"
 
@@ -26005,8 +26017,12 @@ msgstr "Các lần bảo dưỡng có dữ liệu tiền. Riêng một chỉ s�
 msgid "Sessions and devices"
 msgstr "Phiên và thiết bị"
 
-#: src/components/ops/backup-target-form.tsx
 #: src/components/sheet/bulk.tsx
+msgid "Set"
+msgstr "Đã đặt"
+
+#: src/components/ops/backup-target-form.tsx
+msgctxt "password state"
 msgid "Set"
 msgstr "Đã đặt"
 
@@ -27937,7 +27953,11 @@ msgid "Tap to change"
 msgstr "Nhấn để thay đổi"
 
 #: src/components/ops/backup-target-form.tsx
+msgid "Target"
+msgstr "Đích"
+
 #: src/components/scan/session/session-screen.tsx
+msgctxt "scan target"
 msgid "Target"
 msgstr "Đích"
 
@@ -31732,9 +31752,13 @@ msgid "Valuations"
 msgstr "Định giá"
 
 #: src/components/history/labels.ts
-#: src/components/label-webhook/connection-settings.tsx
 #: src/components/money/value-section.tsx
 #: src/components/things/thing-screen.tsx
+msgid "Value"
+msgstr "Giá trị"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook parameter"
 msgid "Value"
 msgstr "Giá trị"
 

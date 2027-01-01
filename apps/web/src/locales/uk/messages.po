@@ -14786,8 +14786,12 @@ msgstr "Збережіть резервні коди"
 msgid "Keeping {0} offline didn’t finish"
 msgstr "Зберігання {0} офлайн не завершилося"
 
-#: src/components/history/labels.ts
 #: src/components/history/timeline.tsx
+msgid "Kept"
+msgstr "Kept"
+
+#: src/components/history/labels.ts
+msgctxt "review state"
 msgid "Kept"
 msgstr "Kept"
 
@@ -15772,7 +15776,11 @@ msgid "Lease"
 msgstr "Оренда"
 
 #: src/components/scan/session/summary.tsx
+msgid "Leave"
+msgstr "Піти"
+
 #: src/components/sheet/staging.tsx
+msgctxt "discard changes"
 msgid "Leave"
 msgstr "Піти"
 
@@ -20089,8 +20097,12 @@ msgstr "ntfy.sh або адреса вашого власного сервера
 msgid "number"
 msgstr "число"
 
-#: src/components/moving/move-screen.tsx
 #: src/components/registries/labels.ts
+msgid "Number"
+msgstr "Номер"
+
+#: src/components/moving/move-screen.tsx
+msgctxt "sort option"
 msgid "Number"
 msgstr "Номер"
 
@@ -26005,8 +26017,12 @@ msgstr "У сервісних обслуговуваннях є гроші. По
 msgid "Sessions and devices"
 msgstr "Сеанси та пристрої"
 
-#: src/components/ops/backup-target-form.tsx
 #: src/components/sheet/bulk.tsx
+msgid "Set"
+msgstr "Задати"
+
+#: src/components/ops/backup-target-form.tsx
+msgctxt "password state"
 msgid "Set"
 msgstr "Задати"
 
@@ -27937,7 +27953,11 @@ msgid "Tap to change"
 msgstr "Торкніться, щоб змінити"
 
 #: src/components/ops/backup-target-form.tsx
+msgid "Target"
+msgstr "Ціль"
+
 #: src/components/scan/session/session-screen.tsx
+msgctxt "scan target"
 msgid "Target"
 msgstr "Ціль"
 
@@ -31732,9 +31752,13 @@ msgid "Valuations"
 msgstr "Оцінки"
 
 #: src/components/history/labels.ts
-#: src/components/label-webhook/connection-settings.tsx
 #: src/components/money/value-section.tsx
 #: src/components/things/thing-screen.tsx
+msgid "Value"
+msgstr "Вартість"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook parameter"
 msgid "Value"
 msgstr "Вартість"
 
