@@ -124,6 +124,20 @@ export const dbProviderResolved: ProviderResolver = async (tx, locationId) => {
   return rows[0]?.ok === true;
 };
 
+/** A preset's modules with a location's own switches (`[module, enabled]`) on top. */
+export function moduleSetOf(
+  preset: Preset,
+  switches: Iterable<readonly [string, boolean]>,
+  providerResolved: boolean,
+): Set<ModuleId> {
+  const enabled = presetModules(preset) as Set<string>;
+  for (const [module, on] of switches) {
+    if (on) enabled.add(module);
+    else enabled.delete(module);
+  }
+  return effectiveModules(enabled, { providerResolved });
+}
+
 /** The location's enabled set: its preset's modules, then its `location_modules` rows on top. */
 export async function locationModuleSet(
   tx: Tx,
@@ -135,16 +149,15 @@ export async function locationModuleSet(
     .from(locations)
     .where(eq(locations.id, locationId));
   if (!loc) return null;
-  const enabled = presetModules(loc.preset as Preset) as Set<string>;
   const rows = await tx
     .select({ module: locationModules.module, enabled: locationModules.enabled })
     .from(locationModules)
     .where(eq(locationModules.locationId, locationId));
-  for (const row of rows) {
-    if (row.enabled) enabled.add(row.module);
-    else enabled.delete(row.module);
-  }
-  return effectiveModules(enabled, { providerResolved: await providerResolved(tx, locationId) });
+  return moduleSetOf(
+    loc.preset as Preset,
+    rows.map((r) => [r.module, r.enabled]),
+    await providerResolved(tx, locationId),
+  );
 }
 
 /**

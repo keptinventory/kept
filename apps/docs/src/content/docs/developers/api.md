@@ -72,6 +72,10 @@ user, in the same transaction as the write: a repeat returns the stored response
 `idempotency_mismatch`, and a write that rolled back took its key with it, so a retry runs afresh.
 A response holding a one-time secret is stored redacted.
 
+A repeat is answered only while you can still see what you could when the response was stored: a
+location you are no longer in makes it 404, and a lesser role, or money that is now hidden from
+you, makes it 403.
+
 ## Undo
 
 A write that recorded an undoable change answers `X-Kept-Audit-Event: <event id>` (several ids,

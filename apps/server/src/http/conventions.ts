@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { idempotencyKeys } from '../db/schema/index.js';
 import type { Tx } from '../db/scope.js';
 import { AppError, invalid } from './errors.js';
+import { type Access, accessOf, replayRefusal } from './replay-access.js';
 
 // API conventions (D156, D178).
 
@@ -149,11 +150,32 @@ export function hashRequest(method: string, path: string, body: unknown): string
 
 const KEY = /^[\x21-\x7e]{1,255}$/;
 
+/** The row's `response`: the answer, and what the person could see when it was written. */
+type StoredRow = StoredResponse & { access?: Access };
+
+/**
+ * The stored answer, for a repeat: 409 when the request isn't the same one, and the refusal of
+ * replay-access.ts when the person can see less than they could then.
+ */
+async function replayOf(
+  tx: Tx,
+  existing: { requestHash: string; response: unknown },
+  requestHash: string,
+): Promise<StoredResponse> {
+  if (existing.requestHash !== requestHash) {
+    throw new AppError('idempotency_mismatch', 409, 'Use a new Idempotency-Key for a new request.');
+  }
+  const { access, ...response } = existing.response as StoredRow;
+  const refusal = replayRefusal(access, await accessOf(tx));
+  if (refusal) throw refusal;
+  return response;
+}
+
 /**
  * The response an earlier request with this (user, key) stored, or null when there is none yet:
  * for a route that must not do its side effect twice (a label sent to a webhook) and so asks
- * BEFORE acting, then writes the key with its own write through withIdempotency(). A repeat with
- * a different request hash is 409 `idempotency_mismatch`, as there.
+ * BEFORE acting, then writes the key with its own write through withIdempotency(). A repeat is
+ * refused as there: another request's key, or less access than when it was stored.
  */
 export async function storedResponse(
   tx: Tx,
@@ -166,18 +188,15 @@ export async function storedResponse(
     .select({ requestHash: idempotencyKeys.requestHash, response: idempotencyKeys.response })
     .from(idempotencyKeys)
     .where(and(eq(idempotencyKeys.userId, userId), eq(idempotencyKeys.key, key)));
-  if (!existing) return null;
-  if (existing.requestHash !== requestHash) {
-    throw new AppError('idempotency_mismatch', 409, 'Use a new Idempotency-Key for a new request.');
-  }
-  return existing.response as StoredResponse;
+  return existing ? replayOf(tx, existing, requestHash) : null;
 }
 
 /**
  * Runs `fn` once per (user, key). The key row is written first, in the caller's transaction:
  * a concurrent repeat waits on it and then sees the committed response; if this transaction
  * rolls back, the key goes with it and a retry runs afresh. A repeat returns the stored response
- * (`replayed: true`); a repeat with a different request hash is 409 `idempotency_mismatch`.
+ * (`replayed: true`); a repeat with a different request hash is 409 `idempotency_mismatch`, and
+ * one from someone who can see less than when it was stored is refused (replay-access.ts).
  */
 export async function withIdempotency(
   tx: Tx,
@@ -200,20 +219,16 @@ export async function withIdempotency(
       .from(idempotencyKeys)
       .where(where);
     if (!existing) throw new Error('idempotency key vanished after a conflict');
-    if (existing.requestHash !== requestHash) {
-      throw new AppError(
-        'idempotency_mismatch',
-        409,
-        'Use a new Idempotency-Key for a new request.',
-      );
-    }
-    return { ...(existing.response as StoredResponse), replayed: true };
+    return { ...(await replayOf(tx, existing, requestHash)), replayed: true };
   }
 
   const response = await fn();
+  // Read after the work: a write that itself ends someone's access (leaving a location) is
+  // repeated to them as they are after it.
+  const row: StoredRow = { ...response, access: await accessOf(tx) };
   await tx
     .update(idempotencyKeys)
-    .set({ response: sql`${JSON.stringify(response)}::jsonb` })
+    .set({ response: sql`${JSON.stringify(row)}::jsonb` })
     .where(where);
   return { ...response, replayed: false };
 }

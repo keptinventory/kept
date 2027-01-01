@@ -281,6 +281,24 @@ describe('POST /api/v1/sync/ops', () => {
     expect(await thingOf(item.payload.id)).toMatchObject({ name: 'Torch', place_id: shelf });
   });
 
+  it('repeats an outcome without the names in it once the person is out of the location', async () => {
+    const sara = await person(t, db, 'sara');
+    const membership = await join(db, home.id, sara.userId, 'member');
+    const shelf = await place(db, home, 'Medicine shelf');
+    ok(await call(t, `/api/v1/places/${shelf}/trash`, { as: ibrahim, body: {} }));
+    const item = captureOp(home.id, { placeId: shelf }, { name: 'Plasters' });
+    const [first] = await sent(t, sara, [item]);
+    expect(first).toMatchObject({ notice: { name: 'Medicine shelf' } });
+    expect((await sent(t, sara, [item]))[0]).toEqual(first);
+    await own(db, 'DELETE FROM public.memberships WHERE id = $1', [membership]);
+    expect((await sent(t, sara, [item]))[0]).toEqual({
+      clientId: item.clientId,
+      idempotencyKey: item.idempotencyKey,
+      outcome: 'dropped',
+      reason: 'target_trashed',
+    });
+  });
+
   it('moves the live things of a move and names the one trashed meanwhile', async () => {
     const shelf = await place(db, home, 'Shelf C');
     const kept = await createThing(t, ibrahim, home, { name: 'Glue' });
