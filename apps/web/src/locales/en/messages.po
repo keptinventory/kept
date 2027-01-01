@@ -14786,8 +14786,12 @@ msgstr "Keep your backup codes"
 msgid "Keeping {0} offline didn’t finish"
 msgstr "Keeping {0} offline didn’t finish"
 
-#: src/components/history/labels.ts
 #: src/components/history/timeline.tsx
+msgid "Kept"
+msgstr "Kept"
+
+#: src/components/history/labels.ts
+msgctxt "review state"
 msgid "Kept"
 msgstr "Kept"
 
@@ -15772,7 +15776,11 @@ msgid "Lease"
 msgstr "Lease"
 
 #: src/components/scan/session/summary.tsx
+msgid "Leave"
+msgstr "Leave"
+
 #: src/components/sheet/staging.tsx
+msgctxt "discard changes"
 msgid "Leave"
 msgstr "Leave"
 
@@ -20089,8 +20097,12 @@ msgstr "ntfy.sh, or the address of your own ntfy server."
 msgid "number"
 msgstr "number"
 
-#: src/components/moving/move-screen.tsx
 #: src/components/registries/labels.ts
+msgid "Number"
+msgstr "Number"
+
+#: src/components/moving/move-screen.tsx
+msgctxt "sort option"
 msgid "Number"
 msgstr "Number"
 
@@ -26005,8 +26017,12 @@ msgstr "Services have money in them. A reading alone can be logged offline."
 msgid "Sessions and devices"
 msgstr "Sessions and devices"
 
-#: src/components/ops/backup-target-form.tsx
 #: src/components/sheet/bulk.tsx
+msgid "Set"
+msgstr "Set"
+
+#: src/components/ops/backup-target-form.tsx
+msgctxt "password state"
 msgid "Set"
 msgstr "Set"
 
@@ -27937,7 +27953,11 @@ msgid "Tap to change"
 msgstr "Tap to change"
 
 #: src/components/ops/backup-target-form.tsx
+msgid "Target"
+msgstr "Target"
+
 #: src/components/scan/session/session-screen.tsx
+msgctxt "scan target"
 msgid "Target"
 msgstr "Target"
 
@@ -31732,9 +31752,13 @@ msgid "Valuations"
 msgstr "Valuations"
 
 #: src/components/history/labels.ts
-#: src/components/label-webhook/connection-settings.tsx
 #: src/components/money/value-section.tsx
 #: src/components/things/thing-screen.tsx
+msgid "Value"
+msgstr "Value"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook parameter"
 msgid "Value"
 msgstr "Value"
 

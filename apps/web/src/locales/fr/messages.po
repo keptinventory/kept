@@ -14786,8 +14786,12 @@ msgstr "Conservez vos codes de secours"
 msgid "Keeping {0} offline didn’t finish"
 msgstr "La conservation hors ligne de {0} n’a pas abouti"
 
-#: src/components/history/labels.ts
 #: src/components/history/timeline.tsx
+msgid "Kept"
+msgstr "Kept"
+
+#: src/components/history/labels.ts
+msgctxt "review state"
 msgid "Kept"
 msgstr "Kept"
 
@@ -15772,7 +15776,11 @@ msgid "Lease"
 msgstr "Bail"
 
 #: src/components/scan/session/summary.tsx
+msgid "Leave"
+msgstr "Partir"
+
 #: src/components/sheet/staging.tsx
+msgctxt "discard changes"
 msgid "Leave"
 msgstr "Partir"
 
@@ -20089,8 +20097,12 @@ msgstr "ntfy.sh, ou l’adresse de votre propre serveur ntfy."
 msgid "number"
 msgstr "nombre"
 
-#: src/components/moving/move-screen.tsx
 #: src/components/registries/labels.ts
+msgid "Number"
+msgstr "Nombre"
+
+#: src/components/moving/move-screen.tsx
+msgctxt "sort option"
 msgid "Number"
 msgstr "Nombre"
 
@@ -26005,8 +26017,12 @@ msgstr "Les entretiens contiennent des montants. Un relevé seul peut être sais
 msgid "Sessions and devices"
 msgstr "Sessions et appareils"
 
-#: src/components/ops/backup-target-form.tsx
 #: src/components/sheet/bulk.tsx
+msgid "Set"
+msgstr "Défini"
+
+#: src/components/ops/backup-target-form.tsx
+msgctxt "password state"
 msgid "Set"
 msgstr "Défini"
 
@@ -27937,7 +27953,11 @@ msgid "Tap to change"
 msgstr "Touchez pour changer"
 
 #: src/components/ops/backup-target-form.tsx
+msgid "Target"
+msgstr "Destination"
+
 #: src/components/scan/session/session-screen.tsx
+msgctxt "scan target"
 msgid "Target"
 msgstr "Destination"
 
@@ -31732,9 +31752,13 @@ msgid "Valuations"
 msgstr "Estimations"
 
 #: src/components/history/labels.ts
-#: src/components/label-webhook/connection-settings.tsx
 #: src/components/money/value-section.tsx
 #: src/components/things/thing-screen.tsx
+msgid "Value"
+msgstr "Valeur"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook parameter"
 msgid "Value"
 msgstr "Valeur"
 

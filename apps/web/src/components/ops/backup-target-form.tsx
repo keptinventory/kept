@@ -536,7 +536,11 @@ export function BackupForm({
         {view.passwordSet.locked ? (
           <div className="grid gap-2">
             <span className="text-ink-2">
-              {view.passwordSet.value ? <Trans>Set</Trans> : <Trans>Not set</Trans>}
+              {view.passwordSet.value ? (
+                <Trans context="password state">Set</Trans>
+              ) : (
+                <Trans>Not set</Trans>
+              )}
             </span>
             <LockedPill />
           </div>

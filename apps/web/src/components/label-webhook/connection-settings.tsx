@@ -438,7 +438,7 @@ function WebhookForm({
               />
               <TextField
                 aria-label={t`Parameter value ${i + 1}`}
-                placeholder={t`Value`}
+                placeholder={t({ message: 'Value', context: 'webhook parameter' })}
                 value={r.value}
                 onChange={edited((value: string) =>
                   setRows(rows.map((x) => (x.id === r.id ? { ...x, value } : x))),
