@@ -45,7 +45,8 @@ import {
 //    its own is 409 `server_outdated`. The phone keeps its queue either way.
 // 2. Then each op, in order, in its own scoped transaction, as the caller:
 //    a. the ledger (`sync_ops`, 0035): the same key with the same `request_hash` answers the
-//       stored result (a replay creates nothing, audits nothing); the same key with another body
+//       stored result (a replay creates nothing, audits nothing), without the names in it once
+//       the caller can't see the op's location; the same key with another body
 //       is `dropped` / `idempotency_mismatch`. The key is locked for the transaction, so two
 //       sends of one op racing each other apply it once;
 //    b. `client_id`, and every id the payload makes rows with, within the ops-only window
@@ -125,11 +126,21 @@ function refusalOf(err: unknown): DropReason | null {
   return 'invalid';
 }
 
-type Ledger = { request_hash: string; outcome: string; result: SyncOpResult };
+type Ledger = {
+  request_hash: string;
+  outcome: string;
+  result: SyncOpResult;
+  location_id: string | null;
+};
+
+/** A stored result for someone who can no longer see the op's location. */
+function withoutNames({ notice: _n, inboxItemId: _i, ...rest }: SyncOpResult): SyncOpResult {
+  return rest;
+}
 
 async function ledgerRow(client: pg.ClientBase, key: string): Promise<Ledger | null> {
   const { rows } = await client.query<Ledger>(
-    `SELECT request_hash, outcome, result FROM public.sync_ops
+    `SELECT request_hash, outcome, result, location_id FROM public.sync_ops
       WHERE user_id = kept.current_user_id() AND idempotency_key = $1`,
     [key],
   );
@@ -229,7 +240,12 @@ async function applyOne(
       `kept.sync_ops:${scope.userId}:${item.idempotencyKey}`,
     ]);
     const prior = await ledgerRow(client, item.idempotencyKey);
-    if (prior) return prior.request_hash === hash ? prior.result : drop('idempotency_mismatch');
+    if (prior) {
+      if (prior.request_hash !== hash) return drop('idempotency_mismatch');
+      // The outcome stands whoever asks; the names in it are only for someone still there.
+      const there = prior.location_id === null || (await isVisible(client, prior.location_id));
+      return there ? prior.result : withoutNames(prior.result);
+    }
 
     const locationId = item.locationId.toLowerCase();
     const takenAt = new Date(Math.min(Date.parse(item.takenAt), now));
