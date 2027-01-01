@@ -9,7 +9,8 @@ import { HomeAssistantLinks, LINK_CLAIM_MS, LINK_REQUEST_MS } from './link.js';
 
 // Linking the Kept integration from the Home Assistant app (#376). Kept is on plain http, as most
 // app installs are: New token refuses there, the link doesn't, because its secret never reaches a
-// browser. Ibrahim owns Home and Garage; Talia is a viewer of Home.
+// browser. Ibrahim is the instance
+// admin and owns Home and Garage; Louis is an admin of Home, Talia a viewer of it.
 
 const LINK_SECRET = 'link-secret-for-tests-0123456789abcdefghijk';
 const PREFIX = '/api/v1/home-assistant/link-requests';
@@ -22,6 +23,7 @@ let restarted: TestApp;
 let skew = 0;
 let ibrahim: Person;
 let talia: Person;
+let louis: Person;
 let home: Loc;
 let garage: Loc;
 
@@ -42,9 +44,16 @@ beforeAll(async () => {
   off = await peopleApp(db, { publicUrl: 'http://kept.lan:8080' });
   ibrahim = await person(t, db, 'ibrahim');
   talia = await person(t, db, 'talia');
+  louis = await person(t, db, 'louis');
   home = await createLocation(t, db, ibrahim, 'complete');
   garage = await createLocation(t, db, ibrahim, 'essentials', 'Garage');
   await join(db, home.id, talia.userId, 'viewer');
+  await join(db, home.id, louis.userId, 'admin');
+  await own(
+    db,
+    'INSERT INTO public.instance_admins (user_id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING user_id',
+    [ibrahim.userId],
+  );
 });
 afterAll(async () => {
   await off.app.close();
@@ -250,6 +259,23 @@ describe('linking the Kept integration from the Home Assistant app', () => {
       401,
     );
   });
+
+  it('only an instance admin declines: for anyone else the request goes on waiting', async () => {
+    const req = await opened();
+    for (const who of [talia, louis]) {
+      const res = await call(t, `${PREFIX}/${req.id}/decline`, { as: who, method: 'POST' });
+      expect(res.statusCode, res.body).toBe(403);
+      expect(res.json()).toMatchObject({ code: 'forbidden' });
+    }
+    expect(ok(await claim(req.id, req.claimKey))).toEqual({ state: 'pending' });
+    // They can still connect Home Assistant as themselves.
+    const res = await call(t, `${PREFIX}/${req.id}/approve`, {
+      as: louis,
+      body: { scope: 'read', locationIds: [home.id] },
+    });
+    expect(ok(res, 202)).toEqual({ state: 'approved' });
+  });
+
   // #489: an approval Home Assistant never collects must not leave a live token nobody holds.
   it('an approval Home Assistant never collects leaves no live token, however long it waits', async () => {
     const before = await liveTokens(ibrahim);

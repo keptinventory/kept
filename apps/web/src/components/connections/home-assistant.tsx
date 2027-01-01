@@ -1,15 +1,16 @@
 /**
  * Home Assistant asks to connect (#376). In the Home Assistant app, the Kept integration offers
  * itself in Home Assistant and asks Kept for a token; the request waits here until someone signed
- * in approves it (New token's choices, in TokenCreateSheet's `link` mode) or declines it. The code
- * is the one Home Assistant shows, so the person approves the request they started. Nothing shows
- * outside the app, or when nothing is waiting.
+ * in approves it (New token's choices, in TokenCreateSheet's `link` mode) or an instance admin
+ * declines it. The code is the one Home Assistant shows, so the person approves the request they
+ * started. Nothing shows outside the app, or when nothing is waiting.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/api/client';
 import { connectionsApi, connectionsKeys, useHomeAssistantLinks } from '@/api/connections/queries';
 import type { HomeAssistantLinkRequest } from '@/api/connections/types';
+import { useMe } from '@/api/queries';
 import { LinkIcon } from '@/components/icons';
 import { IconTile, List, Row, Section, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export function HomeAssistantRequests({
   const errorText = useErrorText();
   const ended = useLinkEndedText();
   const links = useHomeAssistantLinks();
+  const me = useMe();
   const decline = useMutation({
     mutationFn: (id: string) => connectionsApi.declineLink(id),
     onSuccess: () => toast({ title: t`Declined. Home Assistant gets nothing.` }),
@@ -69,15 +71,17 @@ export function HomeAssistantRequests({
                   <Button size="small" isDisabled={!online} onPress={() => onConnect(request)}>
                     <Trans>Allow</Trans>
                   </Button>
-                  <Button
-                    size="small"
-                    variant="secondary"
-                    isDisabled={!online}
-                    isPending={decline.isPending && decline.variables === request.id}
-                    onPress={() => decline.mutate(request.id)}
-                  >
-                    <Trans>Decline</Trans>
-                  </Button>
+                  {me.data?.user.instanceAdmin ? (
+                    <Button
+                      size="small"
+                      variant="secondary"
+                      isDisabled={!online}
+                      isPending={decline.isPending && decline.variables === request.id}
+                      onPress={() => decline.mutate(request.id)}
+                    >
+                      <Trans>Decline</Trans>
+                    </Button>
+                  ) : null}
                 </div>
               </Row>
             </li>
